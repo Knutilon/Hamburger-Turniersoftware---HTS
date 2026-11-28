@@ -74,6 +74,10 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    (Ui.oneLineWhenPossible) bricht mit eigener Umbruchbreite um. Lösung: „Aktion für Markierte wählen“, „Startgebühren“
    und „Abgemeldete als PDF“ direkt in pageActions (bzw. HBox), Umbruch nur der ganzen Leiste, wenn es wirklich eng
    wird; prüfen bei 1093×614 und 911×512.
+5. TISCHE: DREI KACHELN PASSGENAU IN DER BREITE (Issue #193, Nutzer 28.11.2026, Bildschirmfoto): Kacheln haben feste
+   Breite (TablesView.CARD_WIDTH 340), rechts viel Leerraum, Scrollleiste mitten in der Fläche. DESIGN-VORSCHLAG: Canvas
+   https://claude.ai/artifact/CTQeuXKmzvqz8zn12KdAzj (A drei gleich breite Spalten über die volle Breite, Scrollleiste am
+   Rand; B zusätzlich freie Tische kompakt unter den belegten; C 1366×768 bei 125 %) – Freigabe ausstehend.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
