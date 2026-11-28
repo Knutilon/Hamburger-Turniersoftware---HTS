@@ -81,6 +81,10 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    nicht: Hinweis (wer, welcher TTR-Rang), ABER die Turnierleitung kann sich bewusst entscheiden, die Klasse trotzdem zu
    starten (Rückfrage). In jedem Fall gilt: die „kommt später“-Personen sind UNBEDINGT die Freigestellten (S1–S4, fest,
    nicht abwählbar); nur die übrigen Setzplätze nach TTR.
+   ANMELDUNG: VARIANTE A gewählt (Nutzer 28.11.2026) – Status-Chip „kommt später“ in der Spalte „Anmeldung“, Filter „kommt
+   später (n)“, Rechtsklick-Menü mit genau einer Auswahl (angemeldet / kommt später / offen / endgültig abmelden),
+   „kommt später“ nur einzeln setzbar; keine Uhrzeit. Offen: ob Liste „Kommt später“ unter der Tabelle und Pop-up (1b/1c)
+   zusätzlich bleiben.
    Freigabe ausstehend.
 4. TEILNEHMENDE: KNOPFLEISTE IN EINER ZEILE (Issue #192, Nutzer 28.11.2026, Bildschirmfoto): „Abgemeldete als
    PDF“ rutscht in eine zweite Zeile, obwohl Platz ist. Ursache: eigene innere FlowPane in WorkspaceView.attendanceMenu
