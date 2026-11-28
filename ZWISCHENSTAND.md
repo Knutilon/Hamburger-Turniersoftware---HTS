@@ -66,6 +66,9 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    https://claude.ai/artifact/BULoZNTg5vimVoLJXZsxB6 (Variante A Status-Chip + Menü, Variante B mit Uhrzeit und Liste
    „Kommt später“; KO-Runde wartet; Dialog Nachrücker/Freilos; KO-Runde danach) – Freigabe und Klärung ausstehend:
    Nachrücker aus den Gruppenersten (deren Platz dann wer?) oder aus den Nicht-Weitergekommenen; Uhrzeit ja/nein.
+   Nutzer 28.11.2026: „angemeldet“ und „kommt später“ schließen sich aus (Menü mit genau einer Auswahl); Liste „Kommt
+   später“ UNTER der Teilnehmendenliste (nicht rechts); Fenster „<Name> kommt später“ (Uhrzeit optional, Erinnern) öffnet
+   sich als Pop-up nach Auswahl des Status und nur einzeln je Person (bei mehreren Markierten nicht wählbar).
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
