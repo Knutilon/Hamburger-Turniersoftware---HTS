@@ -78,8 +78,10 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Breite (TablesView.CARD_WIDTH 340), rechts viel Leerraum, Scrollleiste mitten in der Fläche. DESIGN-VORSCHLAG: Canvas
    https://claude.ai/artifact/CTQeuXKmzvqz8zn12KdAzj (A drei gleich breite Spalten über die volle Breite, Scrollleiste am
    Rand; B zusätzlich freie Tische kompakt unter den belegten; C 1366×768 bei 125 %). DESIGN FREIGEGEBEN (Nutzer
-   28.11.2026): Variante A (drei gleich breite Spalten über die volle Breite, Scrollleiste am rechten Rand, Kachelreihenfolge
-   nach Tischnummer); bei wenig Platz wie C (drei Spalten, Knöpfe/Namen brechen um, Warteschlange schmaler).
+   28.11.2026, korrigiert von A auf B): Variante B – oben „Belegt (n)“: belegte Tische als volle Kacheln in drei gleich
+   breiten Spalten über die volle Breite; darunter „Frei (n)“: freie und deaktivierte Tische als kompakte Zeilen
+   (Name, Klassen, Status, Knopf „Tisch deaktivieren/aktivieren“), ebenfalls drei nebeneinander; je Gruppe nach
+   Tischnummer; Scrollleiste am rechten Rand; bei wenig Platz wie C (drei Spalten, Knöpfe/Namen brechen um, nie „…“).
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
