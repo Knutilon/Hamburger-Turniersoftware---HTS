@@ -59,6 +59,13 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Gerät; Ergebnisse als Bug/Feature melden.
 2. OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
    zu bestätigen) – erst auf Zuruf.
+3. FREIGESTELLTE KOMMEN SPÄTER (Issue #191, Nutzer 28.11.2026; Gruppenphase mit Freistellung): Anmeldestatus
+   „kommt später“ unter „Teilnehmende“ (zählt für „Verfügbar“ wie angemeldet); in der zweiten Phase markiert, bis
+   angemeldet – KO-Runde startet erst, wenn alle Freigestellten angemeldet sind; Abmeldung eines Freigestellten: Nachrücker
+   per Auswahl (z. B. Gruppenerster) auf die Position oder Freilos. DESIGN-VORSCHLAG: Canvas
+   https://claude.ai/artifact/BULoZNTg5vimVoLJXZsxB6 (Variante A Status-Chip + Menü, Variante B mit Uhrzeit und Liste
+   „Kommt später“; KO-Runde wartet; Dialog Nachrücker/Freilos; KO-Runde danach) – Freigabe und Klärung ausstehend:
+   Nachrücker aus den Gruppenersten (deren Platz dann wer?) oder aus den Nicht-Weitergekommenen; Uhrzeit ja/nein.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
