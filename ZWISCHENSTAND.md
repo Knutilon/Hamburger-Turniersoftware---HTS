@@ -65,7 +65,9 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    per Auswahl (z. B. Gruppenerster) auf die Position oder Freilos. DESIGN-VORSCHLAG: Canvas
    https://claude.ai/artifact/BULoZNTg5vimVoLJXZsxB6 (Variante A Status-Chip + Menü, Variante B mit Uhrzeit und Liste
    „Kommt später“; KO-Runde wartet; Dialog Nachrücker/Freilos; KO-Runde danach) – Freigabe und Klärung ausstehend:
-   Nachrücker aus den Gruppenersten (deren Platz dann wer?) oder aus den Nicht-Weitergekommenen; Uhrzeit ja/nein.
+   ENTSCHIEDEN (Nutzer 28.11.2026): Wird eine/r Freigestellte/r abgemeldet, wählt die Turnierleitung NACH ABSCHLUSS VON
+   PHASE 1 entweder einen Nachrücker (frei aus den Nicht-Weitergekommenen der Phase 1, sortiert nach Gruppenplatz und
+   Verhältnis) für die Position – oder ein Freilos für den Gegner. Keine Kette über Gruppenerste. Uhrzeit: nein (Variante A).
    Nutzer 28.11.2026: „angemeldet“ und „kommt später“ schließen sich aus (Menü mit genau einer Auswahl); Liste „Kommt
    später“ UNTER der Teilnehmendenliste (nicht rechts); Fenster „<Name> kommt später“ (Uhrzeit optional, Erinnern) öffnet
    sich als Pop-up nach Auswahl des Status und nur einzeln je Person (bei mehreren Markierten nicht wählbar).
