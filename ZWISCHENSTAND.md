@@ -77,7 +77,9 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 5. TISCHE: DREI KACHELN PASSGENAU IN DER BREITE (Issue #193, Nutzer 28.11.2026, Bildschirmfoto): Kacheln haben feste
    Breite (TablesView.CARD_WIDTH 340), rechts viel Leerraum, Scrollleiste mitten in der Fläche. DESIGN-VORSCHLAG: Canvas
    https://claude.ai/artifact/CTQeuXKmzvqz8zn12KdAzj (A drei gleich breite Spalten über die volle Breite, Scrollleiste am
-   Rand; B zusätzlich freie Tische kompakt unter den belegten; C 1366×768 bei 125 %) – Freigabe ausstehend.
+   Rand; B zusätzlich freie Tische kompakt unter den belegten; C 1366×768 bei 125 %). DESIGN FREIGEGEBEN (Nutzer
+   28.11.2026): Variante A (drei gleich breite Spalten über die volle Breite, Scrollleiste am rechten Rand, Kachelreihenfolge
+   nach Tischnummer); bei wenig Platz wie C (drei Spalten, Knöpfe/Namen brechen um, Warteschlange schmaler).
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
