@@ -69,6 +69,11 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Nutzer 28.11.2026: „angemeldet“ und „kommt später“ schließen sich aus (Menü mit genau einer Auswahl); Liste „Kommt
    später“ UNTER der Teilnehmendenliste (nicht rechts); Fenster „<Name> kommt später“ (Uhrzeit optional, Erinnern) öffnet
    sich als Pop-up nach Auswahl des Status und nur einzeln je Person (bei mehreren Markierten nicht wählbar).
+4. TEILNEHMENDE: KNOPFLEISTE IN EINER ZEILE (Issue #192, Nutzer 28.11.2026, Bildschirmfoto): „Abgemeldete als
+   PDF“ rutscht in eine zweite Zeile, obwohl Platz ist. Ursache: eigene innere FlowPane in WorkspaceView.attendanceMenu
+   (Ui.oneLineWhenPossible) bricht mit eigener Umbruchbreite um. Lösung: „Aktion für Markierte wählen“, „Startgebühren“
+   und „Abgemeldete als PDF“ direkt in pageActions (bzw. HBox), Umbruch nur der ganzen Leiste, wenn es wirklich eng
+   wird; prüfen bei 1093×614 und 911×512.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
