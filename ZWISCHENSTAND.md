@@ -75,7 +75,9 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    später“), übrige Setzplätze nach TTR. KORREKTUR Nutzer 28.11.2026: nach TTR können je Klasse nur die TOP 4 „kommt später“
    sein; weil die Anmeldung vorher passiert, prüft „Verfügbar“ (Klassen): höchstens 4 „kommt später“ je Klasse – weitere
    werden unter „Verfügbar“ angezeigt, sind aber nicht hinzufügbar (Hinweis: bereits 4, höchstens 4 Freistellungen);
-   Ansicht 5b (Klassen) statt Fehlerfall im Modus-Dialog; Zähler „kommt später: n von 4“. Freigabe ausstehend.
+   Ansicht 5b (Klassen) statt Fehlerfall im Modus-Dialog; Zähler „kommt später: n von 4“; Hinweis als Kasten UNTER dem
+   Bereich „Verfügbar“ (nicht in der Liste) mit allen nicht hinzufügbaren Personen namentlich, passend zum aktuellen Filter.
+   Freigabe ausstehend.
 4. TEILNEHMENDE: KNOPFLEISTE IN EINER ZEILE (Issue #192, Nutzer 28.11.2026, Bildschirmfoto): „Abgemeldete als
    PDF“ rutscht in eine zweite Zeile, obwohl Platz ist. Ursache: eigene innere FlowPane in WorkspaceView.attendanceMenu
    (Ui.oneLineWhenPossible) bricht mit eigener Umbruchbreite um. Lösung: „Aktion für Markierte wählen“, „Startgebühren“
