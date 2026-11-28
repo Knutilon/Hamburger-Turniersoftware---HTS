@@ -87,8 +87,10 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    später (n)“, Rechtsklick-Menü mit genau einer Auswahl (angemeldet / kommt später / offen / endgültig abmelden),
    „kommt später“ nur einzeln setzbar. POP-UP BLEIBT (Nutzer 28.11.2026): Wird per Rechtsklick „kommt später“ gewählt,
    erscheint das Fenster „<Name> kommt später“ (Ansicht 1c) mit optionaler Uhrzeit für eine Erinnerung („Erinnern, wenn
-   die Uhrzeit erreicht ist“); die Uhrzeit erscheint dann auch am Status („später · ab 12:30“). Offen: Liste „Kommt
-   später“ unter der Tabelle (1b) ja/nein.
+   die Uhrzeit erreicht ist“); die Uhrzeit erscheint dann auch am Status („später · ab 12:30“). Liste „Kommt später“
+   unter der Tabelle (1b): ENTFÄLLT (Nutzer 28.11.2026). TOP-4-HINWEIS im Modus-Fenster: Ansicht 5c (oranger Kasten unter
+   den Setzplätzen mit Name, TTR-Rang und wer dafür in eine Gruppe rutscht; Häkchen „Ich möchte die Klasse bewusst
+   trotzdem so auslosen“, erst dann ist „Auslosen“ aktiv) – Freigabe ausstehend.
    Freigabe ausstehend.
 4. TEILNEHMENDE: KNOPFLEISTE IN EINER ZEILE (Issue #192, Nutzer 28.11.2026, Bildschirmfoto): „Abgemeldete als
    PDF“ rutscht in eine zweite Zeile, obwohl Platz ist. Ursache: eigene innere FlowPane in WorkspaceView.attendanceMenu
