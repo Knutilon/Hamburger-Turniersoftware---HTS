@@ -82,6 +82,9 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    breiten Spalten über die volle Breite; darunter „Frei (n)“: freie und deaktivierte Tische als kompakte Zeilen
    (Name, Klassen, Status, Knopf „Tisch deaktivieren/aktivieren“), ebenfalls drei nebeneinander; je Gruppe nach
    Tischnummer; Scrollleiste am rechten Rand; bei wenig Platz wie C (drei Spalten, Knöpfe/Namen brechen um, nie „…“).
+   ZUSÄTZLICH (Nutzer 28.11.2026): Grenze zwischen Tischübersicht und Warteschlange per Maus verschiebbar (SplitPane mit
+   Trenngriff; Mindestbreiten, damit nichts abgeschnitten wird; Breite als Programmeinstellung gemerkt, Doppelklick auf
+   den Griff = Standardbreite). Die Kacheln passen sich der Breite an (drei Spalten, darunter weniger, wenn zu schmal).
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
