@@ -86,6 +86,11 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    mit Griff), Breite der Warteschlange wird als Programmeinstellung gemerkt; Mindestbreiten, damit nichts abgeschnitten
    wird (Warteschlange ca. 240 px, Tischübersicht so, dass drei Spalten bleiben, sonst umbrechen); Doppelklick auf die
    Trennlinie = Standardbreite.
+   VORGABEN (Nutzer 28.11.2026): PERFORMANCE – beim Ziehen der Trennlinie und bei Größenänderung keine Kacheln neu
+   bauen (nur Spaltenbreiten anpassen, vorhandene Knoten wiederverwenden; neu nur bei Ergebnis/Statuswechsel einzelner
+   Tische), Breite erst beim Loslassen speichern; Messung mit großem Turnier (40 Tische) wie im Stresstest 1.10.0.
+   DUNKELMODUS – Trennlinie/Griff, kompakte Zeilen, Abschnittstitel „Belegt“/„Frei“ und Status-Chips in hts-dunkel.css
+   mit ausreichendem Kontrast; Bildschirmfotos hell UND dunkel bei 1093×614 und 911×512.
    ZUSÄTZLICH (Nutzer 28.11.2026): Grenze zwischen Tischübersicht und Warteschlange per Maus verschiebbar (SplitPane mit
    Trenngriff; Mindestbreiten, damit nichts abgeschnitten wird; Breite als Programmeinstellung gemerkt, Doppelklick auf
    den Griff = Standardbreite). Die Kacheln passen sich der Breite an (drei Spalten, darunter weniger, wenn zu schmal).
