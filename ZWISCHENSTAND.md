@@ -73,7 +73,7 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    sich als Pop-up nach Auswahl des Status und nur einzeln je Person (bei mehreren Markierten nicht wählbar).
    MODUS FESTLEGEN (Nutzer 28.11.2026): Gibt es in der Klasse Personen mit „kommt später“, ist in Phase 1 nur „Gruppenphase
    mit Freistellung“ möglich – vorausgewählt, Auswahlliste gesperrt, kurzer Erklärtext im Fenster „Modus festlegen“.
-   Designvorschlag Ansicht 5 auf demselben Canvas: später Kommende stehen fest auf S1–S4 (gesperrt, Chip „kommt
+   Ansicht 5 auf demselben Canvas: später Kommende stehen fest auf S1–S4 (gesperrt, Chip „kommt
    später“), übrige Setzplätze nach TTR. KORREKTUR Nutzer 28.11.2026: nach TTR können je Klasse nur die TOP 4 „kommt später“
    sein; weil die Anmeldung vorher passiert, prüft „Verfügbar“ (Klassen): höchstens 4 „kommt später“ je Klasse – weitere
    werden unter „Verfügbar“ angezeigt, sind aber nicht hinzufügbar (Hinweis: bereits 4, höchstens 4 Freistellungen);
@@ -90,7 +90,11 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    die Uhrzeit erreicht ist“); die Uhrzeit erscheint dann auch am Status („später · ab 12:30“). Liste „Kommt später“
    unter der Tabelle (1b): ENTFÄLLT (Nutzer 28.11.2026). TOP-4-HINWEIS im Modus-Fenster: Ansicht 5c (oranger Kasten unter
    den Setzplätzen mit Name, TTR-Rang und wer dafür in eine Gruppe rutscht; Häkchen „Ich möchte die Klasse bewusst
-   trotzdem so auslosen“, erst dann ist „Auslosen“ aktiv) – Freigabe ausstehend.
+   trotzdem so auslosen“, erst dann ist „Auslosen“ aktiv).
+   DESIGN FREIGEGEBEN (Nutzer 28.11.2026), Canvas https://claude.ai/artifact/BULoZNTg5vimVoLJXZsxB6: Ansichten 1 (Variante A,
+   Menü mit genau einer Auswahl), 1c (Pop-up mit optionaler Uhrzeit/Erinnerung), 2 (KO-Runde wartet), 3 (Nachrücker aus den
+   Nicht-Weitergekommenen oder Freilos, nach Phase 1), 4 (KO-Runde danach), 5 (Modus festlegen, Liste gesperrt), 5b
+   (Klassen: höchstens 4, Hinweis unter „Verfügbar“ mit Namen), 5c (nicht Top 4: Häkchen „bewusst trotzdem“). 1b entfällt.
    Freigabe ausstehend.
 4. TEILNEHMENDE: KNOPFLEISTE IN EINER ZEILE (Issue #192, Nutzer 28.11.2026, Bildschirmfoto): „Abgemeldete als
    PDF“ rutscht in eine zweite Zeile, obwohl Platz ist. Ursache: eigene innere FlowPane in WorkspaceView.attendanceMenu
