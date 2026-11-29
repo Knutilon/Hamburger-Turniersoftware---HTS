@@ -221,6 +221,7 @@ public final class Tournament {
      */
     public boolean assign(Player p, PlayingClass c) {
         if (p.isInClass(c.getName())) return false;
+        if (laterBlocked(p, c)) return false;                    // 1.13.0 (#191): höchstens 4 „kommt später“ je Klasse
         boolean wasReserveOnly = p.isReserveOnly();
         p.addToClass(c.getName());
         // 0.38 (#55): ein in die Klasse übernommener Nachrücker gilt als angemeldet (wie manuell Hinzugefügte)
@@ -523,6 +524,7 @@ public final class Tournament {
 
     /** Lost die Klasse im KO-System aus (zufällig oder nach Setzung), speichert das Ergebnis und legt die Spiele an. */
     public List<Entrant> drawKnockout(PlayingClass c, boolean seeded, java.util.Random random) {
+        requireNoLater(c);                                       // 1.13.0 (#191)
         requireNotStarted(c);
         c.setExempt(List.of());
         // Doppel: Vereinsgleichheit spielt keine Rolle
@@ -557,6 +559,7 @@ public final class Tournament {
 
     /** Lost die Gruppenphase aus (Schlangensystem, zufällig oder nach Setzung), speichert sie und legt die Spiele an. */
     public List<List<Entrant>> drawGroups(PlayingClass c, boolean seeded, java.util.Random random) {
+        requireNoLater(c);                                       // 1.13.0 (#191)
         requireNotStarted(c);
         c.setExempt(List.of());
         c.setExemptPlaces(0);
@@ -663,6 +666,10 @@ public final class Tournament {
             throw new IllegalArgumentException("Bitte für S1 bis S4 je eine andere Person wählen.");
         }
         if (!all.containsAll(exempt)) throw new IllegalArgumentException("Eine freigestellte Person spielt nicht in dieser Klasse.");
+        List<String> lateMissing = laterIn(c).stream().filter(p -> !exempt.contains(p.getId())).map(Player::getDisplayName).toList();
+        if (!lateMissing.isEmpty()) {                            // 1.13.0 (#191)
+            throw new IllegalArgumentException("Wer später kommt, muss freigestellt sein: " + String.join(", ", lateMissing) + ".");
+        }
         int groupPlayers = all.size() - EXEMPT_COUNT;
         int groups = c.isGroupsBySize() ? GroupDraw.groupCountForSize(Math.max(1, groupPlayers), c.getGroupSize()) : c.getGroupCount();
         String problem = exemptProblem(groupPlayers, groups, places);
@@ -825,6 +832,7 @@ public final class Tournament {
 
     /** Lost die 1. Runde im Schweizer System aus; die weiteren Runden werden nach der Tabelle gepaart. */
     public void drawSwiss(PlayingClass c, boolean seeded, java.util.Random random) {
+        requireNoLater(c);                                       // 1.13.0 (#191)
         requireNotStarted(c);
         c.setExempt(List.of());
         if (c.isDoubles()) throw new IllegalStateException("Das Schweizer System gibt es für Doppel und 2er/3er Turniere nicht.");
@@ -848,6 +856,7 @@ public final class Tournament {
      * Runden „Erster gegen Letzten“ gepaart; ein Freilos bekommt der Beste der unteren Hälfte.
      */
     public void drawBadeni(PlayingClass c, java.util.Random random) {
+        requireNoLater(c);                                       // 1.13.0 (#191)
         requireNotStarted(c);
         c.setExempt(List.of());
         if (c.isDoubles()) throw new IllegalStateException("Das Schweizer System nach Badeni gibt es für Doppel und 2er/3er Turniere nicht.");
@@ -1629,6 +1638,8 @@ public final class Tournament {
      */
     public void resumeClass(PlayingClass c) {
         if (!c.isPaused()) return;
+        String wait = exemptWaitingProblem(c);                   // 1.13.0 (#191)
+        if (wait != null) throw new IllegalStateException(wait);
         c.setPaused(false);
         LocalDateTime fixed = scheduleStartOf(c);
         if (c.isAwaitingStart() && hasSchedule(c) && (fixed == null || !LocalDateTime.now().isBefore(fixed))) {   // 1.0 (#77): von Hand gestartet = die bereiten Runden jetzt
@@ -2280,6 +2291,10 @@ public final class Tournament {
             c.setQualifiers(c.getExemptPlaces());
             c.setQualifierPlaces(List.of());
             buildExemptKnockout(c, next, tables, idMap, random);
+            if (!exemptWaiting(next).isEmpty()) {             // 1.13.0 (#191): KO-Runde wartet auf die Freigestellten
+                startPaused = true;
+                next.setAwaitingStart(true);
+            }
         } else if (kind == TournamentMode.QUALIFICATION) {
             int q = c.getQualDirect(), k = c.getQualKo();
             List<Entrant> direct = new java.util.ArrayList<>();
@@ -3831,6 +3846,7 @@ public final class Tournament {
 
     /** Phase 1 im doppelten K.-o.-System (#99): Auslosung wie beim einfachen KO. */
     public void drawDoubleKo(PlayingClass c, boolean seeded, java.util.Random random) {
+        requireNoLater(c);                                       // 1.13.0 (#191)
         requireNotStarted(c);
         c.setExempt(List.of());
         List<Entrant> entrants = entrantsOf(c);
@@ -5371,10 +5387,163 @@ public final class Tournament {
         return enteredPlayers(root).stream().filter(p -> !p.getAttendance().isSettled()).toList();
     }
 
+    // --- 1.13.0 (#191): Freigestellte kommen später ------------------------------------------------------
+
+    /** Phase 1 einer Einzelklasse mit Spätkommenden geht nur als Gruppenphase mit Freistellung. */
+    private void requireNoLater(PlayingClass c) {
+        if (c.isPhase() || laterIn(c).isEmpty()) return;
+        throw new IllegalStateException("In „" + c.getName() + "“ kommen Personen später – dafür ist nur die „Gruppenphase mit Freistellung“ möglich.");
+    }
+
+    /** Höchstens so viele „kommt später“ je Klasse – so viele Setzplätze hat die Gruppenphase mit Freistellung. */
+    public static final int LATER_MAX = EXEMPT_COUNT;
+
+    /** „Kommt später“ mit optionaler Uhrzeit (Erinnerung); setzt den Status (schließt „angemeldet“ aus). */
+    public void setLater(Player p, java.time.LocalTime at, boolean remind) {
+        setAttendance(p, Attendance.LATER);
+        p.setLater(at, remind);
+        markModified();
+    }
+
+    /** Personen der (Einzel-)Klasse mit „kommt später“. */
+    public List<Player> laterIn(PlayingClass c) {
+        PlayingClass root = rootOf(c);
+        if (root.isDoubles()) return List.of();
+        return players.stream().filter(p -> p.isInClass(root.getName()) && p.getAttendance() == Attendance.LATER).toList();
+    }
+
+    /** Darf nicht in die Klasse: kommt später, und dort kommen schon {@value #LATER_MAX} Personen später. */
+    public boolean laterBlocked(Player p, PlayingClass c) {
+        PlayingClass root = rootOf(c);
+        return !root.isDoubles() && p.getAttendance() == Attendance.LATER && !p.isInClass(root.getName())
+                && laterIn(root).size() >= LATER_MAX;
+    }
+
+    /** Spätkommende der Klasse, die nach TTR nicht zu den {@value #EXEMPT_COUNT} Besten gehören, mit ihrem Rang (1 = bester). */
+    public java.util.LinkedHashMap<Player, Integer> laterOutsideTop(PlayingClass c) {
+        List<Player> later = laterIn(c);
+        java.util.LinkedHashMap<Player, Integer> out = new java.util.LinkedHashMap<>();
+        if (later.isEmpty()) return out;
+        List<Player> all = new java.util.ArrayList<>(playersInOrder(rootOf(c)));
+        all.sort(java.util.Comparator.comparing((Player p) -> p.getTtr() == null ? Integer.MIN_VALUE : p.getTtr()).reversed());
+        for (Player p : later) {
+            int rank = all.indexOf(p) + 1;
+            Integer ttr = p.getTtr();
+            long better = ttr == null ? all.size() : all.stream().filter(o -> o.getTtr() != null && o.getTtr() > ttr).count();
+            if (better >= EXEMPT_COUNT) out.put(p, rank);
+        }
+        return out;
+    }
+
+    /**
+     * Setzplätze bei Spätkommenden: alle „kommt später“ sind fest freigestellt, die übrigen Plätze nach TTR; Reihenfolge
+     * S1–S4 nach TTR. Ohne Spätkommende wie {@link #exemptSuggestion}.
+     */
+    public List<String> exemptSuggestionWithLater(PlayingClass c, java.util.Random random) {
+        java.util.Set<String> later = new java.util.HashSet<>();
+        for (Player p : laterIn(c)) later.add(p.getId());
+        if (later.isEmpty()) return exemptSuggestion(c, random);
+        List<Entrant> all = new java.util.ArrayList<>(entrantsOf(c));
+        java.util.Collections.shuffle(all, random);
+        all.sort(java.util.Comparator.comparing((Entrant e) -> e.ttr() == null ? Integer.MIN_VALUE : e.ttr()).reversed());
+        List<Entrant> chosen = new java.util.ArrayList<>(all.stream().filter(e -> later.contains(e.id())).limit(EXEMPT_COUNT).toList());
+        for (Entrant e : all) if (chosen.size() < EXEMPT_COUNT && !later.contains(e.id())) chosen.add(e);
+        chosen.sort(java.util.Comparator.comparing((Entrant e) -> e.ttr() == null ? Integer.MIN_VALUE : e.ttr()).reversed());
+        return chosen.stream().map(Entrant::id).toList();
+    }
+
+    /** Freigestellte (S1–S4) einer KO-Phase nach der Freistellung, die noch nicht angemeldet sind (später oder abgemeldet). */
+    public List<Player> exemptWaiting(PlayingClass phase) {
+        List<Player> out = new java.util.ArrayList<>();
+        for (var e : phase.getSeedLabels().entrySet()) {
+            if (!e.getValue().matches("S[1-9]") || !phase.getDraw().contains(e.getKey())) continue;
+            Player p = playerById(e.getKey());
+            if (p != null && p.getAttendance() != Attendance.PRESENT) out.add(p);
+        }
+        return out;
+    }
+
+    /** Warum die KO-Phase noch nicht starten darf – sonst {@code null}. */
+    public String exemptWaitingProblem(PlayingClass phase) {
+        List<Player> w = exemptWaiting(phase);
+        if (w.isEmpty()) return null;
+        return "Die KO-Runde startet erst, wenn alle Freigestellten angemeldet sind: "
+                + String.join("; ", w.stream().map(p -> p.getDisplayName() + " (" + p.getAttendance().getLabel() + ")").toList())
+                + ". Anmelden – oder bei Abmeldung einen Nachrücker bzw. ein Freilos wählen.";
+    }
+
+    /** Setzplatz-Beschriftung (S1 …) einer Person in der KO-Phase oder {@code null}. */
+    public String exemptLabel(PlayingClass phase, Player p) {
+        String l = phase.getSeedLabels().get(p.getId());
+        return l != null && l.matches("S[1-9]") ? l : null;
+    }
+
+    /** Ein möglicher Nachrücker: Person, Herkunft (z. B. „C3“), Bilanz aus Phase 1. */
+    public record Replacement(Player player, String label, GroupStanding.Row row) {
+    }
+
+    /**
+     * Nachrücker für eine/n abgemeldete/n Freigestellte/n: alle aus Phase 1, die nicht weitergekommen sind (ohne
+     * endgültig Abgemeldete), nach Gruppenplatz, dann Spiel-, Satz- und Punkteverhältnis.
+     */
+    public List<Replacement> exemptReplacements(PlayingClass phase) {
+        PlayingClass src = phase.getSourceClass() == null ? null : findClass(phase.getSourceClass()).orElse(null);
+        if (src == null || src.getExempt().isEmpty()) return List.of();
+        List<List<GroupStanding.Row>> tables = new java.util.ArrayList<>();
+        for (int g = 0; g < src.getGroups().size(); g++) tables.add(standings(src, g));
+        int max = tables.stream().mapToInt(List::size).max().orElse(0);
+        List<Replacement> out = new java.util.ArrayList<>();
+        for (int place = src.getExemptPlaces(); place < max; place++) {
+            for (int g : tierOrder(tables, place, new java.util.Random(1), false)) {
+                GroupStanding.Row r = tables.get(g).get(place);
+                Player p = playerById(r.entrant().id());
+                if (p == null || p.getAttendance() == Attendance.WITHDRAWN || phase.getDraw().contains(p.getId())) continue;
+                out.add(new Replacement(p, groupLabel(src, g) + (place + 1), r));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Ersetzt eine/n Freigestellte/n in der noch nicht gestarteten KO-Phase durch einen Nachrücker ({@code replacement})
+     * oder ein Freilos ({@code null}: der Gegner kommt kampflos weiter).
+     */
+    public void replaceExempt(PlayingClass phase, Player exempt, Player replacement) {
+        String label = exemptLabel(phase, exempt);
+        if (label == null) throw new IllegalArgumentException(exempt.getDisplayName() + " ist hier nicht freigestellt.");
+        if (!phase.isAwaitingStart() && phase.isStarted()) throw new IllegalStateException("Die KO-Runde läuft schon.");
+        if (matchesOf(phase).stream().anyMatch(m -> m.getStatus() == MatchStatus.DONE && m.getA() != null && m.getB() != null))
+            throw new IllegalStateException("In der KO-Runde gibt es schon Ergebnisse.");
+        List<String> draw = new java.util.ArrayList<>(phase.getDraw());
+        int i = draw.indexOf(exempt.getId());
+        java.util.Map<String, String> labels = new java.util.LinkedHashMap<>(phase.getSeedLabels());
+        labels.remove(exempt.getId());
+        if (replacement == null) {
+            draw.set(i, null);
+        } else {
+            String from = exemptReplacements(phase).stream().filter(r -> r.player() == replacement).map(Replacement::label).findFirst().orElse("");
+            draw.set(i, replacement.getId());
+            labels.put(replacement.getId(), from.isEmpty() ? "für " + label : from + " für " + label);
+        }
+        phase.setSeedLabels(labels);
+        phase.setDraw(draw, phase.isDrawSeeded());
+        createKnockoutMatches(phase);
+        markModified();
+    }
+
     /** Grund, warum die Klasse wegen offener An-/Abmeldungen nicht starten kann – sonst {@code null}. */
     public String attendanceProblem(PlayingClass c) {
         String pp = pairProblem(c);                                   // 1.9.0 (#167)
         if (pp != null) return pp;
+        PlayingClass root0 = rootOf(c);                               // 1.13.0 (#191): Spätkommende müssen freigestellt sein
+        if (!c.isPhase()) {
+            List<String> notExempt = laterIn(root0).stream().filter(p -> !root0.getExempt().contains(p.getId())).map(Player::getDisplayName).toList();
+            if (!notExempt.isEmpty()) {
+                return "„" + root0.getName() + "“ kann noch nicht starten: " + String.join("; ", notExempt) + (notExempt.size() == 1 ? " kommt" : " kommen")
+                        + " später, " + (notExempt.size() == 1 ? "ist" : "sind") + " aber nicht freigestellt. Bitte als „Gruppenphase mit "
+                        + "Freistellung“ neu auslosen – oder die Person anmelden.";
+            }
+        }
         List<Player> open = openAttendance(c);
         if (open.isEmpty()) return null;
         List<String> names = open.stream().limit(8).map(Player::getDisplayName).toList();
@@ -5395,7 +5564,8 @@ public final class Tournament {
         for (Player p : players) byKey.put(p.identityKey(), p);
         int n = 0;
         for (Player p : new java.util.ArrayList<>(players)) {
-            if (!p.isPresent() || !p.getRegistrations().contains(c.getName()) || paymentPending(p)) continue;   // 1.1 (#89): nur Bezahlte
+            boolean later = p.getAttendance() == Attendance.LATER && !c.isDoubles();          // 1.13.0 (#191)
+            if (!(p.isPresent() || later) || !p.getRegistrations().contains(c.getName()) || (!later && paymentPending(p))) continue;   // 1.1 (#89): nur Bezahlte
             if (c.isDoubles()) {
                 if (pairOf(p, c).map(DoublesPair::isComplete).orElse(false)) continue;
                 Player partner = p.getRegisteredPartner(c.getName()) == null ? null : byKey.get(p.getRegisteredPartner(c.getName()));
@@ -5729,6 +5899,7 @@ public final class Tournament {
      * auch Angemeldete ohne Zahlung (sie werden markiert).
      */
     public boolean availableForClasses(Player p) {
+        if (p.getAttendance() == Attendance.LATER) return true;  // 1.13.0 (#191): bezahlt wird beim Eintreffen
         return p.isPresent() && (!paymentPending(p) || isRunning());
     }
 

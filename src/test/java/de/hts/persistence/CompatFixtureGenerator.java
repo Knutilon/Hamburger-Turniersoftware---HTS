@@ -52,6 +52,7 @@ public class CompatFixtureGenerator {
     for (int i = 0; i < ds.size(); i++) { Player p = ds.get(i); if (i == 5) p.addWaitingList(d.getName()); else p.addRegistration(d.getName()); }
     t.setAttendance(ds.get(0), Attendance.PRESENT); t.setAttendance(ds.get(1), Attendance.PRESENT); t.assign(ds.get(0), d); t.assign(ds.get(1), d);
     t.setAttendance(ds.get(2), Attendance.WITHDRAWN); t.setAttendance(ds.get(3), Attendance.WITHDRAW_REQUESTED);
+    t.setLater(ds.get(4), java.time.LocalTime.of(12, 30), true);       // ab 1.13.0: kommt später (mit Uhrzeit und Erinnerung)
     // Doppel
     PlayingClass dd = t.addClass(new PlayingClass("Herren Doppel")); t.changeDiscipline(dd, Discipline.DOUBLES);
     List<Player> hs = t.playersIn(ko).stream().limit(8).toList();

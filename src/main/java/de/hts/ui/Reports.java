@@ -111,16 +111,17 @@ final class Reports {
 
     // --- automatischer Druck -----------------------------------------------------
 
-    /** Druckt den Spielzettel ohne Rückfrage auf dem Standarddrucker (A6, falls der Drucker es kann). */
+    /** Druckt den Spielzettel ohne Rückfrage (1.13.0 #194: auf dem Drucker für Spielzettel, sonst Standarddrucker; A6, falls möglich). */
     static void printSlipSilently(Tournament t, Match m, Consumer<String> status) {
         PDDocument doc = PdfReports.slip(t, m);   // Daten auf dem FX-Thread lesen
         String job = "Spielzettel " + t.tableName(m.getTable()) + " – Spiel " + m.getNumber();
         PRINTER.submit(() -> {
             String msg;
             try (doc) {
-                javax.print.PrintService ps = PrintServiceLookup.lookupDefaultPrintService();
+                Printers.Resolved rs = Printers.resolve(Printers.Purpose.SLIPS);
+                javax.print.PrintService ps = rs.service();
                 if (ps == null) {
-                    msg = "Spielzettel nicht gedruckt: kein Standarddrucker eingerichtet.";
+                    msg = "Spielzettel nicht gedruckt: kein Drucker eingerichtet.";
                 } else {
                     PrinterJob pj = PrinterJob.getPrinterJob();
                     pj.setPrintService(ps);
@@ -130,7 +131,8 @@ final class Reports {
                     boolean a6 = ps.isAttributeValueSupported(MediaSizeName.ISO_A6, null, null);
                     if (a6) attrs.add(MediaSizeName.ISO_A6);
                     pj.print(attrs);
-                    msg = job + " gedruckt (" + ps.getName() + (a6 ? ", A6)." : ", Drucker kennt kein A6 – Standardpapier).");
+                    msg = job + " gedruckt (" + ps.getName() + (a6 ? ", A6)." : ", Drucker kennt kein A6 – Standardpapier).")
+                            + (rs.note() == null ? "" : " " + rs.note());
                 }
             } catch (Exception e) {
                 msg = "Spielzettel konnte nicht gedruckt werden: " + e.getMessage();
@@ -142,11 +144,16 @@ final class Reports {
 
     /** Druckdialog für ein Dokument (im Hintergrund); das Dokument wird danach geschlossen. */
     static void printWithDialog(PDDocument doc, String jobName, Consumer<String> status) {
-        printWithDialog(doc, jobName, status, null);
+        printWithDialog(doc, jobName, status, null, Printers.forTitle(jobName));
+    }
+
+    static void printWithDialog(PDDocument doc, String jobName, Consumer<String> status, Runnable onPrinted) {
+        printWithDialog(doc, jobName, status, onPrinted, Printers.forTitle(jobName));
     }
 
     /** 1.5.0 (#132): wie oben; {@code onPrinted} läuft (im FX-Thread) nur, wenn wirklich gedruckt wurde. */
-    static void printWithDialog(PDDocument doc, String jobName, Consumer<String> status, Runnable onPrinted) {
+    /** 1.13.0 (#194): der Druckdialog schlägt den Drucker für {@code purpose} vor (Reiter „Programm“). */
+    static void printWithDialog(PDDocument doc, String jobName, Consumer<String> status, Runnable onPrinted, Printers.Purpose purpose) {
         PRINTER.submit(() -> {
             String msg;
             boolean printed = false;
@@ -154,6 +161,8 @@ final class Reports {
                 PrinterJob pj = PrinterJob.getPrinterJob();
                 pj.setJobName(jobName);
                 pj.setPageable(new PDFPageable(doc));
+                Printers.Resolved rs = Printers.resolve(purpose);
+                if (rs.service() != null) pj.setPrintService(rs.service());
                 if (pj.printDialog()) {
                     pj.print();
                     printed = true;

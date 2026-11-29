@@ -609,6 +609,6 @@ final class CertificatesView {
         Reports.printWithDialog(CertificateReport.certificates(tournament, sel), jobName(), status, () -> {
             tournament.markCertPrinted(sel.stream().map(Tournament.CertEntry::key).toList());
             table.refresh();
-        });
+        }, Printers.Purpose.CERTIFICATES);
     }
 }

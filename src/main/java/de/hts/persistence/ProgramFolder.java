@@ -185,6 +185,16 @@ public final class ProgramFolder {
         }
     }
 
+    /** 1.13.0 (#194): beliebige Programmeinstellung (z. B. gewählter Drucker); {@code null} = nicht gesetzt. */
+    public static String setting(String key) {
+        String v = props().getProperty(key);
+        return v == null || v.isBlank() ? null : v;
+    }
+
+    public static void setSetting(String key, String value) {
+        put(key, value);
+    }
+
     public static boolean isDarkMode() {
         return "true".equals(props().getProperty("dark"));
     }

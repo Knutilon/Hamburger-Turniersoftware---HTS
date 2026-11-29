@@ -765,6 +765,10 @@ public final class DrawView {
             } else if (!c.getGroups().isEmpty()) {
                 overviewBox.getChildren().add(buildGroups(c));
             } else if (!c.getDraw().isEmpty()) {
+                if (!presentation && c.isPhase() && c.isAwaitingStart()) {          // 1.13.0 (#191): KO-Runde wartet auf Freigestellte
+                    Node wait = exemptWaitBar(c);
+                    if (wait != null) overviewBox.getChildren().add(wait);
+                }
                 overviewBox.getChildren().add(buildBracket(c));
             } else if (hasMode && canChoose) {
                 Label l = new Label(m == TournamentMode.SWISS
@@ -1401,6 +1405,11 @@ public final class DrawView {
         if (c == null) return;
         if (c.isPaused()) {
             boolean first = c.isAwaitingStart();
+            String wait = tournament.exemptWaitingProblem(c);          // 1.13.0 (#191)
+            if (wait != null) {
+                status.accept(wait);
+                return;
+            }
             tournament.resumeClass(c);
             status.accept("Phase " + tournament.phaseNumber(c) + " von „" + tournament.rootOf(c).getName() + "“ "
                     + (first ? (c.getMode() == TournamentMode.QUALIFICATION ? "– Qualifikation Runde " + tournament.qualificationRound(c)
@@ -1410,6 +1419,88 @@ public final class DrawView {
             status.accept("Phase " + tournament.phaseNumber(c) + " von „" + tournament.rootOf(c).getName() + "“ angehalten.");
         }
         onChanged.run();
+    }
+
+    /** 1.13.0 (#191): Leiste „KO-Runde startet, sobald alle Freigestellten angemeldet sind“ mit S1–S4 und Knöpfen. */
+    private Node exemptWaitBar(PlayingClass c) {
+        if (tournament.exemptWaiting(c).isEmpty()) return null;
+        Label title = new Label("Die KO-Runde (" + de.hts.tournament.KnockoutDraw.roundName(c.getDraw().size()) + ") startet, sobald alle Freigestellten angemeldet sind");
+        title.getStyleClass().add("class-name");
+        title.setWrapText(true);
+        javafx.scene.layout.FlowPane cards = new javafx.scene.layout.FlowPane(10, 10);
+        java.util.List<java.util.Map.Entry<String, String>> slots = new java.util.ArrayList<>();
+        for (var e : c.getSeedLabels().entrySet()) if (e.getValue().matches("S[1-9]") && c.getDraw().contains(e.getKey())) slots.add(e);
+        slots.sort(java.util.Map.Entry.comparingByValue());
+        java.util.Map<String, de.hts.player.Player> byId = new java.util.HashMap<>();
+        for (de.hts.player.Player p : tournament.getPlayers()) byId.put(p.getId(), p);
+        for (var e : slots) {
+            de.hts.player.Player p = byId.get(e.getKey());
+            if (p == null) continue;
+            de.hts.player.Attendance a = p.getAttendance();
+            Label sl = new Label(e.getValue());
+            sl.getStyleClass().add("hint");
+            Label name = new Label(p.getDisplayName());
+            name.getStyleClass().add("class-name");
+            name.setMinWidth(Region.USE_PREF_SIZE);
+            Label st = new Label(a == de.hts.player.Attendance.PRESENT ? "✓ angemeldet" : a == de.hts.player.Attendance.LATER
+                    ? "◷ kommt später" + (p.getLaterAt() == null ? "" : " · ab " + p.getLaterAt().format(LaterDialog.HM)) : a.getLabel());
+            st.getStyleClass().add(a == de.hts.player.Attendance.PRESENT ? "chip-free" : "later-chip");
+            if (a == de.hts.player.Attendance.PRESENT) st.getStyleClass().add("chip");
+            VBox card = new VBox(6, sl, name, st);
+            card.getStyleClass().add("inner-card");
+            card.setPadding(new Insets(10, 12, 10, 12));
+            if (a != de.hts.player.Attendance.PRESENT) {
+                Button here = new Button("Ist da – anmelden");
+                here.getStyleClass().addAll("navy-pill", "small-pill");
+                here.setMinWidth(Region.USE_PREF_SIZE);
+                here.setDisable(a == de.hts.player.Attendance.WITHDRAWN);
+                here.setOnAction(ev -> {
+                    tournament.setAttendance(p, de.hts.player.Attendance.PRESENT);
+                    if (tournament.exemptWaiting(c).isEmpty()) {
+                        tournament.resumeClass(c);
+                        status.accept(p.getDisplayName() + " angemeldet – alle Freigestellten sind da, die KO-Runde ist gestartet.");
+                    } else {
+                        status.accept(p.getDisplayName() + " angemeldet.");
+                    }
+                    onChanged.run();
+                });
+                Button off = new Button(a == de.hts.player.Attendance.WITHDRAWN ? "Nachrücker oder Freilos" : "Abmelden");
+                off.getStyleClass().addAll("pill", "small-pill");
+                off.setMinWidth(Region.USE_PREF_SIZE);
+                off.setOnAction(ev -> {
+                    Window w = overviewBox.getScene() == null ? null : overviewBox.getScene().getWindow();
+                    if (Boolean.TRUE.equals(new ExemptReplaceDialog(w, tournament, c, p, status).showAndWait().orElse(false))) {
+                        if (tournament.exemptWaiting(c).isEmpty()) {
+                            tournament.resumeClass(c);
+                            status.accept("Alle Freigestellten geklärt – die KO-Runde ist gestartet.");
+                        }
+                        onChanged.run();
+                    }
+                });
+                javafx.scene.layout.FlowPane btns = new javafx.scene.layout.FlowPane(6, 6, here, off);
+                card.getChildren().add(btns);
+                card.getStyleClass().add("later-wait-card");
+            }
+            card.setMinWidth(200);
+            cards.getChildren().add(card);
+        }
+        Label hint = new Label(tournament.exemptWaitingProblem(c));
+        hint.getStyleClass().add("hint");
+        hint.setWrapText(true);
+        hint.setMinHeight(Region.USE_PREF_SIZE);
+        VBox bar = new VBox(10, title, cards, hint);
+        bar.getStyleClass().add("later-banner");
+        // liegt über dem breiten KO-Baum: höchstens so breit wie das Fenster (abzüglich Rand), sonst umbrechen
+        bar.sceneProperty().addListener((o, a, sc) -> {
+            if (sc == null) return;
+            javafx.beans.binding.DoubleBinding w = javafx.beans.binding.Bindings.createDoubleBinding(
+                    () -> Math.max(320, Math.min(980, sc.getWidth() - 70)), sc.widthProperty());
+            bar.maxWidthProperty().bind(w);
+            hint.maxWidthProperty().bind(w.subtract(30));
+            title.maxWidthProperty().bind(w.subtract(30));
+            cards.prefWrapLengthProperty().bind(w.subtract(30));
+        });
+        return bar;
     }
 
     private void showWarning(String text) {

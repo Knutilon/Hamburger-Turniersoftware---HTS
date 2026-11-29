@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.12.0 (26.11.2026)
+# Zwischenstand HTS 1.13.0 (29.11.2026)
 
 ## Ablauf GitHub (BESTÄTIGT 03.11.2026)
 
@@ -50,83 +50,15 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 - click-TT-Upload der Ergebnisdatei: Praxistest erfolgreich (Nutzer 15.11.2026); Einschränkung unter „Bekannte
   Grenzen“ in der Doku gestrichen (mit 1.1.0 ausgeliefert).
 
-## Feature-Sammlung für 1.13.0 (NICHT kompilieren – bis „… kompilieren“)
+## Feature-Sammlung für 1.14.0 (NICHT kompilieren – bis „… kompilieren“)
 
-(neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.12.x)
+(neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.13.x)
 
 1. TABLET: TEST AUF ECHTEM GERÄT (Issue #133, offen aus 1.5.0): Die Tablet-Funktionen von 1.5.0 auf einem echten
    Windows-Tablet prüfen (Bildschirmtastatur/TabTip, Antippen, Zoom, Hochformat) – kann nur der Nutzer bzw. jemand mit
    Gerät; Ergebnisse als Bug/Feature melden.
 2. OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
    zu bestätigen) – erst auf Zuruf.
-3. FREIGESTELLTE KOMMEN SPÄTER (Issue #191, Nutzer 28.11.2026; Gruppenphase mit Freistellung): Anmeldestatus
-   „kommt später“ unter „Teilnehmende“ (zählt für „Verfügbar“ wie angemeldet); in der zweiten Phase markiert, bis
-   angemeldet – KO-Runde startet erst, wenn alle Freigestellten angemeldet sind; Abmeldung eines Freigestellten: Nachrücker
-   per Auswahl (z. B. Gruppenerster) auf die Position oder Freilos. DESIGN-VORSCHLAG: Canvas
-   https://claude.ai/artifact/BULoZNTg5vimVoLJXZsxB6 (Variante A Status-Chip + Menü, Variante B mit Uhrzeit und Liste
-   „Kommt später“; KO-Runde wartet; Dialog Nachrücker/Freilos; KO-Runde danach) – Freigabe und Klärung ausstehend:
-   ENTSCHIEDEN (Nutzer 28.11.2026): Wird eine/r Freigestellte/r abgemeldet, wählt die Turnierleitung NACH ABSCHLUSS VON
-   PHASE 1 entweder einen Nachrücker (frei aus den Nicht-Weitergekommenen der Phase 1, sortiert nach Gruppenplatz und
-   Verhältnis) für die Position – oder ein Freilos für den Gegner. Keine Kette über Gruppenerste. Uhrzeit: nein (Variante A).
-   Nutzer 28.11.2026: „angemeldet“ und „kommt später“ schließen sich aus (Menü mit genau einer Auswahl); Liste „Kommt
-   später“ UNTER der Teilnehmendenliste (nicht rechts); Fenster „<Name> kommt später“ (Uhrzeit optional, Erinnern) öffnet
-   sich als Pop-up nach Auswahl des Status und nur einzeln je Person (bei mehreren Markierten nicht wählbar).
-   MODUS FESTLEGEN (Nutzer 28.11.2026): Gibt es in der Klasse Personen mit „kommt später“, ist in Phase 1 nur „Gruppenphase
-   mit Freistellung“ möglich – vorausgewählt, Auswahlliste gesperrt, kurzer Erklärtext im Fenster „Modus festlegen“.
-   Ansicht 5 auf demselben Canvas: später Kommende stehen fest auf S1–S4 (gesperrt, Chip „kommt
-   später“), übrige Setzplätze nach TTR. KORREKTUR Nutzer 28.11.2026: nach TTR können je Klasse nur die TOP 4 „kommt später“
-   sein; weil die Anmeldung vorher passiert, prüft „Verfügbar“ (Klassen): höchstens 4 „kommt später“ je Klasse – weitere
-   werden unter „Verfügbar“ angezeigt, sind aber nicht hinzufügbar (Hinweis: bereits 4, höchstens 4 Freistellungen);
-   Ansicht 5b (Klassen) statt Fehlerfall im Modus-Dialog; Zähler „kommt später: n von 4“; Hinweis als Kasten UNTER dem
-   Bereich „Verfügbar“ (nicht in der Liste) mit allen nicht hinzufügbaren Personen namentlich, passend zum aktuellen Filter.
-   TTR-PRÜFUNG (Nutzer 28.11.2026): JA – HTS prüft, ob die „kommt später“ nach TTR zu den Top 4 der Klasse gehören; wenn
-   nicht: Hinweis (wer, welcher TTR-Rang), ABER die Turnierleitung kann sich bewusst entscheiden, die Klasse trotzdem zu
-   starten (Rückfrage). In jedem Fall gilt: die „kommt später“-Personen sind UNBEDINGT die Freigestellten (S1–S4, fest,
-   nicht abwählbar); nur die übrigen Setzplätze nach TTR.
-   ANMELDUNG: VARIANTE A gewählt (Nutzer 28.11.2026) – Status-Chip „kommt später“ in der Spalte „Anmeldung“, Filter „kommt
-   später (n)“, Rechtsklick-Menü mit genau einer Auswahl (angemeldet / kommt später / offen / endgültig abmelden),
-   „kommt später“ nur einzeln setzbar. POP-UP BLEIBT (Nutzer 28.11.2026): Wird per Rechtsklick „kommt später“ gewählt,
-   erscheint das Fenster „<Name> kommt später“ (Ansicht 1c) mit optionaler Uhrzeit für eine Erinnerung („Erinnern, wenn
-   die Uhrzeit erreicht ist“); die Uhrzeit erscheint dann auch am Status („später · ab 12:30“). Liste „Kommt später“
-   unter der Tabelle (1b): ENTFÄLLT (Nutzer 28.11.2026). TOP-4-HINWEIS im Modus-Fenster: Ansicht 5c (oranger Kasten unter
-   den Setzplätzen mit Name, TTR-Rang und wer dafür in eine Gruppe rutscht; Häkchen „Ich möchte die Klasse bewusst
-   trotzdem so auslosen“, erst dann ist „Auslosen“ aktiv).
-   DESIGN FREIGEGEBEN (Nutzer 28.11.2026), Canvas https://claude.ai/artifact/BULoZNTg5vimVoLJXZsxB6: Ansichten 1 (Variante A,
-   Menü mit genau einer Auswahl), 1c (Pop-up mit optionaler Uhrzeit/Erinnerung), 2 (KO-Runde wartet), 3 (Nachrücker aus den
-   Nicht-Weitergekommenen oder Freilos, nach Phase 1), 4 (KO-Runde danach), 5 (Modus festlegen, Liste gesperrt), 5b
-   (Klassen: höchstens 4, Hinweis unter „Verfügbar“ mit Namen), 5c (nicht Top 4: Häkchen „bewusst trotzdem“). 1b entfällt.
-   Freigabe ausstehend.
-4. TEILNEHMENDE: KNOPFLEISTE IN EINER ZEILE (Issue #192, Nutzer 28.11.2026, Bildschirmfoto): „Abgemeldete als
-   PDF“ rutscht in eine zweite Zeile, obwohl Platz ist. Ursache: eigene innere FlowPane in WorkspaceView.attendanceMenu
-   (Ui.oneLineWhenPossible) bricht mit eigener Umbruchbreite um. Lösung: „Aktion für Markierte wählen“, „Startgebühren“
-   und „Abgemeldete als PDF“ direkt in pageActions (bzw. HBox), Umbruch nur der ganzen Leiste, wenn es wirklich eng
-   wird; prüfen bei 1093×614 und 911×512.
-5. TISCHE: DREI KACHELN PASSGENAU IN DER BREITE (Issue #193, Nutzer 28.11.2026, Bildschirmfoto): Kacheln haben feste
-   Breite (TablesView.CARD_WIDTH 340), rechts viel Leerraum, Scrollleiste mitten in der Fläche. DESIGN-VORSCHLAG: Canvas
-   https://claude.ai/artifact/CTQeuXKmzvqz8zn12KdAzj (A drei gleich breite Spalten über die volle Breite, Scrollleiste am
-   Rand; B zusätzlich freie Tische kompakt unter den belegten; C 1366×768 bei 125 %). DESIGN FREIGEGEBEN (Nutzer
-   28.11.2026, korrigiert von A auf B): Variante B – oben „Belegt (n)“: belegte Tische als volle Kacheln in drei gleich
-   breiten Spalten über die volle Breite; darunter „Frei (n)“: freie und deaktivierte Tische als kompakte Zeilen
-   (Name, Klassen, Status, Knopf „Tisch deaktivieren/aktivieren“), ebenfalls drei nebeneinander; je Gruppe nach
-   Tischnummer; Scrollleiste am rechten Rand; bei wenig Platz wie C (drei Spalten, Knöpfe/Namen brechen um, nie „…“).
-   ZUSATZ (Nutzer 28.11.2026): Grenze zwischen Tischübersicht und Warteschlange per Maus verschiebbar (Trennlinie/SplitPane
-   mit Griff), Breite der Warteschlange wird als Programmeinstellung gemerkt; Mindestbreiten, damit nichts abgeschnitten
-   wird (Warteschlange ca. 240 px, Tischübersicht so, dass drei Spalten bleiben, sonst umbrechen); Doppelklick auf die
-   Trennlinie = Standardbreite.
-   VORGABEN (Nutzer 28.11.2026): PERFORMANCE – beim Ziehen der Trennlinie und bei Größenänderung keine Kacheln neu
-   bauen (nur Spaltenbreiten anpassen, vorhandene Knoten wiederverwenden; neu nur bei Ergebnis/Statuswechsel einzelner
-   Tische), Breite erst beim Loslassen speichern; Messung mit großem Turnier (40 Tische) wie im Stresstest 1.10.0.
-   DUNKELMODUS – Trennlinie/Griff, kompakte Zeilen, Abschnittstitel „Belegt“/„Frei“ und Status-Chips in hts-dunkel.css
-   mit ausreichendem Kontrast; Bildschirmfotos hell UND dunkel bei 1093×614 und 911×512.
-6. PROGRAMM: DRUCKER JE ZWECK (Issue #194, Nutzer 29.11.2026): Im Reiter „Programm“ je eine Druckerauswahl für
-   Spielzettel (A6; gilt auch für „Spielzettel automatisch drucken“, bisher immer Standarddrucker in
-   Reports.printSlipSilently), Urkunden sowie Aushänge/PDFs (QR-Code-Aushang, Endergebnis/Gesamtergebnis). Auswahl aus
-   den installierten Druckern, Vorgabe „Standarddrucker“; Programmeinstellung (programm.properties), nicht in der
-   Turnierdatei; fehlt der gewählte Drucker (anderer Rechner): Hinweis und Rückfall auf den Standarddrucker. Hell/dunkel,
-   125 %/150 % prüfen. Design nicht verlangt.
-   ZUSÄTZLICH (Nutzer 28.11.2026): Grenze zwischen Tischübersicht und Warteschlange per Maus verschiebbar (SplitPane mit
-   Trenngriff; Mindestbreiten, damit nichts abgeschnitten wird; Breite als Programmeinstellung gemerkt, Doppelklick auf
-   den Griff = Standardbreite). Die Kacheln passen sich der Breite an (drei Spalten, darunter weniger, wenn zu schmal).
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
@@ -150,6 +82,37 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 
 
 ## Umgesetzt
+
+1.13.0 (29.11.2026, Commit „HTS 1.13.0“, Closes #191 #192 #193 #194; alle Punkte außer #133 und Nutzungsbedingungen):
+   - BAUUMGEBUNG nach Containerwechsel neu: /home/claude/work (build.sh: Abhängigkeiten aus dem Fat-Jar fat-linux;
+     stub = eigener JUnit-Ersatz Test/Assertions/Runner, Maven Central gesperrt; pack.sh: Vorlagen = entpackte 1.12.0-
+     Pakete in /home/claude/rel112 (per gh api releases/assets geladen, enthalten die JREs), fat-win/-linux/-mac ohne
+     de/hts, Server-Jar = srvbase/x + de/hts; Screenshot-Programm work/shot1130 (Shot1130Main, Perf1130Main)).
+   - #191 Attendance.LATER („kommt später“, Code „later“, isSettled), Player.laterAt/laterRemind (Datei: later-at,
+     later-remind), Player.isAvailable; Tournament: setLater, laterIn, laterBlocked (assign verweigert, LATER_MAX = 4),
+     availableForClasses (LATER auch ohne Zahlung), takeOverPresentEntries (Einzel: LATER, bis 4), laterOutsideTop,
+     exemptSuggestionWithLater, requireNoLater (drawGroups/KO/Swiss/Badeni/DoubleKo), drawGroupsWithExemption prüft
+     Spätkommende in S1–S4, attendanceProblem (Spätkommende nicht freigestellt → kein Start), createNextPhase: KO wartet
+     (awaitingStart) solange exemptWaiting; resumeClass verweigert; exemptReplacements (Nicht-Weitergekommene nach
+     Gruppenplatz/Verhältnis), replaceExempt (Nachrücker „C4 für S2“ bzw. Freilos = null im Baum, Spiele neu).
+     UI: Teilnehmende – Chip „◷ später · ab 12:30“, Zähler, Filter „kommt später“, Rechtsklick als Auswahl mit genau
+     einem Punkt (RadioMenuItem), „kommt später“ nur einzeln (auch in „Aktion für Markierte“); LaterDialog (Uhrzeit
+     optional, Erinnern); Erinnerung alle 30 s (WorkspaceView.checkLaterReminders, Alert nicht blockierend);
+     ClassesView: graue Zeilen (later-blocked), Hinweis UNTER „Verfügbar“ mit Namen (gefiltert), Chip „kommt später:
+     n von 4“; ModeDialog: nur Freistellung (gesperrt, Hinweis), feste Setzplätze, Top-4-Hinweis mit Häkchen „bewusst
+     trotzdem“; DrawView: Leiste über dem KO-Baum (S1–S4, „Ist da – anmelden“ startet beim Letzten, „Abmelden“/
+     „Nachrücker oder Freilos“ → ExemptReplaceDialog). Namenslisten mit „; “ getrennt (Anzeige „Nachname, Vorname“).
+     ABWEICHUNG vom Design: Spalte „Angemeldet“ behält den Haken für angemeldet/offen (schnelles Abhaken), „kommt
+     später“ erscheint dort als Chip.
+   - #192 WorkspaceView.attendanceMenu liefert die drei Elemente direkt in pageActions (keine innere FlowPane mehr).
+   - #193 TablesView: SplitPane (tables-split, Breite der Warteschlange „tables-queue-width“, Speichern beim Loslassen,
+     Doppelklick = 380, mind. 240), Abschnitte „Belegt“/„Frei“, Spalten in Prozent (columnsFor: höchstens 3, CARD_MIN
+     220), kompakte freie Karten (zwei Zeilen), Kachel-Cache (cardKey) – Messung 40 Tische: Aktualisieren 162 ms statt
+     314 ms (1.12.0); CSS hell/dunkel.
+   - #194 Printers (Purpose SLIPS/CERTIFICATES/DOCUMENTS, forTitle, resolve mit Rückfall + Hinweis), ProgramFolder.setting/
+     setSetting, Karte „Drucker“ im Reiter Programm (Druckerliste im Hintergrund), printSlipSilently und printWithDialog
+     (Vorauswahl im Druckdialog), Urkunden mit CERTIFICATES.
+   - Tests: Version1130Test (6), Version1130UiTest (3); CompatFixtureGenerator: eine Person „kommt später“.
 
 1.12.0 (26.11.2026, Commit „HTS 1.12.0“, Closes #189 #190; alle Punkte außer #133):
    - #189 OrganizerKeys (Datei <data>/ausrichter-schluessel.tsv: id, SHA-256, Verein/Verband, Name, E-Mail, beantragt,

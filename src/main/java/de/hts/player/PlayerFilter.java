@@ -29,6 +29,8 @@ public record PlayerFilter(String firstname, String lastname, String birth,
         REGISTERED("angemeldet"),
         /** 0.35: noch nicht an- oder abgemeldet */
         NOT_REGISTERED("offen"),
+        /** 1.13.0 (#191): kommt später */
+        LATER("kommt später"),
         /** 0.35: Abmeldung per Handy, noch nicht bestätigt */
         REQUESTED("Abmeldung bestätigen"),
         /** 0.35: endgültig abgemeldet */
@@ -67,6 +69,7 @@ public record PlayerFilter(String firstname, String lastname, String birth,
             case NOT_REGISTERED -> p.getAttendance() == Attendance.UNKNOWN;
             case REQUESTED -> p.getAttendance() == Attendance.WITHDRAW_REQUESTED;
             case WITHDRAWN -> p.getAttendance() == Attendance.WITHDRAWN;
+            case LATER -> p.getAttendance() == Attendance.LATER;
             case WAITING_LIST -> p.isReserve();
         };
     }

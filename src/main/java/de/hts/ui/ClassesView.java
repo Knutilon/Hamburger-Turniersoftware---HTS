@@ -311,17 +311,31 @@ public final class ClassesView {
         payAndAddBtn.setTooltip(new Tooltip("Markierte mit offener Gebühr als bar bezahlt vermerken und in die Klasse übernehmen"));
         payAndAddBtn.setOnAction(e -> payAndAdd());
         availableHead.getChildren().add(payAndAddBtn);
-        VBox availableBox = new VBox(8, availableHead, feeHint, filterRow, searchRow, availableTable);
+        VBox availableCard = new VBox(8, availableHead, feeHint, filterRow, searchRow, availableTable);
         VBox.setVgrow(availableTable, Priority.ALWAYS);
-        availableBox.getStyleClass().add("card");
-        installDropTarget(availableBox, this::dropOnAvailable);
+        availableCard.getStyleClass().add("card");
+        installDropTarget(availableCard, this::dropOnAvailable);
+        // 1.13.0 (#191): Hinweis UNTER „Verfügbar“ – wer kommt später und passt nicht mehr in die Klasse
+        laterHint.getStyleClass().add("later-banner");
+        laterHint.setWrapText(true);
+        laterHint.setMinHeight(Region.USE_PREF_SIZE);
+        laterHint.managedProperty().bind(laterHint.visibleProperty());
+        laterHint.setVisible(false);
+        VBox availableBox = new VBox(10, availableCard, laterHint);
+        VBox.setVgrow(availableCard, Priority.ALWAYS);
 
         // --- Einzel: zugeordnete Teilnehmende ---
         setupAssignedTable();
         assignedTitle.getStyleClass().add("card-heading");
         javafx.scene.layout.FlowPane inSearchRow = new javafx.scene.layout.FlowPane(8, 6, inSearch, inClubFilter, inSexFilter);
         inSearchRow.setAlignment(Pos.CENTER_LEFT);
-        singlesBox = new VBox(8, assignedTitle, inSearchRow, assignedTable);
+        laterCount.getStyleClass().add("later-chip");
+        laterCount.setMinWidth(Region.USE_PREF_SIZE);
+        laterCount.managedProperty().bind(laterCount.visibleProperty());
+        laterCount.setVisible(false);
+        javafx.scene.layout.FlowPane assignedHead = new javafx.scene.layout.FlowPane(10, 6, assignedTitle, laterCount);
+        assignedHead.setAlignment(Pos.CENTER_LEFT);
+        singlesBox = new VBox(8, assignedHead, inSearchRow, assignedTable);
         VBox.setVgrow(assignedTable, Priority.ALWAYS);
         installDropTarget(assignedTable, this::dropOnAssigned);
 
@@ -883,6 +897,17 @@ public final class ClassesView {
                         + "„Alle anwesenden Gemeldeten übernehmen“ nimmt nur Bezahlte."
                 : "Angemeldete ohne Zahlung sind hellblau markiert und lassen sich übernehmen – oder gleich mit „Bezahlt – bar und in die Klasse“.");
         payAndAddBtn.setVisible(running && unpaid > 0 && !c.isDoubles());
+        // 1.13.0 (#191): höchstens 4 „kommt später“ je Klasse – Zähler und Hinweis mit den Namen (passend zum Filter)
+        int laterN = tournament.laterIn(c).size();
+        laterCount.setVisible(!c.isDoubles() && laterN > 0);
+        laterCount.setText("◷ kommt später: " + laterN + " von " + Tournament.LATER_MAX);
+        List<String> blocked = available.stream().filter(p -> tournament.laterBlocked(p, c)).map(Player::getDisplayName).toList();
+        laterHint.setVisible(!blocked.isEmpty());
+        laterHint.setText(blocked.isEmpty() ? "" : (blocked.size() == 1 ? "1 Person kann" : blocked.size() + " Personen können")
+                + " nicht hinzugefügt werden (in der aktuellen Auswahl): " + String.join("; ", blocked) + ". "
+                + (blocked.size() == 1 ? "Die Person kommt" : "Sie kommen") + " später, und in der Klasse kommen bereits " + Tournament.LATER_MAX
+                + " Personen später – höchstens " + Tournament.LATER_MAX + " Freistellungen je Klasse. Auch „Alle anwesenden "
+                + "Gemeldeten übernehmen“ übernimmt " + (blocked.size() == 1 ? "die Person" : "sie") + " nicht.");
         Ui.fitColumns(availableTable);             // 0.36: Spalten so breit wie ihr Inhalt, notfalls Scrollleiste
         Ui.fitColumns(assignedTable);
         if (c.isDoubles()) {
@@ -1272,11 +1297,13 @@ public final class ClassesView {
         List<Player> sel = new ArrayList<>(availableTable.getSelectionModel().getSelectedItems());
         long misfit = sel.stream().filter(p -> tournament.fit(c, p) == PlayingClass.Fit.NO).count();
         int n = 0;
+        long blocked = sel.stream().filter(p -> tournament.laterBlocked(p, c)).count();
         for (Player p : sel) {
             if (tournament.assign(p, c)) n++;
         }
         status.accept(n + " Teilnehmende zu „" + c.getName() + "“ hinzugefügt"
-                + (misfit > 0 ? " (" + misfit + " davon außerhalb der Kriterien)." : "."));
+                + (misfit > 0 ? " (" + misfit + " davon außerhalb der Kriterien)" : "")
+                + (blocked > 0 ? " – " + blocked + " nicht: bereits " + Tournament.LATER_MAX + " „kommt später“ in der Klasse." : "."));
         changed();
     }
 
@@ -1305,6 +1332,8 @@ public final class ClassesView {
     }
 
     private final Label feeHint = new Label();
+    private final Label laterHint = new Label();                 // 1.13.0 (#191)
+    private final Label laterCount = new Label();
     private final Button payAndAddBtn = new Button("Bezahlt – bar und in die Klasse");
 
     private void removeSelected() {
@@ -1430,7 +1459,7 @@ public final class ClassesView {
                 @Override
                 protected void updateItem(Player p, boolean empty) {
                     super.updateItem(p, empty);
-                    getStyleClass().removeAll("misfit", "waiting-list", "paired", "over-limit", "fee-pending-row");
+                    getStyleClass().removeAll("misfit", "waiting-list", "paired", "over-limit", "fee-pending-row", "later-blocked");
                     setTooltip(null);
                     PlayingClass c = selectedClass();
                     if (empty || p == null || c == null) return;
@@ -1448,6 +1477,11 @@ public final class ClassesView {
                     if (assignedSide && tournament.overLimit(c).contains(p.getId())) {
                         getStyleClass().add("over-limit");
                         setTooltip(new Tooltip("Über der Höchstzahl von " + c.getMaxParticipants() + " Teilnehmenden"));
+                    }
+                    if (!assignedSide && tournament.laterBlocked(p, c)) {               // 1.13.0 (#191)
+                        getStyleClass().add("later-blocked");
+                        setTooltip(new Tooltip("Kommt später – in der Klasse kommen bereits " + Tournament.LATER_MAX + " Personen später"));
+                        return;
                     }
                     if (!assignedSide && p.getWaitingLists().contains(c.getName())) {
                         getStyleClass().add("waiting-list");

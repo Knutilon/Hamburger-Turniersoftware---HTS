@@ -869,7 +869,7 @@ public final class WorkspaceView {
                 template.setOnAction(e -> saveCsvTemplate());
                 pageActions.getChildren().add(4, template);
             }
-            pageActions.getChildren().add(attendanceMenu());
+            pageActions.getChildren().addAll(attendanceMenu());          // 1.13.0 (#192): direkt in die Leiste
             pageContent.getChildren().setAll(participantsCard);
             participants.refresh();
         } else if (page == Page.HANDICAP) {
@@ -983,6 +983,7 @@ public final class WorkspaceView {
     private void scheduleTick() {
         if (scheduleAsking) return;
         if (++scheduleTicks % 10 == 0 && tournament.releaseDueRounds()) onRunningChanged();
+        if (scheduleTicks % 15 == 0) checkLaterReminders();         // 1.13.0 (#191): alle 30 Sekunden
         List<Tournament.ScheduleQuestion> qs = tournament.takeScheduleQuestions();
         if (qs.isEmpty()) return;
         scheduleAsking = true;
@@ -1142,13 +1143,17 @@ public final class WorkspaceView {
         edit.setOnAction(e -> editParticipant(participants.getSelected()));
         MenuItem delete = new MenuItem("Löschen");
         delete.setOnAction(e -> deleteParticipants());
-        // 0.36: Anwesenheit per Rechtsklick
-        MenuItem present = new MenuItem("angemeldet (anwesend)");
+        // 0.36: Anwesenheit per Rechtsklick; 1.13.0 (#191): genau eine Auswahl – angemeldet / kommt später / offen / abgemeldet
+        javafx.scene.control.ToggleGroup attGroup = new javafx.scene.control.ToggleGroup();
+        javafx.scene.control.RadioMenuItem present = new javafx.scene.control.RadioMenuItem("angemeldet (anwesend)");
         present.setOnAction(e -> setAttendance(de.hts.player.Attendance.PRESENT, "angemeldet"));
-        MenuItem withdraw = new MenuItem("endgültig abmelden");
-        withdraw.setOnAction(e -> withdrawSelected());
-        MenuItem undo = new MenuItem("Abmeldung zurücknehmen");
+        javafx.scene.control.RadioMenuItem later = new javafx.scene.control.RadioMenuItem("kommt später (Fenster, nur einzeln)");
+        later.setOnAction(e -> laterSelected());
+        javafx.scene.control.RadioMenuItem undo = new javafx.scene.control.RadioMenuItem("offen");
         undo.setOnAction(e -> setAttendance(de.hts.player.Attendance.UNKNOWN, "wieder offen"));
+        javafx.scene.control.RadioMenuItem withdraw = new javafx.scene.control.RadioMenuItem("endgültig abmelden");
+        withdraw.setOnAction(e -> withdrawSelected());
+        for (javafx.scene.control.RadioMenuItem r : List.of(present, later, undo, withdraw)) r.setToggleGroup(attGroup);
         MenuItem confirmReq = new MenuItem("Abmeldung bestätigen");
         confirmReq.setOnAction(e -> setAttendance(de.hts.player.Attendance.WITHDRAWN, "endgültig abgemeldet"));
         // 1.0 (#82): Startgebühr per Rechtsklick
@@ -1164,7 +1169,7 @@ public final class WorkspaceView {
         MenuItem receipt = new MenuItem("Quittung (PDF)");
         receipt.setOnAction(e -> receiptSelected());
         SeparatorMenuItem paySep = new SeparatorMenuItem();
-        ContextMenu menu = new ContextMenu(present, withdraw, undo, confirmReq, paySep, payCash, payTransfer, payWaive, payUndo, receipt,
+        ContextMenu menu = new ContextMenu(present, later, undo, withdraw, confirmReq, paySep, payCash, payTransfer, payWaive, payUndo, receipt,
                 new SeparatorMenuItem(), edit, new SeparatorMenuItem(), delete);
         menu.setOnShowing(e -> {
             Player p = participants.getSelected();
@@ -1176,10 +1181,10 @@ public final class WorkspaceView {
             payUndo.setVisible(fees && p.isPaid());
             receipt.setVisible(fees && p.isPaid() && p.getPayment() != de.hts.player.Player.Payment.WAIVED);
             de.hts.player.Attendance a = p == null ? null : p.getAttendance();
-            undo.setVisible(a == de.hts.player.Attendance.WITHDRAWN);
             confirmReq.setVisible(a == de.hts.player.Attendance.WITHDRAW_REQUESTED);
-            present.setVisible(a != de.hts.player.Attendance.PRESENT);
-            withdraw.setVisible(a != de.hts.player.Attendance.WITHDRAWN);
+            attGroup.selectToggle(a == de.hts.player.Attendance.PRESENT ? present : a == de.hts.player.Attendance.LATER ? later
+                    : a == de.hts.player.Attendance.WITHDRAWN ? withdraw : a == de.hts.player.Attendance.UNKNOWN ? undo : null);
+            later.setDisable(participants.getTable().getSelectionModel().getSelectedItems().size() != 1);
         });
         return menu;
     }
@@ -1532,13 +1537,15 @@ public final class WorkspaceView {
      * 0.36: zwei Menüs – „Aktion bezüglich Markierte“ (angemeldet, endgültig abmelden, Abmeldung zurücknehmen) und
      * (1.9.0: „Handyabmeldungen“ entfallen mit dem Handy-Zugang im Hallen-WLAN.)
      */
-    private javafx.scene.Node attendanceMenu() {
+    private List<javafx.scene.Node> attendanceMenu() {
         // 0.39 (#64): Aktionsmenüs im Design der Auswahl „Gleichstand“, Text sagt, wozu sie dienen
         javafx.scene.control.MenuButton marked = new javafx.scene.control.MenuButton("Aktion für Markierte wählen");
         marked.getStyleClass().add("action-menu");
         marked.setMinWidth(Region.USE_PREF_SIZE);
         MenuItem present = new MenuItem("angemeldet (anwesend)");
         present.setOnAction(e -> setAttendance(de.hts.player.Attendance.PRESENT, "angemeldet"));
+        MenuItem laterItem = new MenuItem("kommt später (nur einzeln)");            // 1.13.0 (#191)
+        laterItem.setOnAction(e -> laterSelected());
         MenuItem withdraw = new MenuItem("endgültig abmelden");
         withdraw.setOnAction(e -> withdrawSelected());
         MenuItem undo = new MenuItem("Abmeldung zurücknehmen");
@@ -1555,7 +1562,7 @@ public final class WorkspaceView {
             setStatus(n == 0 ? "Unter den Markierten ist keine Online-Meldung." : n + " Online-Meldung(en) zurückgenommen.");
             refreshAfterAttendance();
         });
-        marked.getItems().addAll(present, withdraw, new SeparatorMenuItem(), undo, undoOnline);
+        marked.getItems().addAll(present, laterItem, withdraw, new SeparatorMenuItem(), undo, undoOnline);
         marked.setTooltip(new Tooltip("Für die markierten Teilnehmenden – gelb = endgültig abgemeldet"));
 
         // 0.38 (#54): PDF der endgültig Abgemeldeten – nur aktiv, wenn mindestens eine Person abgemeldet ist
@@ -1584,6 +1591,7 @@ public final class WorkspaceView {
         SeparatorMenuItem feeSep = new SeparatorMenuItem();
         marked.getItems().addAll(feeSep, mPayCash, mPayTransfer, mPayWaive, mPayUndo, mReceipt);
         marked.setOnShowing(e -> {
+            laterItem.setDisable(participants.getTable().getSelectionModel().getSelectedItems().size() != 1);
             boolean fees = tournament.hasFees();
             for (MenuItem mi : new MenuItem[]{feeSep, mPayCash, mPayTransfer, mPayWaive, mPayUndo, mReceipt}) mi.setVisible(fees);
         });
@@ -1599,11 +1607,8 @@ public final class WorkspaceView {
         fees.setTooltip(new Tooltip("Startgebühren je Verein abrechnen (mit Quittung) oder die Kassenübersicht drucken"));
         fees.setVisible(tournament.hasFees());
         participants.countTextProperty().addListener((o, a, b) -> fees.setVisible(tournament.hasFees()));
-        // 0.39 (#64): in einer Zeile, PDF rechts neben den Menüs (Umbruch nur, wenn es wirklich eng wird)
-        javafx.scene.layout.FlowPane box = new javafx.scene.layout.FlowPane(8, 8, marked, fees, pdf);
-        Ui.oneLineWhenPossible(box);
-        box.setAlignment(Pos.CENTER_LEFT);
-        return box;
+        // 1.13.0 (#192): die drei stehen direkt in der Knopfleiste (vorher eigene FlowPane, die mit eigener Breite umbrach)
+        return List.of(marked, fees, pdf);
     }
 
     // --- Startgebühren (1.0, #82) ----------------------------------------------------
@@ -1719,6 +1724,48 @@ public final class WorkspaceView {
         for (Player p : sel) tournament.setAttendance(p, a);
         setStatus(sel.size() + (sel.size() == 1 ? " Person " : " Personen ") + text + ".");
         refreshAfterAttendance();
+    }
+
+    /** 1.13.0 (#191): „kommt später“ – nur für eine Person; das Fenster fragt die optionale Uhrzeit für die Erinnerung. */
+    private void laterSelected() {
+        List<Player> sel = new ArrayList<>(participants.getTable().getSelectionModel().getSelectedItems());
+        if (sel.size() != 1) {
+            setStatus(sel.isEmpty() ? "Bitte zuerst eine Person markieren." : "„kommt später“ lässt sich nur für eine Person auf einmal setzen.");
+            refreshAfterAttendance();
+            return;
+        }
+        Player p = sel.get(0);
+        if (LaterDialog.ask(stage, tournament, p).isPresent()) {
+            setStatus(p.getDisplayName() + " kommt später" + (p.getLaterAt() == null ? "." : " (ab " + p.getLaterAt().format(LaterDialog.HM) + " Uhr"
+                    + (p.isLaterRemind() ? ", mit Erinnerung)." : ").")));
+        }
+        refreshAfterAttendance();
+    }
+
+    /** 1.13.0 (#191): Erinnerung, wenn die Uhrzeit einer Person mit „kommt später“ erreicht ist (Prüfung alle 30 Sekunden). */
+    private void checkLaterReminders() {
+        java.time.LocalTime now = java.time.LocalTime.now();
+        for (Player p : tournament.getPlayers()) {
+            if (p.getAttendance() != de.hts.player.Attendance.LATER || !p.isLaterRemind() || p.isLaterReminded()
+                    || p.getLaterAt() == null || now.isBefore(p.getLaterAt())) continue;
+            p.setLaterReminded(true);
+            ButtonType now2 = new ButtonType("Ist da – anmelden", javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
+            ButtonType wait = new ButtonType("Noch nicht", javafx.scene.control.ButtonBar.ButtonData.CANCEL_CLOSE);
+            Alert a = new Alert(Alert.AlertType.INFORMATION, p.getDisplayName() + " wollte ab " + p.getLaterAt().format(LaterDialog.HM)
+                    + " Uhr da sein. Ist " + (p.getSex() == de.hts.player.Sex.FEMALE ? "sie" : "die Person") + " angekommen?", now2, wait);
+            a.initOwner(stage);
+            a.setTitle("Erinnerung: kommt später");
+            a.setHeaderText(null);
+            DialogSizing.fit(a);
+            a.resultProperty().addListener((o, x, r) -> {
+                if (r == now2) {
+                    tournament.setAttendance(p, de.hts.player.Attendance.PRESENT);
+                    setStatus(p.getDisplayName() + " angemeldet.");
+                    refreshAfterAttendance();
+                }
+            });
+            a.show();
+        }
     }
 
     private void refreshAfterAttendance() {

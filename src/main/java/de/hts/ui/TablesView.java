@@ -46,12 +46,20 @@ public final class TablesView {
 
     /** 1.5.0 (#128): quer = Tische links, Warteschlange rechts; hochkant = Warteschlange unter den Tischen. */
     private final javafx.scene.layout.StackPane root = new javafx.scene.layout.StackPane();
-    private final HBox wide = new HBox(16);
+    /** 1.13.0 (#193): Tische | Warteschlange mit verschiebbarer Trennlinie (Breite der Warteschlange wird gemerkt). */
+    private final javafx.scene.control.SplitPane wide = new javafx.scene.control.SplitPane();
     private final VBox tall = new VBox(16);
     private Node leftPart, rightPart;
     private Boolean portrait;
+    /** 1.13.0 (#193): oben „Belegt“ (volle Kacheln), darunter „Frei“ (kompakte Zeilen), je bis zu drei Spalten. */
     private final javafx.scene.layout.GridPane tables = new javafx.scene.layout.GridPane();
+    private final javafx.scene.layout.GridPane freeTables = new javafx.scene.layout.GridPane();
+    private final Label busyTitle = new Label();
+    private final Label freeTitle = new Label();
     private final List<Node> cards = new java.util.ArrayList<>();
+    private final List<Node> freeCards = new java.util.ArrayList<>();
+    /** Kachel je Tisch mit Kennung ihres Inhalts – unveränderte Kacheln werden beim Aktualisieren wiederverwendet. */
+    private final java.util.Map<Integer, java.util.Map.Entry<String, Node>> cardCache = new java.util.HashMap<>();
     private ScrollPane tablesScroll;
     private int lastCols = -1;
     private final VBox queueList = new VBox(6);
@@ -76,7 +84,7 @@ public final class TablesView {
             changed();
         });
         javafx.scene.control.CheckBox autoPrint = new javafx.scene.control.CheckBox(
-                "Spielzettel automatisch drucken, sobald ein Spiel an einen Tisch geht (Standarddrucker, A6)");
+                "Spielzettel automatisch drucken, sobald ein Spiel an einen Tisch geht (A6, Drucker wählbar unter Turnierübersicht → Programm)");
         autoPrint.setSelected(Reports.isAutoPrintSlips());
         autoPrint.selectedProperty().addListener((o, a, b) -> {
             Reports.setAutoPrintSlips(b);
@@ -111,12 +119,17 @@ public final class TablesView {
 
         tables.setHgap(CARD_GAP);
         tables.setVgap(CARD_GAP);
-        ScrollPane scroll = new ScrollPane(tables);
+        freeTables.setHgap(10);
+        freeTables.setVgap(10);
+        busyTitle.getStyleClass().add("tables-section");
+        freeTitle.getStyleClass().add("tables-section");
+        VBox sections = new VBox(10, busyTitle, tables, freeTitle, freeTables);
+        sections.setPadding(new Insets(4, 4, 4, 4));
+        ScrollPane scroll = new ScrollPane(sections);
         tablesScroll = scroll;
         scroll.viewportBoundsProperty().addListener((o, a, b) -> layoutCards());
         scroll.setFitToWidth(true);
         scroll.getStyleClass().add("bracket-scroll");
-        tables.setPadding(new Insets(4));
         VBox left = new VBox(12, countRow, scroll);
         VBox.setVgrow(scroll, Priority.ALWAYS);
         left.getStyleClass().add("card");
@@ -129,12 +142,15 @@ public final class TablesView {
         VBox right = new VBox(10, queueTitle, qs);
         VBox.setVgrow(qs, Priority.ALWAYS);
         right.getStyleClass().add("card");
-        right.setPrefWidth(380);
-        right.setMinWidth(320);
+        right.setMinWidth(QUEUE_MIN);
+        left.setMinWidth(300);
 
         leftPart = left;
         rightPart = right;
-        wide.getChildren().addAll(left, right);
+        wide.getItems().addAll(left, right);
+        wide.getStyleClass().add("tables-split");
+        javafx.scene.control.SplitPane.setResizableWithParent(right, false);   // Fenster größer: die Tische wachsen
+        installDivider();
         root.getChildren().setAll(wide);
         root.setPadding(new Insets(0, 40, 16, 40));
         root.sceneProperty().addListener((o, a, sc) -> {
@@ -150,12 +166,59 @@ public final class TablesView {
         return root;
     }
 
+    static final double QUEUE_MIN = 240, QUEUE_DEFAULT = 380;
+    static final String KEY_QUEUE_WIDTH = "tables-queue-width";
+
+    /** Gemerkte Breite der Warteschlange (Programmeinstellung), sonst 380. */
+    static double savedQueueWidth() {
+        try {
+            String v = de.hts.persistence.ProgramFolder.setting(KEY_QUEUE_WIDTH);
+            return v == null ? QUEUE_DEFAULT : Math.max(QUEUE_MIN, Double.parseDouble(v));
+        } catch (NumberFormatException e) {
+            return QUEUE_DEFAULT;
+        }
+    }
+
+    /** Trennlinie: Startposition aus der gemerkten Breite, Speichern erst beim Loslassen, Doppelklick = Standardbreite. */
+    private void installDivider() {
+        final boolean[] placed = {false};
+        wide.widthProperty().addListener((o, a, b) -> {
+            if (placed[0] || b.doubleValue() <= 0) return;
+            placed[0] = true;
+            placeDivider(savedQueueWidth());
+        });
+        wide.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_RELEASED, e -> {
+            if (!(e.getTarget() instanceof Node n) || !isDivider(n)) return;
+            double qw = ((Region) rightPart).getWidth();
+            if (qw > 0) de.hts.persistence.ProgramFolder.setSetting(KEY_QUEUE_WIDTH, String.valueOf(Math.round(qw)));
+        });
+        wide.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_CLICKED, e -> {
+            if (e.getClickCount() == 2 && e.getTarget() instanceof Node n && isDivider(n)) {
+                placeDivider(QUEUE_DEFAULT);
+                de.hts.persistence.ProgramFolder.setSetting(KEY_QUEUE_WIDTH, null);
+                status.accept("Warteschlange wieder in Standardbreite.");
+            }
+        });
+    }
+
+    private static boolean isDivider(Node n) {
+        for (Node x = n; x != null; x = x.getParent()) if (x.getStyleClass().contains("split-pane-divider")) return true;
+        return false;
+    }
+
+    private void placeDivider(double queueWidth) {
+        double w = wide.getWidth();
+        if (w <= 0) return;
+        double qw = Math.max(QUEUE_MIN, Math.min(queueWidth, w - 320));
+        wide.setDividerPositions(Math.max(0.2, 1 - qw / w));
+    }
+
     private void applyOrientation(double w, double h) {
         boolean p = h > w * 1.05;                       // Tablet hochkant
         if (portrait != null && portrait == p) return;
         portrait = p;
         if (p) {
-            wide.getChildren().clear();
+            wide.getItems().clear();
             VBox.setVgrow(leftPart, Priority.ALWAYS);
             ((Region) rightPart).setPrefHeight(320);
             ((Region) rightPart).setMaxWidth(Double.MAX_VALUE);
@@ -164,8 +227,10 @@ public final class TablesView {
         } else {
             tall.getChildren().clear();
             ((Region) rightPart).setPrefHeight(Region.USE_COMPUTED_SIZE);
-            wide.getChildren().setAll(leftPart, rightPart);
+            ((Region) rightPart).setMaxWidth(Double.MAX_VALUE);
+            wide.getItems().setAll(leftPart, rightPart);
             root.getChildren().setAll(wide);
+            javafx.application.Platform.runLater(() -> placeDivider(savedQueueWidth()));
         }
         layoutCards();
     }
@@ -175,8 +240,30 @@ public final class TablesView {
         tableCount.getValueFactory().setValue(tournament.getTableCount());
         updating = false;
 
+        // 1.13.0 (#193): belegte und freie Tische getrennt; unveränderte Kacheln wiederverwenden (keine Neuerstellung)
         cards.clear();
-        for (int t = 1; t <= tournament.getTableCount(); t++) cards.add(tableCard(t));
+        freeCards.clear();
+        boolean queueEmpty = tournament.queue().isEmpty();
+        for (int t = 1; t <= tournament.getTableCount(); t++) {
+            Match m = tournament.activeMatchAt(t).orElse(null);
+            String key = cardKey(t, m, queueEmpty);
+            java.util.Map.Entry<String, Node> old = cardCache.get(t);
+            Node card = old != null && old.getKey().equals(key) ? old.getValue() : (m == null ? freeCard(t, queueEmpty) : tableCard(t));
+            cardCache.put(t, java.util.Map.entry(key, card));
+            (m == null ? freeCards : cards).add(card);
+        }
+        cardCache.keySet().removeIf(t -> t > tournament.getTableCount());
+        busyTitle.setText("Belegt (" + cards.size() + ")");
+        freeTitle.setText("Frei (" + freeCards.size() + ")");
+        boolean anyBusy = !cards.isEmpty(), anyFree = !freeCards.isEmpty();
+        for (Node n : new Node[]{busyTitle, tables}) {
+            n.setVisible(anyBusy);
+            n.setManaged(anyBusy);
+        }
+        for (Node n : new Node[]{freeTitle, freeTables}) {
+            n.setVisible(anyFree);
+            n.setManaged(anyFree);
+        }
         lastCols = -1;
         layoutCards();
         List<Match> queue = tournament.queue();
@@ -228,23 +315,94 @@ public final class TablesView {
     }
 
     static final int QUEUE_SHOWN = 100;
-    static final double CARD_WIDTH = 340;
+    /** 1.13.0 (#193): Mindestbreite einer Kachel; bis zu drei gleich breite Spalten über die volle Breite. */
+    static final double CARD_MIN = 220;
     static final double CARD_GAP = 14;
+    static final int MAX_COLS = 3;
 
-    /** Karten im Raster: alle gleich breit, je Zeile gleich hoch; Spaltenzahl nach Fensterbreite. */
+    /** Spaltenzahl für die verfügbare Breite: so viele wie passen, höchstens drei. */
+    static int columnsFor(double width) {
+        return Math.max(1, Math.min(MAX_COLS, (int) ((width - 8 + CARD_GAP) / (CARD_MIN + CARD_GAP))));
+    }
+
+    /**
+     * Kacheln ins Raster: Spaltenbreite in Prozent – beim Ziehen der Trennlinie bzw. Ändern der Fenstergröße passt JavaFX
+     * nur die Breiten an; neu eingeordnet wird nur, wenn sich die Spaltenzahl oder die Kacheln ändern.
+     */
     private void layoutCards() {
         double w = tablesScroll.getViewportBounds().getWidth();
         if (w <= 0) w = tablesScroll.getWidth();
-        int cols = Math.max(1, (int) ((w - 8 + CARD_GAP) / (CARD_WIDTH + CARD_GAP)));
-        if (cols == lastCols && tables.getChildren().size() == cards.size()) return;
+        int cols = columnsFor(w);
+        if (cols == lastCols && tables.getChildren().size() == cards.size() && freeTables.getChildren().size() == freeCards.size()) return;
         lastCols = cols;
-        tables.getChildren().clear();
-        tables.getColumnConstraints().clear();
+        fill(tables, cards, cols);
+        fill(freeTables, freeCards, cols);
+    }
+
+    private static void fill(javafx.scene.layout.GridPane grid, List<Node> list, int cols) {
+        grid.getChildren().clear();
+        grid.getColumnConstraints().clear();
         for (int c = 0; c < cols; c++) {
-            javafx.scene.layout.ColumnConstraints cc = new javafx.scene.layout.ColumnConstraints(CARD_WIDTH, CARD_WIDTH, CARD_WIDTH);
-            tables.getColumnConstraints().add(cc);
+            javafx.scene.layout.ColumnConstraints cc = new javafx.scene.layout.ColumnConstraints();
+            cc.setPercentWidth(100.0 / cols);
+            cc.setHgrow(Priority.ALWAYS);
+            cc.setFillWidth(true);
+            grid.getColumnConstraints().add(cc);
         }
-        for (int k = 0; k < cards.size(); k++) tables.add(cards.get(k), k % cols, k / cols);
+        for (int k = 0; k < list.size(); k++) grid.add(list.get(k), k % cols, k / cols);
+    }
+
+    /** Kennung des Kachelinhalts (ändert sich nur bei Spiel, Status, Namen, Zuordnung oder voller Minute). */
+    private String cardKey(int t, Match m, boolean queueEmpty) {
+        StringBuilder k = new StringBuilder().append(tournament.tableName(t)).append('|').append(tournament.getTableExcluded(t))
+                .append('|').append(tournament.isTableDisabled(t)).append('|').append(tournament.rootClasses().size());
+        if (m == null) return k.append("|frei|").append(queueEmpty).toString();
+        k.append('|').append(System.identityHashCode(m)).append('|').append(m.getStatus()).append('|').append(m.getClassName()).append('|')
+                .append(m.getStage()).append('|').append(m.getNumber()).append('|').append(tournament.entrantName(m, m.getA())).append('|')
+                .append(tournament.entrantName(m, m.getB()));
+        if (m.getStartedAt() != null) k.append('|').append(Duration.between(m.getStartedAt(), LocalDateTime.now()).toMinutes());
+        return k.toString();
+    }
+
+    /** 1.13.0 (#193): freier bzw. deaktivierter Tisch als kompakte Zeile – Name, Klassen, Status, Knopf. */
+    private Node freeCard(int t, boolean queueEmpty) {
+        boolean off = tournament.isTableDisabled(t);
+        Label title = new Label(tournament.tableName(t));
+        title.getStyleClass().addAll("round-title", "table-name");
+        title.setMinWidth(Region.USE_PREF_SIZE);
+        title.setTooltip(new Tooltip("Klicken: Tisch umbenennen (bis " + Tournament.TABLE_NAME_MAX + " Zeichen)"));
+        title.setOnMouseClicked(e -> rename(t));
+        java.util.Set<String> excluded = tournament.getTableExcluded(t);
+        java.util.List<String> allowed = tournament.rootClasses().stream().map(de.hts.tournament.PlayingClass::getName)
+                .filter(n -> !excluded.contains(n)).toList();
+        String onlyText = excluded.isEmpty() ? "alle Klassen" : tournament.tableHasNoClass(t) ? "keine Klasse zugeordnet" : "nur: " + String.join(", ", allowed);
+        Label only = new Label(onlyText);
+        only.getStyleClass().addAll("hint", excluded.isEmpty() ? "table-all" : "table-only");
+        only.setWrapText(true);
+        only.setMinWidth(0);
+        only.setMinHeight(Region.USE_PREF_SIZE);
+        only.setMaxWidth(Double.MAX_VALUE);
+        only.setOnMouseClicked(e -> openAssignment());
+        String tip = off ? "Bekommt keine Spiele, bis er wieder aktiviert wird."
+                : queueEmpty ? "Wartet auf eingereihte Spiele" : "Nächste Spiele warten auf Personen, die noch spielen";
+        Tooltip.install(only, new Tooltip(onlyText + "\n" + tip + "\nKlicken: Tische den Klassen zuordnen"));
+        HBox.setHgrow(only, Priority.ALWAYS);
+        Label chip = new Label(off ? "deaktiviert" : "frei");
+        chip.getStyleClass().addAll(off ? "chip-disabled" : "chip", off ? "chip-disabled" : "chip-free");
+        chip.setMinWidth(Region.USE_PREF_SIZE);
+        Node toggle = toggleButton(t, !off);
+        ((Region) toggle).setMinWidth(Region.USE_PREF_SIZE);
+        Region sp = new Region();
+        HBox.setHgrow(sp, Priority.ALWAYS);
+        HBox line1 = new HBox(8, title, sp, chip);                // zwei kurze Zeilen: nichts wird abgeschnitten
+        line1.setAlignment(Pos.CENTER_LEFT);
+        HBox line2 = new HBox(8, only, toggle);
+        line2.setAlignment(Pos.CENTER_LEFT);
+        VBox row = new VBox(4, line1, line2);
+        row.getStyleClass().addAll("table-card", "table-compact", off ? "table-disabled" : "table-free");
+        row.setMinWidth(0);
+        row.setMaxWidth(Double.MAX_VALUE);
+        return row;
     }
 
     private Node tableCard(int t) {
@@ -255,9 +413,8 @@ public final class TablesView {
         title.setOnMouseClicked(e -> rename(t));
         VBox card = new VBox(8);
         card.getStyleClass().add("table-card");
-        card.setPrefWidth(CARD_WIDTH);
-        card.setMinWidth(CARD_WIDTH);
-        card.setMaxWidth(CARD_WIDTH);
+        card.setMinWidth(CARD_MIN);                              // 1.13.0 (#193): Breite aus der Spalte
+        card.setMaxWidth(Double.MAX_VALUE);
         card.setMinHeight(150);
         card.setMaxHeight(Double.MAX_VALUE);
         javafx.scene.layout.GridPane.setFillHeight(card, true);

@@ -168,3 +168,17 @@
 
 /* 1.10.0 (#169): „nur Ansicht“ – gesperrte Felder bleiben gut lesbar (sonst 40 % Deckkraft) */
 .read-only-view :disabled { -fx-opacity: 0.85; }
+
+/* 1.13.0 (#193): Reiter „Tische“ */
+.tables-section { -fx-text-fill: #e6e9ec; }
+.tables-split > .split-pane-divider > .horizontal-grabber { -fx-background-color: #4a535c; }
+.tables-split > .split-pane-divider:hover > .horizontal-grabber { -fx-background-color: #5fd3a8; }
+
+/* 1.13.0 (#191): „kommt später“ */
+.later-banner { -fx-background-color: #3a2e14; -fx-border-color: #6b5524; -fx-text-fill: #f3d9a0; }
+.later-chip { -fx-background-color: #4a3a14; -fx-text-fill: #f3d28a; }
+.later-warn { -fx-background-color: #3e2a14; -fx-border-color: #a8702e; -fx-text-fill: #f5cfa0; }
+.table-row-cell.later-blocked { -fx-background-color: #1a1e23; }
+.table-row-cell.later-blocked .table-cell { -fx-text-fill: #7c8691; }
+.later-wait-card { -fx-border-color: #a8702e; }
+

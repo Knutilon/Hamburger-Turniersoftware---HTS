@@ -1133,3 +1133,25 @@
 
 /* 1.10.0 (#169): „nur Ansicht“ – gesperrte Felder bleiben gut lesbar (sonst 40 % Deckkraft) */
 .read-only-view :disabled { -fx-opacity: 0.85; }
+
+/* --- 1.13.0 (#193): Reiter „Tische“ – Abschnitte, kompakte freie Tische, verschiebbare Trennlinie --- */
+.tables-section { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: -hts-navy; }
+.table-card.table-compact { -fx-padding: 8 10 8 14; -fx-border-width: 0 0 0 4; }
+.tables-split, .tables-split > .split-pane-divider { -fx-background-color: transparent; -fx-padding: 0 6 0 6; }
+.tables-split > .split-pane-divider { -fx-cursor: h-resize; }
+.tables-split > .split-pane-divider > .horizontal-grabber {
+    -fx-background-color: #c3c9cf; -fx-padding: 22 2 22 2; -fx-background-radius: 3; -fx-shape: null;
+}
+.tables-split > .split-pane-divider:hover > .horizontal-grabber { -fx-background-color: -hts-turquoise; }
+
+/* --- 1.13.0 (#191): „kommt später“ --- */
+.later-banner { -fx-background-color: #fff7e6; -fx-border-color: #f1d9a6; -fx-border-radius: 12; -fx-background-radius: 12;
+    -fx-padding: 10 14 10 14; -fx-text-fill: #5a3a00; }
+.later-chip { -fx-background-color: #fff1d6; -fx-text-fill: #7a4b00; -fx-background-radius: 999; -fx-padding: 2 10 2 10; -fx-font-weight: bold;
+    -fx-font-size: 12px; }
+.later-warn { -fx-background-color: #fff3e8; -fx-border-color: #e2a04a; -fx-border-radius: 10; -fx-background-radius: 10;
+    -fx-padding: 10 12 10 12; -fx-text-fill: #4a2600; }
+.table-row-cell.later-blocked .table-cell { -fx-text-fill: #8a939c; }
+.table-row-cell.later-blocked { -fx-background-color: #f6f7f8; }
+.later-wait-card { -fx-border-color: #e2b866; -fx-border-width: 2; -fx-border-radius: 10; -fx-background-radius: 10; }
+

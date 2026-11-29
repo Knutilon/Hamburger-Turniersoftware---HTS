@@ -25,6 +25,25 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.13.0
+
+- **Freigestellte kommen später:** Neuer Anmeldestatus **„kommt später“** (Rechtsklick, nur je Person einzeln; ein kleines
+  Fenster fragt eine freiwillige Uhrzeit für eine Erinnerung ab). Wer später kommt, zählt unter „Verfügbar“ wie
+  angemeldet; je Klasse sind höchstens 4 möglich – weitere stehen grau unter „Verfügbar“, ein Hinweis darunter nennt sie.
+  Im Fenster „Modus festlegen“ ist dann nur die **Gruppenphase mit Freistellung** möglich, die Spätkommenden stehen fest
+  auf den Setzplätzen; gehört jemand nach TTR nicht zu den Top 4, braucht es ein Häkchen „bewusst trotzdem“. Die
+  KO-Runde startet erst, wenn alle Freigestellten angemeldet sind („Ist da – anmelden“). Wird eine/r abgemeldet, wählt
+  die Turnierleitung einen **Nachrücker** aus den Nicht-Weitergekommenen von Phase 1 oder ein **Freilos** für den Gegner.
+- **Reiter „Tische“:** belegte Tische als Kacheln in bis zu drei gleich breiten Spalten über die volle Breite, freie und
+  deaktivierte darunter als kompakte Karten. Die **Trennlinie zur Warteschlange** lässt sich mit der Maus verschieben
+  (Doppelklick: Standardbreite); HTS merkt sich die Breite. Unveränderte Tische werden beim Aktualisieren nicht neu
+  aufgebaut – etwa doppelt so schnell bei großen Turnieren.
+- **Drucker je Zweck:** Im Reiter „Programm“ für Spielzettel (A6), Urkunden sowie Aushänge/Endergebnis je einen Drucker
+  wählen; „Spielzettel automatisch drucken“ nutzt den Spielzettel-Drucker. Fehlt er, druckt HTS mit Hinweis auf dem
+  Standarddrucker.
+- **Teilnehmende:** „Abgemeldete als PDF“ steht wieder in derselben Zeile wie die anderen Knöpfe (Umbruch nur bei
+  wirklich schmalem Fenster).
+
 ## Neu in 1.12.0
 
 - **Eigener Schlüssel für jeden Verein und Verband:** Auf hts-livescoring.de/schluessel beantragt ein Verein oder

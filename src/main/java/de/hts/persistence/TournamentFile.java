@@ -605,6 +605,8 @@ public final class TournamentFile {
         set(el, "region", p.getRegion());
         if (p.getAttendance() != de.hts.player.Attendance.UNKNOWN) el.setAttribute("attendance", p.getAttendance().code());
         if (p.isWithdrawnByPhone()) el.setAttribute("withdrawn-by", "phone");
+        if (p.getLaterAt() != null) el.setAttribute("later-at", p.getLaterAt().toString());           // 1.13.0 (#191)
+        if (p.isLaterRemind()) el.setAttribute("later-remind", "true");
         if (p.isPaid()) {                                                  // 1.0 (#82): Startgebühr bezahlt
             el.setAttribute("paid", p.getPayment().code());
             el.setAttribute("paid-cents", String.valueOf(p.getPaidCents()));
@@ -948,6 +950,13 @@ public final class TournamentFile {
         p.setRegion(attr(el, "region"));
         p.setAttendance(de.hts.player.Attendance.ofCode(attr(el, "attendance")));
         p.restoreWithdrawnByPhone("phone".equals(attr(el, "withdrawn-by")));
+        if (attr(el, "later-at") != null) {                                                            // 1.13.0 (#191)
+            try {
+                p.setLater(java.time.LocalTime.parse(attr(el, "later-at")), "true".equals(attr(el, "later-remind")));
+            } catch (java.time.format.DateTimeParseException ignored) {
+                // ungültige Uhrzeit: ohne Uhrzeit weiter
+            }
+        }
         if (attr(el, "paid") != null) {
             Integer cents = intAttr(el, "paid-cents");
             java.time.LocalDateTime at = null;

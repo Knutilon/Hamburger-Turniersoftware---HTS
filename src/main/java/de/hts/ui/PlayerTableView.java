@@ -175,6 +175,16 @@ public final class PlayerTableView {
                     setTooltip(new Tooltip("Nachrücker – zählt nicht zu den Angemeldeten, keine An- oder Abmeldung nötig"));
                     return;
                 }
+                if (a == Attendance.LATER) {                                // 1.13.0 (#191)
+                    Label chip = new Label("◷ später" + (rowP != null && rowP.getLaterAt() != null
+                            ? " · ab " + rowP.getLaterAt().format(java.time.format.DateTimeFormatter.ofPattern("H:mm")) : ""));
+                    chip.getStyleClass().add("later-chip");
+                    chip.setMinWidth(Region.USE_PREF_SIZE);
+                    setGraphic(chip);
+                    setText(null);
+                    setTooltip(new Tooltip("Kommt später – zählt unter „Verfügbar“ wie angemeldet. Ändern per Rechtsklick."));
+                    return;
+                }
                 if (a == Attendance.WITHDRAWN || a == Attendance.WITHDRAW_REQUESTED) {
                     setGraphic(null);
                     setText(a == Attendance.WITHDRAWN ? "abgemeldet" : "Abmeldung ?");
@@ -191,12 +201,12 @@ public final class PlayerTableView {
             }
         });
         registered.setSortable(false);
-        registered.getProperties().put("fit-min", 118.0);
+        registered.getProperties().put("fit-min", 160.0);          // 1.13.0 (#191): Platz für „◷ später · ab 12:30“
         registered.getProperties().put("fit-header-only", true);
         registered.setStyle("-fx-alignment: CENTER;");
         registered.setPrefWidth(118);
         registered.setMinWidth(112);
-        registered.setMaxWidth(140);
+        registered.setMaxWidth(190);
         TableColumn<Player, String> reserve = new TableColumn<>("Nachrücker");
         reserve.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().isReserve() ? "✓" : ""));
         reserve.setStyle("-fx-alignment: CENTER;");
@@ -357,10 +367,11 @@ public final class PlayerTableView {
             long present = source.stream().filter(p -> !p.isReserveOnly() && p.isPresent()).count();
             long withdrawn = source.stream().filter(p -> !p.isReserveOnly() && p.getAttendance() == Attendance.WITHDRAWN).count();
             long requested = source.stream().filter(p -> !p.isReserveOnly() && p.getAttendance() == Attendance.WITHDRAW_REQUESTED).count();
+            long later = source.stream().filter(p -> !p.isReserveOnly() && p.getAttendance() == Attendance.LATER).count();   // 1.13.0 (#191)
             String base = filtered.size() == source.size()
                     ? source.size() + " Teilnehmende"
                     : filtered.size() + " von " + source.size() + " Teilnehmenden";
-            return base + " · " + present + " angemeldet" + (withdrawn > 0 ? " · " + withdrawn + " abgemeldet" : "")
+            return base + " · " + present + " angemeldet" + (later > 0 ? " · " + later + " kommt später" : "") + (withdrawn > 0 ? " · " + withdrawn + " abgemeldet" : "")
                     + (requested > 0 ? " · " + requested + " Abmeldung(en) zu bestätigen" : "");
         }, filtered, source, refreshTick);
 

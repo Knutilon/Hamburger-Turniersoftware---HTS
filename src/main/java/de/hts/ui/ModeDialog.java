@@ -94,6 +94,37 @@ final class ModeDialog extends Dialog<Boolean> {
             default -> Opt.GROUPS;
         };
         mode.setValue(mode.getItems().contains(initial) ? initial : mode.getItems().get(0));
+        // 1.13.0 (#191): kommt jemand später, ist in Phase 1 nur „Gruppenphase mit Freistellung“ möglich
+        List<de.hts.player.Player> latePlayers = dbl ? List.of() : t.laterIn(c);
+        boolean lateMode = !latePlayers.isEmpty();
+        java.util.Set<String> lateIds = new java.util.HashSet<>();
+        for (de.hts.player.Player lp : latePlayers) lateIds.add(lp.getId());
+        Label lateInfo = new Label();
+        lateInfo.getStyleClass().add("later-banner");
+        lateInfo.setWrapText(true);
+        lateInfo.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        lateInfo.setMaxWidth(470);
+        lateInfo.setVisible(lateMode);
+        lateInfo.setManaged(lateMode);
+        boolean lateImpossible = lateMode && (!mode.getItems().contains(Opt.EXEMPT) || latePlayers.size() > Tournament.EXEMPT_COUNT);
+        if (lateMode) {
+            String names = String.join("; ", latePlayers.stream().map(de.hts.player.Player::getDisplayName).toList());
+            if (lateImpossible) {
+                lateInfo.setText(latePlayers.size() > Tournament.EXEMPT_COUNT
+                        ? latePlayers.size() + " Teilnehmende kommen später (" + names + ") – es gibt nur " + Tournament.EXEMPT_COUNT
+                        + " Setzplätze. Bitte unter „Teilnehmende“ eine dieser Personen anmelden oder abmelden."
+                        : (latePlayers.size() == 1 ? "1 Person kommt später" : latePlayers.size() + " Personen kommen später") + " (" + names
+                        + "). Dafür ist die „Gruppenphase mit Freistellung“ nötig – sie braucht mindestens " + (Tournament.EXEMPT_COUNT + 6)
+                        + " Teilnehmende. Bitte die Spätkommenden anmelden oder mehr Teilnehmende in die Klasse nehmen.");
+            } else {
+                mode.setValue(Opt.EXEMPT);
+                lateInfo.setText((latePlayers.size() == 1 ? "1 Person kommt später" : latePlayers.size() + " Teilnehmende kommen später")
+                        + " (" + names + "). Sie können erst in der KO-Runde einsteigen und belegen deshalb Setzplätze der Freistellung "
+                        + "(höchstens " + Tournament.LATER_MAX + " je Klasse). Darum ist nur „Gruppenphase mit Freistellung“ möglich.");
+            }
+            mode.setDisable(true);
+            mode.setStyle("-fx-opacity: 1;");                  // gesperrt, aber gut lesbar
+        }
 
         ComboBox<Seed> seed = new ComboBox<>();
         seed.setConverter(conv(s -> s.label));
@@ -156,9 +187,9 @@ final class ModeDialog extends Dialog<Boolean> {
         List<ComboBox<String>> slots = new java.util.ArrayList<>();
         javafx.scene.layout.FlowPane slotBox = new javafx.scene.layout.FlowPane(12, 8);
         slotBox.setPrefWrapLength(520);
-        List<String> suggested = t.exemptSuggestion(c, new Random(c.getLotSeed() == 0 ? 1 : c.getLotSeed()));
+        List<String> suggested = t.exemptSuggestionWithLater(c, new Random(c.getLotSeed() == 0 ? 1 : c.getLotSeed()));
         List<String> initialExempt = c.getExempt().size() == Tournament.EXEMPT_COUNT && byId.keySet().containsAll(c.getExempt())
-                ? c.getExempt() : suggested;
+                && c.getExempt().containsAll(lateIds) ? c.getExempt() : suggested;
         for (int k = 0; k < Tournament.EXEMPT_COUNT; k++) {
             ComboBox<String> cb = new ComboBox<>();
             cb.getItems().setAll(everyone.stream()
@@ -166,9 +197,13 @@ final class ModeDialog extends Dialog<Boolean> {
                     .map(de.hts.tournament.Entrant::id).toList());
             cb.setConverter(conv(id -> {
                 de.hts.tournament.Entrant e = byId.get(id);
-                return e == null ? "" : e.name() + (e.ttr() == null ? "" : " (" + e.ttr() + ")");
+                return e == null ? "" : e.name() + (e.ttr() == null ? "" : " (" + e.ttr() + ")") + (lateIds.contains(id) ? " – kommt später" : "");
             }));
             if (k < initialExempt.size()) cb.setValue(initialExempt.get(k));
+            if (cb.getValue() != null && lateIds.contains(cb.getValue())) {                       // 1.13.0 (#191): fest freigestellt
+                cb.setDisable(true);
+                cb.setStyle("-fx-opacity: 1;");
+            }
             Label sl = new Label("S" + (k + 1));
             sl.getStyleClass().add("class-name");
             HBox one = new HBox(6, sl, cb);
@@ -178,9 +213,43 @@ final class ModeDialog extends Dialog<Boolean> {
         }
         javafx.scene.control.Button resetExempt = new javafx.scene.control.Button("Auf TTR-Vorschlag zurücksetzen");
         resetExempt.setOnAction(e -> {
-            for (int k = 0; k < slots.size(); k++) slots.get(k).setValue(k < suggested.size() ? suggested.get(k) : null);
+            for (int k = 0; k < slots.size(); k++) {
+                slots.get(k).setValue(k < suggested.size() ? suggested.get(k) : null);
+                boolean fixedSlot = slots.get(k).getValue() != null && lateIds.contains(slots.get(k).getValue());
+                slots.get(k).setDisable(fixedSlot);
+                slots.get(k).setStyle(fixedSlot ? "-fx-opacity: 1;" : "");
+            }
         });
-        VBox exemptBox = new VBox(8, slotBox, resetExempt);
+        Label lateFixed = new Label("Später Kommende stehen fest auf einem Setzplatz, die übrigen Plätze schlägt HTS nach TTR vor.");
+        lateFixed.getStyleClass().add("hint");
+        lateFixed.setWrapText(true);
+        lateFixed.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        lateFixed.setVisible(lateMode && !lateImpossible);
+        lateFixed.setManaged(lateFixed.isVisible());
+        // 1.13.0 (#191): Spätkommende außerhalb der Top 4 nach TTR – nur mit bewusster Bestätigung
+        java.util.LinkedHashMap<de.hts.player.Player, Integer> outside = lateImpossible ? new java.util.LinkedHashMap<>() : t.laterOutsideTop(c);
+        CheckBox lateConfirm = new CheckBox("Ich möchte die Klasse bewusst trotzdem so auslosen");
+        lateConfirm.setWrapText(true);
+        Label lateWarnText = new Label();
+        lateWarnText.setWrapText(true);
+        lateWarnText.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        if (!outside.isEmpty()) {
+            List<String> who = new java.util.ArrayList<>();
+            for (var en : outside.entrySet()) who.add(en.getKey().getDisplayName() + " (TTR-Rang " + en.getValue() + " von " + n + ")");
+            boolean one = outside.size() == 1;
+            List<de.hts.tournament.Entrant> byTtr = new java.util.ArrayList<>(everyone);
+            byTtr.sort(java.util.Comparator.comparing((de.hts.tournament.Entrant e) -> e.ttr() == null ? Integer.MIN_VALUE : e.ttr()).reversed());
+            List<String> displaced = byTtr.stream().limit(Tournament.EXEMPT_COUNT).filter(e -> !suggested.contains(e.id()))
+                    .map(e -> e.name() + (e.ttr() == null ? "" : " (" + e.ttr() + ")")).toList();
+            lateWarnText.setText(String.join("; ", who) + (one ? " gehört" : " gehören") + " nach TTR nicht zu den Top "
+                    + Tournament.EXEMPT_COUNT + (one ? ", wird aber freigestellt, weil die Person später kommt." : ", werden aber freigestellt, weil sie später kommen.")
+                    + (displaced.isEmpty() ? "" : " Dafür " + (displaced.size() == 1 ? "spielt " : "spielen ") + String.join("; ", displaced) + " in einer Gruppe."));
+        }
+        VBox lateWarn = new VBox(8, lateWarnText, lateConfirm);
+        lateWarn.getStyleClass().add("later-warn");
+        lateWarn.setVisible(!outside.isEmpty());
+        lateWarn.setManaged(!outside.isEmpty());
+        VBox exemptBox = new VBox(8, slotBox, lateFixed, resetExempt, lateWarn);
         ToggleGroup advTg = new ToggleGroup();
         RadioButton adv2 = new RadioButton("Plätze 1–2");
         RadioButton adv3 = new RadioButton("Plätze 1–3");
@@ -208,7 +277,8 @@ final class ModeDialog extends Dialog<Boolean> {
         HBox groupsBox = new HBox(8, bySize, size, new Label("oder"), byCount, count);
         groupsBox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         HBox tbBox = new HBox(12, tbSets, tbH2h);
-        grid.addRow(0, lMode, mode);
+        VBox modeBox = new VBox(8, mode, lateInfo);          // 1.13.0 (#191)
+        grid.addRow(0, lMode, modeBox);
         grid.addRow(1, lSeed, seed);
         grid.addRow(2, lGroups, groupsBox);
         grid.addRow(3, lClubs, clubs);
@@ -366,6 +436,7 @@ final class ModeDialog extends Dialog<Boolean> {
                         + (s == Seed.TTR ? " · Setzliste 1–16, 9–8, 5–12, 13–4, 3–14, 11–6, 7–10, 15–2 (entsprechend hochgerechnet)" : "");
             }
             preview.setText(koOnly ? text + "\nBei mehr als " + Tournament.MAX_DOUBLES_GROUP + " Doppeln ist Phase 1 immer ein KO-System." : text);
+            if (lateImpossible || (!outside.isEmpty() && !lateConfirm.isSelected())) blocked.set(true);   // 1.13.0 (#191)
             busy[0] = false;
         };
         mode.valueProperty().addListener((o, a, b) -> {
@@ -380,6 +451,7 @@ final class ModeDialog extends Dialog<Boolean> {
         count.valueProperty().addListener((o, a, b) -> update.run());
         rounds.valueProperty().addListener((o, a, b) -> update.run());
         advTg.selectedToggleProperty().addListener((o, a, b) -> update.run());
+        lateConfirm.selectedProperty().addListener((o, a, b) -> update.run());
         for (ComboBox<String> cb : slots) cb.valueProperty().addListener((o, a, b) -> update.run());
         update.run();
 

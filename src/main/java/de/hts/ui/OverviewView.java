@@ -334,6 +334,16 @@ public final class OverviewView {
                         + "beginnen mit Turniername und Datum. Turniere aus älteren Versionen bleiben in ihrem bisherigen Ordner ("
                         + store.getDirectory().toAbsolutePath() + ") und werden dort weiter gespeichert."));
 
+        // 1.13.0 (#194): Drucker je Zweck
+        Label printHead = new Label("Drucker");
+        printHead.getStyleClass().add("class-name");
+        VBox printRows = new VBox(10);
+        for (Printers.Purpose pp : Printers.Purpose.values()) printRows.getChildren().add(printerRow(pp));
+        VBox printCard = cardOf(printHead, printRows,
+                wrapHint("Gilt für diesen Rechner. Beim Drucken ist der gewählte Drucker vorausgewählt; „Spielzettel automatisch "
+                        + "drucken“ (Reiter „Tische“) druckt ohne Rückfrage darauf. Fehlt ein gewählter Drucker, nimmt HTS den "
+                        + "Standarddrucker und sagt es in der Statuszeile."));
+
         // 1.10.0 (#177): Protokoll für die Fehlersuche (vorher im Info-Dialog; 1.7.0 #140) – direkt unter „Speicherorte“
         Label logHead = new Label("Protokoll für die Fehlersuche");
         logHead.getStyleClass().add("class-name");
@@ -369,12 +379,62 @@ public final class OverviewView {
                 + "„HTS Turniere“ unter „Dokumente“ wählen.");
         VBox progCard = cardOf(progHead, progDir, progButtons, carryHint);
 
-        VBox page = new VBox(14, darkCard, useCard, whereCard, logCard, progCard);
+        VBox page = new VBox(14, darkCard, useCard, whereCard, printCard, logCard, progCard);
         page.setPadding(new Insets(0, 40, 16, 40));
         javafx.scene.control.ScrollPane sp = new javafx.scene.control.ScrollPane(page);
         sp.setFitToWidth(true);
         sp.getStyleClass().add("page-scroll");
         root.setCenter(sp);
+    }
+
+    /** 1.13.0 (#194): Zeile „Zweck: [Drucker ▾]“; die Druckerliste wird im Hintergrund geladen (Netzwerkdrucker). */
+    private Node printerRow(Printers.Purpose purpose) {
+        Label head = new Label(purpose.label());
+        head.setWrapText(true);
+        head.setMinWidth(Region.USE_PREF_SIZE);
+        head.setPrefWidth(300);
+        javafx.scene.control.ComboBox<String> box = new javafx.scene.control.ComboBox<>();
+        box.setMinWidth(260);
+        box.setPrefWidth(360);
+        String std = "Standarddrucker";
+        String cur = Printers.chosen(purpose);
+        box.getItems().add(std);
+        if (cur != null) box.getItems().add(cur);
+        box.setValue(cur == null ? std : cur);
+        box.setDisable(true);
+        Label state = new Label("Drucker werden gesucht");
+        state.getStyleClass().add("hint");
+        state.setWrapText(true);
+        state.setMinHeight(Region.USE_PREF_SIZE);
+        Thread th = new Thread(() -> {
+            java.util.List<String> names = Printers.installed();
+            String def = Printers.defaultName();
+            javafx.application.Platform.runLater(() -> {
+                String stdLabel = def == null ? std : std + " (" + def + ")";
+                java.util.List<String> items = new java.util.ArrayList<>();
+                items.add(stdLabel);
+                items.addAll(names);
+                if (cur != null && !names.contains(cur)) items.add(cur);
+                box.getItems().setAll(items);
+                box.setValue(cur == null ? stdLabel : cur);
+                box.setDisable(false);
+                state.setText(cur != null && !names.contains(cur) ? "„" + cur + "“ ist auf diesem Rechner nicht vorhanden – gedruckt wird auf dem Standarddrucker."
+                        : names.isEmpty() ? "Keine Drucker gefunden." : "");
+                state.setVisible(!state.getText().isEmpty());
+                state.setManaged(state.isVisible());
+                box.valueProperty().addListener((o, a, b) -> {
+                    if (b == null) return;
+                    Printers.choose(purpose, b.startsWith(std) ? null : b);
+                    state.setVisible(false);
+                    state.setManaged(false);
+                });
+            });
+        }, "HTS-Drucker");
+        th.setDaemon(true);
+        th.start();
+        javafx.scene.layout.FlowPane row = new javafx.scene.layout.FlowPane(12, 6, head, box);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return new VBox(4, row, state);
     }
 
     private static Label wrapHint(String text) {

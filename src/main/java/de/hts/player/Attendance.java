@@ -17,7 +17,12 @@ public enum Attendance {
     /** Per Handy als „nicht anwesend“ gemeldet – die Turnierleitung muss das noch bestätigen. */
     WITHDRAW_REQUESTED("Abmeldung bestätigen"),
     /** Endgültig abgemeldet (von der Turnierleitung bestätigt bzw. selbst abgemeldet). */
-    WITHDRAWN("abgemeldet");
+    WITHDRAWN("abgemeldet"),
+    /**
+     * 1.13.0 (#191): kommt später – zählt für „Verfügbar“ und Phase 1 wie angemeldet, muss aber vor dem Start der
+     * KO-Runde (Gruppenphase mit Freistellung) angemeldet sein. Schließt „angemeldet“ aus.
+     */
+    LATER("kommt später");
 
     private final String label;
 
@@ -31,7 +36,7 @@ public enum Attendance {
 
     /** Für den Start einer Klasse geklärt: angemeldet oder endgültig abgemeldet. */
     public boolean isSettled() {
-        return this == PRESENT || this == WITHDRAWN;
+        return this == PRESENT || this == WITHDRAWN || this == LATER;
     }
 
     public String code() {
@@ -40,6 +45,7 @@ public enum Attendance {
             case PRESENT -> "present";
             case WITHDRAW_REQUESTED -> "withdraw-requested";
             case WITHDRAWN -> "withdrawn";
+            case LATER -> "later";
         };
     }
 
@@ -49,6 +55,7 @@ public enum Attendance {
             case "present" -> PRESENT;
             case "withdraw-requested" -> WITHDRAW_REQUESTED;
             case "withdrawn" -> WITHDRAWN;
+            case "later" -> LATER;
             default -> UNKNOWN;
         };
     }

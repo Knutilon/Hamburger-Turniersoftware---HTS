@@ -129,7 +129,38 @@ public class Player {
         // 0.38 (#54): merken, ob die endgültige Abmeldung per Handy kam (bestätigte Handy-Abmeldung) oder von der Turnierleitung
         if (next == Attendance.WITHDRAWN && attendance != Attendance.WITHDRAWN) withdrawnByPhone = attendance == Attendance.WITHDRAW_REQUESTED;
         if (next != Attendance.WITHDRAWN) withdrawnByPhone = false;
+        if (next != Attendance.LATER) {                      // 1.13.0 (#191)
+            laterAt = null;
+            laterRemind = false;
+            laterReminded = false;
+        }
         attendance = next;
+    }
+
+    // 1.13.0 (#191): „kommt später“ – optionale Uhrzeit und Erinnerung
+    private java.time.LocalTime laterAt;
+    private boolean laterRemind;
+    private boolean laterReminded;
+
+    public java.time.LocalTime getLaterAt() { return laterAt; }
+
+    public boolean isLaterRemind() { return laterRemind; }
+
+    /** Uhrzeit und Erinnerung für „kommt später“ (nur wirksam, solange der Status „kommt später“ ist). */
+    public void setLater(java.time.LocalTime at, boolean remind) {
+        laterAt = attendance == Attendance.LATER ? at : null;
+        laterRemind = attendance == Attendance.LATER && at != null && remind;
+        laterReminded = false;
+    }
+
+    /** Erinnerung schon gezeigt (nicht gespeichert). */
+    public boolean isLaterReminded() { return laterReminded; }
+
+    public void setLaterReminded(boolean b) { laterReminded = b; }
+
+    /** 1.13.0 (#191): verfügbar für die Klassen – angemeldet oder „kommt später“. */
+    public boolean isAvailable() {
+        return attendance == Attendance.PRESENT || attendance == Attendance.LATER;
     }
 
     private boolean withdrawnByPhone;
