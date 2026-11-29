@@ -118,6 +118,12 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Tische), Breite erst beim Loslassen speichern; Messung mit großem Turnier (40 Tische) wie im Stresstest 1.10.0.
    DUNKELMODUS – Trennlinie/Griff, kompakte Zeilen, Abschnittstitel „Belegt“/„Frei“ und Status-Chips in hts-dunkel.css
    mit ausreichendem Kontrast; Bildschirmfotos hell UND dunkel bei 1093×614 und 911×512.
+6. PROGRAMM: DRUCKER JE ZWECK (Issue #194, Nutzer 29.11.2026): Im Reiter „Programm“ je eine Druckerauswahl für
+   Spielzettel (A6; gilt auch für „Spielzettel automatisch drucken“, bisher immer Standarddrucker in
+   Reports.printSlipSilently), Urkunden sowie Aushänge/PDFs (QR-Code-Aushang, Endergebnis/Gesamtergebnis). Auswahl aus
+   den installierten Druckern, Vorgabe „Standarddrucker“; Programmeinstellung (programm.properties), nicht in der
+   Turnierdatei; fehlt der gewählte Drucker (anderer Rechner): Hinweis und Rückfall auf den Standarddrucker. Hell/dunkel,
+   125 %/150 % prüfen. Design nicht verlangt.
    ZUSÄTZLICH (Nutzer 28.11.2026): Grenze zwischen Tischübersicht und Warteschlange per Maus verschiebbar (SplitPane mit
    Trenngriff; Mindestbreiten, damit nichts abgeschnitten wird; Breite als Programmeinstellung gemerkt, Doppelklick auf
    den Griff = Standardbreite). Die Kacheln passen sich der Breite an (drei Spalten, darunter weniger, wenn zu schmal).
