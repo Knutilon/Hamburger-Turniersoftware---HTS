@@ -94,6 +94,13 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    reiner Schriftgröße; Performance bei großen Turnieren und Dialoge beachten). Regel „Texte nie abkürzen“ gilt auch
    gezoomt; prüfen bei 1366 × 768 mit 125 %/150 % und Zoom 150 %, hell und dunkel.
 
+6. URKUNDEN: LEERE VORSCHAU – HINWEIS GENAU MITTIG (Issue #198, bug, Nutzer 01.12.2026): „Keine Urkunde zum Druck
+   ausgewählt. …“ steht links versetzt. Ursache CertificatesView: previewHint hat maxWidth pw−30 und Zeilen zentriert
+   (-fx-text-alignment), aber die Label-Ausrichtung ist links → Textblock klebt links im breiten Label. Fix:
+   previewHint.setAlignment(Pos.CENTER) (+ StackPane.setAlignment CENTER); senkrecht steht er schon in der Mitte des
+   A4-Blatts. Zusätzlich: im Dunkelmodus ist die Hinweisfarbe (-hts-muted #a3adb8) auf dem weißen Blatt zu blass →
+   feste Farbe #6b7280, da das Vorschaublatt immer weiß ist.
+
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
 - (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
