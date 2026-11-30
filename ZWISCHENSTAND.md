@@ -59,6 +59,10 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Gerät; Ergebnisse als Bug/Feature melden.
 2. OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
    zu bestätigen) – erst auf Zuruf.
+3. KO-BAUM: FREILOS WIE NORMALE SPIELKARTE (Issue #195, Nutzer 30.11.2026): Freilos-Spiele im KO-Baum (Live-Website
+   `LiveServer.byeCard`, bisher gestrichelt und einzeilig; ggf. auch HTS-Fenster `match-bye` mit Deckkraft 0.7) genauso
+   anzeigen wie die anderen Karten: durchgezogener Rahmen, zwei Zeilen; wer weiterkommt, grün hervorgehoben wie ein
+   Sieger, Gegnerzeile nur „Freilos“. Designvorschlag im Design-Canvas – Freigabe abwarten.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
