@@ -85,6 +85,15 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
      -fx-background-insets: 0 ergänzen (wie Auswahlfelder A); .text-area Radius 10 für Fläche und Rahmen. Prüfen:
      Suchfelder, Reiter Programm/Webserver, Spinner, search-choice, Dialoge – hell und dunkel, 125 %/150 %.
 
+5. ZOOM IM GANZEN PROGRAMM MIT STRG + MAUSRAD (Issue #197, Nutzer 01.12.2026): Überall in HTS mit Strg + Mausrad
+   vergrößern/verkleinern (Schritte 10 %, Bereich etwa 70–200 %); dazu Strg + Plus / Strg + Minus und Strg + 0 = 100 %.
+   Stufe in programm.properties merken; kurze Anzeige „Zoom 120 %“ in der Statuszeile, Klick darauf = 100 %. Bisher
+   gibt es Zoom nur im KO-Baum (DrawView: Scale auf overviewBox, Strg+Mausrad, Knopf „Zoom n % – zurücksetzen“) –
+   dort behält Strg + Mausrad den eigenen Baum-Zoom, sonst greift der Programm-Zoom. Umsetzung: Schriftgröße/Skalierung
+   der ganzen Oberfläche (CSS nutzt px – daher eher Skalierung des Szenen-Inhalts mit angepasster Layoutgröße statt
+   reiner Schriftgröße; Performance bei großen Turnieren und Dialoge beachten). Regel „Texte nie abkürzen“ gilt auch
+   gezoomt; prüfen bei 1366 × 768 mit 125 %/150 % und Zoom 150 %, hell und dunkel.
+
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
 - (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
