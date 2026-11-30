@@ -78,6 +78,12 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
      #46505b, rund (Radius 999) wie die Knöpfe, Pfeil grau #a3adb8; KEINE eigene Farbe der Listenzelle im Feld (Ursache
      des „Kasten im Kasten“: `.list-cell` → -hts-card greift auch in `.combo-box .list-cell`). Aufgeklappte Liste: #1f252c,
      Rahmen #3a424c, Radius 10, Schatten, gewählter Eintrag #187250 weiß mit Radius 6.
+   - EINGABEFELDER im Dunkelmodus (Nutzer 01.12.2026, gleiche Ursache): hts-dunkel.css „Eingabefelder“ setzt für
+     .text-field/.combo-box/.date-picker/.password-field einen sichtbaren Rahmen #46505b, aber keinen -fx-border-radius;
+     hts.css rundet nur die Fläche (Radius 999) und den Rahmen erst bei :focused bzw. im Dialog → ungefokusst eckiger
+     Rahmen um runde Fläche (z. B. Suche „Vorname, Nachname, Verein“). Fix: dort -fx-border-radius: 999 und
+     -fx-background-insets: 0 ergänzen (wie Auswahlfelder A); .text-area Radius 10 für Fläche und Rahmen. Prüfen:
+     Suchfelder, Reiter Programm/Webserver, Spinner, search-choice, Dialoge – hell und dunkel, 125 %/150 %.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
