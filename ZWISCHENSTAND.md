@@ -70,7 +70,14 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 4. DUNKELMODUS: TISCHKACHELN UND AUSWAHLFELDER (Issue #196, Nutzer 30.11.2026): Im Reiter „Tische“ heben sich die
    Tischkacheln im Dunkelmodus kaum vom Hintergrund ab (.table-card und .card beide -hts-card #1f252c). Auswahlfelder
    (ComboBox, z. B. „Zettel-Design“) wirken wie ein Kasten mit einem zweiten Feld darin. Designvorschlag im Canvas
-   „HTS – Dunkelmodus: Tische und Auswahlfelder (#196)“ – Freigabe abwarten.
+   „HTS – Dunkelmodus: Tische und Auswahlfelder (#196)“. DESIGN FREIGEGEBEN (Nutzer 01.12.2026):
+   - Tischkacheln = Vorschlag B „Fläche dunkler“: Fläche hinter den Kacheln #181d22 mit Rahmen #2c333b, Kacheln #262d35
+     mit 1 px Rahmen #3f4954, leichter Schatten (rgba(0,0,0,.45), 6 px), Rand links freie Tische #3f9b74 statt #b9e3c4,
+     belegt weiter #5fd3a8; Knopf „Tisch deaktivieren“ auf der Kachel #1f252c. Nur Dunkelmodus.
+   - ALLE Auswahlfelder (ComboBox/ChoiceBox) im Dunkelmodus = Vorschlag A „wie die Knöpfe“: eine Fläche #262d35, Rahmen
+     #46505b, rund (Radius 999) wie die Knöpfe, Pfeil grau #a3adb8; KEINE eigene Farbe der Listenzelle im Feld (Ursache
+     des „Kasten im Kasten“: `.list-cell` → -hts-card greift auch in `.combo-box .list-cell`). Aufgeklappte Liste: #1f252c,
+     Rahmen #3a424c, Radius 10, Schatten, gewählter Eintrag #187250 weiß mit Radius 6.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
