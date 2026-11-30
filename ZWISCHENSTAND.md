@@ -101,6 +101,18 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    A4-Blatts. Zusätzlich: im Dunkelmodus ist die Hinweisfarbe (-hts-muted #a3adb8) auf dem weißen Blatt zu blass →
    feste Farbe #6b7280, da das Vorschaublatt immer weiß ist.
 
+7. BUG: NEUE VERSION ÜBERNIMMT VERALTETEN AUSRICHTER (Issue #199, Nutzer 01.12.2026): Name des Ausrichters in Version X
+   geändert, neue Version entpackt → dort steht der alte Name. Ursache: Seit 1.8.0 liegen ausrichter.properties und
+   ausrichter-logo.png im Programmordner (je Version eigener Ordner). HtsApp.start ruft ProgramFolder.migrateFrom(
+   „Dokumente\HTS Turniere“) auf: ist im neuen Programmordner noch keine ausrichter.properties, wird die Datei aus dem
+   ALTEN Ablageordner (Stand vor 1.8.0, seither nie mehr aktualisiert) kopiert. Fix: Organizer.save schreibt bei jeder
+   Änderung zusätzlich eine Kopie (Name + Logo) in den gemeinsamen Ablageordner „Dokumente\HTS Turniere“ (bzw. Ersatz
+   ~/.hts), sodass eine neue Version beim ersten Start immer den zuletzt gespeicherten Ausrichter übernimmt; Logo
+   löschen löscht auch die Kopie. Gilt der Programmordner selbst als Ersatz (~/.hts), nichts doppelt. Test:
+   Version1140Test – Ausrichter ändern, neuer leerer Programmordner, migrateFrom → neuer Name. Doku (Abschnitt
+   Ausrichter/Programmordner) anpassen. (Programmeinstellungen weiter nur über „Einstellungen aus älterer Version
+   übernehmen“ – auf Wunsch gleiches Verfahren.)
+
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
 - (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
