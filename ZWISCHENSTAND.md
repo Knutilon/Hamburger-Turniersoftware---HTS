@@ -62,7 +62,15 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 3. KO-BAUM: FREILOS WIE NORMALE SPIELKARTE (Issue #195, Nutzer 30.11.2026): Freilos-Spiele im KO-Baum (Live-Website
    `LiveServer.byeCard`, bisher gestrichelt und einzeilig; ggf. auch HTS-Fenster `match-bye` mit Deckkraft 0.7) genauso
    anzeigen wie die anderen Karten: durchgezogener Rahmen, zwei Zeilen; wer weiterkommt, grün hervorgehoben wie ein
-   Sieger, Gegnerzeile nur „Freilos“. Designvorschlag im Design-Canvas – Freigabe abwarten.
+   Sieger, Gegnerzeile nur „Freilos“. DESIGN FREIGEGEBEN (Nutzer 30.11.2026, Canvas „HTS – Freilos im KO-Baum
+   (#195)“): Website = Vorschlag A (weißer Kasten, durchgezogener Rahmen, Zeile 1 fett auf #e4f7ef mit „weiter“ rechts
+   in #187250, Zeile 2 grau „Freilos“) mit Änderung des Nutzers: KEINE Fußzeile „Freilos“ unter den zwei Zeilen.
+   HTS-Fenster: volle Deckkraft, Rand links 4 px grün (hell #1e7b3c, dunkel #7fdc98), Kopf „Freilos“, Zeile 1 grün fett
+   mit „weiter“, Zeile 2 grau „Freilos“; Hintergrund hell #eaf6ef, dunkel (Änderung des Nutzers) #1f2933 statt grün.
+4. DUNKELMODUS: TISCHKACHELN UND AUSWAHLFELDER (Issue #196, Nutzer 30.11.2026): Im Reiter „Tische“ heben sich die
+   Tischkacheln im Dunkelmodus kaum vom Hintergrund ab (.table-card und .card beide -hts-card #1f252c). Auswahlfelder
+   (ComboBox, z. B. „Zettel-Design“) wirken wie ein Kasten mit einem zweiten Feld darin. Designvorschlag im Canvas
+   „HTS – Dunkelmodus: Tische und Auswahlfelder (#196)“ – Freigabe abwarten.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
