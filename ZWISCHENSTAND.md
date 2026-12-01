@@ -113,6 +113,10 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Ausrichter/Programmordner) anpassen. (Programmeinstellungen weiter nur über „Einstellungen aus älterer Version
    übernehmen“ – auf Wunsch gleiches Verfahren.)
 
+8. VERSIONSNUMMER IM FENSTERTITEL (Issue #200, Nutzer 01.12.2026): Titelleiste „HTS – Hamburger Turniersoftware –
+   1.14.0“ (HtsApp.start: stage.setTitle(SHORT_NAME + " – " + NAME + " – " + VERSION)); auch in Taskleiste/Alt+Tab
+   sichtbar. Prüfen, ob andere Stellen den Titel neu setzen (z. B. beim Öffnen eines Turniers) – dort Version beibehalten.
+
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
 - (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
