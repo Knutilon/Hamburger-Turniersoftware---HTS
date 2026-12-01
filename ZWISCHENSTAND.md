@@ -117,6 +117,23 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    1.14.0“ (HtsApp.start: stage.setTitle(SHORT_NAME + " – " + NAME + " – " + VERSION)); auch in Taskleiste/Alt+Tab
    sichtbar. Prüfen, ob andere Stellen den Titel neu setzen (z. B. beim Öffnen eines Turniers) – dort Version beibehalten.
 
+9. AN DIE TASKLEISTE ANHEFTEN (Issue #201, Nutzer 01.12.2026): Heute startet „HTS starten.bat“ jre\bin\javaw.exe;
+   Rechtsklick auf das laufende Fenster → „An Taskleiste anheften“ heftet nur javaw.exe OHNE „-jar hts.jar“ an (Java-
+   Symbol, startet kein HTS). Plan (Windows):
+   - HTS legt beim Start (nur Windows, nur mitgelieferte jre) im Hintergrund per PowerShell (WScript.Shell
+     CreateShortcut) die Verknüpfung „HTS – Hamburger Turniersoftware.lnk“ im Startmenü des Benutzers an bzw.
+     aktualisiert sie, wenn sie auf einen anderen (älteren) Programmordner zeigt: Ziel <Programmordner>\jre\bin\
+     javaw.exe, Argumente wie in der .bat (-XX:ErrorFile=…\Protokoll\hs_err_pid%p.log -jar hts.jar), Arbeitsordner
+     = Programmordner, Symbol HTS.ico. Danach: Start → HTS → Rechtsklick → „An Taskleiste anheften“; das laufende
+     Fenster gruppiert sich unter dem angehefteten Symbol (gleiche javaw.exe, Pfad je HTS-Ordner eindeutig).
+   - Bereits angeheftete HTS-Verknüpfung (%APPDATA%\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\
+     HTS*.lnk) bei neuer Version ebenfalls auf den neuen Ordner umstellen, sonst startet die alte Version.
+   - Reiter „Programm“: Knopf „Verknüpfung auf dem Desktop anlegen“ und kurzer Hinweis „So heftest du HTS an die
+     Taskleiste an“. Keine Adminrechte nötig; Fehler nur ins Protokoll, Start nicht verzögern.
+   - Doku/README (Abschnitt Windows-Start) ergänzen. Linux optional: ~/.local/share/applications/hts.desktop mit
+     HTS.png (dann in Dock/Favoriten anheftbar); macOS unverändert.
+   - Test auf echtem Windows nicht möglich → Nutzer prüft nach dem Release (Hinweis in der Abschlussmeldung).
+
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
 - (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
