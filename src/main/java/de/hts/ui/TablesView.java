@@ -132,7 +132,7 @@ public final class TablesView {
         scroll.getStyleClass().add("bracket-scroll");
         VBox left = new VBox(12, countRow, scroll);
         VBox.setVgrow(scroll, Priority.ALWAYS);
-        left.getStyleClass().add("card");
+        left.getStyleClass().addAll("card", "tables-panel");   // 1.14.0 (#196): Dunkelmodus eigene Fläche
         HBox.setHgrow(left, Priority.ALWAYS);
 
         queueTitle.getStyleClass().add("card-heading");
@@ -155,16 +155,22 @@ public final class TablesView {
         root.setPadding(new Insets(0, 40, 16, 40));
         root.sceneProperty().addListener((o, a, sc) -> {
             if (sc == null) return;
-            javafx.beans.InvalidationListener orient = x -> applyOrientation(sc.getWidth(), sc.getHeight());
+            // 1.14.0 (#197): mit Programm-Zoom zählt die ausgelegte Breite, nicht die Fensterbreite
+            javafx.beans.InvalidationListener orient = x -> applyOrientation(Zoom.layoutWidth(sc), Zoom.layoutHeight(sc));
             sc.widthProperty().addListener(orient);
             sc.heightProperty().addListener(orient);
-            applyOrientation(sc.getWidth(), sc.getHeight());
+            zoomListener = orient;
+            Zoom.effectiveProperty().addListener(new javafx.beans.WeakInvalidationListener(orient));
+            applyOrientation(Zoom.layoutWidth(sc), Zoom.layoutHeight(sc));
         });
     }
 
     public Node getRoot() {
         return root;
     }
+
+    /** 1.14.0 (#197): hält den (schwach angemeldeten) Zoom-Beobachter am Leben, solange die Ansicht lebt. */
+    private javafx.beans.InvalidationListener zoomListener;
 
     static final double QUEUE_MIN = 240, QUEUE_DEFAULT = 380;
     static final String KEY_QUEUE_WIDTH = "tables-queue-width";

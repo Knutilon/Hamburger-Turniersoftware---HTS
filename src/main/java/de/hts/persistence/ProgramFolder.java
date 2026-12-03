@@ -42,6 +42,7 @@ public final class ProgramFolder {
     private static volatile boolean fallback;
     private static final Properties settings = new Properties();
     private static volatile boolean loaded;
+    private static volatile Path shared;
 
     private ProgramFolder() {
     }
@@ -68,6 +69,7 @@ public final class ProgramFolder {
     public static synchronized void useForTest(Path d) {
         dir = d;
         fallback = false;
+        shared = d.resolve(".hts-geteilt");
         synchronized (settings) {
             settings.clear();
             loaded = false;
@@ -109,21 +111,74 @@ public final class ProgramFolder {
     }
 
     /**
-     * Beim Start: Ausrichter-Dateien aus dem bisherigen Ablageordner („Dokumente\HTS Turniere“) übernehmen, wenn im
-     * Programmordner noch keine liegen. Die alten Dateien bleiben liegen.
+     * 1.14.0 (#199): gemeinsamer Ordner aller HTS-Versionen eines Benutzers ({@code <Benutzerordner>/.hts}). Dort legt
+     * HTS bei jeder Änderung eine Kopie von Ausrichter-Name und -Logo ab, damit eine neu entpackte Version beim ersten
+     * Start den zuletzt gespeicherten Ausrichter übernimmt (vorher kam ein veralteter Stand aus „HTS Turniere“).
+     */
+    public static Path sharedDir() {
+        Path s = shared;
+        return s != null ? s : Path.of(System.getProperty("user.home"), ".hts");
+    }
+
+    /** Nur für Tests: gemeinsamen Ordner festlegen. */
+    public static void useSharedForTest(Path p) {
+        shared = p;
+    }
+
+    /**
+     * Beim Start: Liegt im Programmordner noch kein Ausrichter, den neuesten übernehmen – aus dem gemeinsamen Ordner
+     * ({@link #sharedDir()}), aus Programmordnern anderer HTS-Versionen daneben (gleicher übergeordneter Ordner) oder aus
+     * dem bisherigen Ablageordner („Dokumente\HTS Turniere“, Stand vor 1.8.0). 1.14.0 (#199): entscheidend ist die
+     * jüngste Datei, nicht mehr nur der alte Ablageordner. Die Quelldateien bleiben liegen.
      */
     public static void migrateFrom(Path oldStoreDir) {
-        if (oldStoreDir == null) return;
         Path d = dir();
         if (Files.exists(d.resolve("ausrichter.properties"))) return;
+        Path best = newestOrganizer(d, oldStoreDir);
+        if (best == null) return;
         for (String n : List.of("ausrichter.properties", "ausrichter-logo.png")) {
-            Path src = oldStoreDir.resolve(n);
+            Path src = best.resolve(n);
             try {
                 if (Files.isRegularFile(src)) Files.copy(src, d.resolve(n), StandardCopyOption.COPY_ATTRIBUTES);
             } catch (IOException ignored) {
                 // nicht kritisch
             }
         }
+    }
+
+    /** Ordner mit der jüngsten {@code ausrichter.properties} (ohne den Programmordner selbst) oder {@code null}. */
+    static Path newestOrganizer(Path programDir, Path oldStoreDir) {
+        List<Path> candidates = new ArrayList<>();
+        candidates.add(sharedDir());
+        if (oldStoreDir != null) candidates.add(oldStoreDir);
+        Path self = programDir.toAbsolutePath().normalize();
+        Path parent = self.getParent();
+        if (parent != null) {
+            try (var ds = Files.newDirectoryStream(parent)) {
+                for (Path sub : ds) {
+                    if (Files.isDirectory(sub) && Files.isRegularFile(sub.resolve("hts.jar"))) candidates.add(sub);
+                }
+            } catch (IOException | RuntimeException ignored) {
+                // z. B. keine Leserechte – dann ohne Nachbarordner
+            }
+        }
+        Path best = null;
+        long bestTime = Long.MIN_VALUE;
+        for (Path c : candidates) {
+            if (c.toAbsolutePath().normalize().equals(self)) continue;
+            Path f = c.resolve("ausrichter.properties");
+            try {
+                if (!Files.isRegularFile(f)) continue;
+                long t = Files.getLastModifiedTime(f).toMillis();
+                if (t > bestTime) {
+                    bestTime = t;
+                    best = c;
+                }
+            } catch (IOException ignored) {
+                // überspringen
+            }
+        }
+        return best;
     }
 
     /**

@@ -25,7 +25,7 @@ public class HtsApp extends Application {
 
     public static final String NAME = "Hamburger Turniersoftware";
     public static final String SHORT_NAME = "HTS";
-    public static final String VERSION = "1.13.0";
+    public static final String VERSION = "1.14.0";
 
     /** Repository auf GitHub (Quellcode, Feature- und Bug-Sammlung) */
     public static final String REPO_URL = "https://github.com/Knutilon/Hamburger-Turniersoftware---HTS";
@@ -72,11 +72,15 @@ public class HtsApp extends Application {
             Log.warn("Programmordner nicht beschreibbar – Einstellungen und Protokoll in " + de.hts.persistence.ProgramFolder.dir());
         }
         de.hts.persistence.Organizer.load(de.hts.persistence.ProgramFolder.dir());     // 1.5.0 (#139): Ausrichter (Name, Logo)
+        de.hts.persistence.Organizer.get().ensureSharedCopy();                         // 1.14.0 (#199): für neue Versionen
+        de.hts.persistence.Shortcuts.updateInBackground();                             // 1.14.0 (#201): Startmenü/Taskleiste
         de.hts.ui.DarkMode.install();                                                  // 1.8.0 (#152)
         de.hts.web.PendingDeletes.retryLater();                                        // 1.8.0 (#154): offene Löschaufträge
         overview = new OverviewView(stage, store, this::openTournament);
 
         Scene scene = new Scene(root, 1200, 760);
+        de.hts.ui.Zoom.load();                                                         // 1.14.0 (#197): Strg + Mausrad
+        de.hts.ui.Zoom.install(scene, root);
         de.hts.ui.Ui.installButtonSizing();
         scene.getStylesheets().add(getClass().getResource("/de/hts/ui/hts.css").toExternalForm());
         stage.setScene(scene);
@@ -113,14 +117,19 @@ public class HtsApp extends Application {
         overview.refresh();
         root.getChildren().setAll(overview.getRoot());
         stage.titleProperty().unbind();
-        stage.setTitle(SHORT_NAME + " – " + NAME);
+        stage.setTitle(windowTitle());
     }
 
     private void openTournament(Tournament t) {
         Log.info("Turnier geöffnet: Kennung " + t.getId() + ", " + t.rootClasses().size() + " Klassen, " + t.getMatches().size() + " Spiele");
         workspace = new WorkspaceView(stage, store, t, this::showOverview);
         root.getChildren().setAll(workspace.getRoot());
-        stage.titleProperty().bind(t.nameProperty().concat(" – " + SHORT_NAME));
+        stage.titleProperty().bind(t.nameProperty().concat(" – " + windowTitle()));
+    }
+
+    /** 1.14.0 (#200): Fenstertitel mit Versionsnummer, z. B. „HTS – Hamburger Turniersoftware – 1.14.0“. */
+    public static String windowTitle() {
+        return SHORT_NAME + " – " + NAME + " – " + VERSION;
     }
 
     public static void main(String[] args) {

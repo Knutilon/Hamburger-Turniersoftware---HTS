@@ -492,6 +492,7 @@ public final class DrawView {
         // Umschalten großer Gruppenphasen sehr langsam (16 Gruppen: 0,8 s → 18 s); nur beim Zoomen wird sie eingesetzt
         ScrollPane scroll = new ScrollPane(overviewBox);
         bracketScroll = scroll;
+        scroll.getProperties().put(Zoom.OWN_ZOOM, true);       // 1.14.0 (#197): hier bleibt Strg + Mausrad beim Baum-Zoom
         scroll.addEventFilter(javafx.scene.input.ZoomEvent.ZOOM, e -> {
             setZoom(zoom * e.getZoomFactor());
             e.consume();
@@ -1494,7 +1495,7 @@ public final class DrawView {
         bar.sceneProperty().addListener((o, a, sc) -> {
             if (sc == null) return;
             javafx.beans.binding.DoubleBinding w = javafx.beans.binding.Bindings.createDoubleBinding(
-                    () -> Math.max(320, Math.min(980, sc.getWidth() - 70)), sc.widthProperty());
+                    () -> Math.max(320, Math.min(980, Zoom.layoutWidth(sc) - 70)), sc.widthProperty(), Zoom.effectiveProperty());
             bar.maxWidthProperty().bind(w);
             hint.maxWidthProperty().bind(w.subtract(30));
             title.maxWidthProperty().bind(w.subtract(30));
@@ -2911,7 +2912,10 @@ public final class DrawView {
             }
             installResultEntry(card, m);
         }
-        if (bm.isBye()) card.getStyleClass().add("match-bye");
+        if (bm.isBye()) {
+            card.getStyleClass().add("match-bye");
+            markByeAdvance(bm.a().entrant() != null ? rowA : rowB);     // 1.14.0 (#195)
+        }
         if (editable) installPairingDnD(card, head, index);
         card.setMinHeight(cardH);
         card.setPrefHeight(cardH);
@@ -2919,6 +2923,23 @@ public final class DrawView {
         card.setPrefWidth(matchWidth);
         card.setMinWidth(matchWidth);
         return card;
+    }
+
+    /**
+     * 1.14.0 (#195): Freilos wie eine normale Karte – wer weiterkommt, grün und fett wie ein Sieger, rechts „weiter“
+     * statt TTR; die andere Zeile zeigt nur „Freilos“.
+     */
+    private static void markByeAdvance(Node row) {
+        if (!(row instanceof HBox h) || h.getChildren().size() < 3) return;
+        if (h.getChildren().get(1) instanceof VBox names) {
+            for (Node line : names.getChildren()) {
+                if (line instanceof HBox lh && !lh.getChildren().isEmpty() && lh.getChildren().get(0) instanceof Label n) n.getStyleClass().add("winner");
+            }
+        }
+        if (h.getChildren().get(2) instanceof Label right) {
+            right.setText("weiter");
+            right.getStyleClass().setAll("label", "bye-advance");
+        }
     }
 
     /**

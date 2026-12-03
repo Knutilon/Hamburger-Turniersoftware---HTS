@@ -133,5 +133,32 @@ public final class Organizer {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+        saveSharedCopy();
+    }
+
+    /**
+     * 1.14.0 (#199): Kopie im gemeinsamen Ordner aller Versionen ({@link ProgramFolder#sharedDir()}), damit eine neu
+     * entpackte Version den zuletzt gespeicherten Ausrichter übernimmt. Nur für den Ausrichter des Programmordners;
+     * Fehler sind nicht kritisch. {@link #ensureSharedCopy()} legt sie beim Start an, falls sie noch fehlt.
+     */
+    public void ensureSharedCopy() {
+        if (dir == null || !Files.isRegularFile(dir.resolve(FILE))) return;
+        if (!Files.isRegularFile(ProgramFolder.sharedDir().resolve(FILE))) saveSharedCopy();
+    }
+
+    private void saveSharedCopy() {
+        try {
+            Path self = dir.toAbsolutePath().normalize();
+            if (!self.equals(ProgramFolder.dir().toAbsolutePath().normalize())) return;
+            Path shared = ProgramFolder.sharedDir();
+            if (shared.toAbsolutePath().normalize().equals(self)) return;
+            Files.createDirectories(shared);
+            Files.copy(dir.resolve(FILE), shared.resolve(FILE), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.COPY_ATTRIBUTES);
+            Path lf = dir.resolve(LOGO_FILE);
+            if (Files.isRegularFile(lf)) Files.copy(lf, shared.resolve(LOGO_FILE), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.COPY_ATTRIBUTES);
+            else Files.deleteIfExists(shared.resolve(LOGO_FILE));
+        } catch (IOException | RuntimeException e) {
+            de.hts.Log.warn("Kopie des Ausrichters für neue Versionen nicht gespeichert: " + e.getMessage());
+        }
     }
 }

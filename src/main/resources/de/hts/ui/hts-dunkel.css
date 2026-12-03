@@ -182,3 +182,80 @@
 .table-row-cell.later-blocked .table-cell { -fx-text-fill: #7c8691; }
 .later-wait-card { -fx-border-color: #a8702e; }
 
+/* --- 1.14.0 (#195): Freilos-Karte --- */
+.match-card.match-bye { -fx-background-color: #1f2933; -fx-border-color: transparent transparent transparent #7fdc98; }
+.match-card.match-bye .match-head { -fx-text-fill: #b8c2cc; }
+.match-card.match-bye .side-b { -fx-border-color: #2f5242 transparent transparent transparent; }
+.bye-advance { -fx-text-fill: #7fdc98; }
+
+/* --- 1.14.0 (#196): Reiter „Tische“ – Fläche dunkler, Kacheln mit Rahmen und Schatten (Vorschlag B) --- */
+.tables-panel { -fx-background-color: #181d22; -fx-border-color: #2c333b; -fx-border-radius: 14; }
+.tables-panel .table-card {
+    -fx-background-color: #262d35;
+    -fx-border-color: #3f4954 #3f4954 #3f4954 #5fd3a8;
+    -fx-border-width: 1 1 1 5;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 6, 0, 0, 2);
+}
+.tables-panel .table-card.table-compact { -fx-border-width: 1 1 1 4; }
+.tables-panel .table-card.table-free { -fx-border-color: #3f4954 #3f4954 #3f4954 #3f9b74; }
+.tables-panel .table-card.table-paused { -fx-border-color: #3f4954 #3f4954 #3f4954 #f0b429; }
+.tables-panel .table-card.table-disabled { -fx-background-color: #101317; -fx-border-color: #2c333b #2c333b #2c333b #000000; -fx-effect: null; }
+.tables-panel .table-card .button { -fx-background-color: #1f252c; }
+.tables-panel .table-card .button:hover { -fx-background-color: #1f3d33; }
+
+/* --- 1.14.0 (#196): Auswahlfelder rund wie die Knöpfe, eine Fläche (Vorschlag A) --- */
+.combo-box, .combo-box:focused, .dialog-pane .combo-box, .choice-box {
+    -fx-background-color: #262d35;
+    -fx-background-radius: 999;
+    -fx-background-insets: 0;
+    -fx-border-color: #46505b;
+    -fx-border-radius: 999;
+}
+.combo-box:focused, .dialog-pane .combo-box:focused, .choice-box:focused { -fx-border-color: #5fd3a8; }
+.combo-box .list-cell, .combo-box .list-cell:filled:hover, .choice-box > .label {
+    -fx-background-color: transparent;
+    -fx-text-fill: -hts-text;
+}
+.combo-box > .arrow-button, .choice-box > .open-button { -fx-background-color: transparent; }
+.combo-box > .arrow-button > .arrow, .choice-box > .open-button > .arrow { -fx-background-color: #a3adb8; }
+.combo-box-popup > .list-view {
+    -fx-background-color: #1f252c;
+    -fx-background-radius: 10;
+    -fx-border-color: #3a424c;
+    -fx-border-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 16, 0, 0, 4);
+}
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -hts-text;
+    -fx-background-radius: 6;
+}
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:hover {
+    -fx-background-color: #2a323b;
+    -fx-text-fill: -hts-text;
+}
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:selected {
+    -fx-background-color: #187250;
+    -fx-text-fill: white;
+}
+
+.search-choice { -fx-background-color: #262d35; -fx-border-color: #46505b; -fx-border-radius: 999; }
+.search-choice:focus-within { -fx-border-color: #5fd3a8; }
+.search-choice > .search-choice-arrow { -fx-text-fill: #a3adb8; }
+
+/* --- 1.14.0 (#196): Eingabefelder – Rahmen so rund wie die Fläche (vorher eckiger Rahmen um runde Fläche) --- */
+.text-field, .password-field, .date-picker, .date-picker > .text-field {
+    -fx-background-radius: 999;
+    -fx-background-insets: 0;
+    -fx-border-radius: 999;
+}
+.text-field:focused, .password-field:focused, .date-picker:focused, .date-picker > .text-field:focused { -fx-border-color: #5fd3a8; }
+.date-picker > .text-field { -fx-border-color: transparent; -fx-background-color: transparent; }
+.text-area, .text-area .content { -fx-background-radius: 10; -fx-border-radius: 10; -fx-background-insets: 0; }
+.text-area .scroll-pane, .text-area .viewport { -fx-background-color: transparent; }
+.text-area:focused { -fx-border-color: #5fd3a8; }
+
+/* --- 1.14.0 (#197) --- */
+.button.zoom-badge { -fx-background-color: rgba(227, 232, 236, 0.95); -fx-text-fill: #15191e; -fx-border-color: transparent; }
+.button.zoom-badge:hover { -fx-background-color: white; }
+.label.cert-preview-hint { -fx-text-fill: #5f6b78; }

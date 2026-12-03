@@ -200,7 +200,7 @@ class Version1100Test {
             Tournament t = tournament("Freilose", n);
             String h = classHtml(LiveServer.forTest(t), t.findClass("Herren C").orElseThrow());
             assertTrue(h.contains("class=\"kt kl\""), n + ": Linien trotz Freilosen");
-            assertTrue(h.contains("class=\"km bye\"") && h.contains("<span>Freilos</span>"), n + ": Freilos als kleine Karte");
+            assertTrue(h.contains("class=\"km bye\"") && h.contains("<span class=\"fl\">Freilos</span>"), n + ": Freilos als Spielkarte (1.14.0)");
         }
     }
 

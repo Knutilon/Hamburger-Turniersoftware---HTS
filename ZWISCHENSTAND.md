@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.13.0 (29.11.2026)
+# Zwischenstand HTS 1.14.0 (04.12.2026)
 
 ## Ablauf GitHub (BESTÄTIGT 03.11.2026)
 
@@ -50,15 +50,59 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 - click-TT-Upload der Ergebnisdatei: Praxistest erfolgreich (Nutzer 15.11.2026); Einschränkung unter „Bekannte
   Grenzen“ in der Doku gestrichen (mit 1.1.0 ausgeliefert).
 
-## Feature-Sammlung für 1.14.0 (NICHT kompilieren – bis „… kompilieren“)
+## Feature-Sammlung für 1.15.0 (NICHT kompilieren – bis „… kompilieren“)
 
-(neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.13.x)
+(neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.14.x)
 
 1. TABLET: TEST AUF ECHTEM GERÄT (Issue #133, offen aus 1.5.0): Die Tablet-Funktionen von 1.5.0 auf einem echten
    Windows-Tablet prüfen (Bildschirmtastatur/TabTip, Antippen, Zoom, Hochformat) – kann nur der Nutzer bzw. jemand mit
    Gerät; Ergebnisse als Bug/Feature melden.
 2. OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
    zu bestätigen) – erst auf Zuruf.
+
+## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
+
+- (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
+
+## Entfallen (Nutzer 18.11.2026: Ansatz über gemieteten Hetzner-Server CX23 statt dessen)
+
+1. WIEDER ZURÜCKGESTELLT (15.11.2026: statt dessen Punkt 5 – Reiter „Mobile Einstellungen“ ausblenden; NICHT in
+   1.0.0 umsetzen, erst wenn die Handy-Funktionen später ausgebaut werden): WLAN-QR-CODE AUF DEM
+   AUSHANG (Issue #34): In HTS einmal WLAN-Name und Passwort eintragen; der Aushang
+   „QR-Codes drucken“ bekommt einen dritten QR-Code „1. WLAN verbinden“ (Format WIFI:T:WPA;S:…;P:…;;), darunter
+   „2. Live-Anzeige“ und „3. Anmeldung am Turniertag“. So bleibt das WLAN geschützt, die Teilnehmenden tippen nichts
+   ab. Vorschlag (Rückfrage gestellt): Eingabe in einem kleinen Dialog beim Klick auf „QR-Codes drucken“, gespeichert
+   als Programmeinstellung auf dem Laptop (gleicher Router für alle Turniere), nicht in der Turnierdatei; Name und
+   Passwort zusätzlich als Text unter dem QR-Code; Verschlüsselung WPA/WPA2 (Standard); Feld leer = kein WLAN-QR-Code
+   (wie bisher Felder zum Ausfüllen).
+- (#92) HTS ALS ANDROID-APP (Nutzer 15.11.2026, Issue #92): „Als echte App anstreben, aber als GitHub-APK-Datei“ – Android
+   zuerst, Bau über GitHub Actions (GluonFX/GraalVM + Android-SDK), APK als Datei im Release, kein Play Store; iPad
+   zurückgestellt (Apple-Konto, Mac). Vor der Umsetzung klären: Umfang der App (ganzes HTS oder Teil), Bedienung auf
+   Tablet/Handy, Dateien (.hts/XML/PDF) auf dem Gerät, Drucken. NICHT kompilieren bis „… kompilieren“.
+
+
+## Umgesetzt
+
+1.14.0 (04.12.2026, Commit „HTS 1.14.0“, Closes #195 #196 #197 #198 #199 #200 #201; alle Punkte außer #133 und
+   Nutzungsbedingungen). Umsetzung zu den Punkten unten:
+   - #195: LiveServer.byeCard (Zeile „s w“ + span.adv „weiter“, Zeile 2 span.fl „Freilos“, keine Fußzeile; CSS .km .adv,
+     .km .fl, .km.bye gestrichelt entfällt); DrawView.markByeAdvance (Namen „winner“, rechts „weiter“ statt TTR);
+     hts.css-Block am DATEIENDE (sonst gewinnt .match-card.card-upcoming), hts-dunkel.css #1f2933 / #7fdc98.
+   - #196: TablesView linke Karte zusätzlich „tables-panel“; hts-dunkel.css-Blöcke Tische/Auswahlfelder/Eingabefelder
+     (auch .search-choice mit Rahmen; Ausklappliste war im Dunkelmodus weiß mit heller Schrift – mit behoben).
+   - #197: neue Klasse ui/Zoom (Host-Region als Szenenwurzel, Scale-Transform, Layout mit Fenstergröße ÷ Zoom,
+     wirksamer Zoom ≤ Fenster/880×520, nie < 100 % durch Begrenzung; Einstellung „zoom“ in programm.properties;
+     Anzeige „Zoom n %“ unten mittig 3 s, Klick = 100 %); DrawView-Scroll mit Eigenschaft Zoom.OWN_ZOOM; TablesView und
+     KO-Wartebalken rechnen mit Zoom.layoutWidth. Dialoge/Ausklapplisten (eigene Fenster) werden NICHT gezoomt.
+   - #198: CertificatesView previewHint Alignment CENTER, Klasse cert-preview-hint (#5f6b78).
+   - #199: ProgramFolder.sharedDir() (~/.hts) + newestOrganizer (gemeinsamer Ordner, Nachbar-Programmordner mit
+     hts.jar, alte Ablage – jüngste ausrichter.properties gewinnt); Organizer.saveSharedCopy/ensureSharedCopy.
+   - #200: HtsApp.windowTitle(); im Turnier „<Turniername> – HTS – Hamburger Turniersoftware – 1.14.0“.
+   - #201: persistence/Shortcuts (PowerShell -EncodedCommand, WScript.Shell; Startmenü-Verknüpfung, angeheftete *.lnk
+     mit „hts.jar“ in den Argumenten umstellen, Desktop per Knopf; Merker verknuepfung-programmordner.txt in ~/.hts;
+     nur Windows mit mitgelieferter jre). NICHT auf echtem Windows getestet → Nutzer prüft.
+   - Tests: Version1140Test (6); Version1100Test Freilos-Erwartung angepasst. Screenshots work/shot1140 (Shot1140Main,
+     WebShot für die Live-Seite per Playwright).
 3. KO-BAUM: FREILOS WIE NORMALE SPIELKARTE (Issue #195, Nutzer 30.11.2026): Freilos-Spiele im KO-Baum (Live-Website
    `LiveServer.byeCard`, bisher gestrichelt und einzeilig; ggf. auch HTS-Fenster `match-bye` mit Deckkraft 0.7) genauso
    anzeigen wie die anderen Karten: durchgezogener Rahmen, zwei Zeilen; wer weiterkommt, grün hervorgehoben wie ein
@@ -133,29 +177,6 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    - Doku/README (Abschnitt Windows-Start) ergänzen. Linux optional: ~/.local/share/applications/hts.desktop mit
      HTS.png (dann in Dock/Favoriten anheftbar); macOS unverändert.
    - Test auf echtem Windows nicht möglich → Nutzer prüft nach dem Release (Hinweis in der Abschlussmeldung).
-
-## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
-
-- (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
-
-## Entfallen (Nutzer 18.11.2026: Ansatz über gemieteten Hetzner-Server CX23 statt dessen)
-
-1. WIEDER ZURÜCKGESTELLT (15.11.2026: statt dessen Punkt 5 – Reiter „Mobile Einstellungen“ ausblenden; NICHT in
-   1.0.0 umsetzen, erst wenn die Handy-Funktionen später ausgebaut werden): WLAN-QR-CODE AUF DEM
-   AUSHANG (Issue #34): In HTS einmal WLAN-Name und Passwort eintragen; der Aushang
-   „QR-Codes drucken“ bekommt einen dritten QR-Code „1. WLAN verbinden“ (Format WIFI:T:WPA;S:…;P:…;;), darunter
-   „2. Live-Anzeige“ und „3. Anmeldung am Turniertag“. So bleibt das WLAN geschützt, die Teilnehmenden tippen nichts
-   ab. Vorschlag (Rückfrage gestellt): Eingabe in einem kleinen Dialog beim Klick auf „QR-Codes drucken“, gespeichert
-   als Programmeinstellung auf dem Laptop (gleicher Router für alle Turniere), nicht in der Turnierdatei; Name und
-   Passwort zusätzlich als Text unter dem QR-Code; Verschlüsselung WPA/WPA2 (Standard); Feld leer = kein WLAN-QR-Code
-   (wie bisher Felder zum Ausfüllen).
-- (#92) HTS ALS ANDROID-APP (Nutzer 15.11.2026, Issue #92): „Als echte App anstreben, aber als GitHub-APK-Datei“ – Android
-   zuerst, Bau über GitHub Actions (GluonFX/GraalVM + Android-SDK), APK als Datei im Release, kein Play Store; iPad
-   zurückgestellt (Apple-Konto, Mac). Vor der Umsetzung klären: Umfang der App (ganzes HTS oder Teil), Bedienung auf
-   Tablet/Handy, Dateien (.hts/XML/PDF) auf dem Gerät, Drucken. NICHT kompilieren bis „… kompilieren“.
-
-
-## Umgesetzt
 
 1.13.0 (29.11.2026, Commit „HTS 1.13.0“, Closes #191 #192 #193 #194; alle Punkte außer #133 und Nutzungsbedingungen):
    - BAUUMGEBUNG nach Containerwechsel neu: /home/claude/work (build.sh: Abhängigkeiten aus dem Fat-Jar fat-linux;

@@ -378,6 +378,33 @@ public final class OverviewView {
                 + "„HTS starten“ liegt). Übernommen werden Ausrichter und Programmeinstellungen. Bei Versionen vor 1.8.0 den Ordner "
                 + "„HTS Turniere“ unter „Dokumente“ wählen.");
         VBox progCard = cardOf(progHead, progDir, progButtons, carryHint);
+        if (de.hts.persistence.Shortcuts.available()) {
+            // 1.14.0 (#201): an die Taskleiste anheften (Windows)
+            Button desk = new Button("Verknüpfung auf dem Desktop anlegen");
+            desk.getStyleClass().add("pill");
+            desk.setMinWidth(Region.USE_PREF_SIZE);
+            Label deskState = wrapHint("");
+            deskState.managedProperty().bind(deskState.textProperty().isNotEmpty());
+            desk.setOnAction(e -> {
+                desk.setDisable(true);
+                deskState.setText("Verknüpfung wird angelegt");
+                Thread th = new Thread(() -> {
+                    boolean ok = de.hts.persistence.Shortcuts.createOnDesktop();
+                    javafx.application.Platform.runLater(() -> {
+                        desk.setDisable(false);
+                        deskState.setText(ok ? "Verknüpfung „" + de.hts.persistence.Shortcuts.NAME + "“ liegt auf dem Desktop und im Startmenü."
+                                : "Die Verknüpfung konnte nicht angelegt werden (Einzelheiten im Protokoll).");
+                    });
+                }, "HTS-Desktop-Verknuepfung");
+                th.setDaemon(true);
+                th.start();
+            });
+            progCard.getChildren().addAll(new javafx.scene.layout.FlowPane(8, 8, desk), deskState,
+                    wrapHint("An die Taskleiste anheften: Start öffnen → „" + de.hts.persistence.Shortcuts.NAME + "“ → Rechtsklick → "
+                            + "„An Taskleiste anheften“ (Windows 11: unter „Alle“). Nicht das laufende Fenster anheften – das wäre nur "
+                            + "Java. Nach dem Entpacken einer neuen Version zeigen Startmenü-Eintrag und angeheftetes Symbol beim "
+                            + "ersten Start automatisch auf die neue Version."));
+        }
 
         VBox page = new VBox(14, darkCard, useCard, whereCard, printCard, logCard, progCard);
         page.setPadding(new Insets(0, 40, 16, 40));

@@ -576,10 +576,6 @@
     -fx-border-width: 0 0 0 4;
     -fx-border-radius: 12;
 }
-.match-card.match-bye {
-    -fx-opacity: 0.7;
-    -fx-border-color: transparent;
-}
 .match-head {
     -fx-text-fill: -hts-muted;
     -fx-font-size: 11px;
@@ -594,7 +590,7 @@
     -fx-font-style: italic;
 }
 .match-bye-label {
-    -fx-text-fill: #9aa0a6;
+    -fx-text-fill: -hts-muted;
 }
 .seed {
     -fx-text-fill: white;
@@ -905,7 +901,7 @@
 .match-card.card-cancelled { -fx-border-color: transparent transparent transparent #b8bfcc; -fx-opacity: 0.6; }
 .chip-cancelled { -fx-background-color: #eceff3; -fx-text-fill: #5b6475; }
 .match-card.card-done { -fx-border-color: transparent transparent transparent #111111; }
-.match-card.match-bye { -fx-border-color: transparent; }
+
 .group-card.drop-hover, .match-card.drop-hover { -fx-border-color: #2fae7e; -fx-border-width: 2; -fx-border-radius: 6; }
 
 /* --- 0.27: Tische deaktivieren --- */
@@ -1155,3 +1151,25 @@
 .table-row-cell.later-blocked { -fx-background-color: #f6f7f8; }
 .later-wait-card { -fx-border-color: #e2b866; -fx-border-width: 2; -fx-border-radius: 10; -fx-background-radius: 10; }
 
+/* --- 1.14.0 (#195): Freilos-Karte im KO-Baum wie eine normale Karte (am Ende, damit card-upcoming nicht greift) --- */
+.match-card.match-bye {           /* 1.14.0 (#195): volle Deckkraft, grüner Rand, zartgrün */
+    -fx-background-color: #eaf6ef;
+    -fx-border-color: transparent transparent transparent #1e7b3c;
+}
+.match-card.match-bye .match-head { -fx-text-fill: #4a5560; }
+.match-card.match-bye .side-b { -fx-border-color: #cfe5d8 transparent transparent transparent; }
+.bye-advance { -fx-text-fill: #1e7b3c; -fx-font-size: 12px; -fx-font-weight: bold; }
+
+/* --- 1.14.0 (#197): kurze Anzeige „Zoom 120 %“ --- */
+.button.zoom-badge {
+    -fx-background-color: rgba(31, 41, 51, 0.9);
+    -fx-border-color: transparent;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 8 18 8 18;
+    -fx-background-radius: 999;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 10, 0, 0, 2);
+}
+/* --- 1.14.0 (#198): Hinweis auf dem (immer weißen) Vorschaublatt der Urkunden --- */
+.label.cert-preview-hint { -fx-text-fill: #5f6b78; -fx-font-size: 13px; }

@@ -169,8 +169,10 @@ final class CertificatesView {
         preview.setSmooth(true);
         preview.setEffect(new DropShadow(10, javafx.scene.paint.Color.rgb(0, 0, 0, 0.3)));
         previewHint.setWrapText(true);
-        previewHint.getStyleClass().add("hint");
+        previewHint.getStyleClass().add("cert-preview-hint");      // 1.14.0 (#198): feste Farbe – das Blatt ist immer weiß
         previewHint.setStyle("-fx-text-alignment: center;");
+        previewHint.setAlignment(Pos.CENTER);                       // 1.14.0 (#198): Textblock mittig, nicht links im Label
+        StackPane.setAlignment(previewHint, Pos.CENTER);
         previewBox.setStyle("-fx-background-color: white; -fx-border-color: #cfd6e0;");
         previewBox.getChildren().addAll(preview, previewHint);
         prev.getStyleClass().add("pill");

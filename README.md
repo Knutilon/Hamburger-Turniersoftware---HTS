@@ -25,6 +25,26 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.14.0
+
+- **Freilos im KO-Baum wie ein normales Spiel:** Auf der Live-Website und im HTS-Fenster ist die Freilos-Karte ein
+  ganz normaler Kasten mit zwei Zeilen: wer weiterkommt, fett und grün mit „weiter“, darunter nur „Freilos“. Im
+  HTS-Fenster nicht mehr blass, sondern mit grünem Rand links.
+- **Dunkelmodus deutlicher:** Im Reiter „Tische“ liegen die Tischkacheln mit Rahmen und leichtem Schatten auf einer
+  dunkleren Fläche, freie Tische mit kräftigerem grünen Rand. Alle Auswahlfelder (z. B. „Zettel-Design“) sind eine
+  runde Fläche wie die Knöpfe – ohne zweiten Kasten darin; aufgeklappte Listen dunkel mit grüner Auswahl. Eingabefelder
+  haben keinen eckigen Rahmen mehr um die runde Fläche.
+- **Zoom im ganzen Programm:** Strg + Mausrad, Strg + Plus / Strg + Minus vergrößern bzw. verkleinern HTS in
+  10-%-Schritten (70–200 %), Strg + 0 = 100 %. HTS merkt sich die Stufe; bei kleinem Fenster gilt höchstens so viel,
+  dass nichts abgeschnitten wird. Im KO-Baum bleibt Strg + Mausrad beim eigenen Baum-Zoom.
+- **An die Taskleiste anheften (Windows):** HTS legt im Startmenü „HTS – Hamburger Turniersoftware“ mit HTS-Symbol an
+  (Rechtsklick → „An Taskleiste anheften“); im Reiter „Programm“ auch als Verknüpfung auf dem Desktop. Nach einer neuen
+  Version zeigen Startmenü-Eintrag und angeheftetes Symbol automatisch auf die neue Version.
+- **Versionsnummer im Fenstertitel**, z. B. „HTS – Hamburger Turniersoftware – 1.14.0“.
+- **Fehler behoben:** Eine neu entpackte Version übernimmt jetzt den zuletzt gespeicherten Ausrichter (vorher kam ein
+  veralteter Name aus „Dokumente\HTS Turniere“). Der Hinweis in der leeren Urkunden-Vorschau steht genau in der Mitte
+  und ist im Dunkelmodus gut lesbar.
+
 ## Neu in 1.13.0
 
 - **Freigestellte kommen später:** Neuer Anmeldestatus **„kommt später“** (Rechtsklick, nur je Person einzeln; ein kleines

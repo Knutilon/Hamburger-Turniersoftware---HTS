@@ -350,7 +350,7 @@ public final class LiveServer {
             .km .sc b{width:22px;text-align:center;font-size:15px;color:#4a5560;font-weight:600;margin-left:4px;padding-left:4px;border-left:1px solid #d9dee3}
             .km .s.w .sc b{color:#187250;font-weight:800}
             .km .meta{font-size:11px;color:#6b7280;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:3px 6px 0}
-            .km.bye{background:#f6f7f8;border-style:dashed;color:#4a5560}.km.run{border-color:#5fd3a8}.km.mine{background:#fff;border-color:#187250;box-shadow:0 0 0 1px #187250}
+            .km .adv{color:#187250;font-size:12px;font-weight:700}.km .fl{color:#6b7280}.km.run{border-color:#5fd3a8}.km.mine{background:#fff;border-color:#187250;box-shadow:0 0 0 1px #187250}
             """;
 
     /**
@@ -739,16 +739,21 @@ public final class LiveServer {
         return m.getKoRound() <= first ? t.originLabel(m, id) : null;
     }
 
-    /** 1.10.1: Freilos im KO-Baum – wer direkt in die nächste Runde kommt (aus dem Folgespiel). */
+    /**
+     * 1.10.1: Freilos im KO-Baum – wer direkt in die nächste Runde kommt (aus dem Folgespiel). 1.14.0 (#195): wie eine
+     * normale Spielkarte – Zeile 1 hellgrün wie ein Sieger mit „weiter“, Zeile 2 nur „Freilos“, ohne Fußzeile.
+     */
     private String byeCard(Match next, boolean sideA) {
         String id = next == null ? null : sideA ? next.getA() : next.getB();
         String name = id == null ? null : t.entrantName(next, id);
         String detail = id == null ? null : entrantDetail(next, id);
         String org = id == null ? null : t.originLabel(next, id);       // Freilos steht in der ersten Runde: Herkunft zeigen
-        return "<div class=\"km bye\"><div class=\"s\"><span>" + (org == null ? "" : "<span class=\"muted\">" + esc(org) + "</span> ")
-                + (name == null ? "<span class=\"muted\">–</span>" : esc(name))
-                + (detail == null || detail.isBlank() ? "" : "<small>" + esc(detail) + "</small>") + "</span></div>"
-                + "<div class=\"meta\"><span>Freilos</span></div></div>";
+        return "<div class=\"km bye\"><div class=\"s" + (name == null ? "" : " w") + "\"><span>"
+                + (org == null ? "" : "<span class=\"muted\">" + esc(org) + "</span> ")
+                + (name == null ? "<span class=\"muted\">offen</span>" : "<b>" + esc(name) + "</b>")
+                + (detail == null || detail.isBlank() ? "" : "<small>" + esc(detail) + "</small>") + "</span>"
+                + (name == null ? "" : "<span class=\"adv\">weiter</span>") + "</div>"
+                + "<div class=\"s\"><span class=\"fl\">Freilos</span></div></div>";
     }
 
     /**
