@@ -209,6 +209,7 @@ class PhasesTest {
         assertThrows(IllegalStateException.class, () -> t.drawSwiss(big, true, new Random(2)), "kein Schweizer System für Doppel");
 
         List<Player> qs = players(t, "Q", 10, 1900);
+        qs.forEach(x -> t.setAttendance(x, de.hts.player.Attendance.PRESENT));   // ab 1.15.0 (#202)
         PlayingClass c = t.addClass(new PlayingClass("Doppel", Discipline.DOUBLES, ClassType.ADULTS, null, null));
         for (int i = 0; i < 10; i += 2) t.createPair(c, qs.get(i), qs.get(i + 1));
         c.setGroupsBySize(false);

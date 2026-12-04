@@ -43,7 +43,7 @@ public final class MatchesView {
 
     private enum Filter {
         OPEN("aktiv, pausiert & eingereiht"), ACTIVE("aktiv"), PAUSED("pausiert"), QUEUED("eingereiht"), DONE("abgeschlossen"),
-        PLANNED("geplant"), ALL("alle");
+        PLANNED("geplant"), ALL("Alle Status");                 // 1.15.0 (#204)
         final String label;
 
         Filter(String label) {

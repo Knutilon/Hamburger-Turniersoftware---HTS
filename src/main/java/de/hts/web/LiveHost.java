@@ -1027,7 +1027,7 @@ public final class LiveHost {
         if (!past) {
             b.append("<div><span class=\"fl\">Datum</span><div class=\"fp\">");
             String cur = f.day() == null ? "alle" : f.day();
-            for (String[] o : new String[][]{{"alle", "Alle"}, {"heute", "Heute"}, {"woche", "Diese Woche"}, {"monat", "Dieser Monat"}}) {
+            for (String[] o : new String[][]{{"alle", "Alle Zeiträume"}, {"heute", "Heute"}, {"woche", "Diese Woche"}, {"monat", "Dieser Monat"}}) {
                 b.append("<a class=\"fpill").append(o[0].equals(cur) ? " on" : "").append("\" href=\"").append(base).append("?d=").append(o[0]).append(vq)
                         .append("\">").append(o[1]).append("</a>");
             }
@@ -1038,7 +1038,7 @@ public final class LiveHost {
             List<String[]> opts = new ArrayList<>();
             opts.add(new String[]{"30", "Letzte 30 Tage"});
             for (Integer y : years) opts.add(new String[]{String.valueOf(y), String.valueOf(y)});
-            opts.add(new String[]{"alle", "Alle"});
+            opts.add(new String[]{"alle", "Alle Zeiträume"});     // 1.15.0 (#204)
             for (String[] o : opts) {
                 b.append("<a class=\"fpill").append(o[0].equals(cur) ? " on" : "").append("\" href=\"").append(base).append("?z=").append(o[0]).append(vq)
                         .append("\">").append(o[1]).append("</a>");

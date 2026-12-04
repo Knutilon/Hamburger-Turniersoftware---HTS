@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.14.0 (04.12.2026)
+# Zwischenstand HTS 1.15.0 (04.12.2026)
 
 ## Ablauf GitHub (BESTÄTIGT 03.11.2026)
 
@@ -50,9 +50,9 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 - click-TT-Upload der Ergebnisdatei: Praxistest erfolgreich (Nutzer 15.11.2026); Einschränkung unter „Bekannte
   Grenzen“ in der Doku gestrichen (mit 1.1.0 ausgeliefert).
 
-## Feature-Sammlung für 1.15.0 (NICHT kompilieren – bis „… kompilieren“)
+## Feature-Sammlung für 1.16.0 (NICHT kompilieren – bis „… kompilieren“)
 
-(neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.14.x)
+(neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.15.x)
 
 1. TABLET: TEST AUF ECHTEM GERÄT (Issue #133, offen aus 1.5.0): Die Tablet-Funktionen von 1.5.0 auf einem echten
    Windows-Tablet prüfen (Bildschirmtastatur/TabTip, Antippen, Zoom, Hochformat) – kann nur der Nutzer bzw. jemand mit
@@ -60,6 +60,48 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 2. OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
    zu bestätigen) – erst auf Zuruf.
 
+## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
+
+- (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
+
+## Entfallen (Nutzer 18.11.2026: Ansatz über gemieteten Hetzner-Server CX23 statt dessen)
+
+1. WIEDER ZURÜCKGESTELLT (15.11.2026: statt dessen Punkt 5 – Reiter „Mobile Einstellungen“ ausblenden; NICHT in
+   1.0.0 umsetzen, erst wenn die Handy-Funktionen später ausgebaut werden): WLAN-QR-CODE AUF DEM
+   AUSHANG (Issue #34): In HTS einmal WLAN-Name und Passwort eintragen; der Aushang
+   „QR-Codes drucken“ bekommt einen dritten QR-Code „1. WLAN verbinden“ (Format WIFI:T:WPA;S:…;P:…;;), darunter
+   „2. Live-Anzeige“ und „3. Anmeldung am Turniertag“. So bleibt das WLAN geschützt, die Teilnehmenden tippen nichts
+   ab. Vorschlag (Rückfrage gestellt): Eingabe in einem kleinen Dialog beim Klick auf „QR-Codes drucken“, gespeichert
+   als Programmeinstellung auf dem Laptop (gleicher Router für alle Turniere), nicht in der Turnierdatei; Name und
+   Passwort zusätzlich als Text unter dem QR-Code; Verschlüsselung WPA/WPA2 (Standard); Feld leer = kein WLAN-QR-Code
+   (wie bisher Felder zum Ausfüllen).
+- (#92) HTS ALS ANDROID-APP (Nutzer 15.11.2026, Issue #92): „Als echte App anstreben, aber als GitHub-APK-Datei“ – Android
+   zuerst, Bau über GitHub Actions (GluonFX/GraalVM + Android-SDK), APK als Datei im Release, kein Play Store; iPad
+   zurückgestellt (Apple-Konto, Mac). Vor der Umsetzung klären: Umfang der App (ganzes HTS oder Teil), Bedienung auf
+   Tablet/Handy, Dateien (.hts/XML/PDF) auf dem Gerät, Drucken. NICHT kompilieren bis „… kompilieren“.
+
+
+## Umgesetzt
+
+1.15.0 (04.12.2026, Commit „HTS 1.15.0“, Closes #202–#208; alle Punkte außer #133 und Nutzungsbedingungen):
+   - #202: ClassesView-Checkbox showUnregistered (nur Doppel; Prädikat: availableForClasses ODER nicht WITHDRAWN);
+     Tournament.isPairUnconfirmed/pairProblem gelten für alle Doppelklassen; 2er/3er-Teams nur aus dem XML (sonst wären
+     Vorgabe-/Teamturniere ohne Anmeldung blockiert). Alte Tests (Version023, Phases) setzen jetzt PRESENT.
+   - #203: .pair-card.pair-unconfirmed/-withdrawn ohne Rahmen, Farbton etwas kräftiger (hell #ffeab0/#fbd5d5,
+     dunkel #4a3a12/#552222).
+   - #204: ClassesView/PlayerTableView „Geschlecht“; PlayerTableView ALL_CLUBS „Alle Vereine“ / ALL_CLASSES „Alle
+     Klassen“; PlayerFilter.RegistrationFilter.ALL und MatchesView „Alle Status“; LiveHost „Alle Zeiträume“; KeyAdmin
+     „Alle Schlüssel“. (Teilnehmende: Beschriftung „Geschlecht:“ + Wert „Geschlecht“ – so gewünscht.)
+   - #205: undoLastResult schiebt inzwischen aufgerufene Spiele (ACTIVE) mit Personen des zurückgenommenen Spiels zurück
+     in die Warteschlange (alter Platz); lastUndoRequeued() für die Statuszeile.
+   - #206: Tournament.entrantIndex/matchesOf mit Zwischenspeicher je changeCount (Listen-Änderungen rufen markModified;
+     renameClass leert ausdrücklich); LiveServer.entrantDetail mit Verzeichnis je Seitenaufbau (call()). 8.000/40:
+     Live-Seiten aller Klassen 11,8 s → 0,6 s, Gruppentabellen 1,7 s → 0,14 s, Endergebnisse 1,8 s → 0,13 s, PDF
+     Gesamtergebnis 5,3 s → 0,5 s.
+   - #207: LiveServer.standText (Stand mit Datum „dd.MM.“, „heute“ nur am Turniertag); Kopf „Turnier dd.MM.yyyy · Stand …“.
+   - #208: LiveServer.preDrawBody (Reiter „Gemeldet“) + emptyCard; CSS .card.empty, .pre, .pp.
+   - Belastungstest-Programme in /home/claude/work/stress (Stress, PerfCore, PerfKo, PerfLive, ui/PerfUi; Aufruf siehe
+     Kopf der Dateien) – nicht im Repo. Tests: Version1150Test (5). Screenshots work/shot1150 (Shot1150Main, WebShot1150).
 3. DOPPELKLASSEN: AUCH NICHT ANGEMELDETE UNTER „VERFÜGBAR“ (Issue #202, Nutzer 04.12.2026): Bei Doppel-/Teamklassen im
    Filterbereich von „Verfügbar“ eine Checkbox „nicht gemeldete Spieler anzeigen“ (nur bei Doppel sichtbar, Vorgabe
    aus). An: Prädikat in ClassesView (Zeile ~875) ignoriert tournament.availableForClasses – alle außer endgültig
@@ -121,29 +163,6 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
      keine Teilnehmenden fest. Sobald die Meldungen eingetragen sind, erscheinen sie hier.“
    - Datenschutz beachten: Vornamen auf der Live-Seite wie bisher abgekürzt (seit 1.8.0); Gemeldete nur, wenn das
      Turnier veröffentlicht ist.
-
-## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
-
-- (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
-
-## Entfallen (Nutzer 18.11.2026: Ansatz über gemieteten Hetzner-Server CX23 statt dessen)
-
-1. WIEDER ZURÜCKGESTELLT (15.11.2026: statt dessen Punkt 5 – Reiter „Mobile Einstellungen“ ausblenden; NICHT in
-   1.0.0 umsetzen, erst wenn die Handy-Funktionen später ausgebaut werden): WLAN-QR-CODE AUF DEM
-   AUSHANG (Issue #34): In HTS einmal WLAN-Name und Passwort eintragen; der Aushang
-   „QR-Codes drucken“ bekommt einen dritten QR-Code „1. WLAN verbinden“ (Format WIFI:T:WPA;S:…;P:…;;), darunter
-   „2. Live-Anzeige“ und „3. Anmeldung am Turniertag“. So bleibt das WLAN geschützt, die Teilnehmenden tippen nichts
-   ab. Vorschlag (Rückfrage gestellt): Eingabe in einem kleinen Dialog beim Klick auf „QR-Codes drucken“, gespeichert
-   als Programmeinstellung auf dem Laptop (gleicher Router für alle Turniere), nicht in der Turnierdatei; Name und
-   Passwort zusätzlich als Text unter dem QR-Code; Verschlüsselung WPA/WPA2 (Standard); Feld leer = kein WLAN-QR-Code
-   (wie bisher Felder zum Ausfüllen).
-- (#92) HTS ALS ANDROID-APP (Nutzer 15.11.2026, Issue #92): „Als echte App anstreben, aber als GitHub-APK-Datei“ – Android
-   zuerst, Bau über GitHub Actions (GluonFX/GraalVM + Android-SDK), APK als Datei im Release, kein Play Store; iPad
-   zurückgestellt (Apple-Konto, Mac). Vor der Umsetzung klären: Umfang der App (ganzes HTS oder Teil), Bedienung auf
-   Tablet/Handy, Dateien (.hts/XML/PDF) auf dem Gerät, Drucken. NICHT kompilieren bis „… kompilieren“.
-
-
-## Umgesetzt
 
 1.14.0 (04.12.2026, Commit „HTS 1.14.0“, Closes #195 #196 #197 #198 #199 #200 #201; alle Punkte außer #133 und
    Nutzungsbedingungen). Umsetzung zu den Punkten unten:

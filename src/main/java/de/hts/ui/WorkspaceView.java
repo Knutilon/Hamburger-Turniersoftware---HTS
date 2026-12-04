@@ -752,7 +752,11 @@ public final class WorkspaceView {
             if (a.showAndWait().orElse(null) != yes) return;
             try {
                 Match back = tournament.undoLastResult();
-                setStatus("Ergebnis von Spiel " + back.getNumber() + " zurückgenommen.");
+                List<Match> requeued = tournament.lastUndoRequeued();
+                setStatus("Ergebnis von Spiel " + back.getNumber() + " zurückgenommen."
+                        + (requeued.isEmpty() ? "" : " Inzwischen aufgerufen und wieder in die Warteschlange: Spiel "
+                        + String.join(", ", requeued.stream().map(x -> String.valueOf(x.getNumber())).toList())
+                        + " (gleiche Person)."));
             } catch (IllegalStateException ex) {
                 setStatus(ex.getMessage());
             }

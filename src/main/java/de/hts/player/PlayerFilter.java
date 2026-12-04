@@ -24,7 +24,7 @@ public record PlayerFilter(String firstname, String lastname, String birth,
                            Sex sex, RegistrationFilter registration) implements Predicate<Player> {
 
     public enum RegistrationFilter {
-        ALL("Alle"),
+        ALL("Alle Status"),              // 1.15.0 (#204): Art des Werts statt „Alle“
         /** 0.35: am Turniertag anwesend („angemeldet“) */
         REGISTERED("angemeldet"),
         /** 0.35: noch nicht an- oder abgemeldet */

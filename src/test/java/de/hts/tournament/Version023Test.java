@@ -86,6 +86,7 @@ class Version023Test {
         t.setTableCount(8);
         PlayingClass d = doubles(t, "Doppel");
         List<Player> ps = players(t, "P", 24);
+        ps.forEach(x -> t.setAttendance(x, de.hts.player.Attendance.PRESENT));   // ab 1.15.0 (#202) Pflicht auch bei Hand-Doppeln
         for (int i = 0; i < 24; i += 2) t.createPair(d, ps.get(i), ps.get(i + 1));
         t.drawKnockout(d, true, new Random(1));
         t.setThirdPlace(d, true);

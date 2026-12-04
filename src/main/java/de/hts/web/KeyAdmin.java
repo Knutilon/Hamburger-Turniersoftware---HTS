@@ -271,7 +271,7 @@ final class KeyAdmin {
         else b.append("<div class=\"tw\"><table><thead><tr><th>Verein / Verband</th><th>Name</th><th>E-Mail</th><th>beantragt</th><th>Aktion</th></tr></thead><tbody>")
                 .append(open).append("</tbody></table></div>");
         b.append("</section><section class=\"card\"><div class=\"sh\"><span><b>Ausrichter-Schlüssel</b><span class=\"muted\">").append(shown).append(" von ").append(total).append("</span>");
-        String[][] fs = {{"", "Alle"}, {"aktiv", "aktiv"}, {"gesperrt", "gesperrt"}, {"ungenutzt", "lange nicht genutzt"}};
+        String[][] fs = {{"", "Alle Schlüssel"}, {"aktiv", "aktiv"}, {"gesperrt", "gesperrt"}, {"ungenutzt", "lange nicht genutzt"}};
         for (String[] x : fs) {
             b.append("<a class=\"btn").append(x[0].equals(filter) ? "" : " l").append("\" href=\"/admin").append(x[0].isEmpty() ? "" : "?f=" + x[0]).append("\">").append(x[1]).append("</a>");
         }

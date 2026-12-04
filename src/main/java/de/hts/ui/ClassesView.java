@@ -120,6 +120,8 @@ public final class ClassesView {
     private final TextField search = new TextField();
     private final ComboBox<PlayingClass> singlesFilter = new ComboBox<>();
     private final CheckBox onlyMatching = new CheckBox("nur passende");
+    /** 1.15.0 (#202): bei Doppelklassen auch noch nicht angemeldete Personen unter „Verfügbar“. */
+    private final CheckBox showUnregistered = new CheckBox("nicht gemeldete Spieler anzeigen");
     private final Label classTitle = new Label();
     private final Label classCriteria = new Label();
     private final Label availableTitle = new Label();
@@ -218,6 +220,11 @@ public final class ClassesView {
         search.textProperty().addListener((o, a, b) -> updateFilters());
         onlyMatching.setSelected(true);
         onlyMatching.selectedProperty().addListener((o, a, b) -> updateFilters());
+        showUnregistered.selectedProperty().addListener((o, a, b) -> updateFilters());
+        showUnregistered.managedProperty().bind(showUnregistered.visibleProperty());
+        showUnregistered.setWrapText(true);
+        showUnregistered.setTooltip(new Tooltip("Zeigt auch Personen, die noch nicht angemeldet sind. Paarungen mit ihnen werden gelb "
+                + "markiert; die Klasse lässt sich erst auslosen, wenn alle angemeldet sind."));
         singlesFilter.setPromptText("Alle Teilnehmenden");
         singlesFilter.setConverter(new StringConverter<>() {
             @Override
@@ -246,7 +253,7 @@ public final class ClassesView {
         sexFilter.setConverter(new StringConverter<>() {
             @Override
             public String toString(de.hts.player.Sex x) {
-                if (x == null || x == de.hts.player.Sex.UNKNOWN) return "Alle";
+                if (x == null || x == de.hts.player.Sex.UNKNOWN) return "Geschlecht";     // 1.15.0 (#204)
                 return x == de.hts.player.Sex.MALE ? "männlich" : "weiblich";
             }
 
@@ -274,7 +281,7 @@ public final class ClassesView {
         Ui.growingSearch(inSearch);
         Ui.growingSearch(search);
         // 0.36: Zeilen brechen bei wenig Platz um (statt Texte/Knöpfe abzuschneiden)
-        javafx.scene.layout.FlowPane searchRow = new javafx.scene.layout.FlowPane(8, 6, search, clubFilter, sexFilter, onlyMatching);
+        javafx.scene.layout.FlowPane searchRow = new javafx.scene.layout.FlowPane(8, 6, search, clubFilter, sexFilter, onlyMatching, showUnregistered);
         searchRow.setAlignment(Pos.CENTER_LEFT);
         newParticipantBtn.getStyleClass().add("pill");
         newParticipantBtn.setOnAction(e -> newParticipantInClass());
@@ -685,7 +692,8 @@ public final class ClassesView {
     private static final String ALL_CLUBS = "Alle Vereine";
 
     /** 1.9.0 (#160): Filter der Liste „Verfügbar“ je Klasse (nur solange das Turnier offen ist). */
-    private record Filters(String search, String singles, String club, de.hts.player.Sex sex, boolean onlyMatching) {
+    private record Filters(String search, String singles, String club, de.hts.player.Sex sex, boolean onlyMatching,
+                           boolean showUnregistered) {
     }
 
     private final java.util.Map<String, Filters> filtersByClass = new java.util.HashMap<>();
@@ -693,7 +701,7 @@ public final class ClassesView {
     private void saveFilters(PlayingClass c) {
         PlayingClass sf = singlesFilter.getValue();
         filtersByClass.put(c.getName(), new Filters(search.getText(), sf == null ? null : sf.getName(), clubFilter.getValue(),
-                sexFilter.getValue(), onlyMatching.isSelected()));
+                sexFilter.getValue(), onlyMatching.isSelected(), showUnregistered.isSelected()));
     }
 
     private void restoreFilters(PlayingClass c) {
@@ -704,6 +712,7 @@ public final class ClassesView {
         clubFilter.setValue(f == null || f.club() == null ? ALL_CLUBS : f.club());
         sexFilter.setValue(f == null || f.sex() == null ? de.hts.player.Sex.UNKNOWN : f.sex());
         onlyMatching.setSelected(f == null || f.onlyMatching());
+        showUnregistered.setSelected(f != null && f.showUnregistered());
     }
 
     private void updateClubFilterItems() {
@@ -762,6 +771,8 @@ public final class ClassesView {
         if (partnerColumn != null) partnerColumn.setVisible(dbl);
         filterRow.setVisible(dbl);
         clubFilter.setVisible(dbl);
+        showUnregistered.setVisible(dbl);
+        showUnregistered.setDisable(!has);
         if (!dbl && clubFilter.getValue() != null && !ALL_CLUBS.equals(clubFilter.getValue())) clubFilter.setValue(ALL_CLUBS);
         if (!dbl) singlesFilter.setValue(null);
         if (has) {
@@ -872,7 +883,10 @@ public final class ClassesView {
         de.hts.player.Sex sx = sexFilter.getValue();
         // 0.35: unter „Verfügbar“ nur am Turniertag Angemeldete (anwesend)
         // 1.1 (#89): bei Gebühren vor dem Turnierstart nur Bezahlte bzw. Erlassene
-        available.setPredicate(p -> tournament.availableForClasses(p) && (c.isDoubles() || !p.isInClass(c.getName()))
+        boolean unregistered = c.isDoubles() && showUnregistered.isSelected();      // 1.15.0 (#202)
+        available.setPredicate(p -> (tournament.availableForClasses(p)
+                        || (unregistered && p.getAttendance() != de.hts.player.Attendance.WITHDRAWN))
+                && (c.isDoubles() || !p.isInClass(c.getName()))
                 && (club == null || club.equals(ALL_CLUBS) || club.equals(p.getClubName()))
                 && (sx == null || sx == de.hts.player.Sex.UNKNOWN || p.getSex() == sx)
                 && (f == null || p.isInClass(f.getName()))

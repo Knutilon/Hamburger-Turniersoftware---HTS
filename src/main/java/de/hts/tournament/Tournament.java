@@ -184,6 +184,7 @@ public final class Tournament {
         for (Match m : matches) {
             if (m.getClassName().equals(old)) m.setClassName(trimmed);
         }
+        cacheAt = -1;                                       // 1.15.0 (#206): Namen geändert – Zwischenspeicher leeren
         for (PlayingClass other : classes) {
             if (old.equals(other.getFollowUpClass())) other.setFollowUpClass(trimmed);
             if (old.equals(other.getSourceClass())) other.setSourceClass(trimmed);
@@ -1116,10 +1117,33 @@ public final class Tournament {
 
     /** Alle Parteien, die in Spielen dieser Klasse/Phase vorkommen können (Personen und Doppel/Teams der Klasse). */
     public java.util.Map<String, Entrant> entrantIndex(PlayingClass c) {
+        java.util.Map<String, Entrant> hit = cached(entrantIndexCache, c.getName());
+        if (hit != null) return hit;
         java.util.Map<String, Entrant> byId = new java.util.HashMap<>();
         for (Player p : players) byId.put(p.getId(), Entrant.of(p));
         for (DoublesPair pair : pairsIn(c)) byId.put("pair:" + pair.getId(), c.isTeam() ? Entrant.ofTeam(pair) : Entrant.of(pair));
-        return byId;
+        java.util.Map<String, Entrant> out = java.util.Collections.unmodifiableMap(byId);
+        entrantIndexCache.put(c.getName(), out);
+        return out;
+    }
+
+    /**
+     * 1.15.0 (#206): Zwischenspeicher für {@link #entrantIndex} und {@link #matchesOf} – gültig bis zur nächsten Änderung
+     * ({@link #getChangeCount()} steigt bei jeder Änderung, auch beim Hinzufügen/Entfernen von Personen, Paarungen und
+     * Spielen). Vorher wurde je Gruppe über alle Personen bzw. Spiele des Turniers gegangen – bei 8.000 Meldungen
+     * Sekunden je Live-Stand.
+     */
+    private final java.util.Map<String, java.util.Map<String, Entrant>> entrantIndexCache = new java.util.HashMap<>();
+    private final java.util.Map<String, List<Match>> matchesOfCache = new java.util.HashMap<>();
+    private long cacheAt = -1;
+
+    private <V> V cached(java.util.Map<String, V> cache, String key) {
+        if (cacheAt != changeCount) {
+            entrantIndexCache.clear();
+            matchesOfCache.clear();
+            cacheAt = changeCount;
+        }
+        return cache.get(key);
     }
 
     // --- Spiele -----------------------------------------------------------------
@@ -1130,8 +1154,12 @@ public final class Tournament {
 
     /** Spiele der Klasse, nach Spielnummer. */
     public List<Match> matchesOf(PlayingClass c) {
-        return matches.stream().filter(m -> m.getClassName().equals(c.getName()))
+        List<Match> hit = cached(matchesOfCache, c.getName());
+        if (hit != null) return hit;
+        List<Match> out = matches.stream().filter(m -> m.getClassName().equals(c.getName()))
                 .sorted(java.util.Comparator.comparingInt(Match::getNumber)).toList();
+        matchesOfCache.put(c.getName(), out);
+        return out;
     }
 
     /** Gruppenspiele „jeder gegen jeden“, Runde für Runde über alle Gruppen nummeriert (große Gruppen beginnen früher). */
@@ -4657,6 +4685,13 @@ public final class Tournament {
         return m;
     }
 
+    private List<Match> undoRequeued = List.of();
+
+    /** 1.15.0 (#205): Spiele, die beim letzten Zurücknehmen vom Tisch zurück in die Warteschlange gingen. */
+    public List<Match> lastUndoRequeued() {
+        return undoRequeued;
+    }
+
     /** Nimmt das letzte Ergebnis zurück: das Spiel läuft wieder (am alten Tisch, wenn er frei ist, sonst eingereiht). */
     public Match undoLastResult() {
         Match m = undoableResult();
@@ -4664,6 +4699,19 @@ public final class Tournament {
         PlayingClass c = findClass(m.getClassName()).orElseThrow();
         m.clearScore();
         if (m.isKnockout()) resolveKnockout(c);
+        // 1.15.0 (#205): Wurde inzwischen ein Spiel derselben Personen an einen Tisch gerufen (z. B. das nächste
+        // Gruppenspiel), geht dieses zurück in die Warteschlange (an seinen alten Platz) – sonst stünde eine Person an
+        // zwei Tischen.
+        undoRequeued = new java.util.ArrayList<>();
+        java.util.Set<String> mine = personsOf(m);
+        for (Match x : matches) {
+            if (x == m || x.getStatus() != MatchStatus.ACTIVE || java.util.Collections.disjoint(personsOf(x), mine)) continue;
+            x.setTable(null);
+            x.setStartedAt(null);
+            x.setStatus(MatchStatus.QUEUED);
+            if (x.getQueueOrder() == 0) x.setQueueOrder(++queueCounter);
+            undoRequeued.add(x);
+        }
         if (undoTable != null && activeMatchAt(undoTable).isEmpty() && !isTableDisabled(undoTable)) {
             m.setStatus(MatchStatus.ACTIVE);
             m.setTable(undoTable);
@@ -5631,7 +5679,8 @@ public final class Tournament {
     /** 1.9.0 (#167): Paarung, deren Mitglieder (noch) nicht alle angemeldet sind – „markiert“. */
     public boolean isPairUnconfirmed(DoublesPair pair) {
         PlayingClass c = findClass(pair.getClassName()).orElse(null);
-        if (c == null || !rootOf(c).isImportedFromXml()) return false;
+        // 1.15.0 (#202): für alle Doppelklassen, nicht nur aus dem XML-Import (2er/3er-Teams wie bisher nur aus dem XML)
+        if (c == null || (!rootOf(c).isImportedFromXml() && rootOf(c).isTeam())) return false;
         for (Player m : pair.members()) if (m != null && m.getAttendance() != Attendance.PRESENT) return true;
         return false;
     }
@@ -5642,7 +5691,8 @@ public final class Tournament {
      */
     public String pairProblem(PlayingClass c) {
         PlayingClass root = rootOf(c);
-        if (!root.isDoubles() || !root.isImportedFromXml()) return null;
+        // 1.15.0 (#202): auch von Hand angelegte Doppelklassen (2er/3er-Teams wie bisher nur aus dem XML)
+        if (!root.isDoubles() || (!root.isImportedFromXml() && root.isTeam())) return null;
         List<String> open = new java.util.ArrayList<>(), gone = new java.util.ArrayList<>();
         for (DoublesPair pair : pairsIn(root)) {
             for (Player m : pair.members()) {

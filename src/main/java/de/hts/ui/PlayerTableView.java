@@ -68,7 +68,8 @@ public final class PlayerTableView {
     private final ComboBox<String> classFilter = new ComboBox<>();
     /** 0.37: Vereinsfilter (ersetzt den Statusfilter). */
     private final SearchChoice clubFilter = new SearchChoice("Verein suchen …");     // 0.40: eigene durchsuchbare Auswahl
-    private static final String ALL_CLASSES = "Alle";
+    private static final String ALL_CLASSES = "Alle Klassen";      // 1.15.0 (#204): Art des Werts statt „Alle“
+    private static final String ALL_CLUBS = "Alle Vereine";
 
     private final BorderPane root = new BorderPane();
     private final StringBinding countText;
@@ -322,7 +323,7 @@ public final class PlayerTableView {
         sexFilter.setConverter(new StringConverter<>() {
             @Override
             public String toString(Sex s) {
-                if (s == null || s == Sex.UNKNOWN) return "Alle";
+                if (s == null || s == Sex.UNKNOWN) return "Geschlecht";
                 return s == Sex.MALE ? "männlich" : "weiblich";
             }
 
@@ -340,8 +341,8 @@ public final class PlayerTableView {
         birthSearch.textProperty().addListener((o, a, b) -> updateFilter());
         sexFilter.valueProperty().addListener((o, a, b) -> updateFilter());
         registrationFilter.valueProperty().addListener((o, a, b) -> updateFilter());
-        clubFilter.setItems(List.of(ALL_CLASSES));
-        clubFilter.setValue(ALL_CLASSES);
+        clubFilter.setItems(List.of(ALL_CLUBS));
+        clubFilter.setValue(ALL_CLUBS);
         clubFilter.valueProperty().addListener((o, a, b) -> updateFilter());
         clubFilter.setTooltip(new Tooltip("Nur Teilnehmende dieses Vereins – zum Suchen tippen"));
         clubFilter.setPrefWidth(260);
@@ -452,7 +453,7 @@ public final class PlayerTableView {
         if (seedCol.isVisible() != showSeeds) seedCol.setVisible(showSeeds);
         table.refresh();
         String club = clubFilter.getValue();
-        boolean allClubs = club == null || ALL_CLASSES.equals(club);
+        boolean allClubs = club == null || ALL_CLUBS.equals(club);
         boolean pendingOnly = onlyPending.isSelected();
         filtered.setPredicate(p -> f.test(p) && (all || p.isEnteredFor(cls) || p.getWaitingLists().contains(cls))
                 && (allClubs || club.equals(p.getClubName()))
@@ -481,7 +482,7 @@ public final class PlayerTableView {
         sexFilter.setValue(Sex.UNKNOWN);
         registrationFilter.setValue(RegistrationFilter.ALL);
         classFilter.setValue(ALL_CLASSES);
-        clubFilter.setValue(ALL_CLASSES);
+        clubFilter.setValue(ALL_CLUBS);
     }
 
     public void focusSearch() {
@@ -508,7 +509,7 @@ public final class PlayerTableView {
         java.util.Set<String> clubs = new java.util.TreeSet<>(java.text.Collator.getInstance(Locale.GERMAN));
         for (Player p : source) if (p.getClubName() != null && !p.getClubName().isBlank()) clubs.add(p.getClubName());
         List<String> items = new java.util.ArrayList<>();
-        items.add(ALL_CLASSES);
+        items.add(ALL_CLUBS);
         items.addAll(clubs);
         clubFilter.setItems(items);                                // gewählter Verein bleibt, sonst „Alle“
     }

@@ -208,8 +208,24 @@ public final class LiveServer {
         }
     }
 
+    /**
+     * 1.15.0 (#206): Verzeichnisse für einen Seitenaufbau (Klasse → Partei → Verein bzw. Person → Verein). Vorher wurde
+     * je Zeile über alle Teilnehmenden gesucht – bei 8.000 Meldungen rund 0,3 s je Klassenseite.
+     */
+    private Map<String, Map<String, String>> detailMemo;
+    private Map<String, String> clubMemo;
+
     private <T> T call(Callable<T> c) throws Exception {
-        FutureTask<T> task = new FutureTask<>(c);
+        FutureTask<T> task = new FutureTask<>(() -> {
+            detailMemo = new java.util.HashMap<>();
+            clubMemo = null;
+            try {
+                return c.call();
+            } finally {
+                detailMemo = null;
+                clubMemo = null;
+            }
+        });
         ui.execute(task);
         return task.get(10, TimeUnit.SECONDS);
     }
@@ -318,6 +334,9 @@ public final class LiveServer {
             .me{border-left:4px solid #5fd3a8;border-radius:0}.mine{background:#e4f7ef}.win{font-weight:600}
             table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:5px 4px;text-align:left;border-bottom:1px solid #eef0f2}
             th{color:#6b7280;font-size:11px;font-weight:500}td.n,th.n{text-align:right}
+            .card.empty{text-align:center;padding:28px 18px;margin-top:14px}.card.empty .ei{width:56px;height:56px;border-radius:50%;background:#e4f7ef;margin:0 auto 12px;display:flex;align-items:center;justify-content:center}.card.empty h2{margin:0 0 6px;font-size:18px}.card.empty p{margin:0;font-size:14px;color:#4a5560;line-height:1.45}
+            .pre h2{margin:0;font-size:16px}.pre p.muted{margin:4px 0 6px}.pre td small,.pp small{display:block;font-size:12px;color:#6b7280;font-weight:400}.pre .r{text-align:right}.pre td{padding:7px 4px}
+            .pp{display:flex;gap:10px;align-items:center;border:1px solid #e4e6ea;border-radius:10px;padding:6px 10px;margin-top:8px}.pp .pn{color:#6b7280;font-size:13px;width:22px}.pp .pm{flex:1;min-width:0}.pp hr{border:0;border-top:1px solid #eef0f2;margin:3px 0}.pp .tt{font-size:13px;color:#4a5560;white-space:nowrap}.pp .pa{text-align:center;border-left:1px solid #eef0f2;padding-left:10px;min-width:52px}.pp .pa b{display:block;font-size:17px;color:#187250}
             .gm,.btn,button{display:inline-block;font-size:14px;padding:8px 14px;border-radius:999px;border:0;background:#187250;color:#fff;margin:8px 6px 0 0;text-decoration:none;cursor:pointer}
             .gm,.btn.light,button.light{background:#fff;color:#1f2933;border:1px solid #d0d5db}
             .kl{margin-top:6px;display:flex;gap:4px;flex-wrap:wrap}
@@ -413,6 +432,18 @@ public final class LiveServer {
                 + (name.isBlank() ? "" : "<span>" + esc(name) + "</span>") + "</div>";
     }
 
+    private static final java.time.format.DateTimeFormatter DM = java.time.format.DateTimeFormatter.ofPattern("dd.MM.");
+
+    /**
+     * 1.15.0 (#207): „Stand 04.12., 18:22 Uhr“ – mit Datum, weil der Stand oft nicht vom Turniertag ist; am Turniertag
+     * ({@code today} = heutiges Datum, nur wenn heute der Turniertag ist) „Stand heute, 18:22 Uhr“.
+     */
+    static String standText(long stampMillis, java.time.LocalDate today) {
+        java.time.ZonedDateTime z = java.time.Instant.ofEpochMilli(stampMillis).atZone(HM.getZone());
+        String day = z.toLocalDate().equals(today) ? "heute" : DM.format(z);
+        return "Stand " + day + ", " + HM.format(z) + " Uhr";
+    }
+
     private static final java.time.format.DateTimeFormatter DAY = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy");
     private static final java.time.format.DateTimeFormatter HM = java.time.format.DateTimeFormatter.ofPattern("HH:mm")
             .withZone(java.time.ZoneId.of("Europe/Berlin"));
@@ -434,8 +465,8 @@ public final class LiveServer {
                 + (homeHref.get() == null ? "" : "<div class=\"hrow\"><a class=\"homebtn\" href=\"" + esc(homeHref.get()) + "\">← Alle Turniere</a></div>")
                 + "<div class=\"hb\"><a class=\"brand\" href=\"/live\">"
                 + "<img src=\"/live/hts-logo.png?v=" + de.hts.HtsApp.VERSION + "\" alt=\"HTS\"><span><b>" + esc(name) + "</b><small>"
-                + (t.getDate() == null ? "" : DAY.format(t.getDate()) + " · ") + "<span id=\"stamp\">Stand "
-                + HM.format(java.time.Instant.ofEpochMilli(stampSource.getAsLong())) + " Uhr</span></small></span></a>" + organizerBadge() + "</div>");
+                + (t.getDate() == null ? "" : "Turnier " + DAY.format(t.getDate()) + " · ") + "<span id=\"stamp\">"
+                + standText(stampSource.getAsLong(), t.getDate() != null && t.getDate().equals(java.time.LocalDate.now(HM.getZone())) ? t.getDate() : null) + "</span></small></span></a>" + organizerBadge() + "</div>");
         String world = Tournament.validWorldUrl(t.getWorldUrl());          // 1.8.0 (#151)
         if (world != null) {
             h.append("<a class=\"tw\" href=\"").append(esc(world)).append("\" target=\"_blank\" rel=\"noopener\">zur Turnierwelt ↗</a>");
@@ -469,7 +500,9 @@ public final class LiveServer {
             return page("Endergebnisse", null, b.toString(), false, true);
         }
         List<PlayingClass> roots = t.rootClasses();
-        if (roots.isEmpty()) return page("Live-Anzeige", null, "<p class=\"muted\">Noch keine Klassen.</p>", true, true);
+        if (roots.isEmpty()) return page("Live-Anzeige", null, emptyCard(false, "Klassen werden angelegt",
+                "Die Turnierleitung legt gerade die Klassen an. Sobald sie feststehen, erscheinen sie hier – die Seite aktualisiert sich von selbst."),
+                true, true);                                    // 1.15.0 (#208)
         PlayingClass sel = roots.stream().filter(c -> c.isStarted() && !c.isFinished()).findFirst()
                 .orElse(roots.stream().filter(PlayingClass::isStarted).findFirst().orElse(roots.get(0)));
         return page("Live-Anzeige", sel.getName(), classBody(sel, null), true, true);
@@ -584,6 +617,12 @@ public final class LiveServer {
         }
         StringBuilder b = new StringBuilder("<div class=\"tabs\">");
         String base = "/live/klasse?k=" + enc(root.getName());
+        if (phases.isEmpty() && !finalOnly) {
+            // 1.15.0 (#208): vor der Auslosung – Gemeldete bzw. feststehende Doppelpaarungen
+            b.append("<a href=\"").append(base).append("\" class=\"on\">Gemeldet<small>noch nicht ausgelost</small></a></div>");
+            b.append(preDrawBody(root));
+            return b.toString();
+        }
         if (!finalOnly) {
             for (int i = 0; i < phases.size(); i++) {
                 b.append("<a href=\"").append(base).append("&amp;p=").append(i + 1).append("\"").append(!result && i == sel ? " class=\"on\"" : "")
@@ -600,6 +639,68 @@ public final class LiveServer {
             phaseBody(b, phases.get(sel), null);
         }
         return b.toString();
+    }
+
+    /** 1.15.0 (#208): leere Seite („Klassen werden angelegt“, „Teilnehmende werden angelegt“). */
+    private static String emptyCard(boolean people, String title, String text) {
+        String icon = people
+                ? "<svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"#187250\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M15.5 14.2c2.4-.3 4.5 1.2 5 4.3\"/></svg>"
+                : "<svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"#187250\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M8 9h8M8 13h8M8 17h5\"/></svg>";
+        return "<div class=\"card empty\"><div class=\"ei\">" + icon + "</div><h2>" + esc(title) + "</h2><p>" + esc(text) + "</p></div>";
+    }
+
+    /**
+     * 1.15.0 (#208): Klasse vor der Auslosung. Einzel: „Gemeldete Teilnehmende“ (Meldungen aus click-TT und
+     * Zugeordnete, ohne endgültig Abgemeldete) nach QTTR absteigend; Doppel: feststehende Paarungen mit TTR beider und
+     * Ø-TTR (ohne Hinweis, ob angemeldet).
+     */
+    private String preDrawBody(PlayingClass root) {
+        StringBuilder b = new StringBuilder();
+        java.text.Collator col = java.text.Collator.getInstance(java.util.Locale.GERMAN);
+        if (root.isDoubles()) {
+            List<de.hts.tournament.DoublesPair> pairs = new ArrayList<>(t.pairsIn(root).stream().filter(de.hts.tournament.DoublesPair::isComplete).toList());
+            if (pairs.isEmpty()) return emptyCard(true, "Teilnehmende werden angelegt", "In „" + root.getName()
+                    + "“ stehen noch keine Teilnehmenden fest. Sobald die Meldungen eingetragen sind, erscheinen sie hier.");
+            pairs.sort(Comparator.comparing((de.hts.tournament.DoublesPair p) -> p.getAverageTtr() == null ? Integer.MIN_VALUE : p.getAverageTtr()).reversed()
+                    .thenComparing(p -> p.getDisplayName() == null ? "" : p.getDisplayName(), col));
+            b.append("<div class=\"card pre\"><div class=\"row\"><h2>Doppelpaarungen</h2><span class=\"muted\">").append(pairs.size())
+                    .append(root.isTeam() ? " Teams" : " Doppel").append("</span></div><p class=\"muted\">Noch nicht ausgelost · sortiert nach Ø-TTR des Doppels.</p>");
+            int i = 0;
+            for (de.hts.tournament.DoublesPair pair : pairs) {
+                b.append("<div class=\"pp\"><span class=\"pn\">").append(++i).append(".</span><div class=\"pm\">");
+                boolean first = true;
+                for (Player m : pair.members()) {
+                    if (m == null) continue;
+                    if (!first) b.append("<hr>");
+                    first = false;
+                    b.append("<div class=\"row\"><span><b>").append(esc(m.getDisplayName())).append("</b>")
+                            .append(m.getClubName() == null ? "" : "<small>" + esc(m.getClubName()) + "</small>").append("</span><span class=\"tt\">")
+                            .append(m.getTtr() == null ? "" : "TTR " + m.getTtr()).append("</span></div>");
+                }
+                Integer avg = pair.getAverageTtr();
+                b.append("</div><div class=\"pa\"><small>Ø TTR</small><b>").append(avg == null ? "–" : avg).append("</b></div></div>");
+            }
+            return b.append("</div>").toString();
+        }
+        List<Player> list = new ArrayList<>();
+        for (Player p : t.getPlayers()) {
+            if (p.getAttendance() == de.hts.player.Attendance.WITHDRAWN) continue;
+            if (p.getRegistrations().contains(root.getName()) || p.isInClass(root.getName())) list.add(p);
+        }
+        if (list.isEmpty()) return emptyCard(true, "Teilnehmende werden angelegt", "In „" + root.getName()
+                + "“ stehen noch keine Teilnehmenden fest. Sobald die Meldungen eingetragen sind, erscheinen sie hier.");
+        list.sort(Comparator.comparing((Player p) -> p.getTtr() == null ? Integer.MIN_VALUE : p.getTtr()).reversed()
+                .thenComparing(p -> p.getDisplayName() == null ? "" : p.getDisplayName(), col));
+        b.append("<div class=\"card pre\"><div class=\"row\"><h2>Gemeldete Teilnehmende</h2><span class=\"muted\">").append(list.size())
+                .append(" gemeldet</span></div><p class=\"muted\">Noch nicht ausgelost · sortiert nach QTTR. Wer am Turniertag spielt, steht nach der Auslosung hier.</p>")
+                .append("<table><tr><th>#</th><th>Name · Verein</th><th class=\"r\">QTTR</th></tr>");
+        int i = 0;
+        for (Player p : list) {
+            b.append("<tr><td class=\"muted\">").append(++i).append(".</td><td><b>").append(esc(p.getDisplayName())).append("</b>")
+                    .append(p.getClubName() == null ? "" : "<small>" + esc(p.getClubName()) + "</small>").append("</td><td class=\"r\">")
+                    .append(p.getTtr() == null ? "–" : p.getTtr()).append("</td></tr>");
+        }
+        return b.append("</table></div>").toString();
     }
 
     private static String modeName(PlayingClass c) {
@@ -804,6 +905,21 @@ public final class LiveServer {
     /** Verein (Einzel) bzw. Angabe der Paarung. */
     private String entrantDetail(Match m, String id) {
         PlayingClass c = t.findClass(m.getClassName()).orElse(null);
+        if (detailMemo != null) {
+            if (c != null) {
+                String d = detailMemo.computeIfAbsent(c.getName(), k -> {
+                    Map<String, String> byId = new java.util.HashMap<>();
+                    for (Entrant e : t.entrantsOf(c)) if (e.detail() != null) byId.putIfAbsent(e.id(), e.detail());
+                    return byId;
+                }).get(id);
+                if (d != null) return d;
+            }
+            if (clubMemo == null) {
+                clubMemo = new java.util.HashMap<>();
+                for (Player p : t.getPlayers()) if (p.getClubName() != null) clubMemo.putIfAbsent(p.getId(), p.getClubName());
+            }
+            return clubMemo.get(id);
+        }
         if (c != null) {
             String d = t.entrantsOf(c).stream().filter(e -> e.id().equals(id)).map(Entrant::detail).filter(java.util.Objects::nonNull).findFirst().orElse(null);
             if (d != null) return d;

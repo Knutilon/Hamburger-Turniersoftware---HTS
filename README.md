@@ -25,6 +25,23 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.15.0
+
+- **Live-Website vor der Auslosung:** Einzelklassen zeigen die **gemeldeten Teilnehmenden** nach QTTR sortiert,
+  Doppelklassen die feststehenden **Doppelpaarungen** mit TTR beider und Ø-TTR. Ohne Klassen steht dort „Klassen werden
+  angelegt“, in einer Klasse ohne Teilnehmende „Teilnehmende werden angelegt“.
+- **Stand mit Datum:** Im Kopf der Live-Seiten steht z. B. „Turnier 05.12.2026 · Stand 04.12., 18:22 Uhr“ (am Turniertag
+  „Stand heute, 18:22 Uhr“) – vorher sah es aus, als wäre der Stand vom Turniertag.
+- **Doppelklassen:** Unter „Verfügbar“ zeigt **„nicht gemeldete Spieler anzeigen“** auch noch nicht Angemeldete. Paarungen
+  mit ihnen sind gelb markiert („nicht angemeldet: …“), ausgelost wird erst, wenn alle angemeldet sind – wie beim
+  XML-Import. Hervorgehobene Paarungen haben keinen eckigen Rahmen mehr.
+- **Filter nennen ihre Art:** „Geschlecht“, „Alle Vereine“, „Alle Klassen“, „Alle Status“ statt nur „Alle“ (auch auf der
+  Website: „Alle Zeiträume“, in der Schlüssel-Verwaltung: „Alle Schlüssel“).
+- **Fehler behoben:** „Letztes Ergebnis zurücknehmen“ konnte in der Gruppenphase eine Person an zwei Tische stellen, wenn
+  ihr nächstes Spiel schon aufgerufen war – dieses geht jetzt zurück in die Warteschlange.
+- **Schneller bei sehr großen Turnieren:** Live-Seiten, Gruppentabellen, Endergebnisse und PDFs entstehen bei 8.000
+  Meldungen rund zehnmal so schnell (Belastungstest mit 4.000 zufällig durchgespielten Turnieren ohne Fehler).
+
 ## Neu in 1.14.0
 
 - **Freilos im KO-Baum wie ein normales Spiel:** Auf der Live-Website und im HTS-Fenster ist die Freilos-Karte ein
