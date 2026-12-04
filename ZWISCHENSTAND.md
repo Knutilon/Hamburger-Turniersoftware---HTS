@@ -73,7 +73,15 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Farbton behalten – hell und dunkel. Weitere Stellen mit border-color ohne Radius bei runden Elementen mitprüfen.
 5. KLASSEN: GESCHLECHTSFILTER „GESCHLECHT“ STATT „ALLE“ (Issue #204, Nutzer 04.12.2026): ClassesView sexFilter-Converter
    (Z. ~249) „Alle“ → „Geschlecht“ (wie „Alle Vereine“ sagt, wofür der Filter ist); gilt für beide Filterzeilen
-   („Verfügbar“ und „In der Klasse“). Andere Geschlechtsfilter (Teilnehmende) prüfen und gleich benennen.
+   („Verfügbar“ und „In der Klasse“). PRÜFUNG ALLER FILTER (Nutzer 04.12.2026, „Art des Wertes statt ‚alle‘“) –
+   ebenfalls umbenennen:
+   - Teilnehmende (PlayerTableView): Geschlecht „Alle“ → „Geschlecht“ (Z. ~325); Verein „Alle“ → „Alle Vereine“, Klasse
+     „Alle“ → „Alle Klassen“ (bisher eine gemeinsame Konstante ALL_CLASSES = "Alle" für beide → zwei Konstanten).
+   - Spiele (MatchesView): Status „alle“ → „Alle Status“ (Filter.ALL).
+   - Live-Website Startseite (LiveHost Z. ~1030/1041): Datumsfilter „Alle“ → „Alle Zeiträume“.
+   - Schlüssel-Verwaltung (KeyAdmin Z. ~274): Statusfilter „Alle“ → „Alle Schlüssel“.
+   Schon richtig: „Alle Klassen“ (Spiele, Urkunden), „Alle Gruppen“, „Alle Teilnehmenden“, „Alle Vereine“ (Klassen),
+   „Alle Veranstalter“ (Website). Tests mit den alten Texten anpassen.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
