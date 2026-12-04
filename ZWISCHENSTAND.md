@@ -98,12 +98,29 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    0,4 s / 8,5 MB, Laden 2,1 s, PDF Gesamtergebnis 200 Seiten 5,3 s, Seitenwechsel in HTS ≤ 0,6 s, Zoom 9–17 ms.
 8. LIVE-WEBSITE: „STAND“ MIT DATUM (Issue #207, Nutzer 04.12.2026): Kopf der Turnierseite (LiveServer Z. ~437) zeigt
    „05.12.2026 · Stand 18:22 Uhr“ – Turnierdatum + Uhrzeit des Stands (heute) → missverständlich. Neu: Stand immer mit
-   eigenem Datum (Design siehe Punkt 9, Canvas „HTS – Live-Website vor der Auslosung (#208)“).
+   eigenem Datum. DESIGN FREIGEGEBEN (Nutzer 04.12.2026): Vorschlag B, eine Zeile „Turnier 05.12.2026 · Stand
+   04.12., 18:22 Uhr“; am Turniertag selbst „Turnier 05.12.2026 · Stand heute, 18:22 Uhr“. Das Live-Update des
+   Stands (span#stamp per Skript) entsprechend mitziehen.
 9. LIVE-WEBSITE VOR DER AUSLOSUNG (Issue #208, Nutzer 04.12.2026): Einzelklasse noch nicht ausgelost → Liste
    „Gemeldete Teilnehmende“ (aus click-TT-XML: Registrierungen der Klasse), nach QTTR absteigend; Doppelklasse →
    feststehende Paarungen (auch nicht angemeldete, OHNE Hinweis) mit TTR beider und Ø-TTR; Turnier ohne Klassen →
    „Klassen werden angelegt“; Klassen ohne Teilnehmende → „Teilnehmende werden angelegt“. Bisher: „Noch nicht
-   ausgelost.“ (Z. ~598). Designvorschlag im Canvas – Freigabe abwarten.
+   ausgelost.“ (Z. ~598). DESIGN FREIGEGEBEN (Nutzer 04.12.2026, Canvas „HTS – Live-Website vor der Auslosung
+   (#207, #208)“, alle vier Entwürfe angenommen; Kopf dort noch in Variante A gezeichnet – umsetzen mit B):
+   - Einzel: Reiter „Gemeldet“ (Unterzeile „noch nicht ausgelost“) statt Phase/Ergebnis; Karte „Gemeldete
+     Teilnehmende“ + „n gemeldet“, Hinweis „Noch nicht ausgelost · sortiert nach QTTR. Wer am Turniertag spielt, steht
+     nach der Auslosung hier.“; Tabelle # · Name (fett) + Verein (klein, grau) · QTTR rechts (ohne TTR „–“), alle
+     Gemeldeten (Registrierungen der Klasse aus dem XML, auch ohne Zuordnung), absteigend nach QTTR.
+   - Doppel: Karte „Doppelpaarungen“ + „n Doppel“, „Noch nicht ausgelost · sortiert nach Ø-TTR des Doppels.“; je
+     Paarung Karte: Nr., zwei Zeilen Name/Verein mit „TTR n“ rechts, Trennlinie, rechts Spalte „Ø TTR“ groß grün
+     (#187250); alle feststehenden Paarungen, auch nicht angemeldete, OHNE Hinweis.
+   - Turnier ohne Klassen: keine Klassen-Chips; Karte mittig mit grünem Kreis-Symbol (Liste), „Klassen werden
+     angelegt“, „Die Turnierleitung legt gerade die Klassen an. Sobald sie feststehen, erscheinen sie hier – die Seite
+     aktualisiert sich von selbst.“
+   - Klasse ohne Teilnehmende: Karte mit Personen-Symbol, „Teilnehmende werden angelegt“, „In „<Klasse>“ stehen noch
+     keine Teilnehmenden fest. Sobald die Meldungen eingetragen sind, erscheinen sie hier.“
+   - Datenschutz beachten: Vornamen auf der Live-Seite wie bisher abgekürzt (seit 1.8.0); Gemeldete nur, wenn das
+     Turnier veröffentlicht ist.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
