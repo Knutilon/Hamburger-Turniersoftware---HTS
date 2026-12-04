@@ -60,6 +60,21 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 2. OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
    zu bestätigen) – erst auf Zuruf.
 
+3. DOPPELKLASSEN: AUCH NICHT ANGEMELDETE UNTER „VERFÜGBAR“ (Issue #202, Nutzer 04.12.2026): Bei Doppel-/Teamklassen im
+   Filterbereich von „Verfügbar“ eine Checkbox „nicht gemeldete Spieler anzeigen“ (nur bei Doppel sichtbar, Vorgabe
+   aus). An: Prädikat in ClassesView (Zeile ~875) ignoriert tournament.availableForClasses – alle außer endgültig
+   Abgemeldeten (WITHDRAWN). Hinzugefügte Paarungen mit nicht angemeldeten Mitgliedern gelb hervorheben wie beim
+   XML-Import: Tournament.isPairUnconfirmed gilt dann für ALLE Doppelklassen (bisher nur rootOf(c).isImportedFromXml());
+   damit auch die bestehende Sperre beim Auslosen/Starten („Paarungen mit nicht angemeldeten …“). Prüfen: „kommt
+   später“ zählt im Doppel wie nicht angemeldet (Doku 1.13.0); Test.
+4. BUG DUNKELMODUS: ECKIGER RAHMEN UM RUNDE PAARUNGEN (Issue #203, Nutzer 04.12.2026): .pair-card.pair-unconfirmed /
+   .pair-withdrawn (hts.css Z. ~1127, hts-dunkel.css Z. ~166) setzen -fx-border-color ohne -fx-border-radius → eckiger
+   gelber/roter Rahmen um die runde Fläche. Wunsch: Rahmen ENTFERNEN (border transparent), nur runde Fläche mit
+   Farbton behalten – hell und dunkel. Weitere Stellen mit border-color ohne Radius bei runden Elementen mitprüfen.
+5. KLASSEN: GESCHLECHTSFILTER „GESCHLECHT“ STATT „ALLE“ (Issue #204, Nutzer 04.12.2026): ClassesView sexFilter-Converter
+   (Z. ~249) „Alle“ → „Geschlecht“ (wie „Alle Vereine“ sagt, wofür der Filter ist); gilt für beide Filterzeilen
+   („Verfügbar“ und „In der Klasse“). Andere Geschlechtsfilter (Teilnehmende) prüfen und gleich benennen.
+
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
 - (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
