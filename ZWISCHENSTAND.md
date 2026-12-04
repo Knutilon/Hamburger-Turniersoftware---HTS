@@ -83,6 +83,28 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Schon richtig: „Alle Klassen“ (Spiele, Urkunden), „Alle Gruppen“, „Alle Teilnehmenden“, „Alle Vereine“ (Klassen),
    „Alle Veranstalter“ (Website). Tests mit den alten Texten anpassen.
 
+6. BUG „LETZTES ERGEBNIS ZURÜCKNEHMEN“ – PERSON AN ZWEI TISCHEN (Issue #205, Belastungstest 04.12.2026): Gruppenphase:
+   Ergebnis eintragen → dispatch ruft das nächste Spiel derselben Person sofort an einem freien Tisch auf →
+   undoLastResult setzt das alte Spiel wieder ACTIVE an undoTable (prüft nur, ob der Tisch frei ist). Fund: in rund
+   2 % der zufälligen Turniere mit „zurücknehmen“. Fix in Tournament.undoLastResult: an den alten Tisch nur, wenn keine
+   der Personen beider Parteien gerade an einem Tisch steht; sonst ein inzwischen aufgerufenes Spiel dieser Personen
+   (noch ohne Ergebnis) zurück in die Warteschlange (vorn) und das zurückgenommene an seinen Tisch – oder einfacher:
+   zurückgenommenes einreihen. Test: Fuzz-Szenario als Version1150Test.
+7. LIVE-SEITEN BEI SEHR GROSSEN KLASSEN SCHNELLER (Issue #206, Belastungstest 04.12.2026): 8.000 Meldungen / 40 Klassen:
+   classPage ≈ 0,3 s je Klasse (alle 40 ≈ 12 s Server-Rechenzeit je Stand; 1.000 Meldungen: 27 ms). Ursache
+   LiveServer.entrantDetail (je Zeile t.entrantsOf(c) → playersInOrder über alle Personen) und exemptCard ebenso →
+   quadratisch. Fix: je Seitenaufbau Map id → detail (bzw. Index in LiveServer je Stand). Ziel < 50 ms je Klasse.
+   Übrige Messwerte (in Ordnung): Ergebnis eintragen 1,7 ms (Gruppen) bzw. 17,6 ms (KO, 19.160 Spiele), Speichern
+   0,4 s / 8,5 MB, Laden 2,1 s, PDF Gesamtergebnis 200 Seiten 5,3 s, Seitenwechsel in HTS ≤ 0,6 s, Zoom 9–17 ms.
+8. LIVE-WEBSITE: „STAND“ MIT DATUM (Issue #207, Nutzer 04.12.2026): Kopf der Turnierseite (LiveServer Z. ~437) zeigt
+   „05.12.2026 · Stand 18:22 Uhr“ – Turnierdatum + Uhrzeit des Stands (heute) → missverständlich. Neu: Stand immer mit
+   eigenem Datum (Design siehe Punkt 9, Canvas „HTS – Live-Website vor der Auslosung (#208)“).
+9. LIVE-WEBSITE VOR DER AUSLOSUNG (Issue #208, Nutzer 04.12.2026): Einzelklasse noch nicht ausgelost → Liste
+   „Gemeldete Teilnehmende“ (aus click-TT-XML: Registrierungen der Klasse), nach QTTR absteigend; Doppelklasse →
+   feststehende Paarungen (auch nicht angemeldete, OHNE Hinweis) mit TTR beider und Ø-TTR; Turnier ohne Klassen →
+   „Klassen werden angelegt“; Klassen ohne Teilnehmende → „Teilnehmende werden angelegt“. Bisher: „Noch nicht
+   ausgelost.“ (Z. ~598). Designvorschlag im Canvas – Freigabe abwarten.
+
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
 - (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
