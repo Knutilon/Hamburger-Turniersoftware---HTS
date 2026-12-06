@@ -73,7 +73,8 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    sondern je Aktualisierung neu (TTR kann sich durch Import ändern). Test.
 
 5. DOPPELKLASSEN „VERFÜGBAR“ – FILTER NEU (Issue #211, Nutzer 06.12.2026; ersetzt Teile von #202):
-   - Vereinsfilter-Dropdown („Alle Vereine“, clubFilter, nur bei Doppel sichtbar) ENTFERNEN.
+   - Vereinsfilter-Dropdown („Alle Vereine“, clubFilter, nur bei Doppel sichtbar) ENTFERNEN. Die Suchleiste („Suchen:
+     Vorname, Nachname, Verein“) filtert weiterhin auch nach Vereinen (Nutzer 06.12.2026) – Test dafür.
    - Häkchen „nicht gemeldete Spieler anzeigen“ (showUnregistered, 1.15.0) ERSETZEN durch „Alle Gemeldeten anzeigen“
      (Entscheidung Nutzer: ersetzen, nicht zusätzlich): zeigt zusätzlich alle für DIESE Klasse gemeldeten Personen
      (p.getRegistrations() enthält den Klassennamen bzw. der Root-Klasse; aus dem click-TT-Import), unabhängig von der
