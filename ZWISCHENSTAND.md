@@ -72,6 +72,17 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    die Nummern dort gleich bleiben (#… Nummern der Paarungen bleiben die ursprünglichen). Nummer nicht zwischenspeichern,
    sondern je Aktualisierung neu (TTR kann sich durch Import ändern). Test.
 
+5. DOPPELKLASSEN „VERFÜGBAR“ – FILTER NEU (Issue #211, Nutzer 06.12.2026; ersetzt Teile von #202):
+   - Vereinsfilter-Dropdown („Alle Vereine“, clubFilter, nur bei Doppel sichtbar) ENTFERNEN.
+   - Häkchen „nicht gemeldete Spieler anzeigen“ (showUnregistered, 1.15.0) ERSETZEN durch „Alle Gemeldeten anzeigen“
+     (Entscheidung Nutzer: ersetzen, nicht zusätzlich): zeigt zusätzlich alle für DIESE Klasse gemeldeten Personen
+     (p.getRegistrations() enthält den Klassennamen bzw. der Root-Klasse; aus dem click-TT-Import), unabhängig von der
+     Anmeldung am Turniertag (nur endgültig Abgemeldete nicht). Ohne Häkchen wie bisher nur Angemeldete/Verfügbare.
+     Gelbe Markierung und Auslose-Sperre für Paarungen mit nicht Angemeldeten (#202) bleiben.
+   - „nur passende“ → „alle anzeigen“ mit UMGEKEHRTER Logik, Vorgabe NICHT angehakt (= wie bisher „nur passende“ an).
+     Gilt für die Checkbox onlyMatching überall, wo sie erscheint (auch Einzelklassen); Filters-Record mitziehen.
+   - Doku/README/Handbuch: Beschreibung „nicht gemeldete Spieler anzeigen“ aus 1.15.0 entsprechend ersetzen.
+
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
 - (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
