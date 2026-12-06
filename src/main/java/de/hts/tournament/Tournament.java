@@ -1220,6 +1220,9 @@ public final class Tournament {
                     if (a == null || b == null) continue;           // Freilos: kein Spiel
                     created.add(new Match(null, c.getName(), name, 1, ++no, 0, i, -1, a, b));
                 } else {
+                    // 1.16.0 (#212): ist eine Hälfte ganz leer (zwei Freilose nebeneinander, kommt nur bei importierten
+                    // Feldern vor), gibt es kein Spiel – wer aus der anderen Hälfte kommt, ist eine Runde weiter
+                    if (subtreeEmpty(slots, roundNo - 1, 2 * i) || subtreeEmpty(slots, roundNo - 1, 2 * i + 1)) continue;
                     created.add(new Match(null, c.getName(), name, roundNo + 1, ++no, roundNo, i, -1, null, null));
                 }
             }
@@ -1353,7 +1356,21 @@ public final class Tournament {
             if (b == null) return a;
         }
         Match m = koMatch(c, round, index);
+        if (m == null && round > 0) {
+            // 1.16.0 (#212): kein Spiel, weil eine Hälfte leer ist – die andere Hälfte kommt weiter
+            boolean left = subtreeEmpty(slots, round - 1, 2 * index), right = subtreeEmpty(slots, round - 1, 2 * index + 1);
+            if (left && !right) return advancing(c, slots, round - 1, 2 * index + 1);
+            if (right && !left) return advancing(c, slots, round - 1, 2 * index);
+        }
         return m == null ? null : m.winner();
+    }
+
+    /** 1.16.0 (#212): Feld-Ausschnitt des Spiels (round, index) enthält niemanden. */
+    private static boolean subtreeEmpty(List<String> slots, int round, int index) {
+        int span = 1 << (round + 1), from = index * span;
+        if (from + span > slots.size()) return false;
+        for (int k = from; k < from + span; k++) if (slots.get(k) != null) return false;
+        return true;
     }
 
     // --- Klassen starten, Turnier starten, Tische ---------------------------------
@@ -6365,6 +6382,63 @@ public final class Tournament {
             if (c.getMode() == TournamentMode.PLAN) resolvePlan(c);
         });
         markModified();
+    }
+
+    /**
+     * 1.16.0 (#212) Import: KO-Folgephase nach der Gruppenphase {@code c} mit genau diesem Feld (Entrant-IDs aus
+     * {@code c}, {@code null} = Freilos). {@code exempt}: Freigestellte (ohne Gruppenspiel direkt im KO) – {@code c}
+     * wird damit zur „Gruppenphase mit Freistellung“. {@code idMap} erhält die IDs in der Folgephase (Doppel: neue
+     * Paarungen). Liefert die neue Phase.
+     */
+    public PlayingClass importKnockoutPhase(PlayingClass c, List<String> slots, boolean thirdPlace, java.util.Collection<String> exempt,
+                                            java.util.Map<String, String> idMap) {
+        PlayingClass root = rootOf(c);
+        String base = root.getName() + " – Phase " + (phaseNumber(c) + 1);
+        String name = base;
+        for (int k = 2; findClass(name).isPresent(); k++) name = base + " (" + k + ")";
+        PlayingClass next = new PlayingClass(name, c.getDiscipline(), c.getType(), null, null);
+        next.setWomanRequired(c.isWomanRequired());
+        next.setSourceClass(c.getName());
+        addClass(next);
+        next.setWinningSets(c.getWinningSets());
+        next.setTiebreak(c.getTiebreak());
+        if (exempt != null && !exempt.isEmpty()) {
+            c.setExempt(exempt);
+            c.setExemptPlaces(exempt.size());
+        }
+        java.util.Map<String, Entrant> index = entrantIndex(c);
+        List<String> mapped = new java.util.ArrayList<>();
+        for (String id : slots) {
+            if (id == null) {
+                mapped.add(null);
+                continue;
+            }
+            Entrant e = index.get(id);
+            Entrant now = e == null ? null : carryOver(next, e, idMap);
+            mapped.add(now == null ? null : now.id());
+        }
+        c.setNextPhase(TournamentMode.KNOCKOUT);
+        next.setMode(TournamentMode.KNOCKOUT);
+        next.setSwissByes(List.of());
+        next.setThirdPlace(thirdPlace);
+        next.setDraw(mapped, true);
+        createKnockoutMatches(next);
+        c.setFollowUpClass(next.getName());
+        markModified();
+        return next;
+    }
+
+    /** 1.16.0 (#212) Import: Spiele ohne Ergebnis in der Datei (z. B. kampflos nach Aufgabe) als „nicht gespielt“. */
+    public int importCancelOpen(PlayingClass c) {
+        int n = 0;
+        for (Match m : matchesOf(c)) {
+            if (m.getStatus() == MatchStatus.DONE || m.getA() == null || m.getB() == null) continue;
+            m.setStatus(MatchStatus.CANCELLED);
+            m.setTable(null);
+            n++;
+        }
+        if (n > 0) markModified();
+        return n;
     }
 
     /** Import: Klasse als gestartet und beendet markieren (ohne Spiele einzureihen). */

@@ -25,6 +25,19 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.16.0
+
+- **click-TT-Ergebnisse vollständig importieren:** Turniere mit Gruppen- und KO-Runde werden als zwei Phasen übernommen,
+  auch wenn die Datei keine „Phase n“ nennt. Wer keine Gruppenspiele hat, gilt als **freigestellt** (Modus „Gruppen mit
+  Freistellungen“). KO-Felder mit vielen Freilosen, Freilose über mehrere Runden und Gruppen mit fehlenden (kampflosen)
+  Spielen kommen jetzt mit; HTS vergleicht am Ende die Platzierungen der Datei mit der eigenen Rechnung und meldet
+  Abweichungen.
+- **Doppelklassen:** Der Knopf „Teilnehmende neu erfassen“ entfällt dort. Statt „nicht gemeldete Spieler anzeigen“ gibt
+  es **„Alle Gemeldeten anzeigen“** – zeigt alle zur Klasse gemeldeten Spielerinnen und Spieler, auch wenn sie heute noch
+  nicht angemeldet sind. Der Vereinsfilter entfällt (die Suche findet Vereine weiterhin).
+- **„alle anzeigen“** ersetzt „nur passende“ mit umgekehrter Logik (standardmäßig aus: nur Passende werden gezeigt).
+- **„In der Klasse“** ist nach TTR nummeriert (höchster TTR = Nr. 1).
+
 ## Neu in 1.15.0
 
 - **Live-Website vor der Auslosung:** Einzelklassen zeigen die **gemeldeten Teilnehmenden** nach QTTR sortiert,

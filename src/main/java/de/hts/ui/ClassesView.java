@@ -98,7 +98,6 @@ public final class ClassesView {
     private final FinalResultView resultView;
     private boolean syncingTabs;
     private final Label classState = new Label();
-    private final SearchChoice clubFilter = new SearchChoice("Verein suchen …");
     private final ComboBox<de.hts.player.Sex> sexFilter = new ComboBox<>();
     /** Filter für „In der Klasse“ – wie bei „Verfügbar“. */
     private final TextField inSearch = new TextField();
@@ -119,9 +118,10 @@ public final class ClassesView {
 
     private final TextField search = new TextField();
     private final ComboBox<PlayingClass> singlesFilter = new ComboBox<>();
-    private final CheckBox onlyMatching = new CheckBox("nur passende");
-    /** 1.15.0 (#202): bei Doppelklassen auch noch nicht angemeldete Personen unter „Verfügbar“. */
-    private final CheckBox showUnregistered = new CheckBox("nicht gemeldete Spieler anzeigen");
+    /** 1.16.0 (#211): „alle anzeigen“ (vorher „nur passende“ mit umgekehrter Logik); Vorgabe aus = nur Passende. */
+    private final CheckBox showAll = new CheckBox("alle anzeigen");
+    /** 1.16.0 (#211, ersetzt #202): bei Doppelklassen alle für die Klasse Gemeldeten, auch wenn heute nicht angemeldet. */
+    private final CheckBox showRegistered = new CheckBox("Alle Gemeldeten anzeigen");
     private final Label classTitle = new Label();
     private final Label classCriteria = new Label();
     private final Label availableTitle = new Label();
@@ -218,12 +218,13 @@ public final class ClassesView {
         setupAvailableTable();
         search.setPromptText("Suchen: Vorname, Nachname, Verein");
         search.textProperty().addListener((o, a, b) -> updateFilters());
-        onlyMatching.setSelected(true);
-        onlyMatching.selectedProperty().addListener((o, a, b) -> updateFilters());
-        showUnregistered.selectedProperty().addListener((o, a, b) -> updateFilters());
-        showUnregistered.managedProperty().bind(showUnregistered.visibleProperty());
-        showUnregistered.setWrapText(true);
-        showUnregistered.setTooltip(new Tooltip("Zeigt auch Personen, die noch nicht angemeldet sind. Paarungen mit ihnen werden gelb "
+        showAll.setSelected(false);
+        showAll.selectedProperty().addListener((o, a, b) -> updateFilters());
+        showAll.setTooltip(new Tooltip("Zeigt auch Personen, die nach Alter, Geschlecht oder TTR nicht in die Klasse passen"));
+        showRegistered.selectedProperty().addListener((o, a, b) -> updateFilters());
+        showRegistered.managedProperty().bind(showRegistered.visibleProperty());
+        showRegistered.setWrapText(true);
+        showRegistered.setTooltip(new Tooltip("Zeigt alle für diese Klasse Gemeldeten (aus click-TT), auch wenn sie heute noch nicht angemeldet sind. Paarungen mit ihnen werden gelb "
                 + "markiert; die Klasse lässt sich erst auslosen, wenn alle angemeldet sind."));
         singlesFilter.setPromptText("Alle Teilnehmenden");
         singlesFilter.setConverter(new StringConverter<>() {
@@ -243,11 +244,7 @@ public final class ClassesView {
         filterRow.getChildren().addAll(new Label("Einzelklasse:"), singlesFilter);
         filterRow.setAlignment(Pos.CENTER_LEFT);
         filterRow.managedProperty().bind(filterRow.visibleProperty());
-        clubFilter.valueProperty().addListener((o, a, b) -> updateFilters());
-        clubFilter.setTooltip(new Tooltip("Nach Verein filtern – zum Suchen tippen"));
-        clubFilter.setPrefWidth(170);
-        // Einzel: kein Vereinsfilter (die Suche findet auch Vereine); Doppel: bleibt – hilft beim Paaren
-        clubFilter.managedProperty().bind(clubFilter.visibleProperty());
+        // 1.16.0 (#211): kein Vereinsfilter mehr unter „Verfügbar“ – die Suche findet auch Vereine
         sexFilter.getItems().setAll(de.hts.player.Sex.UNKNOWN, de.hts.player.Sex.FEMALE, de.hts.player.Sex.MALE);
         sexFilter.setValue(de.hts.player.Sex.UNKNOWN);
         sexFilter.setConverter(new StringConverter<>() {
@@ -281,10 +278,11 @@ public final class ClassesView {
         Ui.growingSearch(inSearch);
         Ui.growingSearch(search);
         // 0.36: Zeilen brechen bei wenig Platz um (statt Texte/Knöpfe abzuschneiden)
-        javafx.scene.layout.FlowPane searchRow = new javafx.scene.layout.FlowPane(8, 6, search, clubFilter, sexFilter, onlyMatching, showUnregistered);
+        javafx.scene.layout.FlowPane searchRow = new javafx.scene.layout.FlowPane(8, 6, search, sexFilter, showAll, showRegistered);
         searchRow.setAlignment(Pos.CENTER_LEFT);
         newParticipantBtn.getStyleClass().add("pill");
         newParticipantBtn.setOnAction(e -> newParticipantInClass());
+        newParticipantBtn.managedProperty().bind(newParticipantBtn.visibleProperty());
         newParticipantBtn.setTooltip(new Tooltip("Neue Person erfassen (gilt sofort als angemeldet) – sie steht danach hier unter „Verfügbar“"));
         takeOverBtn.getStyleClass().add("pill");
         takeOverBtn.setTooltip(new Tooltip("Alle am Turniertag angemeldeten Personen, die laut Meldeliste für diese Klasse gemeldet sind, "
@@ -692,16 +690,16 @@ public final class ClassesView {
     private static final String ALL_CLUBS = "Alle Vereine";
 
     /** 1.9.0 (#160): Filter der Liste „Verfügbar“ je Klasse (nur solange das Turnier offen ist). */
-    private record Filters(String search, String singles, String club, de.hts.player.Sex sex, boolean onlyMatching,
-                           boolean showUnregistered) {
+    private record Filters(String search, String singles, de.hts.player.Sex sex, boolean showAll,
+                           boolean showRegistered) {
     }
 
     private final java.util.Map<String, Filters> filtersByClass = new java.util.HashMap<>();
 
     private void saveFilters(PlayingClass c) {
         PlayingClass sf = singlesFilter.getValue();
-        filtersByClass.put(c.getName(), new Filters(search.getText(), sf == null ? null : sf.getName(), clubFilter.getValue(),
-                sexFilter.getValue(), onlyMatching.isSelected(), showUnregistered.isSelected()));
+        filtersByClass.put(c.getName(), new Filters(search.getText(), sf == null ? null : sf.getName(),
+                sexFilter.getValue(), showAll.isSelected(), showRegistered.isSelected()));
     }
 
     private void restoreFilters(PlayingClass c) {
@@ -709,10 +707,9 @@ public final class ClassesView {
         search.setText(f == null || f.search() == null ? "" : f.search());
         singlesFilter.setValue(f == null || f.singles() == null ? null
                 : singlesFilter.getItems().stream().filter(x -> x != null && x.getName().equals(f.singles())).findFirst().orElse(null));
-        clubFilter.setValue(f == null || f.club() == null ? ALL_CLUBS : f.club());
         sexFilter.setValue(f == null || f.sex() == null ? de.hts.player.Sex.UNKNOWN : f.sex());
-        onlyMatching.setSelected(f == null || f.onlyMatching());
-        showUnregistered.setSelected(f != null && f.showUnregistered());
+        showAll.setSelected(f != null && f.showAll());
+        showRegistered.setSelected(f != null && f.showRegistered());
     }
 
     private void updateClubFilterItems() {
@@ -720,7 +717,6 @@ public final class ClassesView {
         clubs.add(ALL_CLUBS);
         tournament.getPlayers().stream().map(Player::getClubName).filter(java.util.Objects::nonNull).distinct()
                 .sorted(Collator.getInstance(Locale.GERMAN)).forEach(clubs::add);
-        clubFilter.setItems(clubs);
         inClubFilter.setItems(clubs);
     }
 
@@ -765,15 +761,14 @@ public final class ClassesView {
         syncTabs(c);
         search.setDisable(!has);
         singlesFilter.setDisable(!has);
-        onlyMatching.setDisable(!has || c.acceptsEveryone());
+        showAll.setDisable(!has || c.acceptsEveryone());
         singlesBox.setVisible(!dbl);
         doublesBox.setVisible(dbl);
         if (partnerColumn != null) partnerColumn.setVisible(dbl);
         filterRow.setVisible(dbl);
-        clubFilter.setVisible(dbl);
-        showUnregistered.setVisible(dbl);
-        showUnregistered.setDisable(!has);
-        if (!dbl && clubFilter.getValue() != null && !ALL_CLUBS.equals(clubFilter.getValue())) clubFilter.setValue(ALL_CLUBS);
+        showRegistered.setVisible(dbl);
+        showRegistered.setDisable(!has);
+        newParticipantBtn.setVisible(!dbl);                 // 1.16.0 (#209): in Doppelklassen nicht gebraucht
         if (!dbl) singlesFilter.setValue(null);
         if (has) {
             classTitle.setText(c.getName());
@@ -877,17 +872,18 @@ public final class ClassesView {
         }
         String q = search.getText();
         PlayingClass filter = singlesFilter.getValue();
-        boolean matchOnly = onlyMatching.isSelected() && !c.acceptsEveryone();
+        boolean matchOnly = !showAll.isSelected() && !c.acceptsEveryone();
         PlayingClass f = c.isDoubles() ? filter : null;
-        String club = clubFilter.getValue();
         de.hts.player.Sex sx = sexFilter.getValue();
         // 0.35: unter „Verfügbar“ nur am Turniertag Angemeldete (anwesend)
         // 1.1 (#89): bei Gebühren vor dem Turnierstart nur Bezahlte bzw. Erlassene
-        boolean unregistered = c.isDoubles() && showUnregistered.isSelected();      // 1.15.0 (#202)
+        // 1.16.0 (#211): „Alle Gemeldeten anzeigen“ – für diese Klasse Gemeldete auch ohne Anmeldung am Turniertag
+        boolean registered = c.isDoubles() && showRegistered.isSelected();
+        String rootName = tournament.rootOf(c).getName();
         available.setPredicate(p -> (tournament.availableForClasses(p)
-                        || (unregistered && p.getAttendance() != de.hts.player.Attendance.WITHDRAWN))
+                        || (registered && p.getAttendance() != de.hts.player.Attendance.WITHDRAWN
+                            && (p.getRegistrations().contains(rootName) || p.getRegistrations().contains(c.getName()))))
                 && (c.isDoubles() || !p.isInClass(c.getName()))
-                && (club == null || club.equals(ALL_CLUBS) || club.equals(p.getClubName()))
                 && (sx == null || sx == de.hts.player.Sex.UNKNOWN || p.getSex() == sx)
                 && (f == null || p.isInClass(f.getName()))
                 && (!matchOnly || tournament.fit(c, p) != PlayingClass.Fit.NO)
@@ -1444,18 +1440,38 @@ public final class ClassesView {
     private void setupAssignedTable() {
         TableColumn<Player, String> last = textCol("Nachname", Player::getLastname, 110);
         TableColumn<Player, String> first = textCol("Vorname", Player::getFirstname, 90);
+        // 1.16.0 (#210): Nr. = Rang nach TTR (höchster = 1, ohne TTR am Ende, Gleichstand nach Name)
         TableColumn<Player, Integer> nr = col("Nr.", p -> {
             PlayingClass c = selectedClass();
             if (c == null) return null;
-            int i = tournament.playersInOrder(c).indexOf(p);
-            return i < 0 ? null : i + 1;
+            return ttrRank(c).get(p.getId());
         }, 44);
         nr.setComparator(Comparator.nullsLast(Comparator.naturalOrder()));
         nr.setStyle("-fx-alignment: CENTER-RIGHT;");
         nr.getStyleClass().add("col-right");
         setupTable(assignedTable, assigned, List.of(nr, last, first, birthCol(), sexCol(), ttrCol(), fitColumn(), clubCol()),
                 last, first, true);
+        assignedTable.getSortOrder().setAll(List.of(nr));          // 1.16.0 (#210): beim Öffnen nach Nr. (= TTR)
         assignedTable.setPlaceholder(new Label("Noch niemand zugeordnet.\nTeilnehmende von links hierher ziehen."));
+    }
+
+    private String rankKey;
+    private java.util.Map<String, Integer> rankCache = java.util.Map.of();
+
+    /** 1.16.0 (#210): Rang nach TTR je Person der Klasse – neu berechnet nach jeder Änderung des Turniers. */
+    java.util.Map<String, Integer> ttrRank(PlayingClass c) {
+        String key = c.getName() + "#" + tournament.getChangeCount();
+        if (key.equals(rankKey)) return rankCache;
+        Collator col = Collator.getInstance(Locale.GERMAN);
+        List<Player> ps = new ArrayList<>(tournament.playersInOrder(c));
+        ps.sort(Comparator.comparing((Player p) -> p.getTtr() == null ? Integer.MIN_VALUE : p.getTtr()).reversed()
+                .thenComparing(p -> p.getLastname() == null ? "" : p.getLastname(), col)
+                .thenComparing(p -> p.getFirstname() == null ? "" : p.getFirstname(), col));
+        java.util.Map<String, Integer> m = new java.util.HashMap<>();
+        for (int i = 0; i < ps.size(); i++) m.put(ps.get(i).getId(), i + 1);
+        rankKey = key;
+        rankCache = m;
+        return m;
     }
 
     private void setupTable(TableView<Player> table, FilteredList<Player> items, List<TableColumn<Player, ?>> columns,

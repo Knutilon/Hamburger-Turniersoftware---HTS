@@ -1,0 +1,655 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE tournament SYSTEM "https://liga.nu/dtd/TournamentPortal.dtd">
+<tournament end-date="2026-12-06" name="Testmeisterschaft – Gruppen, Freistellung, Freilose" winning-sets="3" table-count="16" multiple-participations-same-day="true" multiple-participations-same-time="true" start-date="2026-12-06" tournament-type="weiterführendes Turnier" tournament-id="TEST-212">
+	
+		<tournament-location city="Teststadt" zip-code="00000" name="Testhalle" street="Teststraße 1"/> 
+	
+	
+		<competition start-date="2026-12-06 10:00" ttr-from="0" ttr-to="3000" preliminary-round-playmode="Gruppen Jeder gegen jeden" sex="gemischt" age-to="2012" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Jugend 15" age-from="2026" type="Einzel" competition-id="9843">
+			<players>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER1">
+						<person licence-nr="T000001" lastname="Nachname01" club-name="Testverein 01" restricted-data-processing="false" sex="1" ttr-match-count="80" region="" club-federation-nickname="HaTTV" ttr="1075" internal-nr="TEST00001" foreigner-eq-state="false" firstname="Vorname01" nationality="DE" club-nr="9001" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER2" placement="5">
+						<person licence-nr="T000002" lastname="Nachname02" club-name="Testverein 02" restricted-data-processing="false" sex="1" ttr-match-count="434" region="" club-federation-nickname="HaTTV" ttr="1622" internal-nr="TEST00002" foreigner-eq-state="false" firstname="Vorname02" nationality="DE" club-nr="9002" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER3">
+						<person licence-nr="T000003" lastname="Nachname03" club-name="Testverein 03" restricted-data-processing="false" sex="1" ttr-match-count="305" region="" club-federation-nickname="HaTTV" ttr="1223" internal-nr="TEST00003" foreigner-eq-state="false" firstname="Vorname03" nationality="DE" club-nr="9003" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER4" placement="2">
+						<person licence-nr="T000004" lastname="Nachname04" club-name="Testverein 04" restricted-data-processing="false" sex="1" ttr-match-count="899" region="" club-federation-nickname="HaTTV" ttr="1715" internal-nr="TEST00004" foreigner-eq-state="false" firstname="Vorname04" nationality="DE" club-nr="9004" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER5">
+						<person licence-nr="T000005" lastname="Nachname05" club-name="Testverein 01" restricted-data-processing="false" sex="1" ttr-match-count="153" region="" club-federation-nickname="HaTTV" ttr="1407" internal-nr="TEST00005" foreigner-eq-state="false" firstname="Vorname05" nationality="DE" club-nr="9001" birthyear="2014" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER6">
+						<person licence-nr="T000006" lastname="Nachname06" club-name="Testverein 05" restricted-data-processing="false" sex="1" ttr-match-count="91" region="" club-federation-nickname="HaTTV" ttr="1051" internal-nr="TEST00006" foreigner-eq-state="false" firstname="Vorname06" nationality="DE" club-nr="9005" birthyear="2017" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER7">
+						<person licence-nr="T000007" lastname="Nachname07" club-name="Testverein 06" restricted-data-processing="false" sex="1" ttr-match-count="240" region="" club-federation-nickname="HaTTV" ttr="1055" internal-nr="TEST00007" foreigner-eq-state="false" firstname="Vorname07" nationality="DE" club-nr="9006" birthyear="2014" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER8" placement="9">
+						<person licence-nr="T000008" lastname="Nachname08" club-name="Testverein 07" restricted-data-processing="false" sex="1" ttr-match-count="374" region="" club-federation-nickname="HaTTV" ttr="1491" internal-nr="TEST00008" foreigner-eq-state="false" firstname="Vorname08" nationality="DE" club-nr="9007" birthyear="2017" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER9">
+						<person licence-nr="T000009" lastname="Nachname09" club-name="Testverein 05" restricted-data-processing="false" sex="1" ttr-match-count="303" region="" club-federation-nickname="HaTTV" ttr="1322" internal-nr="TEST00009" foreigner-eq-state="false" firstname="Vorname09" nationality="DE" club-nr="9005" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER10">
+						<person licence-nr="T000010" lastname="Nachname10" club-name="Testverein 02" restricted-data-processing="false" sex="1" ttr-match-count="221" region="" club-federation-nickname="HaTTV" ttr="1206" internal-nr="TEST00010" foreigner-eq-state="false" firstname="Vorname10" nationality="DE" club-nr="9002" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER11" placement="1">
+						<person licence-nr="T000011" lastname="Nachname11" club-name="Testverein 02" restricted-data-processing="false" sex="1" ttr-match-count="351" region="" club-federation-nickname="HaTTV" ttr="1790" internal-nr="TEST00011" foreigner-eq-state="false" firstname="Vorname11" nationality="DE" club-nr="9002" birthyear="2014" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER12" placement="9">
+						<person licence-nr="T000012" lastname="Nachname12" club-name="Testverein 06" restricted-data-processing="false" sex="1" ttr-match-count="358" region="" club-federation-nickname="HaTTV" ttr="1495" internal-nr="TEST00012" foreigner-eq-state="false" firstname="Vorname12" nationality="DE" club-nr="9006" birthyear="2016" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER13" placement="5">
+						<person licence-nr="T000013" lastname="Nachname13" club-name="Testverein 02" restricted-data-processing="false" sex="1" ttr-match-count="371" region="" club-federation-nickname="HaTTV" ttr="1607" internal-nr="TEST00013" foreigner-eq-state="false" firstname="Vorname13" nationality="DE" club-nr="9002" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER14">
+						<person licence-nr="T000014" lastname="Nachname14" club-name="Testverein 02" restricted-data-processing="false" sex="1" ttr-match-count="331" region="" club-federation-nickname="HaTTV" ttr="1374" internal-nr="TEST00014" foreigner-eq-state="false" firstname="Vorname14" nationality="DE" club-nr="9002" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER15">
+						<person licence-nr="T000015" lastname="Nachname15" club-name="Testverein 08" restricted-data-processing="false" sex="1" ttr-match-count="336" region="" club-federation-nickname="HaTTV" ttr="1258" internal-nr="TEST00015" foreigner-eq-state="false" firstname="Vorname15" nationality="DE" club-nr="9008" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER16">
+						<person licence-nr="T000016" lastname="Nachname16" club-name="Testverein 04" restricted-data-processing="false" sex="1" ttr-match-count="487" region="" club-federation-nickname="HaTTV" ttr="1329" internal-nr="TEST00016" foreigner-eq-state="false" firstname="Vorname16" nationality="DE" club-nr="9004" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER17" placement="9">
+						<person licence-nr="T000017" lastname="Nachname17" club-name="Testverein 09" restricted-data-processing="false" sex="1" ttr-match-count="240" region="" club-federation-nickname="HaTTV" ttr="1392" internal-nr="TEST00017" foreigner-eq-state="false" firstname="Vorname17" nationality="DE" club-nr="9009" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER18">
+						<person licence-nr="T000018" lastname="Nachname18" club-name="Testverein 04" restricted-data-processing="false" sex="1" ttr-match-count="284" region="" club-federation-nickname="HaTTV" ttr="1380" internal-nr="TEST00018" foreigner-eq-state="false" firstname="Vorname18" nationality="DE" club-nr="9004" birthyear="2016" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER19">
+						<person licence-nr="T000019" lastname="Nachname19" club-name="Testverein 07" restricted-data-processing="false" sex="1" ttr-match-count="297" region="" club-federation-nickname="HaTTV" ttr="1193" internal-nr="TEST00019" foreigner-eq-state="false" firstname="Vorname19" nationality="DE" club-nr="9007" birthyear="2014" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER20">
+						<person licence-nr="T000020" lastname="Nachname20" club-name="Testverein 06" restricted-data-processing="false" sex="1" ttr-match-count="155" region="" club-federation-nickname="HaTTV" ttr="1372" internal-nr="TEST00020" foreigner-eq-state="false" firstname="Vorname20" nationality="DE" club-nr="9006" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER21" placement="5">
+						<person licence-nr="T000021" lastname="Nachname21" club-name="Testverein 03" restricted-data-processing="false" sex="1" ttr-match-count="664" region="" club-federation-nickname="HaTTV" ttr="1741" internal-nr="TEST00021" foreigner-eq-state="false" firstname="Vorname21" nationality="DE" club-nr="9003" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER22">
+						<person licence-nr="T000022" lastname="Nachname22" club-name="Testverein 03" restricted-data-processing="false" sex="1" ttr-match-count="94" region="" club-federation-nickname="HaTTV" ttr="1060" internal-nr="TEST00022" foreigner-eq-state="false" firstname="Vorname22" nationality="DE" club-nr="9003" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER23">
+						<person licence-nr="T000023" lastname="Nachname23" club-name="Testverein 10" restricted-data-processing="false" sex="1" ttr-match-count="230" region="" club-federation-nickname="HaTTV" ttr="1474" internal-nr="TEST00023" foreigner-eq-state="false" firstname="Vorname23" nationality="DE" club-nr="9010" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER24" placement="9">
+						<person licence-nr="T000024" lastname="Nachname24" club-name="Testverein 01" restricted-data-processing="false" sex="1" ttr-match-count="233" region="" club-federation-nickname="HaTTV" ttr="1383" internal-nr="TEST00024" foreigner-eq-state="false" firstname="Vorname24" nationality="DE" club-nr="9001" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER25">
+						<person licence-nr="T000025" lastname="Nachname25" club-name="Testverein 05" restricted-data-processing="false" sex="1" ttr-match-count="233" region="" club-federation-nickname="HaTTV" ttr="1113" internal-nr="TEST00025" foreigner-eq-state="false" firstname="Vorname25" nationality="DE" club-nr="9005" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER26" placement="5">
+						<person licence-nr="T000026" lastname="Nachname26" club-name="Testverein 01" restricted-data-processing="false" sex="1" ttr-match-count="502" region="" club-federation-nickname="HaTTV" ttr="1897" internal-nr="TEST00026" foreigner-eq-state="false" firstname="Vorname26" nationality="DE" club-nr="9001" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER27" placement="9">
+						<person licence-nr="T000027" lastname="Nachname27" club-name="Testverein 11" restricted-data-processing="false" sex="1" ttr-match-count="435" region="" club-federation-nickname="HaTTV" ttr="1396" internal-nr="TEST00027" foreigner-eq-state="false" firstname="Vorname27" nationality="DE" club-nr="9011" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER28" placement="9">
+						<person licence-nr="T000028" lastname="Nachname28" club-name="Testverein 02" restricted-data-processing="false" sex="1" ttr-match-count="381" region="" club-federation-nickname="HaTTV" ttr="1578" internal-nr="TEST00028" foreigner-eq-state="false" firstname="Vorname28" nationality="DE" club-nr="9002" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER29" placement="9">
+						<person licence-nr="T000029" lastname="Nachname29" club-name="Testverein 01" restricted-data-processing="false" sex="1" ttr-match-count="354" region="" club-federation-nickname="HaTTV" ttr="1427" internal-nr="TEST00029" foreigner-eq-state="false" firstname="Vorname29" nationality="DE" club-nr="9001" birthyear="2014" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER30">
+						<person licence-nr="T000030" lastname="Nachname30" club-name="Testverein 11" restricted-data-processing="false" sex="1" ttr-match-count="167" region="" club-federation-nickname="HaTTV" ttr="1308" internal-nr="TEST00030" foreigner-eq-state="false" firstname="Vorname30" nationality="DE" club-nr="9011" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER31">
+						<person licence-nr="T000031" lastname="Nachname31" club-name="Testverein 09" restricted-data-processing="false" sex="1" ttr-match-count="81" region="" club-federation-nickname="HaTTV" ttr="1075" internal-nr="TEST00031" foreigner-eq-state="false" firstname="Vorname31" nationality="DE" club-nr="9009" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER32">
+						<person licence-nr="T000032" lastname="Nachname32" club-name="Testverein 12" restricted-data-processing="false" sex="1" ttr-match-count="175" region="" club-federation-nickname="HaTTV" ttr="1135" internal-nr="TEST00032" foreigner-eq-state="false" firstname="Vorname32" nationality="DE" club-nr="9012" birthyear="2015" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER33">
+						<person licence-nr="T000033" lastname="Nachname33" club-name="Testverein 12" restricted-data-processing="false" sex="1" ttr-match-count="334" region="" club-federation-nickname="HaTTV" ttr="1252" internal-nr="TEST00033" foreigner-eq-state="false" firstname="Vorname33" nationality="DE" club-nr="9012" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER34" placement="3">
+						<person licence-nr="T000034" lastname="Nachname34" club-name="Testverein 13" restricted-data-processing="false" sex="1" ttr-match-count="421" region="" club-federation-nickname="HaTTV" ttr="1730" internal-nr="TEST00034" foreigner-eq-state="false" firstname="Vorname34" nationality="DE" club-nr="9013" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER35">
+						<person licence-nr="T000035" lastname="Nachname35" club-name="Testverein 14" restricted-data-processing="false" sex="1" ttr-match-count="253" region="" club-federation-nickname="HaTTV" ttr="1311" internal-nr="TEST00035" foreigner-eq-state="false" firstname="Vorname35" nationality="DE" club-nr="9014" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER36">
+						<person licence-nr="T000036" lastname="Nachname36" club-name="Testverein 02" restricted-data-processing="false" sex="1" ttr-match-count="271" region="" club-federation-nickname="HaTTV" ttr="1394" internal-nr="TEST00036" foreigner-eq-state="false" firstname="Vorname36" nationality="DE" club-nr="9002" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER37">
+						<person licence-nr="T000037" lastname="Nachname37" club-name="Testverein 11" restricted-data-processing="false" sex="1" ttr-match-count="172" region="" club-federation-nickname="HaTTV" ttr="1123" internal-nr="TEST00037" foreigner-eq-state="false" firstname="Vorname37" nationality="DE" club-nr="9011" birthyear="2014" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER38">
+						<person licence-nr="T000038" lastname="Nachname38" club-name="Testverein 02" restricted-data-processing="false" sex="1" ttr-match-count="493" region="" club-federation-nickname="HaTTV" ttr="1433" internal-nr="TEST00038" foreigner-eq-state="false" firstname="Vorname38" nationality="DE" club-nr="9002" birthyear="2014" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER39" placement="3">
+						<person licence-nr="T000039" lastname="Nachname39" club-name="Testverein 15" restricted-data-processing="false" sex="1" ttr-match-count="313" region="" club-federation-nickname="HaTTV" ttr="1742" internal-nr="TEST00039" foreigner-eq-state="false" firstname="Vorname39" nationality="DE" club-nr="9015" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER40">
+						<person licence-nr="T000040" lastname="Nachname40" club-name="Testverein 06" restricted-data-processing="false" sex="1" ttr-match-count="254" region="" club-federation-nickname="HaTTV" ttr="1267" internal-nr="TEST00040" foreigner-eq-state="false" firstname="Vorname40" nationality="DE" club-nr="9006" birthyear="2016" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER41" placement="9">
+						<person licence-nr="T000041" lastname="Nachname41" club-name="Testverein 06" restricted-data-processing="false" sex="1" ttr-match-count="220" region="" club-federation-nickname="HaTTV" ttr="1341" internal-nr="TEST00041" foreigner-eq-state="false" firstname="Vorname41" nationality="DE" club-nr="9006" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+			</players>
+			<matches>
+				<match nr="26" group="Gruppe 1" player-a="PLAYER34" player-b="PLAYER36" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="27" group="Gruppe 1" player-a="PLAYER27" player-b="PLAYER3" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="7" set-a-5="11" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="47" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="11" set-b-5="7" set-b-6="0" set-b-7="0" sets-b="2" matches-b="0" games-b="43"/>
+				<match nr="28" group="Gruppe 1" player-a="PLAYER34" player-b="PLAYER3" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="29" group="Gruppe 1" player-a="PLAYER27" player-b="PLAYER36" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="11" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="40" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="7" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="1" matches-b="0" games-b="32"/>
+				<match nr="30" group="Gruppe 1" player-a="PLAYER34" player-b="PLAYER27" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="31" group="Gruppe 1" player-a="PLAYER36" player-b="PLAYER3" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="11" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="40" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="7" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="1" matches-b="0" games-b="32"/>
+				<match nr="32" group="Gruppe 2" player-a="PLAYER4" player-b="PLAYER17" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="11" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="40" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="7" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="1" matches-b="0" games-b="32"/>
+				<match nr="33" group="Gruppe 2" player-a="PLAYER5" player-b="PLAYER15" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="34" group="Gruppe 2" player-a="PLAYER4" player-b="PLAYER15" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="11" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="40" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="7" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="1" matches-b="0" games-b="32"/>
+				<match nr="35" group="Gruppe 2" player-a="PLAYER5" player-b="PLAYER17" set-a-1="7" set-a-2="11" set-a-3="7" set-a-4="7" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="1" matches-a="0" games-a="32" set-b-1="11" set-b-2="7" set-b-3="11" set-b-4="11" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="40"/>
+				<match nr="36" group="Gruppe 2" player-a="PLAYER4" player-b="PLAYER5" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="11" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="40" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="7" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="1" matches-b="0" games-b="32"/>
+				<match nr="37" group="Gruppe 2" player-a="PLAYER17" player-b="PLAYER15" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="7" set-a-5="11" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="47" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="11" set-b-5="7" set-b-6="0" set-b-7="0" sets-b="2" matches-b="0" games-b="43"/>
+				<match nr="38" group="Gruppe 3" player-a="PLAYER2" player-b="PLAYER18" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="39" group="Gruppe 3" player-a="PLAYER29" player-b="PLAYER30" set-a-1="7" set-a-2="11" set-a-3="7" set-a-4="7" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="1" matches-a="0" games-a="32" set-b-1="11" set-b-2="7" set-b-3="11" set-b-4="11" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="40"/>
+				<match nr="40" group="Gruppe 3" player-a="PLAYER2" player-b="PLAYER30" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="41" group="Gruppe 3" player-a="PLAYER29" player-b="PLAYER18" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="42" group="Gruppe 3" player-a="PLAYER2" player-b="PLAYER29" set-a-1="7" set-a-2="11" set-a-3="7" set-a-4="7" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="1" matches-a="0" games-a="32" set-b-1="11" set-b-2="7" set-b-3="11" set-b-4="11" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="40"/>
+				<match nr="43" group="Gruppe 3" player-a="PLAYER18" player-b="PLAYER30" set-a-1="7" set-a-2="11" set-a-3="7" set-a-4="7" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="1" matches-a="0" games-a="32" set-b-1="11" set-b-2="7" set-b-3="11" set-b-4="11" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="40"/>
+				<match nr="44" group="Gruppe 4" player-a="PLAYER13" player-b="PLAYER41" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="45" group="Gruppe 4" player-a="PLAYER23" player-b="PLAYER35" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="11" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="40" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="7" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="1" matches-b="0" games-b="32"/>
+				<match nr="46" group="Gruppe 4" player-a="PLAYER13" player-b="PLAYER35" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="47" group="Gruppe 4" player-a="PLAYER23" player-b="PLAYER41" set-a-1="7" set-a-2="11" set-a-3="7" set-a-4="7" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="1" matches-a="0" games-a="32" set-b-1="11" set-b-2="7" set-b-3="11" set-b-4="11" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="40"/>
+				<match nr="48" group="Gruppe 4" player-a="PLAYER13" player-b="PLAYER23" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="7" set-a-5="11" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="47" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="11" set-b-5="7" set-b-6="0" set-b-7="0" sets-b="2" matches-b="0" games-b="43"/>
+				<match nr="49" group="Gruppe 4" player-a="PLAYER41" player-b="PLAYER35" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="7" set-a-5="11" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="47" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="11" set-b-5="7" set-b-6="0" set-b-7="0" sets-b="2" matches-b="0" games-b="43"/>
+				<match nr="50" group="Gruppe 5" player-a="PLAYER28" player-b="PLAYER20" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="11" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="40" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="7" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="1" matches-b="0" games-b="32"/>
+				<match nr="51" group="Gruppe 5" player-a="PLAYER8" player-b="PLAYER9" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="11" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="40" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="7" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="1" matches-b="0" games-b="32"/>
+				<match nr="52" group="Gruppe 5" player-a="PLAYER28" player-b="PLAYER9" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="53" group="Gruppe 5" player-a="PLAYER8" player-b="PLAYER20" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="54" group="Gruppe 5" player-a="PLAYER28" player-b="PLAYER8" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="7" set-a-5="11" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="47" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="11" set-b-5="7" set-b-6="0" set-b-7="0" sets-b="2" matches-b="0" games-b="43"/>
+				<match nr="55" group="Gruppe 5" player-a="PLAYER20" player-b="PLAYER9" set-a-1="7" set-a-2="7" set-a-3="7" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="0" matches-a="0" games-a="21" set-b-1="11" set-b-2="11" set-b-3="11" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="33"/>
+				<match nr="56" group="Gruppe 6" player-a="PLAYER12" player-b="PLAYER24" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="57" group="Gruppe 6" player-a="PLAYER38" player-b="PLAYER16" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="58" group="Gruppe 6" player-a="PLAYER12" player-b="PLAYER16" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="59" group="Gruppe 6" player-a="PLAYER38" player-b="PLAYER24" set-a-1="7" set-a-2="11" set-a-3="7" set-a-4="7" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="1" matches-a="0" games-a="32" set-b-1="11" set-b-2="7" set-b-3="11" set-b-4="11" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="40"/>
+				<match nr="60" group="Gruppe 6" player-a="PLAYER12" player-b="PLAYER38" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="11" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="40" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="7" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="1" matches-b="0" games-b="32"/>
+				<match nr="61" group="Gruppe 6" player-a="PLAYER24" player-b="PLAYER16" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="11" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="40" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="7" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="1" matches-b="0" games-b="32"/>
+				<match nr="121" group="Achtelfinale" player-a="PLAYER26" player-b="PLAYER41" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="122" group="Achtelfinale" player-a="PLAYER24" player-b="PLAYER34" set-a-1="7" set-a-2="7" set-a-3="7" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="0" matches-a="0" games-a="21" set-b-1="11" set-b-2="11" set-b-3="11" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="33"/>
+				<match nr="123" group="Achtelfinale" player-a="PLAYER4" player-b="PLAYER28" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="124" group="Achtelfinale" player-a="PLAYER29" player-b="PLAYER21" set-a-1="7" set-a-2="7" set-a-3="7" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="0" matches-a="0" games-a="21" set-b-1="11" set-b-2="11" set-b-3="11" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="33"/>
+				<match nr="125" group="Achtelfinale" player-a="PLAYER39" player-b="PLAYER8" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="126" group="Achtelfinale" player-a="PLAYER27" player-b="PLAYER13" set-a-1="7" set-a-2="7" set-a-3="7" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="0" matches-a="0" games-a="21" set-b-1="11" set-b-2="11" set-b-3="11" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="33"/>
+				<match nr="127" group="Achtelfinale" player-a="PLAYER2" player-b="PLAYER12" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="7" set-a-5="11" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="47" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="11" set-b-5="7" set-b-6="0" set-b-7="0" sets-b="2" matches-b="0" games-b="43"/>
+				<match nr="128" group="Achtelfinale" player-a="PLAYER17" player-b="PLAYER11" set-a-1="7" set-a-2="7" set-a-3="7" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="0" matches-a="0" games-a="21" set-b-1="11" set-b-2="11" set-b-3="11" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="33"/>
+				<match nr="129" group="Viertelfinale" player-a="PLAYER26" player-b="PLAYER34" set-a-1="7" set-a-2="7" set-a-3="7" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="0" matches-a="0" games-a="21" set-b-1="11" set-b-2="11" set-b-3="11" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="33"/>
+				<match nr="130" group="Viertelfinale" player-a="PLAYER4" player-b="PLAYER21" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="7" set-a-5="11" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="47" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="11" set-b-5="7" set-b-6="0" set-b-7="0" sets-b="2" matches-b="0" games-b="43"/>
+				<match nr="131" group="Viertelfinale" player-a="PLAYER39" player-b="PLAYER13" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="132" group="Viertelfinale" player-a="PLAYER2" player-b="PLAYER11" set-a-1="7" set-a-2="7" set-a-3="7" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="0" matches-a="0" games-a="21" set-b-1="11" set-b-2="11" set-b-3="11" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="33"/>
+				<match nr="133" group="Halbfinale" player-a="PLAYER34" player-b="PLAYER4" set-a-1="7" set-a-2="11" set-a-3="7" set-a-4="11" set-a-5="7" set-a-6="0" set-a-7="0" sets-a="2" matches-a="0" games-a="43" set-b-1="11" set-b-2="7" set-b-3="11" set-b-4="7" set-b-5="11" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="47"/>
+				<match nr="134" group="Halbfinale" player-a="PLAYER39" player-b="PLAYER11" set-a-1="7" set-a-2="11" set-a-3="7" set-a-4="7" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="1" matches-a="0" games-a="32" set-b-1="11" set-b-2="7" set-b-3="11" set-b-4="11" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="40"/>
+				<match nr="135" group="Finale" player-a="PLAYER4" player-b="PLAYER11" set-a-1="7" set-a-2="7" set-a-3="7" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="0" matches-a="0" games-a="21" set-b-1="11" set-b-2="11" set-b-3="11" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="33"/>
+			</matches>
+		</competition>
+	
+		<competition start-date="2026-12-06 10:00" ttr-from="0" ttr-to="3000" preliminary-round-playmode="Gruppen Jeder gegen jeden" sex="weiblich" age-to="2012" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Mädchen 15" age-from="2026" type="Einzel" competition-id="9842">
+			<players>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER42" placement="1">
+						<person licence-nr="T000042" lastname="Nachname42" club-name="Testverein 16" restricted-data-processing="false" sex="0" ttr-match-count="680" region="" club-federation-nickname="HaTTV" ttr="1563" internal-nr="TEST00042" foreigner-eq-state="false" firstname="Vorname42" nationality="DE" club-nr="9016" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER43">
+						<person licence-nr="T000043" lastname="Nachname43" club-name="Testverein 04" restricted-data-processing="false" sex="0" ttr-match-count="146" region="" club-federation-nickname="HaTTV" ttr="1001" internal-nr="TEST00043" foreigner-eq-state="false" firstname="Vorname43" nationality="DE" club-nr="9004" birthyear="2014" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER44">
+						<person licence-nr="T000044" lastname="Nachname44" club-name="Testverein 17" restricted-data-processing="false" sex="0" ttr-match-count="46" region="" club-federation-nickname="HaTTV" ttr="838" internal-nr="TEST00044" foreigner-eq-state="false" firstname="Vorname44" nationality="DE" club-nr="9017" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER45">
+						<person licence-nr="T000045" lastname="Nachname45" club-name="Testverein 13" restricted-data-processing="false" sex="0" ttr-match-count="133" region="" club-federation-nickname="HaTTV" ttr="880" internal-nr="TEST00045" foreigner-eq-state="false" firstname="Vorname45" nationality="DE" club-nr="9013" birthyear="2016" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER46" placement="3">
+						<person licence-nr="T000046" lastname="Nachname46" club-name="Testverein 09" restricted-data-processing="false" sex="0" ttr-match-count="304" region="" club-federation-nickname="HaTTV" ttr="1176" internal-nr="TEST00046" foreigner-eq-state="false" firstname="Vorname46" nationality="DE" club-nr="9009" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER47" placement="5">
+						<person licence-nr="T000047" lastname="Nachname47" club-name="Testverein 15" restricted-data-processing="false" sex="0" ttr-match-count="148" region="" club-federation-nickname="HaTTV" ttr="975" internal-nr="TEST00047" foreigner-eq-state="false" firstname="Vorname47" nationality="DE" club-nr="9015" birthyear="2016" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER48">
+						<person licence-nr="T000048" lastname="Nachname48" club-name="Testverein 09" restricted-data-processing="false" sex="0" ttr-match-count="288" region="" club-federation-nickname="HaTTV" ttr="1062" internal-nr="TEST00048" foreigner-eq-state="false" firstname="Vorname48" nationality="DE" club-nr="9009" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER49">
+						<person licence-nr="T000049" lastname="Nachname49" club-name="Testverein 01" restricted-data-processing="false" sex="0" ttr-match-count="0" region="" club-federation-nickname="HaTTV" internal-nr="TEST00049" foreigner-eq-state="false" firstname="Vorname49" nationality="DE" club-nr="9001" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER50">
+						<person licence-nr="T000050" lastname="Nachname50" club-name="Testverein 17" restricted-data-processing="false" sex="0" ttr-match-count="86" region="" club-federation-nickname="HaTTV" ttr="819" internal-nr="TEST00050" foreigner-eq-state="true" firstname="Vorname50" nationality="DE" club-nr="9017" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER51" placement="9">
+						<person licence-nr="T000051" lastname="Nachname51" club-name="Testverein 05" restricted-data-processing="false" sex="0" ttr-match-count="201" region="" club-federation-nickname="HaTTV" ttr="1095" internal-nr="TEST00051" foreigner-eq-state="false" firstname="Vorname51" nationality="DE" club-nr="9005" birthyear="2014" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER52" placement="2">
+						<person licence-nr="T000052" lastname="Nachname52" club-name="Testverein 03" restricted-data-processing="false" sex="0" ttr-match-count="391" region="" club-federation-nickname="HaTTV" ttr="1200" internal-nr="TEST00052" foreigner-eq-state="false" firstname="Vorname52" nationality="DE" club-nr="9003" birthyear="2014" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER53">
+						<person licence-nr="T000053" lastname="Nachname53" club-name="Testverein 18" restricted-data-processing="false" sex="0" ttr-match-count="4" region="" club-federation-nickname="HaTTV" ttr="757" internal-nr="TEST00053" foreigner-eq-state="false" firstname="Vorname53" nationality="DE" club-nr="9018" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER54">
+						<person licence-nr="T000054" lastname="Nachname54" club-name="Testverein 04" restricted-data-processing="false" sex="0" ttr-match-count="62" region="" club-federation-nickname="HaTTV" ttr="733" internal-nr="TEST00054" foreigner-eq-state="false" firstname="Vorname54" nationality="DE" club-nr="9004" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER55">
+						<person licence-nr="T000055" lastname="Nachname55" club-name="Testverein 04" restricted-data-processing="false" sex="0" ttr-match-count="154" region="" club-federation-nickname="HaTTV" ttr="882" internal-nr="TEST00055" foreigner-eq-state="false" firstname="Vorname55" nationality="DE" club-nr="9004" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER56" placement="3">
+						<person licence-nr="T000056" lastname="Nachname56" club-name="Testverein 19" restricted-data-processing="false" sex="0" ttr-match-count="455" region="" club-federation-nickname="HaTTV" ttr="1253" internal-nr="TEST00056" foreigner-eq-state="false" firstname="Vorname56" nationality="DE" club-nr="9019" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER57" placement="5">
+						<person licence-nr="T000057" lastname="Nachname57" club-name="Testverein 07" restricted-data-processing="false" sex="0" ttr-match-count="114" region="" club-federation-nickname="HaTTV" ttr="938" internal-nr="TEST00057" foreigner-eq-state="false" firstname="Vorname57" nationality="DE" club-nr="9007" birthyear="2017" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER58" placement="5">
+						<person licence-nr="T000058" lastname="Nachname58" club-name="Testverein 05" restricted-data-processing="false" sex="0" ttr-match-count="74" region="" club-federation-nickname="HaTTV" ttr="929" internal-nr="TEST00058" foreigner-eq-state="false" firstname="Vorname58" nationality="DE" club-nr="9005" birthyear="2014" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER59" placement="5">
+						<person licence-nr="T000059" lastname="Nachname59" club-name="Testverein 11" restricted-data-processing="false" sex="0" ttr-match-count="400" region="" club-federation-nickname="HaTTV" ttr="1168" internal-nr="TEST00059" foreigner-eq-state="false" firstname="Vorname59" nationality="DE" club-nr="9011" birthyear="2014" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER60" placement="9">
+						<person licence-nr="T000060" lastname="Nachname60" club-name="Testverein 20" restricted-data-processing="false" sex="0" ttr-match-count="46" region="" club-federation-nickname="HaTTV" ttr="883" internal-nr="TEST00060" foreigner-eq-state="false" firstname="Vorname60" nationality="DE" club-nr="9020" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER61">
+						<person licence-nr="T000061" lastname="Nachname61" club-name="Testverein 09" restricted-data-processing="false" sex="0" ttr-match-count="80" region="" club-federation-nickname="HaTTV" ttr="794" internal-nr="TEST00061" foreigner-eq-state="false" firstname="Vorname61" nationality="DE" club-nr="9009" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+			</players>
+			<matches>
+				<match nr="62" group="Gruppe 1" player-a="PLAYER59" player-b="PLAYER55" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="63" group="Gruppe 1" player-a="PLAYER60" player-b="PLAYER49" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="64" group="Gruppe 1" player-a="PLAYER59" player-b="PLAYER49" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="65" group="Gruppe 1" player-a="PLAYER60" player-b="PLAYER55" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="66" group="Gruppe 1" player-a="PLAYER59" player-b="PLAYER60" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="11" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="40" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="7" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="1" matches-b="0" games-b="32"/>
+				<match nr="67" group="Gruppe 1" player-a="PLAYER55" player-b="PLAYER49" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="68" group="Gruppe 2" player-a="PLAYER51" player-b="PLAYER45" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="69" group="Gruppe 2" player-a="PLAYER57" player-b="PLAYER53" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="70" group="Gruppe 2" player-a="PLAYER51" player-b="PLAYER53" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="71" group="Gruppe 2" player-a="PLAYER57" player-b="PLAYER45" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="72" group="Gruppe 2" player-a="PLAYER51" player-b="PLAYER57" set-a-1="7" set-a-2="7" set-a-3="7" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="0" matches-a="0" games-a="21" set-b-1="11" set-b-2="11" set-b-3="11" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="33"/>
+				<match nr="73" group="Gruppe 2" player-a="PLAYER45" player-b="PLAYER53" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="11" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="40" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="7" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="1" matches-b="0" games-b="32"/>
+				<match nr="74" group="Gruppe 3" player-a="PLAYER47" player-b="PLAYER50" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="11" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="40" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="7" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="1" matches-b="0" games-b="32"/>
+				<match nr="75" group="Gruppe 3" player-a="PLAYER58" player-b="PLAYER61" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="11" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="40" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="7" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="1" matches-b="0" games-b="32"/>
+				<match nr="76" group="Gruppe 3" player-a="PLAYER47" player-b="PLAYER61" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="77" group="Gruppe 3" player-a="PLAYER58" player-b="PLAYER50" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="78" group="Gruppe 3" player-a="PLAYER47" player-b="PLAYER58" set-a-1="7" set-a-2="11" set-a-3="7" set-a-4="7" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="1" matches-a="0" games-a="32" set-b-1="11" set-b-2="7" set-b-3="11" set-b-4="11" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="40"/>
+				<match nr="79" group="Gruppe 3" player-a="PLAYER50" player-b="PLAYER61" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="7" set-a-5="11" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="47" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="11" set-b-5="7" set-b-6="0" set-b-7="0" sets-b="2" matches-b="0" games-b="43"/>
+				<match nr="139" group="Achtelfinale" player-a="PLAYER58" player-b="PLAYER60" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="140" group="Achtelfinale" player-a="PLAYER47" player-b="PLAYER51" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="11" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="40" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="7" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="1" matches-b="0" games-b="32"/>
+				<match nr="141" group="Viertelfinale" player-a="PLAYER42" player-b="PLAYER57" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="142" group="Viertelfinale" player-a="PLAYER58" player-b="PLAYER46" set-a-1="7" set-a-2="11" set-a-3="7" set-a-4="7" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="1" matches-a="0" games-a="32" set-b-1="11" set-b-2="7" set-b-3="11" set-b-4="11" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="40"/>
+				<match nr="143" group="Viertelfinale" player-a="PLAYER52" player-b="PLAYER59" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="11" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="40" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="7" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="1" matches-b="0" games-b="32"/>
+				<match nr="144" group="Viertelfinale" player-a="PLAYER47" player-b="PLAYER56" set-a-1="7" set-a-2="7" set-a-3="7" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="0" matches-a="0" games-a="21" set-b-1="11" set-b-2="11" set-b-3="11" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="33"/>
+				<match nr="145" group="Halbfinale" player-a="PLAYER42" player-b="PLAYER46" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="146" group="Halbfinale" player-a="PLAYER52" player-b="PLAYER56" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="11" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="40" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="7" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="1" matches-b="0" games-b="32"/>
+				<match nr="147" group="Finale" player-a="PLAYER42" player-b="PLAYER52" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="7" set-a-5="11" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="47" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="11" set-b-5="7" set-b-6="0" set-b-7="0" sets-b="2" matches-b="0" games-b="43"/>
+			</matches>
+		</competition>
+	
+		<competition start-date="2026-12-06 10:00" ttr-from="0" ttr-to="3000" sex="gemischt" age-to="2012" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Jugend 15" age-from="2026" type="Doppel" competition-id="9846">
+			<players>
+				
+					<player waiting-list-player="false" type="double" id="PLAYER62" placement="9">
+						<person licence-nr="T000009" lastname="Nachname09" club-name="Testverein 05" restricted-data-processing="false" sex="1" ttr-match-count="303" region="" club-federation-nickname="HaTTV" ttr="1322" internal-nr="TEST00009" foreigner-eq-state="false" firstname="Vorname09" nationality="DE" club-nr="9005" birthyear="2013" sub-region=""/>
+						
+							<person licence-nr="T000035" lastname="Nachname35" club-name="Testverein 14" restricted-data-processing="false" sex="1" ttr-match-count="253" region="" club-federation-nickname="HaTTV" ttr="1311" internal-nr="TEST00035" foreigner-eq-state="false" firstname="Vorname35" nationality="DE" club-nr="9014" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="double" id="PLAYER63" placement="2">
+						<person licence-nr="T000011" lastname="Nachname11" club-name="Testverein 02" restricted-data-processing="false" sex="1" ttr-match-count="351" region="" club-federation-nickname="HaTTV" ttr="1790" internal-nr="TEST00011" foreigner-eq-state="false" firstname="Vorname11" nationality="DE" club-nr="9002" birthyear="2014" sub-region=""/>
+						
+							<person licence-nr="T000004" lastname="Nachname04" club-name="Testverein 04" restricted-data-processing="false" sex="1" ttr-match-count="899" region="" club-federation-nickname="HaTTV" ttr="1715" internal-nr="TEST00004" foreigner-eq-state="false" firstname="Vorname04" nationality="DE" club-nr="9004" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="double" id="PLAYER64" placement="9">
+						<person licence-nr="T000018" lastname="Nachname18" club-name="Testverein 04" restricted-data-processing="false" sex="1" ttr-match-count="284" region="" club-federation-nickname="HaTTV" ttr="1380" internal-nr="TEST00018" foreigner-eq-state="false" firstname="Vorname18" nationality="DE" club-nr="9004" birthyear="2016" sub-region=""/>
+						
+							<person licence-nr="T000016" lastname="Nachname16" club-name="Testverein 04" restricted-data-processing="false" sex="1" ttr-match-count="487" region="" club-federation-nickname="HaTTV" ttr="1329" internal-nr="TEST00016" foreigner-eq-state="false" firstname="Vorname16" nationality="DE" club-nr="9004" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="double" id="PLAYER65" placement="3">
+						<person licence-nr="T000021" lastname="Nachname21" club-name="Testverein 03" restricted-data-processing="false" sex="1" ttr-match-count="664" region="" club-federation-nickname="HaTTV" ttr="1741" internal-nr="TEST00021" foreigner-eq-state="false" firstname="Vorname21" nationality="DE" club-nr="9003" birthyear="2012" sub-region=""/>
+						
+							<person licence-nr="T000013" lastname="Nachname13" club-name="Testverein 02" restricted-data-processing="false" sex="1" ttr-match-count="371" region="" club-federation-nickname="HaTTV" ttr="1607" internal-nr="TEST00013" foreigner-eq-state="false" firstname="Vorname13" nationality="DE" club-nr="9002" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="double" id="PLAYER66" placement="5">
+						<person licence-nr="T000024" lastname="Nachname24" club-name="Testverein 01" restricted-data-processing="false" sex="1" ttr-match-count="233" region="" club-federation-nickname="HaTTV" ttr="1383" internal-nr="TEST00024" foreigner-eq-state="false" firstname="Vorname24" nationality="DE" club-nr="9001" birthyear="2013" sub-region=""/>
+						
+							<person licence-nr="T000005" lastname="Nachname05" club-name="Testverein 01" restricted-data-processing="false" sex="1" ttr-match-count="153" region="" club-federation-nickname="HaTTV" ttr="1407" internal-nr="TEST00005" foreigner-eq-state="false" firstname="Vorname05" nationality="DE" club-nr="9001" birthyear="2014" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="double" id="PLAYER67" placement="5">
+						<person licence-nr="T000028" lastname="Nachname28" club-name="Testverein 02" restricted-data-processing="false" sex="1" ttr-match-count="381" region="" club-federation-nickname="HaTTV" ttr="1578" internal-nr="TEST00028" foreigner-eq-state="false" firstname="Vorname28" nationality="DE" club-nr="9002" birthyear="2013" sub-region=""/>
+						
+							<person licence-nr="T000036" lastname="Nachname36" club-name="Testverein 02" restricted-data-processing="false" sex="1" ttr-match-count="271" region="" club-federation-nickname="HaTTV" ttr="1394" internal-nr="TEST00036" foreigner-eq-state="false" firstname="Vorname36" nationality="DE" club-nr="9002" birthyear="2012" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="double" id="PLAYER68" placement="5">
+						<person licence-nr="T000029" lastname="Nachname29" club-name="Testverein 01" restricted-data-processing="false" sex="1" ttr-match-count="354" region="" club-federation-nickname="HaTTV" ttr="1427" internal-nr="TEST00029" foreigner-eq-state="false" firstname="Vorname29" nationality="DE" club-nr="9001" birthyear="2014" sub-region=""/>
+						
+							<person licence-nr="T000041" lastname="Nachname41" club-name="Testverein 06" restricted-data-processing="false" sex="1" ttr-match-count="220" region="" club-federation-nickname="HaTTV" ttr="1341" internal-nr="TEST00041" foreigner-eq-state="false" firstname="Vorname41" nationality="DE" club-nr="9006" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="double" id="PLAYER69" placement="1">
+						<person licence-nr="T000034" lastname="Nachname34" club-name="Testverein 13" restricted-data-processing="false" sex="1" ttr-match-count="421" region="" club-federation-nickname="HaTTV" ttr="1730" internal-nr="TEST00034" foreigner-eq-state="false" firstname="Vorname34" nationality="DE" club-nr="9013" birthyear="2012" sub-region=""/>
+						
+							<person licence-nr="T000026" lastname="Nachname26" club-name="Testverein 01" restricted-data-processing="false" sex="1" ttr-match-count="502" region="" club-federation-nickname="HaTTV" ttr="1897" internal-nr="TEST00026" foreigner-eq-state="false" firstname="Vorname26" nationality="DE" club-nr="9001" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="double" id="PLAYER70" placement="9">
+						<person licence-nr="T000038" lastname="Nachname38" club-name="Testverein 02" restricted-data-processing="false" sex="1" ttr-match-count="493" region="" club-federation-nickname="HaTTV" ttr="1433" internal-nr="TEST00038" foreigner-eq-state="false" firstname="Vorname38" nationality="DE" club-nr="9002" birthyear="2014" sub-region=""/>
+						
+							<person licence-nr="T000027" lastname="Nachname27" club-name="Testverein 11" restricted-data-processing="false" sex="1" ttr-match-count="435" region="" club-federation-nickname="HaTTV" ttr="1396" internal-nr="TEST00027" foreigner-eq-state="false" firstname="Vorname27" nationality="DE" club-nr="9011" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="double" id="PLAYER71" placement="3">
+						<person licence-nr="T000039" lastname="Nachname39" club-name="Testverein 15" restricted-data-processing="false" sex="1" ttr-match-count="313" region="" club-federation-nickname="HaTTV" ttr="1742" internal-nr="TEST00039" foreigner-eq-state="false" firstname="Vorname39" nationality="DE" club-nr="9015" birthyear="2013" sub-region=""/>
+						
+							<person licence-nr="T000002" lastname="Nachname02" club-name="Testverein 02" restricted-data-processing="false" sex="1" ttr-match-count="434" region="" club-federation-nickname="HaTTV" ttr="1622" internal-nr="TEST00002" foreigner-eq-state="false" firstname="Vorname02" nationality="DE" club-nr="9002" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+			</players>
+			<matches>
+				<match nr="88" group="Achtelfinale" player-a="PLAYER64" player-b="PLAYER65" set-a-1="7" set-a-2="7" set-a-3="7" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="0" matches-a="0" games-a="21" set-b-1="11" set-b-2="11" set-b-3="11" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="33"/>
+				<match nr="90" group="Achtelfinale" player-a="PLAYER62" player-b="PLAYER66" set-a-1="7" set-a-2="7" set-a-3="7" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="0" matches-a="0" games-a="21" set-b-1="11" set-b-2="11" set-b-3="11" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="33"/>
+				<match nr="91" group="Achtelfinale" player-a="PLAYER70" player-b="PLAYER68" set-a-1="7" set-a-2="11" set-a-3="7" set-a-4="11" set-a-5="7" set-a-6="0" set-a-7="0" sets-a="2" matches-a="0" games-a="43" set-b-1="11" set-b-2="7" set-b-3="11" set-b-4="7" set-b-5="11" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="47"/>
+				<match nr="92" group="Viertelfinale" player-a="PLAYER69" player-b="PLAYER67" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="94" group="Viertelfinale" player-a="PLAYER71" player-b="PLAYER66" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="95" group="Viertelfinale" player-a="PLAYER68" player-b="PLAYER63" set-a-1="7" set-a-2="7" set-a-3="7" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="0" matches-a="0" games-a="21" set-b-1="11" set-b-2="11" set-b-3="11" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="33"/>
+				<match nr="96" group="Halbfinale" player-a="PLAYER69" player-b="PLAYER65" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="97" group="Halbfinale" player-a="PLAYER71" player-b="PLAYER63" set-a-1="7" set-a-2="7" set-a-3="7" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="0" matches-a="0" games-a="21" set-b-1="11" set-b-2="11" set-b-3="11" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="33"/>
+				<match nr="98" group="Finale" player-a="PLAYER69" player-b="PLAYER63" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="7" set-a-5="11" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="47" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="11" set-b-5="7" set-b-6="0" set-b-7="0" sets-b="2" matches-b="0" games-b="43"/>
+			</matches>
+		</competition>
+	
+		<competition start-date="2026-12-06 10:00" ttr-from="0" ttr-to="3000" sex="weiblich" age-to="2012" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Mädchen 15" age-from="2026" type="Doppel" competition-id="9845">
+			<players>
+				
+					<player waiting-list-player="false" type="double" id="PLAYER72" placement="1">
+						<person licence-nr="T000042" lastname="Nachname42" club-name="Testverein 16" restricted-data-processing="false" sex="0" ttr-match-count="680" region="" club-federation-nickname="HaTTV" ttr="1563" internal-nr="TEST00042" foreigner-eq-state="false" firstname="Vorname42" nationality="DE" club-nr="9016" birthyear="2013" sub-region=""/>
+						
+							<person licence-nr="T000052" lastname="Nachname52" club-name="Testverein 03" restricted-data-processing="false" sex="0" ttr-match-count="391" region="" club-federation-nickname="HaTTV" ttr="1200" internal-nr="TEST00052" foreigner-eq-state="false" firstname="Vorname52" nationality="DE" club-nr="9003" birthyear="2014" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="double" id="PLAYER73">
+						<person licence-nr="T000046" lastname="Nachname46" club-name="Testverein 09" restricted-data-processing="false" sex="0" ttr-match-count="304" region="" club-federation-nickname="HaTTV" ttr="1176" internal-nr="TEST00046" foreigner-eq-state="false" firstname="Vorname46" nationality="DE" club-nr="9009" birthyear="2013" sub-region=""/>
+						
+							<person licence-nr="T000048" lastname="Nachname48" club-name="Testverein 09" restricted-data-processing="false" sex="0" ttr-match-count="288" region="" club-federation-nickname="HaTTV" ttr="1062" internal-nr="TEST00048" foreigner-eq-state="false" firstname="Vorname48" nationality="DE" club-nr="9009" birthyear="2013" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="double" id="PLAYER74" placement="5">
+						<person licence-nr="T000047" lastname="Nachname47" club-name="Testverein 15" restricted-data-processing="false" sex="0" ttr-match-count="148" region="" club-federation-nickname="HaTTV" ttr="975" internal-nr="TEST00047" foreigner-eq-state="false" firstname="Vorname47" nationality="DE" club-nr="9015" birthyear="2016" sub-region=""/>
+						
+							<person licence-nr="T000057" lastname="Nachname57" club-name="Testverein 07" restricted-data-processing="false" sex="0" ttr-match-count="114" region="" club-federation-nickname="HaTTV" ttr="938" internal-nr="TEST00057" foreigner-eq-state="false" firstname="Vorname57" nationality="DE" club-nr="9007" birthyear="2017" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="double" id="PLAYER75" placement="3">
+						<person licence-nr="T000051" lastname="Nachname51" club-name="Testverein 05" restricted-data-processing="false" sex="0" ttr-match-count="201" region="" club-federation-nickname="HaTTV" ttr="1095" internal-nr="TEST00051" foreigner-eq-state="false" firstname="Vorname51" nationality="DE" club-nr="9005" birthyear="2014" sub-region=""/>
+						
+							<person licence-nr="T000058" lastname="Nachname58" club-name="Testverein 05" restricted-data-processing="false" sex="0" ttr-match-count="74" region="" club-federation-nickname="HaTTV" ttr="929" internal-nr="TEST00058" foreigner-eq-state="false" firstname="Vorname58" nationality="DE" club-nr="9005" birthyear="2014" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="double" id="PLAYER76" placement="2">
+						<person licence-nr="T000056" lastname="Nachname56" club-name="Testverein 19" restricted-data-processing="false" sex="0" ttr-match-count="455" region="" club-federation-nickname="HaTTV" ttr="1253" internal-nr="TEST00056" foreigner-eq-state="false" firstname="Vorname56" nationality="DE" club-nr="9019" birthyear="2013" sub-region=""/>
+						
+							<person licence-nr="T000059" lastname="Nachname59" club-name="Testverein 11" restricted-data-processing="false" sex="0" ttr-match-count="400" region="" club-federation-nickname="HaTTV" ttr="1168" internal-nr="TEST00059" foreigner-eq-state="false" firstname="Vorname59" nationality="DE" club-nr="9011" birthyear="2014" sub-region=""/>
+						 
+					</player>
+				
+			</players>
+			<matches>
+				<match nr="102" group="Viertelfinale" player-a="PLAYER74" player-b="PLAYER76" set-a-1="7" set-a-2="11" set-a-3="7" set-a-4="11" set-a-5="7" set-a-6="0" set-a-7="0" sets-a="2" matches-a="0" games-a="43" set-b-1="11" set-b-2="7" set-b-3="11" set-b-4="7" set-b-5="11" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="47"/>
+				<match nr="104" group="Halbfinale" player-a="PLAYER75" player-b="PLAYER76" set-a-1="7" set-a-2="7" set-a-3="7" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="0" matches-a="0" games-a="21" set-b-1="11" set-b-2="11" set-b-3="11" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="33"/>
+				<match nr="105" group="Finale" player-a="PLAYER72" player-b="PLAYER76" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+			</matches>
+		</competition>
+	
+		<competition start-date="2026-12-06 10:00" ttr-from="0" ttr-to="3000" preliminary-round-playmode="Gruppen Jeder gegen jeden" sex="weiblich" age-to="2018" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Mädchen 9" age-from="2026" type="Einzel" competition-id="9847">
+			<players>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER77" placement="2">
+						<person licence-nr="T000062" lastname="Nachname62" club-name="Testverein 11" restricted-data-processing="false" sex="0" ttr-match-count="0" region="" club-federation-nickname="HaTTV" internal-nr="TEST00062" foreigner-eq-state="true" firstname="Vorname62" nationality="DE" club-nr="9011" birthyear="2018" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER78" placement="4">
+						<person licence-nr="T000063" lastname="Nachname63" club-name="Testverein 11" restricted-data-processing="false" sex="0" ttr-match-count="0" region="" club-federation-nickname="HaTTV" internal-nr="TEST00063" foreigner-eq-state="false" firstname="Vorname63" nationality="DE" club-nr="9011" birthyear="2018" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER79" placement="3">
+						<person licence-nr="T000064" lastname="Nachname64" club-name="Testverein 11" restricted-data-processing="false" sex="0" ttr-match-count="4" region="" club-federation-nickname="HaTTV" ttr="745" internal-nr="TEST00064" foreigner-eq-state="false" firstname="Vorname64" nationality="DE" club-nr="9011" birthyear="2018" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER80">
+						<person licence-nr="T000065" lastname="Nachname65" club-name="Testverein 11" restricted-data-processing="false" sex="0" ttr-match-count="0" region="" club-federation-nickname="HaTTV" internal-nr="TEST00065" foreigner-eq-state="false" firstname="Vorname65" nationality="DE" club-nr="9011" birthyear="2018" sub-region=""/>
+						 
+					</player>
+				
+			</players>
+			<matches>
+				<match nr="80" group="Gruppe 1" player-a="PLAYER79" player-b="PLAYER78" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="83" group="Gruppe 1" player-a="PLAYER77" player-b="PLAYER78" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="84" group="Gruppe 1" player-a="PLAYER79" player-b="PLAYER77" set-a-1="7" set-a-2="7" set-a-3="7" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="0" matches-a="0" games-a="21" set-b-1="11" set-b-2="11" set-b-3="11" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="33"/>
+			</matches>
+		</competition>
+	
+		<competition start-date="2026-12-06 10:00" ttr-from="0" ttr-to="3000" preliminary-round-playmode="Gruppen Jeder gegen jeden" sex="gemischt" age-to="2018" entry-fee="0.0" final-round-playmode="Einfaches K.-o.-System" age-group="Jugend 9" age-from="2026" type="Einzel" competition-id="9844">
+			<players>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER81">
+						<person licence-nr="T000066" lastname="Nachname66" club-name="Testverein 05" restricted-data-processing="false" sex="1" ttr-match-count="0" region="" club-federation-nickname="HaTTV" internal-nr="TEST00066" foreigner-eq-state="false" firstname="Vorname66" nationality="DE" club-nr="9005" birthyear="2018" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER82" placement="3">
+						<person licence-nr="T000067" lastname="Nachname67" club-name="Testverein 11" restricted-data-processing="false" sex="1" ttr-match-count="20" region="" club-federation-nickname="HaTTV" ttr="735" internal-nr="TEST00067" foreigner-eq-state="false" firstname="Vorname67" nationality="DE" club-nr="9011" birthyear="2018" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER83" placement="1">
+						<person licence-nr="T000068" lastname="Nachname68" club-name="Testverein 01" restricted-data-processing="false" sex="1" ttr-match-count="24" region="" club-federation-nickname="HaTTV" ttr="836" internal-nr="TEST00068" foreigner-eq-state="false" firstname="Vorname68" nationality="DE" club-nr="9001" birthyear="2018" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER84">
+						<person licence-nr="T000069" lastname="Nachname69" club-name="Testverein 11" restricted-data-processing="false" sex="1" ttr-match-count="0" region="" club-federation-nickname="HaTTV" internal-nr="TEST00069" foreigner-eq-state="false" firstname="Vorname69" nationality="DE" club-nr="9011" birthyear="2018" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER85">
+						<person licence-nr="T000070" lastname="Nachname70" club-name="Testverein 04" restricted-data-processing="false" sex="1" ttr-match-count="0" region="" club-federation-nickname="HaTTV" internal-nr="TEST00070" foreigner-eq-state="false" firstname="Vorname70" nationality="DE" club-nr="9004" birthyear="2018" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER86">
+						<person licence-nr="T000071" lastname="Nachname71" club-name="Testverein 11" restricted-data-processing="false" sex="1" ttr-match-count="0" region="" club-federation-nickname="HaTTV" internal-nr="TEST00071" foreigner-eq-state="false" firstname="Vorname71" nationality="DE" club-nr="9011" birthyear="2020" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER87" placement="2">
+						<person licence-nr="T000072" lastname="Nachname72" club-name="Testverein 05" restricted-data-processing="false" sex="1" ttr-match-count="14" region="" club-federation-nickname="HaTTV" ttr="817" internal-nr="TEST00072" foreigner-eq-state="false" firstname="Vorname72" nationality="DE" club-nr="9005" birthyear="2018" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER88">
+						<person licence-nr="T000073" lastname="Nachname73" club-name="Testverein 11" restricted-data-processing="false" sex="1" ttr-match-count="0" region="" club-federation-nickname="HaTTV" internal-nr="TEST00073" foreigner-eq-state="false" firstname="Vorname73" nationality="DE" club-nr="9011" birthyear="2020" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER89" placement="3">
+						<person licence-nr="T000074" lastname="Nachname74" club-name="Testverein 11" restricted-data-processing="false" sex="1" ttr-match-count="11" region="" club-federation-nickname="HaTTV" ttr="815" internal-nr="TEST00074" foreigner-eq-state="false" firstname="Vorname74" nationality="DE" club-nr="9011" birthyear="2019" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER90">
+						<person licence-nr="T000075" lastname="Nachname75" club-name="Testverein 21" restricted-data-processing="false" sex="1" ttr-match-count="0" region="" club-federation-nickname="HaTTV" internal-nr="TEST00075" foreigner-eq-state="false" firstname="Vorname75" nationality="DE" club-nr="9021" birthyear="2018" sub-region=""/>
+						 
+					</player>
+				
+					<player waiting-list-player="false" type="single" id="PLAYER91">
+						<person licence-nr="T000076" lastname="Nachname76" club-name="Testverein 11" restricted-data-processing="false" sex="1" ttr-match-count="0" region="" club-federation-nickname="HaTTV" internal-nr="TEST00076" foreigner-eq-state="false" firstname="Vorname76" nationality="DE" club-nr="9011" birthyear="2019" sub-region=""/>
+						 
+					</player>
+				
+			</players>
+			<matches>
+				<match nr="1" group="Gruppe 1" player-a="PLAYER82" player-b="PLAYER91" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="2" group="Gruppe 1" player-a="PLAYER81" player-b="PLAYER88" set-a-1="7" set-a-2="11" set-a-3="7" set-a-4="7" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="1" matches-a="0" games-a="32" set-b-1="11" set-b-2="7" set-b-3="11" set-b-4="11" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="40"/>
+				<match nr="3" group="Gruppe 1" player-a="PLAYER83" player-b="PLAYER91" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="4" group="Gruppe 1" player-a="PLAYER82" player-b="PLAYER88" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="5" group="Gruppe 1" player-a="PLAYER83" player-b="PLAYER88" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="7" group="Gruppe 1" player-a="PLAYER83" player-b="PLAYER81" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="8" group="Gruppe 1" player-a="PLAYER88" player-b="PLAYER91" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="9" group="Gruppe 1" player-a="PLAYER83" player-b="PLAYER82" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="11" group="Gruppe 2" player-a="PLAYER87" player-b="PLAYER85" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="13" group="Gruppe 2" player-a="PLAYER84" player-b="PLAYER86" set-a-1="7" set-a-2="7" set-a-3="7" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="0" matches-a="0" games-a="21" set-b-1="11" set-b-2="11" set-b-3="11" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="33"/>
+				<match nr="15" group="Gruppe 2" player-a="PLAYER89" player-b="PLAYER86" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="16" group="Gruppe 2" player-a="PLAYER84" player-b="PLAYER85" set-a-1="7" set-a-2="11" set-a-3="7" set-a-4="7" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="1" matches-a="0" games-a="32" set-b-1="11" set-b-2="7" set-b-3="11" set-b-4="11" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="40"/>
+				<match nr="17" group="Gruppe 2" player-a="PLAYER87" player-b="PLAYER86" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="18" group="Gruppe 2" player-a="PLAYER89" player-b="PLAYER84" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="20" group="Gruppe 2" player-a="PLAYER87" player-b="PLAYER84" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="11" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="40" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="7" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="1" matches-b="0" games-b="32"/>
+				<match nr="21" group="Gruppe 2" player-a="PLAYER89" player-b="PLAYER85" set-a-1="11" set-a-2="7" set-a-3="11" set-a-4="7" set-a-5="11" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="47" set-b-1="7" set-b-2="11" set-b-3="7" set-b-4="11" set-b-5="7" set-b-6="0" set-b-7="0" sets-b="2" matches-b="0" games-b="43"/>
+				<match nr="23" group="Gruppe 2" player-a="PLAYER87" player-b="PLAYER89" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="25" group="Gruppe 2" player-a="PLAYER86" player-b="PLAYER85" set-a-1="7" set-a-2="11" set-a-3="7" set-a-4="7" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="1" matches-a="0" games-a="32" set-b-1="11" set-b-2="7" set-b-3="11" set-b-4="11" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="40"/>
+				<match nr="136" group="Halbfinale" player-a="PLAYER83" player-b="PLAYER89" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+				<match nr="137" group="Halbfinale" player-a="PLAYER82" player-b="PLAYER87" set-a-1="7" set-a-2="11" set-a-3="7" set-a-4="7" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="1" matches-a="0" games-a="32" set-b-1="11" set-b-2="7" set-b-3="11" set-b-4="11" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="3" matches-b="1" games-b="40"/>
+				<match nr="138" group="Finale" player-a="PLAYER83" player-b="PLAYER87" set-a-1="11" set-a-2="11" set-a-3="11" set-a-4="0" set-a-5="0" set-a-6="0" set-a-7="0" sets-a="3" matches-a="1" games-a="33" set-b-1="7" set-b-2="7" set-b-3="7" set-b-4="0" set-b-5="0" set-b-6="0" set-b-7="0" sets-b="0" matches-b="0" games-b="21"/>
+			</matches>
+		</competition>
+	
+</tournament>

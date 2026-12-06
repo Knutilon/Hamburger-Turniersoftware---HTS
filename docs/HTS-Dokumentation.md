@@ -8,12 +8,13 @@
 
 # HTS – Hamburger Turniersoftware: Dokumentation
 
-Stand: 04.12.2026 · Programmversion **1.15.0**
+Stand: 06.12.2026 · Programmversion **1.16.0**
 
 ## Versionsverlauf der Dokumentation
 
 | Datum | Programmversion | Änderung |
 | --- | --- | --- |
+| 06.12.2026 | 1.16.0 | Fertiges Turnier importieren: Gruppen- und KO-Phase, Freistellung, KO mit vielen Freilosen, Gruppen mit fehlenden Spielen, Abgleich der Platzierungen; Doppelklassen: „Alle Gemeldeten anzeigen“ statt „nicht gemeldete Spieler anzeigen“, ohne Vereinsfilter und ohne „Teilnehmende neu erfassen“; „alle anzeigen“ statt „nur passende“; „In der Klasse“ nach TTR nummeriert |
 | 04.12.2026 | 1.15.0 | Live-Website vor der Auslosung (gemeldete Teilnehmende nach QTTR, Doppelpaarungen mit Ø-TTR, „Klassen werden angelegt“, „Teilnehmende werden angelegt“); Stand mit Datum; Doppelklassen: „nicht gemeldete Spieler anzeigen“, Paarungen ohne eckigen Rahmen; Filter nennen ihre Art; Zurücknehmen ohne Doppelbelegung; schneller bei sehr großen Turnieren |
 | 04.12.2026 | 1.14.0 | Freilos im KO-Baum wie ein normales Spiel (Website und HTS); Dunkelmodus: Tischkacheln abgesetzt, Auswahl- und Eingabefelder rund; Zoom im ganzen Programm (Strg + Mausrad, Strg + Plus/Minus, Strg + 0); Startmenü-Verknüpfung zum Anheften an die Taskleiste (Windows); Versionsnummer im Fenstertitel; neue Version übernimmt den zuletzt gespeicherten Ausrichter; Hinweis der leeren Urkunden-Vorschau mittig |
 | 29.11.2026 | 1.13.0 | Anmeldestatus „kommt später“ (Uhrzeit mit Erinnerung, höchstens 4 je Klasse, nur Gruppenphase mit Freistellung, KO-Runde wartet, Nachrücker oder Freilos bei Abmeldung); Reiter „Tische“ mit drei Spalten, kompakten freien Tischen und verschiebbarer Trennlinie; Drucker je Zweck im Reiter „Programm“; Knopfleiste „Teilnehmende“ in einer Zeile |
@@ -184,7 +185,7 @@ In der Turnierübersicht legt **Neues Turnier** ein Turnier an. Pflicht sind Nam
 - **Öffnen** oder Doppelklick öffnet das Turnier, **Bearbeiten** ändert Name, Datum, Spieltische und den Ort der Turnierdatei, **Löschen** entfernt die Turnierdatei (Exporte bleiben erhalten).
 - Beim Anlegen zeigt der Dialog, wo die Turnierdatei landet (Standard: `Dokumente\HTS Turniere\<Name>\Turnierdatei`); **Durchsuchen** wählt einen anderen Ordner (Abschnitt 1).
 - **Turnierdatei übernehmen** holt eine vorhandene `.hts`-Datei als neues Turnier herein.
-- **Fertiges Turnier importieren (click-TT)** liest eine click-TT-Ergebnisdatei (Format TournamentPortal, egal ob aus click-TT, poinTT oder HTS) und legt daraus ein neues, abgeschlossenes Turnier an: je Konkurrenz eine Klasse, Phase 1 als Gruppenphase oder KO-System (inkl. Spiel um Platz 3), alle Spiele mit Sätzen und die Platzierungen. Nicht Angetretene stehen ohne Klasse in der Teilnehmendenliste. Spätere Phasen aus der Datei werden nicht übernommen, sondern im Bericht genannt; Unstimmigkeiten erscheinen als Hinweise statt eines Abbruchs.
+- **Fertiges Turnier importieren (click-TT)** liest eine click-TT-Ergebnisdatei (Format TournamentPortal, egal ob aus click-TT, poinTT oder HTS) und legt daraus ein neues, abgeschlossenes Turnier an: je Konkurrenz eine Klasse, Phase 1 als Gruppenphase oder KO-System (inkl. Spiel um Platz 3), alle Spiele mit Sätzen und die Platzierungen. Nicht Angetretene stehen ohne Klasse in der Teilnehmendenliste. Seit 1.16.0 wird ein Turnier mit Gruppen- und KO-Runde als **zwei Phasen** übernommen, auch wenn die Datei (wie bei click-TT üblich) keine „Phase n“ nennt: Gruppen bilden Phase 1, die KO-Runden Phase 2. Wer im KO spielt, aber keine Gruppenspiele hat, gilt als **freigestellt** (wie im Modus „Gruppen mit Freistellungen“). KO-Felder mit vielen Freilosen – auch Freilose über mehrere Runden – werden aus den Spielen zurückgebaut; fehlende Gruppenspiele (z. B. nach Aufgabe) gelten als „nicht gespielt“. Zum Schluss vergleicht HTS die Platzierungen der Datei mit dem eigenen Endergebnis und meldet Abweichungen. Weitere Phasen danach werden nicht übernommen, sondern im Bericht genannt; Unstimmigkeiten erscheinen als Hinweise statt eines Abbruchs.
 - **Kopie von:** Beim Anlegen lässt sich ein bestehendes Turnier als Vorlage wählen – **ohne Auslosung** (Teilnehmende, Klassen, Zuordnungen, Einstellungen, Tische; Standard), **alles** (inkl. Auslosungen, Spielen und Ergebnissen) oder **nur Teilnehmende** (ohne Klassen). Das Original bleibt unverändert.
 - **Vorgabeturnier:** Option beim Anlegen (später nicht umschaltbar); siehe Abschnitt 13.
 - **Testturnier:** Das Häkchen beim Anlegen bzw. Bearbeiten markiert ein Übungsturnier (Karte „Testturnier“). Dort trägt der Würfel-Knopf in der Kopfleiste **alle offenen Spiele der laufenden Phasen** zufällig und regelgerecht ein (Best of 5 bzw. 7, Verlängerung bis höchstens 20:18), inklusive der Folgerunden im KO- und Schweizer System – ohne Spielzettel zu drucken und ohne Phasen abzuschließen. Angehaltene Phasen werden nicht simuliert. Exporte sind auch für Testturniere möglich.
@@ -291,7 +292,8 @@ Wer eine Klasse in der Liste wählt, landet direkt in der **aktuellsten Phase**;
 - **Verfügbar** (links) = angemeldete (anwesende) Personen, die noch nicht in der Klasse sind; **In der Klasse** (rechts) = spielt mit.
 - **Alle anwesenden Gemeldeten übernehmen** holt alle angemeldeten Gemeldeten dieser Klasse auf einmal herein (Doppel mit dem gemeldeten Partner).
 - Zuordnen per Drag & Drop, Doppelklick oder Pfeilknöpfe; eine Person kann in mehreren Klassen spielen. Nachrücker zieht die Turnierleitung von Hand in die Klasse. Wer zurück nach „Verfügbar“ gezogen wird, bleibt angemeldet und ist wieder gemeldet bzw. Nachrücker (seit 0.42.0).
-- Filter: Suche (Vorname, Nachname, Verein) und Geschlecht; bei „Verfügbar“ zusätzlich „nur passende“ (Alter und Geschlecht der Klasse). Den Vereinsfilter (durchsuchbar) gibt es nur in Doppelklassen – dort hilft er beim Zusammenstellen der Paare. Seit 1.9.0 merkt sich HTS die Filter über „Verfügbar“ je Klasse (solange das Turnier offen ist); eine noch nicht geöffnete Klasse beginnt mit den Vorgaben.
+- Filter: Suche (Vorname, Nachname, Verein) und Geschlecht; bei „Verfügbar“ zusätzlich **„alle anzeigen“** (seit 1.16.0; standardmäßig aus – dann stehen nur Personen da, die nach Alter und Geschlecht in die Klasse passen; früher „nur passende“). In Doppelklassen zeigt **„Alle Gemeldeten anzeigen“** zusätzlich alle zu dieser Klasse Gemeldeten, auch wenn sie heute noch nicht angemeldet sind (nur endgültig Abgemeldete nicht); Paarungen mit ihnen sind gelb markiert und sperren die Auslosung, bis alle angemeldet sind. Einen eigenen Vereinsfilter gibt es seit 1.16.0 nicht mehr – die Suche findet Vereine. „Teilnehmende neu erfassen“ gibt es nur in Einzelklassen.
+- **Nummer „Nr.“ unter „In der Klasse“** (seit 1.16.0) = Rang nach TTR: höchster TTR ist Nr. 1, ohne TTR am Ende, bei Gleichstand nach Name. Die Tabelle ist beim Öffnen danach sortiert; andere Spalten lassen sich per Klick sortieren. Seit 1.9.0 merkt sich HTS die Filter über „Verfügbar“ je Klasse (solange das Turnier offen ist); eine noch nicht geöffnete Klasse beginnt mit den Vorgaben.
 - Die Nachrücker-Spalte zeigt, wer für diese Klasse auf der Warteliste stand.
 
 **Startsperre für importierte Klassen:** Eine Klasse „aus XML importiert“ kann erst starten, wenn alle Gemeldeten angemeldet oder endgültig abgemeldet sind (Nachrücker zählen nicht). Solange das nicht so ist, trägt der Klassenkopf die Marke „Start gesperrt“, und links neben **Teilnehmende fertig – Modus festlegen** steht der Hinweis „XX Gemeldete noch nicht an- oder abgemeldet.“ mit dem Link **Offene Personen anzeigen** (öffnet „Teilnehmende“ mit dieser Klasse im Filter). „Turnier starten“ startet die übrigen bereiten Klassen und nennt die gesperrten.
@@ -1021,7 +1023,7 @@ Neuere Versionen öffnen ältere Turnierdateien (Zusage seit 0.42.0; jede Datei 
 
 - Eine Aufgabe wirkt nur in der Phase, in der sie passiert; für eine spätere Phase muss die Partei von Hand berücksichtigt werden.
 - Gruppen lassen sich nur vor dem Start der Phase per Drag & Drop ändern.
-- „Fertiges Turnier importieren“ übernimmt nur Phase 1 je Konkurrenz.
+- „Fertiges Turnier importieren“ übernimmt höchstens zwei Phasen je Konkurrenz (Phase 2 nur als KO-Runde nach einer Gruppenphase).
 - Ein Tisch lässt sich nur deaktivieren, solange kein Spiel an ihm liegt.
 
 ### Glossar

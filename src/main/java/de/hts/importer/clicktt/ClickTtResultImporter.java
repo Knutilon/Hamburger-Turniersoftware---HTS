@@ -10,6 +10,7 @@ package de.hts.importer.clicktt;
 
 import de.hts.player.Player;
 import de.hts.tournament.ClassType;
+import de.hts.tournament.TournamentMode;
 import de.hts.tournament.Discipline;
 import de.hts.tournament.DoublesPair;
 import de.hts.tournament.Match;
@@ -29,6 +30,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -152,25 +154,77 @@ public final class ClickTtResultImporter {
             for (String xid : played) if (!entrantOf.containsKey(xid)) notes.add("„" + cname + "“: Teilnehmer " + xid + " nicht gefunden – Spiele ohne ihn.");
             xms.removeIf(m -> !entrantOf.containsKey(m.a()) || !entrantOf.containsKey(m.b()));
 
-            // Phase 1 übernehmen; spätere Phasen werden gemeldet
+            // 1.16.0 (#212): click-TT schreibt Gruppen- und KO-Spiele ohne „Phase n“ in eine Liste – KO-Stufen nach
+            // Gruppen sind dann Phase 2
+            boolean anyGroup = xms.stream().anyMatch(m -> GROUP.matcher(m.stage()).matches());
+            if (anyGroup && xms.stream().allMatch(m -> m.phase() == 1)) {
+                List<XmlMatch> split = new ArrayList<>();
+                for (XmlMatch m : xms) {
+                    boolean ko = !GROUP.matcher(m.stage()).matches() && isKoStage(m.stage());
+                    split.add(ko ? new XmlMatch(m.nr(), 2, m.stage(), m.a(), m.b(), m.sets(), m.setsA(), m.setsB(), m.winner(), m.when()) : m);
+                }
+                xms = split;
+            }
             Map<Integer, List<XmlMatch>> byPhase = new TreeMap<>();
             for (XmlMatch m : xms) byPhase.computeIfAbsent(m.phase(), k -> new ArrayList<>()).add(m);
-            int firstPhase = byPhase.keySet().iterator().next();
-            List<XmlMatch> phase1 = byPhase.get(firstPhase);
-            for (var e : byPhase.entrySet()) {
-                if (e.getKey() != firstPhase) {
-                    notes.add("„" + cname + "“: Phase " + e.getKey() + " (" + e.getValue().size() + " Spiele) wurde nicht übernommen – "
-                            + "importiert wird Phase 1.");
-                }
-            }
+            List<Integer> phaseNos = new ArrayList<>(byPhase.keySet());
+            List<XmlMatch> phase1 = byPhase.get(phaseNos.get(0));
             int imported = buildPhase(t, c, phase1, entrantOf, ttrOf, notes, cname);
+            PlayingClass current = c;
+            Map<String, String> currentIds = entrantOf;
+            for (int pi = 1; pi < phaseNos.size(); pi++) {
+                List<XmlMatch> later = byPhase.get(phaseNos.get(pi));
+                boolean allKo = later.stream().allMatch(m -> !GROUP.matcher(m.stage()).matches());
+                if (current.getMode() != TournamentMode.GROUPS || !allKo || pi > 1) {
+                    notes.add("„" + cname + "“: Phase " + phaseNos.get(pi) + " (" + later.size() + " Spiele) wurde nicht übernommen – "
+                            + "nach einer Gruppenphase wird nur eine KO-Runde nachgebaut.");
+                    continue;
+                }
+                int cancelled = t.importCancelOpen(current);
+                if (cancelled > 0) notes.add("„" + cname + "“: " + cancelled + " Gruppenspiele ohne Ergebnis in der Datei (z. B. kampflos "
+                        + "nach Aufgabe) als „nicht gespielt“ übernommen.");
+                // Freigestellte: im KO, aber in keiner Gruppe
+                Set<String> inGroups = new HashSet<>();
+                for (XmlMatch m : phase1) {
+                    inGroups.add(m.a());
+                    inGroups.add(m.b());
+                }
+                Set<String> exemptXml = new LinkedHashSet<>();
+                for (XmlMatch m : later) for (String x : new String[]{m.a(), m.b()}) if (!inGroups.contains(x)) exemptXml.add(x);
+                KoField field = koField(groupStages(later), notes, cname);
+                if (field == null) continue;
+                Map<String, String> idMap = new HashMap<>();
+                List<String> slotIds = new ArrayList<>();
+                for (String x : field.slots()) slotIds.add(x == null ? null : currentIds.get(x));
+                PlayingClass next;
+                try {
+                    next = t.importKnockoutPhase(current, slotIds, field.third(),
+                            exemptXml.stream().map(currentIds::get).filter(java.util.Objects::nonNull).toList(), idMap);
+                } catch (RuntimeException ex) {
+                    notes.add("„" + cname + "“: KO-Runde konnte nicht aufgebaut werden (" + ex.getMessage() + ").");
+                    continue;
+                }
+                if (!exemptXml.isEmpty()) notes.add("„" + cname + "“: " + exemptXml.size() + " Freigestellte (ohne Gruppenspiel direkt "
+                        + "im KO) – als „Gruppenphase mit Freistellung“ übernommen.");
+                Map<String, String> nextIds = new HashMap<>();
+                for (var e : currentIds.entrySet()) if (idMap.containsKey(e.getValue())) nextIds.put(e.getKey(), idMap.get(e.getValue()));
+                imported += applyKo(t, next, field.all(), nextIds, notes, cname);
+                current = next;
+                currentIds = nextIds;
+            }
+            if (phaseNos.size() == 1 && c.getMode() == TournamentMode.GROUPS) {
+                int cancelled = t.importCancelOpen(c);
+                if (cancelled > 0) notes.add("„" + cname + "“: " + cancelled + " Gruppenspiele ohne Ergebnis in der Datei (z. B. kampflos "
+                        + "nach Aufgabe) als „nicht gespielt“ übernommen.");
+            }
             matchCount += imported;
+            comparePlacements(t, c, comp, entrantOf, notes, cname);
 
-            LocalDateTime first = phase1.stream().map(XmlMatch::when).filter(java.util.Objects::nonNull).min(Comparator.naturalOrder())
+            LocalDateTime first = xms.stream().map(XmlMatch::when).filter(java.util.Objects::nonNull).min(Comparator.naturalOrder())
                     .orElse(t.getDate() == null ? LocalDateTime.now().withNano(0) : t.getDate().atTime(9, 0));
-            LocalDateTime last = phase1.stream().map(XmlMatch::when).filter(java.util.Objects::nonNull).max(Comparator.naturalOrder())
+            LocalDateTime last = xms.stream().map(XmlMatch::when).filter(java.util.Objects::nonNull).max(Comparator.naturalOrder())
                     .orElse(first);
-            t.importFinished(c, first, last);
+            for (PlayingClass ph : t.phasesOf(c)) t.importFinished(ph, first, last);
         }
         if (classCount == 0) {
             throw new ClickTtImportException("In der Datei wurden keine Spiele gefunden. Erwartet wird eine click-TT-Ergebnisdatei "
@@ -217,8 +271,6 @@ public final class ClickTtResultImporter {
                 }
                 if (apply(t, m, xm, entrantOf, notes, cname)) n++;
             }
-            long open = t.matchesOf(c).stream().filter(m -> m.getStatus() != de.hts.tournament.MatchStatus.DONE).count();
-            if (open > 0) notes.add("„" + cname + "“: " + open + " Gruppenspiele ohne Ergebnis in der Datei.");
             return n;
         }
         return buildKnockout(t, c, byStage, entrantOf, notes, cname);
@@ -238,6 +290,43 @@ public final class ClickTtResultImporter {
     /** KO-System: Feld aus den Spielen zurückbauen (vom Finale aus), dann Ergebnisse Runde für Runde übertragen. */
     private int buildKnockout(Tournament t, PlayingClass c, Map<String, List<XmlMatch>> byStage, Map<String, String> entrantOf,
                               List<String> notes, String cname) {
+        KoField field = koField(byStage, notes, cname);
+        if (field == null) return 0;
+        List<String> slotIds = new ArrayList<>();
+        for (String x : field.slots()) slotIds.add(x == null ? null : entrantOf.get(x));
+        try {
+            t.importKnockout(c, slotIds, field.third());
+        } catch (RuntimeException ex) {
+            notes.add("„" + cname + "“: KO-Feld konnte nicht aufgebaut werden (" + ex.getMessage() + ").");
+            return 0;
+        }
+        return applyKo(t, c, field.all(), entrantOf, notes, cname);
+    }
+
+    /** KO-Feld aus der Datei: Plätze (XML-IDs, {@code null} = Freilos), alle Spiele, Spiel um Platz 3. */
+    private record KoField(List<String> slots, List<XmlMatch> all, boolean third) {
+    }
+
+    private static Map<String, List<XmlMatch>> groupStages(List<XmlMatch> xms) {
+        Map<String, List<XmlMatch>> byStage = new LinkedHashMap<>();
+        for (XmlMatch m : xms) byStage.computeIfAbsent(m.stage(), k -> new ArrayList<>()).add(m);
+        return byStage;
+    }
+
+    /** Tiefe einer KO-Stufe nach ihrem Namen (Finale 0, Halbfinale 1 …), sonst -1. */
+    static int stageDepth(String stage) {
+        String l = stage.toLowerCase(java.util.Locale.GERMAN).replace(" ", "");
+        if (l.contains("halbfinale")) return 1;
+        if (l.contains("viertelfinale")) return 2;
+        if (l.contains("achtelfinale")) return 3;
+        if (l.contains("sechzehntelfinale") || l.contains("1/16")) return 4;
+        if (l.contains("zweiunddreißigstel") || l.contains("1/32")) return 5;
+        if (l.contains("1/64")) return 6;
+        if (l.contains("finale")) return 0;
+        return -1;
+    }
+
+    private KoField koField(Map<String, List<XmlMatch>> byStage, List<String> notes, String cname) {
         List<XmlMatch> third = new ArrayList<>();
         List<List<XmlMatch>> rounds = new ArrayList<>();
         for (var e : byStage.entrySet()) {
@@ -245,48 +334,81 @@ public final class ClickTtResultImporter {
             if (l.contains("platz 3") || l.contains("platz3") || l.contains("3. platz")) third.addAll(e.getValue());
             else rounds.add(e.getValue());
         }
-        rounds.sort(Comparator.comparingInt((List<XmlMatch> r) -> -r.size()).thenComparingInt(r -> r.get(0).nr()));
+        // 1.16.0 (#212): Reihenfolge nach dem Namen der Stufe (bei Freilosen sind mehrere Runden gleich groß),
+        // sonst nach Anzahl der Spiele und Spielnummer
+        boolean named = rounds.stream().allMatch(r -> stageDepth(r.get(0).stage()) >= 0);
+        if (named) rounds.sort(Comparator.comparingInt((List<XmlMatch> r) -> -stageDepth(r.get(0).stage())));
+        else rounds.sort(Comparator.comparingInt((List<XmlMatch> r) -> -r.size()).thenComparingInt(r -> r.get(0).nr()));
         if (rounds.isEmpty() || rounds.get(rounds.size() - 1).size() != 1) {
             notes.add("„" + cname + "“: KO-Runden ließen sich nicht eindeutig zuordnen – Spiele nicht übernommen.");
-            return 0;
+            return null;
         }
         int depth = rounds.size();
-        Set<String> people = new LinkedHashSet<>();
-        for (List<XmlMatch> r : rounds) for (XmlMatch xm : r) {
-            people.add(xm.a());
-            people.add(xm.b());
+        // 1.16.0 (#212): statt der Größenregel prüfen, ob es ein einfaches KO ist – niemand spielt nach einer
+        // Niederlage weiter, jede Runde passt ins Feld (Freilose erlaubt)
+        boolean simple = depth <= 12;
+        Set<String> lost = new HashSet<>();
+        for (int r = 0; r < depth && simple; r++) {
+            List<XmlMatch> round = rounds.get(r);
+            if (round.size() > (1 << (depth - 1 - r))) simple = false;
+            for (XmlMatch xm : round) {
+                if (lost.contains(xm.a()) || lost.contains(xm.b())) simple = false;
+            }
+            for (XmlMatch xm : round) {
+                if (xm.winner() == 1) lost.add(xm.b());
+                else if (xm.winner() == 2) lost.add(xm.a());
+            }
         }
-        if (depth > 12 || (1 << depth) >= 2 * Math.max(2, people.size())) {
-            // 1.2: z. B. doppeltes KO oder Platzierungsplan – kein einfaches KO-Feld
+        if (!simple) {
             notes.add("„" + cname + "“: Die Spiele ergeben kein einfaches KO-Feld (z. B. doppeltes K.-o.-System oder "
                     + "Platzierungsspiele) – Spiele nicht übernommen.");
-            return 0;
+            return null;
         }
         int size = 1 << depth;
         String[] slots = new String[size];
         // vom Finale aus: Gewinner oben, jeweils aus dem Spiel der Vorrunde, in dem er gespielt hat (sonst Freilos)
         place(rounds, depth - 1, rounds.get(depth - 1).get(0), 0, size, slots);
-        List<String> slotIds = new ArrayList<>();
-        for (String x : slots) slotIds.add(x == null ? null : entrantOf.get(x));
-        try {
-            t.importKnockout(c, slotIds, !third.isEmpty());
-        } catch (RuntimeException ex) {
-            notes.add("„" + cname + "“: KO-Feld konnte nicht aufgebaut werden (" + ex.getMessage() + ").");
-            return 0;
-        }
-        int n = 0;
         List<XmlMatch> all = new ArrayList<>();
         rounds.forEach(all::addAll);
         all.addAll(third);
+        return new KoField(java.util.Arrays.asList(slots), all, !third.isEmpty());
+    }
+
+    private int applyKo(Tournament t, PlayingClass c, List<XmlMatch> all, Map<String, String> ids, List<String> notes, String cname) {
+        int n = 0;
         for (XmlMatch xm : all) {
-            Match m = findMatch(t, c, entrantOf.get(xm.a()), entrantOf.get(xm.b()));
+            String a = ids.get(xm.a()), b = ids.get(xm.b());
+            Match m = a == null || b == null ? null : findMatch(t, c, a, b);
             if (m == null) {
                 notes.add("„" + cname + "“: Spiel " + xm.nr() + " (" + xm.stage() + ") passt nicht ins KO-Feld – übersprungen.");
                 continue;
             }
-            if (apply(t, m, xm, entrantOf, notes, cname)) n++;
+            if (apply(t, m, xm, ids, notes, cname)) n++;
         }
         return n;
+    }
+
+    /** 1.16.0 (#212): Platzierungen der Datei mit dem berechneten Endergebnis vergleichen, Abweichungen melden. */
+    private static void comparePlacements(Tournament t, PlayingClass c, Element comp, Map<String, String> entrantOf, List<String> notes,
+                                          String cname) {
+        Element players = child(comp, "players");
+        if (players == null) return;
+        Map<Set<String>, Integer> mine = new HashMap<>();
+        for (Tournament.Placing p : t.finalResult(c).rows()) mine.put(ClickTtResultExporter.persons(t, p.entrant().id()), p.from());
+        int diff = 0;
+        String example = null;
+        for (Node n = players.getFirstChild(); n != null; n = n.getNextSibling()) {
+            if (!(n instanceof Element pe) || !"player".equals(pe.getTagName())) continue;
+            Integer want = intOf(pe.getAttribute("placement"));
+            String id = entrantOf.get(pe.getAttribute("id"));
+            if (want == null || id == null) continue;
+            Integer got = mine.get(ClickTtResultExporter.persons(t, id));
+            if (got == null || !got.equals(want)) {
+                diff++;
+                if (example == null) example = pe.getAttribute("id") + ": Datei " + want + ", HTS " + (got == null ? "–" : got);
+            }
+        }
+        if (diff > 0) notes.add("„" + cname + "“: " + diff + " Platzierung(en) weichen vom berechneten Endergebnis ab (z. B. " + example + ").");
     }
 
     /** Setzt die Teilnehmer des Spiels {@code m} (Runde r) in das Feld-Segment [from, from+span). */
@@ -299,10 +421,16 @@ public final class ClickTtResultImporter {
                 slots[segFrom] = who;          // segSpan == 1
                 continue;
             }
+            // 1.16.0 (#212): mit Freilos in der Vorrunde in früheren Runden weitersuchen (z. B. Achtelfinale gespielt,
+            // im Viertelfinale Freilos, dann Halbfinale) – das frühere Spiel liegt oben im eigenen Teilsegment
             XmlMatch prev = null;
-            for (XmlMatch x : rounds.get(r - 1)) if (who.equals(x.a()) || who.equals(x.b())) prev = x;
+            int k = r - 1;
+            for (; k >= 0 && prev == null; k--) {
+                for (XmlMatch x : rounds.get(k)) if (who.equals(x.a()) || who.equals(x.b())) prev = x;
+                if (prev != null) break;
+            }
             if (prev != null) {
-                place(rounds, r - 1, prev, segFrom, segSpan, slots);
+                place(rounds, k, prev, segFrom, 1 << (k + 1), slots);
             } else {
                 // Freilos bis hierher: oben einsetzen, Rest bleibt leer
                 slots[segFrom] = who;

@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.15.0 (04.12.2026)
+# Zwischenstand HTS 1.16.0 (06.12.2026)
 
 ## Ablauf GitHub (BESTÄTIGT 03.11.2026)
 
@@ -50,9 +50,9 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 - click-TT-Upload der Ergebnisdatei: Praxistest erfolgreich (Nutzer 15.11.2026); Einschränkung unter „Bekannte
   Grenzen“ in der Doku gestrichen (mit 1.1.0 ausgeliefert).
 
-## Feature-Sammlung für 1.16.0 (NICHT kompilieren – bis „… kompilieren“)
+## Feature-Sammlung für 1.17.0 (NICHT kompilieren – bis „… kompilieren“)
 
-(neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.15.x)
+(neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.16.x)
 
 1. TABLET: TEST AUF ECHTEM GERÄT (Issue #133, offen aus 1.5.0): Die Tablet-Funktionen von 1.5.0 auf einem echten
    Windows-Tablet prüfen (Bildschirmtastatur/TabTip, Antippen, Zoom, Hochformat) – kann nur der Nutzer bzw. jemand mit
@@ -60,53 +60,6 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 2. OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
    zu bestätigen) – erst auf Zuruf.
 
-3. DOPPELKLASSEN: KNOPF „TEILNEHMENDE NEU ERFASSEN“ ENTFERNEN (Issue #209, Nutzer 06.12.2026): In Doppelklassen unter
-   „Verfügbar“ den Knopf „+ Teilnehmende neu erfassen“ ausblenden (visible/managed an !c.isDoubles(); in ClassesView
-   dort, wo clubFilter/showUnregistered je Disziplin umgeschaltet werden). Einzelklassen unverändert. Screenshot hell
-   und dunkel, 125 %/150 %.
-
-4. KLASSEN: NUMMERIERUNG „IN DER KLASSE“ NACH TTR (Issue #210, Nutzer 06.12.2026): Spalte „Nr.“ (ClassesView
-   setupAssignedTable, bisher Index in tournament.playersInOrder = Reihenfolge der Zuordnung) = Rang nach TTR:
-   absteigend, ohne TTR am Ende, Gleichstand nach Nachname/Vorname. Die Tabelle beim Öffnen nach „Nr.“ sortieren
-   (andere Spalten weiter per Klick sortierbar). Bei Doppelklassen (Doppelpaarungen) gilt ohnehin Ø-TTR – prüfen, dass
-   die Nummern dort gleich bleiben (#… Nummern der Paarungen bleiben die ursprünglichen). Nummer nicht zwischenspeichern,
-   sondern je Aktualisierung neu (TTR kann sich durch Import ändern). Test.
-
-5. DOPPELKLASSEN „VERFÜGBAR“ – FILTER NEU (Issue #211, Nutzer 06.12.2026; ersetzt Teile von #202):
-   - Vereinsfilter-Dropdown („Alle Vereine“, clubFilter, nur bei Doppel sichtbar) ENTFERNEN. Die Suchleiste („Suchen:
-     Vorname, Nachname, Verein“) filtert weiterhin auch nach Vereinen (Nutzer 06.12.2026) – Test dafür.
-   - Häkchen „nicht gemeldete Spieler anzeigen“ (showUnregistered, 1.15.0) ERSETZEN durch „Alle Gemeldeten anzeigen“
-     (Entscheidung Nutzer: ersetzen, nicht zusätzlich): zeigt zusätzlich alle für DIESE Klasse gemeldeten Personen
-     (p.getRegistrations() enthält den Klassennamen bzw. der Root-Klasse; aus dem click-TT-Import), unabhängig von der
-     Anmeldung am Turniertag (nur endgültig Abgemeldete nicht). Ohne Häkchen wie bisher nur Angemeldete/Verfügbare.
-     Gelbe Markierung und Auslose-Sperre für Paarungen mit nicht Angemeldeten (#202) bleiben.
-   - „nur passende“ → „alle anzeigen“ mit UMGEKEHRTER Logik, Vorgabe NICHT angehakt (= wie bisher „nur passende“ an).
-     Gilt für die Checkbox onlyMatching überall, wo sie erscheint (auch Einzelklassen); Filters-Record mitziehen.
-   - Doku/README/Handbuch: Beschreibung „nicht gemeldete Spieler anzeigen“ aus 1.15.0 entsprechend ersetzen.
-
-6. BUG IMPORT „FERTIGES TURNIER“ (ClickTtResultImporter) – MEHRPHASIG, FREISTELLUNG, FREILOSE (Issue #212, Nutzer
-   06.12.2026): Testdatei des Nutzers (click-TT-Ergebnisse „Hamburger Meisterschaften 2026 – Jugend/Mädchen 9 + 15“,
-   6 Konkurrenzen, 114 Spiele; liegt NICHT im Repo – Kopie /tmp/xmlcheck/in.xml, ggf. erneut vom Nutzer anfordern;
-   personenbezogen → für einen Test anonymisierte Nachbildung bauen, keine echten Namen ins Repo). Ergebnis heute: nur
-   10 Spiele übernommen. Ursachen und Soll:
-   - Phasen nur über Präfix „Phase n“ (HTS-Export) erkannt, und nur Phase 1 importiert. click-TT schreibt „Gruppe 1“ und
-     „Achtelfinale“ ohne Präfix in eine Liste → Gruppen werden als KO-Runden mitgezählt → „kein einfaches KO-Feld“.
-     SOLL: Gruppen-Stufen (GROUP-Muster) = Phase 1, KO-Stufen (isKoStage) = Phase 2; mit Präfix weiterhin nach Nummer;
-     alle Phasen aufbauen (createNextPhase-Weg bzw. direkt Phase-2-Klasse), nicht nur Phase 1.
-   - Freistellung: Personen ohne Gruppenspiel, die im KO auftauchen (Jugend 15: 5 ab Achtelfinale; Mädchen 15: 4 ab
-     Viertelfinale) → Klasse als „Gruppenphase mit Freistellung“ (Exempt-Liste) aufbauen, KO-Baum mit ihnen auf den
-     Setzplätzen wie im Spiel.
-   - KO mit vielen Freilosen (Mädchen 15 Doppel: nur VF/HF/F = 3 Spiele bei 4 Paaren): Prüfung „(1<<depth) >=
-     2*people“ in buildKnockout verwirft das → Feld aus der Rundenstruktur (Folge der Sieger) zurückbauen, Freilose als
-     null-Plätze; die Schutzregel gegen doppeltes KO/Platzierungsspiele anders formulieren (z. B. jemand verliert
-     zweimal / spielt nach Niederlage weiter).
-   - Gruppen mit fehlenden Spielen (Jugend 9 Gruppe 1: 2 von 10 fehlen, kampflos nach Aufgabe) trotzdem aufbauen,
-     fehlende Spiele als nicht gespielt/kampflos (nicht für click-TT-Export) kennzeichnen; Hinweis im Importbericht.
-   - Gemeldete ohne Spiel bleiben „Teilnehmende ohne Klasse“ (wie heute); Platzierungen aus der Datei mit dem
-     berechneten Endergebnis vergleichen und Abweichungen als Hinweis melden.
-   - Test: Version1160Test mit anonymisierter Datei (Gruppen + KO mit Freistellung, KO mit Freilosen, Gruppe mit
-     fehlenden Spielen); alle Spiele übernommen, Endergebnis = Platzierungen der Datei. Doku „Fertiges Turnier
-     importieren“ anpassen.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
@@ -130,6 +83,24 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 
 
 ## Umgesetzt
+
+1.16.0 (06.12.2026, Commit „HTS 1.16.0“, Closes #209–#212; alle Punkte außer #133 und Nutzungsbedingungen):
+   - #209: ClassesView newParticipantBtn nur bei Einzel sichtbar (managed an visible gebunden).
+   - #210: Spalte „Nr.“ = ttrRank(c) (Cache je Klassenname + changeCount; TTR absteigend, ohne TTR am Ende, dann
+     Nachname/Vorname per Collator GERMAN); Tabelle beim Öffnen nach „Nr.“ sortiert.
+   - #211: clubFilter entfernt (Suche findet Vereine weiter über PlayerFilter.matchesPerson); onlyMatching → showAll
+     „alle anzeigen“ (Vorgabe aus, umgekehrte Logik); showUnregistered → showRegistered „Alle Gemeldeten anzeigen“
+     (nur Doppel; availableForClasses ODER (nicht WITHDRAWN und Registrierung für Klasse/Root)). Filters-Record
+     (search, singles, sex, showAll, showRegistered).
+   - #212: ClickTtResultImporter: ohne „Phase n“ werden Gruppen = Phase 1, KO = Phase 2; Phase 2 über neue
+     Tournament.importKnockoutPhase (Exempt = KO-Teilnehmende ohne Gruppenspiel, exemptPlaces), offene Gruppenspiele
+     über importCancelOpen als CANCELLED; KO-Prüfung neu (niemand spielt nach Niederlage, Rundengröße ≤ 2^(Tiefe-1-r),
+     Runden nach Stufenname sortiert); Freilose über mehrere Runden (place sucht frühere Runden); createKnockoutMatches
+     legt Spiele über zwei leeren Teilbäumen nicht an (subtreeEmpty), advancing nimmt dann die belegte Hälfte;
+     comparePlacements meldet Abweichungen der Datei. Testdatei src/test/resources/import/clicktt-ergebnisse-
+     freistellung.xml = ANONYMISIERTE Nachbildung (Namen/Vereine/Nummern erfunden); Original des Nutzers nie ins Repo.
+     Ergebnis mit der Nutzerdatei: 114 von 114 Spielen, alle Endergebnisse vollständig. Version1160Test.
+   - Stress-Fuzz 1500 Turniere 0 Fehler; 331 Tests.
 
 1.15.0 (04.12.2026, Commit „HTS 1.15.0“, Closes #202–#208; alle Punkte außer #133 und Nutzungsbedingungen):
    - #202: ClassesView-Checkbox showUnregistered (nur Doppel; Prädikat: availableForClasses ODER nicht WITHDRAWN);
