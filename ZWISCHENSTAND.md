@@ -65,6 +65,13 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    dort, wo clubFilter/showUnregistered je Disziplin umgeschaltet werden). Einzelklassen unverändert. Screenshot hell
    und dunkel, 125 %/150 %.
 
+4. KLASSEN: NUMMERIERUNG „IN DER KLASSE“ NACH TTR (Issue #210, Nutzer 06.12.2026): Spalte „Nr.“ (ClassesView
+   setupAssignedTable, bisher Index in tournament.playersInOrder = Reihenfolge der Zuordnung) = Rang nach TTR:
+   absteigend, ohne TTR am Ende, Gleichstand nach Nachname/Vorname. Die Tabelle beim Öffnen nach „Nr.“ sortieren
+   (andere Spalten weiter per Klick sortierbar). Bei Doppelklassen (Doppelpaarungen) gilt ohnehin Ø-TTR – prüfen, dass
+   die Nummern dort gleich bleiben (#… Nummern der Paarungen bleiben die ursprünglichen). Nummer nicht zwischenspeichern,
+   sondern je Aktualisierung neu (TTR kann sich durch Import ändern). Test.
+
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
 - (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
