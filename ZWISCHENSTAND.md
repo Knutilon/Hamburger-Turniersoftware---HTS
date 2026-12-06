@@ -60,6 +60,11 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 2. OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
    zu bestätigen) – erst auf Zuruf.
 
+3. DOPPELKLASSEN: KNOPF „TEILNEHMENDE NEU ERFASSEN“ ENTFERNEN (Issue #209, Nutzer 06.12.2026): In Doppelklassen unter
+   „Verfügbar“ den Knopf „+ Teilnehmende neu erfassen“ ausblenden (visible/managed an !c.isDoubles(); in ClassesView
+   dort, wo clubFilter/showUnregistered je Disziplin umgeschaltet werden). Einzelklassen unverändert. Screenshot hell
+   und dunkel, 125 %/150 %.
+
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
 - (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
