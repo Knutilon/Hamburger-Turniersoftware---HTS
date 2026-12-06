@@ -84,6 +84,30 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
      Gilt für die Checkbox onlyMatching überall, wo sie erscheint (auch Einzelklassen); Filters-Record mitziehen.
    - Doku/README/Handbuch: Beschreibung „nicht gemeldete Spieler anzeigen“ aus 1.15.0 entsprechend ersetzen.
 
+6. BUG IMPORT „FERTIGES TURNIER“ (ClickTtResultImporter) – MEHRPHASIG, FREISTELLUNG, FREILOSE (Issue #212, Nutzer
+   06.12.2026): Testdatei des Nutzers (click-TT-Ergebnisse „Hamburger Meisterschaften 2026 – Jugend/Mädchen 9 + 15“,
+   6 Konkurrenzen, 114 Spiele; liegt NICHT im Repo – Kopie /tmp/xmlcheck/in.xml, ggf. erneut vom Nutzer anfordern;
+   personenbezogen → für einen Test anonymisierte Nachbildung bauen, keine echten Namen ins Repo). Ergebnis heute: nur
+   10 Spiele übernommen. Ursachen und Soll:
+   - Phasen nur über Präfix „Phase n“ (HTS-Export) erkannt, und nur Phase 1 importiert. click-TT schreibt „Gruppe 1“ und
+     „Achtelfinale“ ohne Präfix in eine Liste → Gruppen werden als KO-Runden mitgezählt → „kein einfaches KO-Feld“.
+     SOLL: Gruppen-Stufen (GROUP-Muster) = Phase 1, KO-Stufen (isKoStage) = Phase 2; mit Präfix weiterhin nach Nummer;
+     alle Phasen aufbauen (createNextPhase-Weg bzw. direkt Phase-2-Klasse), nicht nur Phase 1.
+   - Freistellung: Personen ohne Gruppenspiel, die im KO auftauchen (Jugend 15: 5 ab Achtelfinale; Mädchen 15: 4 ab
+     Viertelfinale) → Klasse als „Gruppenphase mit Freistellung“ (Exempt-Liste) aufbauen, KO-Baum mit ihnen auf den
+     Setzplätzen wie im Spiel.
+   - KO mit vielen Freilosen (Mädchen 15 Doppel: nur VF/HF/F = 3 Spiele bei 4 Paaren): Prüfung „(1<<depth) >=
+     2*people“ in buildKnockout verwirft das → Feld aus der Rundenstruktur (Folge der Sieger) zurückbauen, Freilose als
+     null-Plätze; die Schutzregel gegen doppeltes KO/Platzierungsspiele anders formulieren (z. B. jemand verliert
+     zweimal / spielt nach Niederlage weiter).
+   - Gruppen mit fehlenden Spielen (Jugend 9 Gruppe 1: 2 von 10 fehlen, kampflos nach Aufgabe) trotzdem aufbauen,
+     fehlende Spiele als nicht gespielt/kampflos (nicht für click-TT-Export) kennzeichnen; Hinweis im Importbericht.
+   - Gemeldete ohne Spiel bleiben „Teilnehmende ohne Klasse“ (wie heute); Platzierungen aus der Datei mit dem
+     berechneten Endergebnis vergleichen und Abweichungen als Hinweis melden.
+   - Test: Version1160Test mit anonymisierter Datei (Gruppen + KO mit Freistellung, KO mit Freilosen, Gruppe mit
+     fehlenden Spielen); alle Spiele übernommen, Endergebnis = Platzierungen der Datei. Doku „Fertiges Turnier
+     importieren“ anpassen.
+
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
 - (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
