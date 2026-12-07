@@ -73,13 +73,14 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Klasse diese Runde nicht hat; übrige rücken nach (2 → 1 …). Ohne Prioritäten alle gleichwertig. Warteschlange nach
    Priorität gruppiert (2b angenommen). Die Übersicht „Reihenfolge aller Klassen“ NICHT im Klassendialog, sondern als
    eigener Knopf „Prioritäten der Klassen“ neben „Klasse anlegen“ (Reiter Klassen) mit Dialog: Reihenfolge per ▲▼,
-   „gilt bis“ je Klasse, Stand, verfallene durchgestrichen mit Grund (Entwurf 2c). OFFEN: Klassen ohne Priorität, wenn
-   andere eine haben – nach allen Prioritäten (wie im Entwurf) oder gleichrangig?
+   „gilt bis“ je Klasse, Stand, verfallene durchgestrichen mit Grund (Entwurf 2c). Klassen ohne Priorität kommen nach
+   allen Prioritäten dran (wie im Entwurf). Alle Entwürfe 2a–2c vom Nutzer angenommen (07.12.2026), hell und dunkel.
 5. SPIELZETTEL A4 (Issue #215): Reiter „Spiele“, oben rechts neben „Letztes Ergebnis zurücknehmen“: „Druckformat:“ als
    Pill-Auswahl (wie „Alle Klassen“) mit „A6 – ein Zettel je Blatt“ / „A4 – 4 Zettel je Blatt“. KEIN neues Zettel-Design:
    die bisherigen A6-Zettel (Spielerzettel bzw. Schiedsrichterzettel, je nach „Zettel-Design“) werden unverändert 2×2
    auf A4 gesetzt (A6 = ¼ A4, per PDFBox LayerUtility.importPageAsForm), gestrichelte Schnittlinien. Automatischer Druck
-   im A4-Modus sammelt, bis 4 Spiele an Tischen sind. Entwurf 3a (neu) / 3b (echte Zettel gerendert).
+   im A4-Modus sammelt, bis 4 Spiele an Tischen sind (wie im Entwurf). Entwurf 3a (neu) / 3b (echte Zettel gerendert),
+   hell und dunkel vom Nutzer angenommen (07.12.2026).
 6. ALLE EINGEREIHTEN SPIELE DRUCKEN (Issue #216): reiner Knopf „Sammeldruck (n Spiele)“ neben „Druckformat“ auf dem
    Reiter „Spiele“; druckt alle eingereihten Spiele im eingestellten Druckformat. Entwurf 3a.
 
