@@ -89,6 +89,13 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Reiter „Spiele“; druckt alle eingereihten Spiele im eingestellten Druckformat. Entwurf 3a.
 
 
+7. ANMELDUNGEN AN ZWEITEM LAPTOP (Issue #217): An einem Endgerät mit HTS (Anmeldetisch) anmelden, die Meldungen als
+   Datei exportieren und an einem anderen Laptop importieren – OHNE Verlust: Anmeldestatus (angemeldet/kommt später/
+   Abmeldung …, mit Zeitpunkt), Meldungen und Zuordnungen zu Klassen, Name/Vorname, Spielernummer (Lizenz-/interne Nr.),
+   Verein, Jahrgang, Geschlecht, TTR/QTTR, Doppelpartner, Startgeld/Erlass, neu erfasste Personen und Nachmeldungen.
+   Vorschlag: eigene Exportdatei (nur Teilnehmende, keine Spiele), Import mit Vorschau (neu / geändert / unverändert),
+   Abgleich über Spielernummer, sonst Name + Jahrgang + Verein; nie löschen; bei Widerspruch gewinnt die jüngere Änderung,
+   echte Konflikte als Rückfrage. Offene Fragen an den Nutzer siehe Chat 07.12.2026.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
