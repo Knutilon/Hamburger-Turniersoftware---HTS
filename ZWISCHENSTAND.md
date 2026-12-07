@@ -59,6 +59,27 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Gerät; Ergebnisse als Bug/Feature melden.
 2. OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
    zu bestätigen) – erst auf Zuruf.
+3. ZURÜCKZIEHEN (Issue #213, bug): Ein zurückgezogenes Spiel wird bisher hinten eingereiht und von dispatch() sofort
+   wieder vergeben – meist an denselben Tisch. Neu: bleibt auf Platz 1 der Warteschlange, markiert „zurückgezogen“
+   (Uhrzeit), bekommt KEINEN Tisch automatisch; der Tisch bekommt das nächste spielbare Spiel oder bleibt frei. Nach jedem
+   Ergebnis in derselben Klasse Rückfrage per Fenster „Spiel n jetzt an Tisch x?“ (nur wenn beide frei), Ja / Nein;
+   „Nicht mehr fragen für die nächsten [n] Partien dieser Klasse“. In der Warteschlange „an Tisch“ und „wieder normal
+   einreihen“; freie Tischkachel „Spiel n doch hier spielen“. Design: Canvas „HTS – Zurückziehen, Klassen-Prioritäten,
+   Spielzettel A4“ 1a/1b.
+4. PRIORITÄTEN DER KLASSEN (Issue #214): Im Klassendialog „Priorität beim Einreihen“: Priorität (keine, 1, 2, …) und
+   „gilt bis“ (Ende der Gruppenphase, KO: Achtelfinale/Viertelfinale/Halbfinale/Finale, Ende der Klasse). Spiele einer
+   niedrigeren Priorität werden nicht vergeben, solange eine höhere Priorität bis zu ihrer Runde nicht fertig ist (Tisch
+   „wartet auf Priorität n“, Knopf „trotzdem hier spielen“). Priorität verfällt, wenn die Runde erreicht ist oder die
+   Klasse diese Runde nicht hat; übrige rücken nach (2 → 1 …). Ohne Prioritäten alle gleichwertig. Übersicht
+   „Reihenfolge aller Klassen“ im Dialog; Warteschlange nach Priorität gruppiert. Design 2a/2b. OFFEN: Klassen ohne
+   Priorität, wenn andere eine haben – nach allen Prioritäten (wie im Entwurf) oder gleichrangig?
+5. SPIELZETTEL A4 (Issue #215): Reiter „Spiele“: „Spielzettel: A6 – ein Zettel je Blatt / A4 – bis zu 4 Zettel je
+   Blatt“ (2×2, Schnittlinien). Automatischer Druck sammelt bis 4 Zettel, höchstens [n] Minuten; Hinweis „2 Zettel
+   warten auf ein Blatt“ + „jetzt drucken“. Spalte „Zettel“ (gedruckt hh:mm / noch nicht / wartet auf Blatt). Design 3a/3b.
+6. ALLE EINGEREIHTEN SPIELE DRUCKEN (Issue #216): Reiter „Spiele“, Knopf „Alle eingereihten Spiele drucken (n)“ im
+   eingestellten Format, Häkchen „nur Spiele, deren Zettel noch nicht gedruckt ist“; Spiele mit offenen Teilnehmenden
+   überspringen. Design 3a.
+
 
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
