@@ -66,6 +66,10 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    „Nicht mehr fragen für die nächsten [n] Partien dieser Klasse“. In der Warteschlange „an Tisch“ und „wieder normal
    einreihen“; freie Tischkachel „Spiel n doch hier spielen“. Design: Canvas „HTS – Zurückziehen, Klassen-Prioritäten,
    Spielzettel A4“ 1a/1b (angenommen; muss auch im Dunkelmodus funktionieren – Entwürfe „dunkel“).
+   GILT ÜBERALL, WO DIE WARTESCHLANGE ERSCHEINT (Nutzer 07.12.2026): Live-Seite „Als Nächstes“ und „Meine Spiele“
+   (LiveServer, lokal und auf hts-livescoring.de über LiveHost → Server-Paket mit ausliefern, Speicherformat
+   abwärtsverträglich), Präsentationsansicht/zweiter Bildschirm (PresentationShow-Warteschlangenseiten). Öffentlich als
+   „zurückgestellt“ (nicht „zurückgezogen“ – klingt nach Abmeldung). Reihenfolge überall wie in HTS (inkl. Prioritäten #214).
 4. PRIORITÄTEN DER KLASSEN (Issue #214): Im Klassendialog „Priorität beim Einreihen“: Priorität (keine, 1, 2, …) und
    „gilt bis“ (Ende der Gruppenphase, KO: Achtelfinale/Viertelfinale/Halbfinale/Finale, Ende der Klasse). Spiele einer
    niedrigeren Priorität werden nicht vergeben, solange eine höhere Priorität bis zu ihrer Runde nicht fertig ist (Tisch
