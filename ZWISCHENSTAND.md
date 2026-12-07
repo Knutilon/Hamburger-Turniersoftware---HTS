@@ -99,6 +99,18 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Teilnehmende, keine Spiele), Import mit Vorschau (neu / geändert / unverändert), Abgleich über Spielernummer, sonst
    Name + Jahrgang + Verein; nie löschen. KONFLIKTE (dieselbe Person an zwei Geräten unterschiedlich geändert): eigene
    Ansicht mit allen Fällen, je Fall beide Fassungen nebeneinander (Feld für Feld) und Auswahl, welche gilt. → Designvorschlag.
+8. KLASSEN AUSLAGERN (Issue #218): Eine Klasse an einem zweiten Laptop spielen (z. B. Vorrunde Erwachsene bis 1300 TTR in
+   der Nebenhalle, KO-Runde/Phase 2 in der Haupthalle). Ablauf: Hauptlaptop exportiert die Klasse (Teilnehmende,
+   Einstellungen, ggf. Auslosung) → Klasse dort „ausgelagert“ (gesperrt, kein Doppelspiel/keine Änderungen, Hinweis an
+   Tischen und Live-Seite) → Neben-Laptop importiert und spielt → exportiert Klasse mit Ergebnissen → Hauptlaptop
+   importiert, Sperre weg, Phase 2 wie gewohnt. FORMAT (für #217 und #218 gemeinsam): „HTS-Austauschdatei“ (.xml) auf
+   Basis der click-TT-Struktur (tournament / competition / players / player / person / matches / match – vorhandener
+   ClickTtXmlImporter/ClickTtResultImporter/-Exporter wiederverwenden), ergänzt um alles, was click-TT nicht kennt, in
+   einem eigenen XML-Namensraum (hts:): Anmeldestatus + Zeitpunkt, Startgeld, Doppelpaare, Klasseneinstellungen
+   (Modus, Gruppen, Setzung, Freistellung, Zeitplan, Priorität), Gruppen-/KO-Positionen, Phasen, Tisch und Uhrzeit je
+   Spiel, kampflos/Aufgabe, Satzpunkte, HTS-interne Personen-ID (für Personen ohne click-TT-Nummer). NICHT als
+   click-TT-Upload gedacht (dafür weiter „Ergebnisse für click-TT exportieren“). Personen, die in beiden Hallen
+   gemeldet sind: HTS warnt beim Auslagern; gleichzeitiges Spielen in zwei Hallen kann HTS nicht erkennen.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
