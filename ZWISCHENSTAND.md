@@ -17,6 +17,11 @@ PFLICHT BEI JEDEM „KOMPILIEREN“ (Nutzer 18.11.2026):
   https://claude.ai/artifact/CF57Uw5Z3LoTJc9kK3R972, Knoten dc7b8f6f-8478) → bei jedem „kompilieren“ die neue Version
   nachtragen (Versionsverlauf, Stand-Zeile, Kapitel).
   Ersetzt die alte Regel „Dokumentation nur auf Zuruf“.
+- ABLÄUFE UND EXPORTE IM HANDBUCH (Nutzer 07.12.2026): Neue Abläufe (z. B. Anmelde-Laptops, Klasse auslagern und
+  zurückholen) und jede Export-/Importmöglichkeit Schritt für Schritt im Handbuch beschreiben (beide Fassungen: Claude-Docs
+  und docs/HTS-Dokumentation.md) – was wird exportiert, wohin, wie wieder importiert, was passiert bei Konflikten. Für
+  1.17.0: eigenes Kapitel „HTS-Austauschdatei“ mit den Abläufen aus #217 und #218 und einer Übersicht aller Exporte/Importe
+  (click-TT-XML/CSV, Ergebnisse für click-TT, Austauschdatei, PDFs, Live-Seite).
 
 WUNSCH (15.11.2026): „wie bisher alles immer in das GitHub-Repository committen“ – auch Nachlieferungen zu einer
 Version (z. B. Pakete, Startdateien, Doku) gleich als eigenen Commit hochladen.
