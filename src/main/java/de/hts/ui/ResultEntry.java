@@ -71,6 +71,7 @@ final class ResultEntry {
                 + (correction ? " (korrigiert)" : table != null ? " · " + t.tableName(table) + " ist frei" : "")
                 + (corrTab ? " · Die Korrektur ändert Phase " + t.phaseNumber(follow) + " – siehe Reiter „Phase "
                 + t.phaseNumber(follow) + " – Korrektur“." : ""));
+        if (!correction) askDeferred(owner, t, m, status);
         askQualification(owner, t, m, status);
         return true;
     }
@@ -145,7 +146,71 @@ final class ResultEntry {
         }
         status.accept("Spiel " + m.getNumber() + " (" + m.getClassName() + "): " + m.getResultText()
                 + (correction ? " (korrigiert)" : table != null ? " · " + t.tableName(table) + " ist frei" : ""));
+        if (!correction) askDeferred(owner, t, m, status);
         askQualification(owner, t, m, status);
         return true;
+    }
+
+    /**
+     * 1.17.0 (#213): Nach einem Ergebnis – ist ein zurückgestelltes Spiel jetzt spielbar, hält HTS den frei gewordenen
+     * Tisch frei und fragt, ob es dort gespielt werden soll. Die Frage lässt sich für einige Ergebnisse der Klasse aussetzen.
+     */
+    static void askDeferred(Window owner, Tournament t, Match finished, Consumer<String> status) {
+        Tournament.DeferAsk ask = t.pendingDeferAsk();
+        if (ask == null) return;
+        Match d = ask.match();
+        String table = t.tableName(ask.table());
+        javafx.scene.control.Dialog<ButtonType> dlg = new javafx.scene.control.Dialog<>();
+        dlg.initOwner(owner);
+        dlg.setTitle("Zurückgezogenes Spiel jetzt spielen?");
+        dlg.setHeaderText(null);
+        ButtonType yes = new ButtonType("Ja – Spiel " + d.getNumber() + " an " + table, javafx.scene.control.ButtonBar.ButtonData.YES);
+        ButtonType no = new ButtonType("Nein – weiter zurückstellen, " + table + " bekommt das nächste Spiel",
+                javafx.scene.control.ButtonBar.ButtonData.NO);
+        dlg.getDialogPane().getButtonTypes().setAll(yes, no);
+        javafx.scene.control.Label info = new javafx.scene.control.Label("Ergebnis Spiel " + finished.getNumber() + " ("
+                + finished.getClassName() + ") gespeichert – " + table + " ist frei.");
+        info.getStyleClass().add("defer-info");
+        info.setWrapText(true);
+        javafx.scene.control.Label chip = new javafx.scene.control.Label("zurückgezogen "
+                + d.getDeferredAt().toLocalTime().withSecond(0));
+        chip.getStyleClass().addAll("chip", "chip-deferred");
+        javafx.scene.control.Label what = new javafx.scene.control.Label("Spiel " + d.getNumber() + " · " + d.getClassName() + " · " + d.getStage());
+        what.getStyleClass().add("hint");
+        what.setWrapText(true);
+        javafx.scene.layout.HBox top = new javafx.scene.layout.HBox(8, chip, what);
+        top.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        javafx.scene.control.Label who = new javafx.scene.control.Label(t.entrantName(d, d.getA()) + "  gegen  " + t.entrantName(d, d.getB()));
+        who.getStyleClass().add("match-name");
+        who.setWrapText(true);
+        javafx.scene.control.Label free = new javafx.scene.control.Label("Beide sind gerade frei.");
+        free.getStyleClass().add("hint");
+        javafx.scene.layout.VBox box = new javafx.scene.layout.VBox(6, top, who, free);
+        box.getStyleClass().addAll("queue-row", "queue-deferred");
+        javafx.scene.control.CheckBox pause = new javafx.scene.control.CheckBox("Nicht mehr fragen für die nächsten");
+        javafx.scene.control.Spinner<Integer> count = new javafx.scene.control.Spinner<>(1, 50, 3);
+        count.setEditable(true);
+        count.setPrefWidth(80);
+        count.disableProperty().bind(pause.selectedProperty().not());
+        javafx.scene.control.Label of = new javafx.scene.control.Label("Partien dieser Klasse");
+        javafx.scene.layout.FlowPane pauseRow = new javafx.scene.layout.FlowPane(8, 6, pause, count, of);
+        pauseRow.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        javafx.scene.control.Label later = new javafx.scene.control.Label("Danach fragt HTS wieder. Bis dahin bleibt Spiel " + d.getNumber()
+                + " vorn in der Warteschlange und lässt sich jederzeit mit „an Tisch“ holen.");
+        later.getStyleClass().add("hint");
+        later.setWrapText(true);
+        javafx.scene.layout.VBox content = new javafx.scene.layout.VBox(12, info, box, new javafx.scene.control.Separator(), pauseRow, later);
+        content.setPrefWidth(520);
+        dlg.getDialogPane().setContent(content);
+        DialogSizing.fit(dlg);
+        ButtonType res = dlg.showAndWait().orElse(no);
+        int n = pause.isSelected() ? count.getValue() : 0;
+        try {
+            t.answerDeferAsk(res == yes, n);
+            status.accept(res == yes ? "Spiel " + d.getNumber() + " jetzt an " + table + "."
+                    : "Spiel " + d.getNumber() + " bleibt zurückgestellt" + (n > 0 ? " – Rückfrage für " + n + " Partien ausgesetzt." : "."));
+        } catch (IllegalStateException e) {
+            status.accept(e.getMessage());
+        }
     }
 }

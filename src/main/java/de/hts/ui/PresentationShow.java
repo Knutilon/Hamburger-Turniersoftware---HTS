@@ -543,7 +543,7 @@ public final class PresentationShow {
             nr.getStyleClass().add("pos");
             Label cls = new Label(m.getClassName());
             String at = tournament.startText(m);                     // 1.1 (#86): geplante Startzeit der Runde
-            Label st = new Label(m.getStage() + (at.isEmpty() ? "" : " · " + at));
+            Label st = new Label(m.getStage() + (at.isEmpty() ? "" : " · " + at) + (m.isDeferred() ? " · zurückgestellt" : ""));   // 1.17.0 (#213)
             Label no = new Label(String.valueOf(m.getNumber()));
             Label who = new Label(tournament.partyFullName(m, m.getA()) + tournament.handicapSuffix(m, m.getA()) + "  –  "
                     + tournament.partyFullName(m, m.getB()) + tournament.handicapSuffix(m, m.getB()));

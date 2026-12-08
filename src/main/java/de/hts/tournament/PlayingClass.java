@@ -381,6 +381,31 @@ public final class PlayingClass {
     public void setRecipe(String r) { recipe = r; }
     public long getRecipeSeed() { return recipeSeed; }
     public void setRecipeSeed(long s) { recipeSeed = s; }
+    /**
+     * 1.17.0 (#214): Priorität beim Einreihen (nur an der Hauptklasse; {@code null} = keine). Kleinere Zahl = früher.
+     * {@link #getPriorityUntil()}: bis wann sie gilt – „groups“ (Ende der Gruppenphase), „ko:n“ (KO-Runde mit n
+     * Runden bis zum Finale: 0 = Finale, 1 = Halbfinale, 2 = Viertelfinale, 3 = Achtelfinale …) oder „end“ (Ende der Klasse).
+     */
+    private Integer priority;
+    private String priorityUntil = "end";
+    public Integer getPriority() { return priority; }
+    public void setPriority(Integer p) { priority = p == null || p < 1 ? null : p; }
+    public String getPriorityUntil() { return priorityUntil; }
+    public void setPriorityUntil(String u) { priorityUntil = u == null || u.isBlank() ? "end" : u; }
+
+    /** 1.17.0 (#213): Rückfrage zum zurückgestellten Spiel für so viele Ergebnisse dieser Klasse ausgesetzt. */
+    private int deferAskPause;
+    public int getDeferAskPause() { return deferAskPause; }
+    public void setDeferAskPause(int n) { deferAskPause = Math.max(0, n); }
+
+    /** 1.17.0 (#218): an einen anderen Laptop ausgelagert (Zeitpunkt) – hier gesperrt, bis sie zurückgeholt ist. */
+    private java.time.LocalDateTime outsourcedAt;
+    private String outsourcedNote;
+    public java.time.LocalDateTime getOutsourcedAt() { return outsourcedAt; }
+    public String getOutsourcedNote() { return outsourcedNote; }
+    public boolean isOutsourced() { return outsourcedAt != null; }
+    public void setOutsourced(java.time.LocalDateTime at, String note) { outsourcedAt = at; outsourcedNote = at == null ? null : note; }
+
     /** 1.3 (#107): Reiter „Phase n – Korrektur“: Name der laufenden Phase, die diese Phase korrigiert (sonst {@code null}). */
     private String correctionOf;
     public String getCorrectionOf() { return correctionOf; }

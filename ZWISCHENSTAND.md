@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.16.0 (06.12.2026)
+# Zwischenstand HTS 1.17.0 (08.12.2026)
 
 ## Ablauf GitHub (BESTÄTIGT 03.11.2026)
 
@@ -55,67 +55,15 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 - click-TT-Upload der Ergebnisdatei: Praxistest erfolgreich (Nutzer 15.11.2026); Einschränkung unter „Bekannte
   Grenzen“ in der Doku gestrichen (mit 1.1.0 ausgeliefert).
 
-## Feature-Sammlung für 1.17.0 (NICHT kompilieren – bis „… kompilieren“)
+## Feature-Sammlung für 1.18.0 (NICHT kompilieren – bis „… kompilieren“)
 
-(neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.16.x)
+(neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.17.x)
 
 1. TABLET: TEST AUF ECHTEM GERÄT (Issue #133, offen aus 1.5.0): Die Tablet-Funktionen von 1.5.0 auf einem echten
    Windows-Tablet prüfen (Bildschirmtastatur/TabTip, Antippen, Zoom, Hochformat) – kann nur der Nutzer bzw. jemand mit
    Gerät; Ergebnisse als Bug/Feature melden.
 2. OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
    zu bestätigen) – erst auf Zuruf.
-3. ZURÜCKZIEHEN (Issue #213, bug): Ein zurückgezogenes Spiel wird bisher hinten eingereiht und von dispatch() sofort
-   wieder vergeben – meist an denselben Tisch. Neu: bleibt auf Platz 1 der Warteschlange, markiert „zurückgezogen“
-   (Uhrzeit), bekommt KEINEN Tisch automatisch; der Tisch bekommt das nächste spielbare Spiel oder bleibt frei. Nach jedem
-   Ergebnis in derselben Klasse Rückfrage per Fenster „Spiel n jetzt an Tisch x?“ (nur wenn beide frei), Ja / Nein;
-   „Nicht mehr fragen für die nächsten [n] Partien dieser Klasse“. In der Warteschlange „an Tisch“ und „wieder normal
-   einreihen“; freie Tischkachel „Spiel n doch hier spielen“. Design: Canvas „HTS – Zurückziehen, Klassen-Prioritäten,
-   Spielzettel A4“ 1a/1b (angenommen; muss auch im Dunkelmodus funktionieren – Entwürfe „dunkel“).
-   GILT ÜBERALL, WO DIE WARTESCHLANGE ERSCHEINT (Nutzer 07.12.2026): Live-Seite „Als Nächstes“ und „Meine Spiele“
-   (LiveServer, lokal und auf hts-livescoring.de über LiveHost → Server-Paket mit ausliefern, Speicherformat
-   abwärtsverträglich), Präsentationsansicht/zweiter Bildschirm (PresentationShow-Warteschlangenseiten). Öffentlich als
-   „zurückgestellt“ (nicht „zurückgezogen“ – klingt nach Abmeldung). Reihenfolge überall wie in HTS (inkl. Prioritäten #214).
-4. PRIORITÄTEN DER KLASSEN (Issue #214): Im Klassendialog „Priorität beim Einreihen“: Priorität (keine, 1, 2, …) und
-   „gilt bis“ (Ende der Gruppenphase, KO: Achtelfinale/Viertelfinale/Halbfinale/Finale, Ende der Klasse). Spiele einer
-   niedrigeren Priorität werden nicht vergeben, solange eine höhere Priorität bis zu ihrer Runde nicht fertig ist (Tisch
-   „wartet auf Priorität n“, Knopf „trotzdem hier spielen“). Priorität verfällt, wenn die Runde erreicht ist oder die
-   Klasse diese Runde nicht hat; übrige rücken nach (2 → 1 …). Ohne Prioritäten alle gleichwertig. Warteschlange nach
-   Priorität gruppiert (2b angenommen). Die Übersicht „Reihenfolge aller Klassen“ NICHT im Klassendialog, sondern als
-   eigener Knopf „Prioritäten der Klassen“ neben „Klasse anlegen“ (Reiter Klassen) mit Dialog: Reihenfolge per ▲▼,
-   „gilt bis“ je Klasse, Stand, verfallene durchgestrichen mit Grund (Entwurf 2c). Klassen ohne Priorität kommen nach
-   allen Prioritäten dran (wie im Entwurf). Alle Entwürfe 2a–2c vom Nutzer angenommen (07.12.2026), hell und dunkel.
-5. SPIELZETTEL A4 (Issue #215): Reiter „Spiele“, oben rechts neben „Letztes Ergebnis zurücknehmen“: „Druckformat:“ als
-   Pill-Auswahl (wie „Alle Klassen“) mit „A6 – ein Zettel je Blatt“ / „A4 – 4 Zettel je Blatt“. KEIN neues Zettel-Design:
-   die bisherigen A6-Zettel (Spielerzettel bzw. Schiedsrichterzettel, je nach „Zettel-Design“) werden unverändert 2×2
-   auf A4 gesetzt (A6 = ¼ A4, per PDFBox LayerUtility.importPageAsForm), gestrichelte Schnittlinien. Automatischer Druck
-   im A4-Modus sammelt, bis 4 Spiele an Tischen sind (wie im Entwurf). Entwurf 3a (neu) / 3b (echte Zettel gerendert),
-   hell und dunkel vom Nutzer angenommen (07.12.2026).
-6. ALLE EINGEREIHTEN SPIELE DRUCKEN (Issue #216): reiner Knopf „Sammeldruck (n Spiele)“ neben „Druckformat“ auf dem
-   Reiter „Spiele“; druckt alle eingereihten Spiele im eingestellten Druckformat. Entwurf 3a.
-
-
-7. ANMELDUNGEN AN ZWEITEM LAPTOP (Issue #217): An einem Endgerät mit HTS („Anmelde-Laptop“; Begriff in HTS so verwenden, nicht „Tisch“ – Verwechslung mit Spieltischen) anmelden, die Meldungen als
-   Datei exportieren und an einem anderen Laptop importieren – OHNE Verlust: Anmeldestatus (angemeldet/kommt später/
-   Abmeldung …, mit Zeitpunkt), Meldungen und Zuordnungen zu Klassen, Name/Vorname, Spielernummer (Lizenz-/interne Nr.),
-   Verein, Jahrgang, Geschlecht, TTR/QTTR, Doppelpartner, Startgeld/Erlass, neu erfasste Personen und Nachmeldungen.
-   Entscheidungen Nutzer 07.12.2026: Übertragung per DATEI (USB-Stick), kein WLAN. MEHRERE Anmelde-Laptops gleichzeitig,
-   alle Dateien werden an der Turnierleitung zusammengeführt. Richtung (nicht beantwortet, Annahme): hin und her,
-   beliebig oft – die Turnierleitung kann den Stand auch zurück an die Anmelde-Laptops geben. Eigene Exportdatei (nur
-   Teilnehmende, keine Spiele), Import mit Vorschau (neu / geändert / unverändert), Abgleich über Spielernummer, sonst
-   Name + Jahrgang + Verein; nie löschen. KONFLIKTE (dieselbe Person an zwei Geräten unterschiedlich geändert): eigene
-   Ansicht mit allen Fällen, je Fall beide Fassungen nebeneinander (Feld für Feld) und Auswahl, welche gilt. → Designvorschlag.
-8. KLASSEN AUSLAGERN (Issue #218): Eine Klasse an einem zweiten Laptop spielen (z. B. Vorrunde Erwachsene bis 1300 TTR in
-   der Nebenhalle, KO-Runde/Phase 2 in der Haupthalle). Ablauf: Hauptlaptop exportiert die Klasse (Teilnehmende,
-   Einstellungen, ggf. Auslosung) → Klasse dort „ausgelagert“ (gesperrt, kein Doppelspiel/keine Änderungen, Hinweis an
-   Tischen und Live-Seite) → Neben-Laptop importiert und spielt → exportiert Klasse mit Ergebnissen → Hauptlaptop
-   importiert, Sperre weg, Phase 2 wie gewohnt. FORMAT (für #217 und #218 gemeinsam): „HTS-Austauschdatei“ (.xml) auf
-   Basis der click-TT-Struktur (tournament / competition / players / player / person / matches / match – vorhandener
-   ClickTtXmlImporter/ClickTtResultImporter/-Exporter wiederverwenden), ergänzt um alles, was click-TT nicht kennt, in
-   einem eigenen XML-Namensraum (hts:): Anmeldestatus + Zeitpunkt, Startgeld, Doppelpaare, Klasseneinstellungen
-   (Modus, Gruppen, Setzung, Freistellung, Zeitplan, Priorität), Gruppen-/KO-Positionen, Phasen, Tisch und Uhrzeit je
-   Spiel, kampflos/Aufgabe, Satzpunkte, HTS-interne Personen-ID (für Personen ohne click-TT-Nummer). NICHT als
-   click-TT-Upload gedacht (dafür weiter „Ergebnisse für click-TT exportieren“). Personen, die in beiden Hallen
-   gemeldet sind: HTS warnt beim Auslagern; gleichzeitiges Spielen in zwei Hallen kann HTS nicht erkennen.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
@@ -139,6 +87,35 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 
 
 ## Umgesetzt
+
+1.17.0 (08.12.2026, Commit „HTS 1.17.0“, Closes #213–#218; alle Punkte außer #133 und Nutzungsbedingungen):
+   - #213: Match.deferredAt (gespeichert „deferred-at“); withdrawMatch behält den Platz und markiert; queue() sortiert
+     zurückgestellte vorn (zuletzt zurückgezogenes zuerst); dispatch überspringt sie. Rückfrage: prepareDeferAsk nach
+     recordResult/recordTeamResult hält den frei gewordenen Tisch (deferAsk), ResultEntry.askDeferred fragt Ja/Nein +
+     „Nicht mehr fragen für die nächsten [n] Partien“ (PlayingClass.deferAskPause, gespeichert); answerDeferAsk;
+     requeueDeferred („wieder normal einreihen“); TablesView: Warteschlangenzeile mit Marke + Knöpfen, freie Kachel
+     „Spiel n doch hier spielen“ (nur am ersten passenden freien Tisch); Spiele-Tabelle „zurückgezogen“; LiveServer
+     (3 Stellen) und Präsentation „zurückgestellt“, „Meine Spiele“ in Warteschlangenreihenfolge.
+   - #214: PlayingClass.priority/priorityUntil („groups“, „ko:n“, „end“; gespeichert); Tournament.priorityActive,
+     priorityRanks (Nachrücken), priorityBlocker, priorityStatus, priorityExpiredReason; dispatch: Spiele mit Rang größer
+     als der kleinste Rang einer LAUFENDEN Prioritätsklasse (eingereihte/aktive Spiele) warten; nicht gestartete oder
+     angehaltene Klassen halten niemanden auf; ohne Priorität = nach allen. ClassDialog-Abschnitt (auch nach Ergebnissen
+     änderbar), PriorityDialog (▲▼, gilt bis, Stand, verfallene, „+ Prio“), Knopf auf der Seite Klassen; Tischkachel
+     „wartet auf Priorität n“ + „trotzdem hier spielen“; Warteschlange gruppiert; Klassenliste „Priorität n“.
+   - #215/#216: Tournament.slipsOnA4 (Ordnerattribut „slip-sheet“); PdfReports.slipSheets (LayerUtility, 2×2, Schnittlinien);
+     Reports: A4-Sammelstapel beim Autodruck (PENDING_A4, druckt bei 4), printCollective; Spiele-Seite: „Druckformat:“ +
+     „Sammeldruck (n Spiele)“ (Zahl im 2-s-Takt aktualisiert). topActions jetzt FlowPane (bricht bei 911 px um statt
+     abzuschneiden).
+   - #217/#218: persistence/ExchangeFile (click-TT-ähnlicher Teil + <hts:data> mit TournamentFile-Ausschnitt; kein
+     DOCTYPE, gehärteter Parser), ExchangeMerge (Abgleich über ID/Nummer/Name, Player.syncBase = Fingerabdruck des zuletzt
+     abgeglichenen Stands, Aktionen NEW/TAKE_FILE/KEEP_LOCAL/SAME/CONFLICT; Klassenimport: Zugehörigkeit aus der Datei,
+     persönliche Abweichungen als Konflikt, IDs per reread umgeschrieben, Tournament.replaceClassData), Player.copyFrom/
+     copyMembership, PlayingClass.outsourced (gesperrt: kein Tisch, keine Ergebnisse, kein Modus/Zuordnen), ExchangeUi
+     (Export Anmeldungen/Klasse, Import mit Vorschau + Konfliktkarten, Sperre aufheben). Knöpfe: Teilnehmende
+     („Anmeldungen exportieren“, „Austauschdatei importieren“), Klassen („Austauschdatei importieren“, „Klasse auslagern“).
+     Nach click-TT-Import Fingerabdruck als gemeinsamer Ausgangsstand.
+   - Handbuch: neues Kapitel 14 „HTS-Austauschdatei“ mit Abläufen und Übersicht aller Exporte/Importe (Regel 07.12.2026).
+   - Version1170Test (8 Tests), 339 Tests; Stress-Fuzz 2000 Turniere mit Rückfrage/Prioritäten/Einreihen 0 Fehler.
 
 1.16.0 (06.12.2026, Commit „HTS 1.16.0“, Closes #209–#212; alle Punkte außer #133 und Nutzungsbedingungen):
    - #209: ClassesView newParticipantBtn nur bei Einzel sichtbar (managed an visible gebunden).

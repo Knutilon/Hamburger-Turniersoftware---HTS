@@ -375,10 +375,11 @@ class PhasesTest {
         t.drawKnockout(c, true, new Random(1));
         t.startClass(c);
         Match atOne = t.activeMatchAt(1).orElseThrow();
-        // zurückziehen -> hinten in der Warteschlange, Tisch 1 bekommt das nächste Spiel
+        // zurückziehen -> 1.17.0 (#213): vorn in der Warteschlange als „zurückgestellt“, Tisch 1 bekommt das nächste Spiel
         t.withdrawMatch(atOne);
         assertEquals(MatchStatus.QUEUED, atOne.getStatus());
-        assertEquals(atOne, t.queue().get(t.queue().size() - 1));
+        assertEquals(atOne, t.queue().get(0));
+        assertTrue(atOne.isDeferred());
         assertNotEquals(atOne, t.activeMatchAt(1).orElseThrow());
         // anhalten: Spiele an den Tischen werden pausiert und bleiben dort, Warteschlange leer
         t.pauseClass(c);

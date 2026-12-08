@@ -138,7 +138,10 @@ public final class Match {
     void setA(String a) { this.a = a; }
     void setB(String b) { this.b = b; }
     public MatchStatus getStatus() { return status; }
-    void setStatus(MatchStatus s) { status = s; }
+    void setStatus(MatchStatus s) {
+        status = s;
+        if (s != MatchStatus.QUEUED && s != MatchStatus.PLANNED) deferredAt = null;   // am Tisch/fertig: nicht mehr zurückgestellt
+    }
     public Integer getTable() { return table; }
     void setTable(Integer t) { table = t; }
     public long getQueueOrder() { return queueOrder; }
@@ -167,7 +170,16 @@ public final class Match {
     /** Nummer neu vergeben (Spiel um Platz 3 vor das Finale ziehen, solange beide noch nicht laufen). */
     void setNumber(int n) { number = n; }
 
+    /** 1.17.0 (#213): zurückgezogen und zurückgestellt – bleibt vorn in der Warteschlange, bekommt keinen Tisch automatisch. */
+    private LocalDateTime deferredAt;
+
+    public LocalDateTime getDeferredAt() { return deferredAt; }
+    public boolean isDeferred() { return deferredAt != null && status == MatchStatus.QUEUED; }
+    /** auch zum Laden */
+    public void setDeferredAt(LocalDateTime t) { deferredAt = t; }
+
     void clearScore() {
+        deferredAt = null;
         lineupA = java.util.List.of();
         lineupB = java.util.List.of();
         retirementOf = null;

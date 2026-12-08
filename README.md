@@ -25,6 +25,19 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.17.0
+
+- **Zurückziehen:** Ein zurückgezogenes Spiel bleibt vorn in der Warteschlange, markiert als „zurückgezogen“, und bekommt
+  keinen Tisch mehr automatisch. Nach einem Ergebnis in derselben Klasse fragt HTS, ob es jetzt gespielt werden soll
+  (die Frage lässt sich für einige Partien aussetzen). Auf der Live-Seite und dem zweiten Bildschirm: „zurückgestellt“.
+- **Prioritäten der Klassen:** Priorität je Klasse bis zu einer Runde (Ende der Gruppenphase, KO-Runde, Ende der Klasse);
+  niedrigere Prioritäten warten, verfallene rücken nach. Knopf „Prioritäten der Klassen“ auf der Seite „Klassen“.
+- **Spielzettel auf A4:** Druckformat „A4 – 4 Zettel je Blatt“ (bisherige Zettel-Designs, zu viert mit Schnittlinien) und
+  Knopf „Sammeldruck (n Spiele)“ auf der Seite „Spiele“.
+- **HTS-Austauschdatei:** Anmeldungen zwischen Anmelde-Laptops und Turnierleitung hin und her übertragen (mit Vorschau und
+  Konfliktansicht) sowie Klassen an einen anderen Laptop auslagern und mit allen Ergebnissen zurückholen. Handbuch:
+  Kapitel 14.
+
 ## Neu in 1.16.0
 
 - **click-TT-Ergebnisse vollständig importieren:** Turniere mit Gruppen- und KO-Runde werden als zwei Phasen übernommen,

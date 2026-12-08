@@ -213,6 +213,13 @@ public final class MatchesView {
                     setText("deaktiviert");           // 1.3 (#107): Spiel einer deaktivierten Phase
                     return;
                 }
+                if (m != null && m.isDeferred()) {                // 1.17.0 (#213)
+                    Label l = new Label("zurückgezogen");
+                    l.getStyleClass().addAll("chip", "chip-deferred");
+                    l.setMinWidth(Region.USE_PREF_SIZE);
+                    setGraphic(l);
+                    return;
+                }
                 setGraphic(DrawView.statusChip(s));
             }
         });

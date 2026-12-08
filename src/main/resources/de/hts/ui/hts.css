@@ -1174,3 +1174,16 @@
 }
 /* --- 1.14.0 (#198): Hinweis auf dem (immer weißen) Vorschaublatt der Urkunden --- */
 .label.cert-preview-hint { -fx-text-fill: #5f6b78; -fx-font-size: 13px; }
+
+/* --- 1.17.0 (#213/#214): zurückgestellte Spiele und Prioritäten in der Warteschlange --- */
+.chip-deferred { -fx-background-color: #8a5a00; -fx-text-fill: white; -fx-font-weight: bold; }
+.queue-row.queue-deferred { -fx-background-color: #fff8ec; -fx-border-color: #e8a33d; -fx-border-width: 2; -fx-border-radius: 12; }
+.queue-row.queue-waiting { -fx-background-color: #fffaf0; -fx-border-color: #f1d39b; -fx-border-radius: 12; }
+.queue-row.queue-waiting .match-name { -fx-text-fill: -hts-muted; }
+.queue-prio-head { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -hts-navy; -fx-padding: 6 0 0 2; }
+.queue-prio-head.queue-prio-waiting { -fx-text-fill: #8a5a00; }
+.prio-badge { -fx-background-color: -hts-navy; -fx-text-fill: white; -fx-background-radius: 999; -fx-padding: 1 8 1 8; -fx-font-weight: bold; }
+.prio-expired { -fx-text-fill: -hts-muted; -fx-strikethrough: true; }
+.prio-reason { -fx-text-fill: #8a5a00; }
+.outsourced-bar { -fx-background-color: #fff3d6; -fx-background-radius: 10; -fx-padding: 8 12 8 12; }
+.outsourced-bar .label { -fx-text-fill: #8a5a00; }

@@ -207,9 +207,25 @@ public final class ClassesView {
         delBtn.disableProperty().bind(classList.getSelectionModel().selectedItemProperty().isNull());
         editBtn.getStyleClass().add("pill");
         delBtn.getStyleClass().add("pill");
+        // 1.17.0 (#218): Klasse an einen anderen Laptop auslagern (Austauschdatei) bzw. Sperre aufheben
+        Button outBtn = new Button("Klasse auslagern", Icons.of(Icons.SAVE, 14));
+        outBtn.getStyleClass().add("pill");
+        outBtn.setTooltip(new Tooltip("Klasse als HTS-Austauschdatei an einen anderen Laptop geben (z. B. Nebenhalle) – hier wird sie gesperrt"));
+        outBtn.disableProperty().bind(classList.getSelectionModel().selectedItemProperty().isNull());
+        outBtn.setOnAction(e -> {
+            PlayingClass c = classList.getSelectionModel().getSelectedItem();
+            if (c == null) return;
+            if (tournament.rootOf(c).isOutsourced()) {
+                if (ExchangeUi.unlock(window(), tournament, c, status)) changed();
+            } else if (ExchangeUi.exportClass(window(), tournament, c, status)) {
+                changed();
+            }
+        });
+        classList.getSelectionModel().selectedItemProperty().addListener((o, a, b) ->
+                outBtn.setText(b != null && tournament.rootOf(b).isOutsourced() ? "Sperre aufheben" : "Klasse auslagern"));
         Label classesHeader = new Label("Klassen");
         classesHeader.getStyleClass().add("card-heading");
-        VBox left = new VBox(10, classesHeader, classList, new javafx.scene.layout.FlowPane(6, 6, editBtn, delBtn));
+        VBox left = new VBox(10, classesHeader, classList, new javafx.scene.layout.FlowPane(6, 6, editBtn, delBtn, outBtn));
         VBox.setVgrow(classList, Priority.ALWAYS);
         left.getStyleClass().add("card");
         left.setMinWidth(240);
@@ -756,7 +772,7 @@ public final class ClassesView {
         middle.setDisable(locked);
         classTabs.setDisable(!has);
         modeBtn.setVisible(has && !c.isDrawn());
-        modeBtn.setDisable(!has || !tournament.canChooseMode(c));
+        modeBtn.setDisable(!has || !tournament.canChooseMode(c) || tournament.rootOf(c).isOutsourced());   // 1.17.0 (#218)
         updateClassState(c);
         syncTabs(c);
         search.setDisable(!has);
@@ -775,7 +791,10 @@ public final class ClassesView {
             long n = c.isDoubles() ? tournament.pairsIn(c).stream().filter(DoublesPair::isComplete).count() : tournament.countIn(c);
             classCriteria.setText(c.getDiscipline().getLabel() + " · " + n + (c.isTeam() ? " Teams" : c.isDoubles() ? " Doppel" : " Teilnehmende")
                     + " in der Klasse · " + c.getType().getLabel()
-                    + (c.getMode() != de.hts.tournament.TournamentMode.NONE ? " · " + DrawView.modeText(c) : ""));
+                    + (c.getMode() != de.hts.tournament.TournamentMode.NONE ? " · " + DrawView.modeText(c) : "")
+                    + (tournament.rootOf(c).isOutsourced() ? " · AUSGELAGERT seit " + tournament.rootOf(c).getOutsourcedAt()
+                    .toLocalTime().withSecond(0) + " – gesperrt, bis die Austauschdatei vom anderen Laptop importiert ist" : "")
+                    + (tournament.effectivePriority(c) != null ? " · Priorität " + tournament.effectivePriority(c) : ""));
             classCriteria.setTooltip(new Tooltip(tournament.criteriaText(c)));
             // 0.37: Startsperre – Marke im Kopf, Hinweis neben „Teilnehmende fertig – Modus festlegen“
             classCriteria.getStyleClass().remove("handicap-problem");
@@ -1141,6 +1160,10 @@ public final class ClassesView {
 
     /** Solange die Klasse ausgelost ist, sind die Teilnehmenden festgelegt. */
     private boolean isLocked(PlayingClass c) {
+        if (c != null && tournament.rootOf(c).isOutsourced()) {                 // 1.17.0 (#218)
+            status.accept("„" + c.getName() + "“ ist ausgelagert – Änderungen auf dem anderen Laptop; zurück mit „Austauschdatei importieren“.");
+            return true;
+        }
         if (c != null && c.isDrawn()) {
             status.accept("„" + c.getName() + "“ ist ausgelost – zum Ändern der Teilnehmenden zuerst die Auslosung verwerfen.");
             return true;
@@ -1672,6 +1695,17 @@ public final class ClassesView {
             crit.setWrapText(true);
             javafx.scene.layout.FlowPane info = new javafx.scene.layout.FlowPane(8, 2, count, crit);
             info.prefWrapLengthProperty().bind(widthProperty().subtract(30));
+            Integer prio = tournament.effectivePriority(c);                         // 1.17.0 (#214)
+            if (prio != null) {
+                Label pb = new Label("Priorität " + prio);
+                pb.getStyleClass().add("prio-badge");
+                info.getChildren().add(pb);
+            }
+            if (c.isOutsourced()) {                                                 // 1.17.0 (#218)
+                Label ob = new Label("ausgelagert");
+                ob.getStyleClass().addAll("chip", "chip-deferred");
+                info.getChildren().add(ob);
+            }
             setText(null);
             setGraphic(new VBox(2, top, info));
         }

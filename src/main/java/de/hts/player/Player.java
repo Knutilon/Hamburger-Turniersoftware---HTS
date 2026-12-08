@@ -426,6 +426,82 @@ public class Player {
     }
     public void setId(String id) { this.id = id; }
 
+    /**
+     * 1.17.0 (#217): Fingerabdruck des Stands, den dieses Gerät zuletzt mit einem anderen Gerät abgeglichen hat
+     * (HTS-Austauschdatei). Damit erkennt der Import, welche Seite eine Person seitdem geändert hat.
+     */
+    private String syncBase;
+    public String getSyncBase() { return syncBase; }
+    public void setSyncBase(String b) { syncBase = b == null || b.isBlank() ? null : b; }
+
+    /**
+     * 1.17.0 (#217): übernimmt alle Angaben einer anderen Fassung derselben Person (Austauschdatei) – die ID und das Objekt
+     * bleiben (Paarungen und Spiele verweisen darauf).
+     */
+    /** 1.17.0 (#218): Zugehörigkeit zu einer Klasse (Zuordnung, Meldung, Warteliste, Partner) aus einer anderen Fassung übernehmen. */
+    public void copyMembership(Player o, String className) {
+        classes.remove(className);
+        waitingLists.remove(className);
+        registrations.remove(className);
+        classOrigins.remove(className);
+        registeredPartners.remove(className);
+        if (o.classes.containsKey(className)) classes.put(className, o.classes.get(className));
+        if (o.waitingLists.contains(className)) waitingLists.add(className);
+        if (o.registrations.contains(className)) registrations.add(className);
+        if (o.classOrigins.containsKey(className)) classOrigins.put(className, o.classOrigins.get(className));
+        if (o.registeredPartners.containsKey(className)) registeredPartners.put(className, o.registeredPartners.get(className));
+    }
+
+    /** Alle Klassennamen, zu denen die Person irgendeine Zugehörigkeit hat. */
+    public java.util.Set<String> membershipNames() {
+        java.util.Set<String> n = new java.util.TreeSet<>(classes.keySet());
+        n.addAll(waitingLists);
+        n.addAll(registrations);
+        n.addAll(registeredPartners.keySet());
+        return n;
+    }
+
+    public void copyFrom(Player o) {
+        firstname = o.firstname;
+        lastname = o.lastname;
+        birthyear = o.birthyear;
+        birthdate = o.birthdate;
+        sex = o.sex;
+        clubName = o.clubName;
+        clubNr = o.clubNr;
+        clubFederation = o.clubFederation;
+        internalNr = o.internalNr;
+        licenceNr = o.licenceNr;
+        ttr = o.ttr;
+        ttrMatchCount = o.ttrMatchCount;
+        nationality = o.nationality;
+        region = o.region;
+        java.util.Map<String, Long> oldOrder = new java.util.TreeMap<>(classes);
+        classes.clear();
+        for (java.util.Map.Entry<String, Long> e : o.classes.entrySet()) {
+            // Reihenfolge der Anmeldung: eigene behalten, wenn die Person hier schon in der Klasse war
+            classes.put(e.getKey(), oldOrder.containsKey(e.getKey()) ? oldOrder.get(e.getKey()) : e.getValue());
+        }
+        waitingLists.clear();
+        waitingLists.addAll(o.waitingLists);
+        registrations.clear();
+        registrations.addAll(o.registrations);
+        registeredPartners.clear();
+        registeredPartners.putAll(o.registeredPartners);
+        classOrigins.clear();
+        classOrigins.putAll(o.classOrigins);
+        attendance = o.attendance;
+        laterAt = o.laterAt;
+        laterRemind = o.laterRemind;
+        laterReminded = o.laterReminded;
+        withdrawnByPhone = o.withdrawnByPhone;
+        payment = o.payment;
+        paidCents = o.paidCents;
+        paidAt = o.paidAt;
+        paidByClub = o.paidByClub;
+        waivedReason = o.waivedReason;
+    }
+
     public String getFirstname() { return firstname; }
     public void setFirstname(String firstname) { this.firstname = firstname; }
 

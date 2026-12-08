@@ -51,6 +51,10 @@ public final class ClassDialog extends Dialog<Boolean> {
     private final TextField scheduleStartField = new TextField();                                                    // 1.1 (#88)
     private final Label preview = new Label();
     private final Label error = new Label();
+    /** 1.17.0 (#214): Priorität beim Einreihen */
+    private final javafx.scene.control.ComboBox<String> prioBox = new javafx.scene.control.ComboBox<>();
+    private final javafx.scene.control.ComboBox<String> untilBox = new javafx.scene.control.ComboBox<>();
+    static final java.util.List<String> UNTIL_CODES = java.util.List.of("groups", "ko:3", "ko:2", "ko:1", "ko:0", "end");
 
     private PlayingClass created;
 
@@ -166,6 +170,12 @@ public final class ClassDialog extends Dialog<Boolean> {
         examples.getStyleClass().add("hint");
         examples.setWrapText(true);
         grid.add(examples, 0, r++, 2, 1);
+        // 1.17.0 (#214): Priorität beim Einreihen (nur Hauptklassen)
+        VBox prioSection = null;
+        if (existing == null || !existing.isPhase()) {
+            prioSection = prioritySection(tournament, existing);
+            grid.add(prioSection, 0, r++, 2, 1);
+        }
         grid.add(preview, 0, r++, 2, 1);
         grid.add(error, 0, r, 2, 1);
         preview.getStyleClass().add("criteria");
@@ -201,25 +211,29 @@ public final class ClassDialog extends Dialog<Boolean> {
             setHeaderText("Spielklasse „" + existing.getName() + "“ – nur Ansicht");
             boolean sched = existing.getScheduleMinutes() != null;
             grid.getStyleClass().add("read-only-view");                // 1.10.0 (#169): gesperrte Felder gut lesbar
+            final VBox ps = prioSection;
             for (javafx.scene.Node n : grid.getChildren()) {
-                if (n != preview && n != error && !(n instanceof Label) && !(sched && n == startRow)) n.setDisable(true);
+                if (n != preview && n != error && n != ps && !(n instanceof Label) && !(sched && n == startRow)) n.setDisable(true);
             }
             error.setText("In Phase 1 sind bereits Ergebnisse eingetragen – die Einstellungen der Klasse lassen sich "
-                    + "nicht mehr ändern." + (sched ? " Die Startzeit des Zeitplans lässt sich noch verschieben." : ""));
+                    + "nicht mehr ändern." + (sched ? " Die Startzeit des Zeitplans lässt sich noch verschieben." : "")
+                    + (ps != null ? " Die Priorität lässt sich jederzeit ändern." : ""));
             error.getStyleClass().remove("error");
             error.getStyleClass().add("hint");
             error.setWrapText(true);
-            ButtonType saveStart = new ButtonType("Startzeit speichern", ButtonBar.ButtonData.OK_DONE);
-            if (sched) getDialogPane().getButtonTypes().add(saveStart);
+            ButtonType saveStart = new ButtonType("Speichern", ButtonBar.ButtonData.OK_DONE);
+            if (sched || ps != null) getDialogPane().getButtonTypes().add(saveStart);
             getDialogPane().getButtonTypes().add(new ButtonType("Schließen", ButtonBar.ButtonData.CANCEL_CLOSE));
-            if (sched) {
+            if (sched || ps != null) {
                 getDialogPane().lookupButton(saveStart).addEventFilter(javafx.event.ActionEvent.ACTION, e -> {
-                    String msg = applyStart(tournament, existing);
+                    String msg = sched ? applyStart(tournament, existing) : null;
                     if (msg != null) {
                         error.setText(msg);
                         error.getStyleClass().add("error");
                         e.consume();
+                        return;
                     }
+                    if (ps != null) applyPriority(tournament, existing);
                 });
             }
             DialogSizing.fit(this);
@@ -291,6 +305,7 @@ public final class ClassDialog extends Dialog<Boolean> {
             created.setScheduleMinutes(parseSchedule());
             created.setScheduleStart(scheduleBox.isSelected() ? parseStart() : null);
             created.setWomanRequired(selectedDiscipline().isTeam() && womanRequired.isSelected());
+            applyPriority(t, created);
             return null;
         }
         boolean dropsPairs = existing.isDoubles() && selectedDiscipline() != existing.getDiscipline()
@@ -309,9 +324,51 @@ public final class ClassDialog extends Dialog<Boolean> {
         existing.setFeeCents(parseFee());
         existing.setScheduleMinutes(parseSchedule());
         t.setScheduleStart(existing, scheduleBox.isSelected() ? parseStart() : null);
+        if (!existing.isPhase()) applyPriority(t, existing);
         t.markModified();
         created = existing;
         return null;
+    }
+
+    /** 1.17.0 (#214): Abschnitt „Priorität beim Einreihen“. */
+    private VBox prioritySection(Tournament t, PlayingClass existing) {
+        int max = Math.max(5, (int) t.getClasses().stream().filter(c -> !c.isPhase()).count() + 1);
+        prioBox.getItems().setAll("keine");
+        for (int i = 1; i <= max; i++) prioBox.getItems().add(String.valueOf(i));
+        prioBox.setValue(existing == null || existing.getPriority() == null ? "keine" : String.valueOf(existing.getPriority()));
+        untilBox.getItems().setAll(UNTIL_CODES.stream().map(Tournament::priorityUntilLabel).toList());
+        untilBox.setValue(Tournament.priorityUntilLabel(existing == null ? "end" : existing.getPriorityUntil()));
+        untilBox.disableProperty().bind(prioBox.valueProperty().isEqualTo("keine"));
+        Label title = new Label("Priorität beim Einreihen");
+        title.getStyleClass().add("class-name");
+        Label pl = new Label("Priorität");
+        Label ul = new Label("gilt bis");
+        HBox p1 = new HBox(8, pl, prioBox);
+        p1.setAlignment(Pos.CENTER_LEFT);
+        HBox p2 = new HBox(8, ul, untilBox);
+        p2.setAlignment(Pos.CENTER_LEFT);
+        javafx.scene.layout.FlowPane row = new javafx.scene.layout.FlowPane(16, 8, p1, p2);
+        Label hint = new Label("Spiele dieser Klasse haben Vorrang vor Klassen mit niedrigerer oder ohne Priorität – bis die Runde "
+                + "unter „gilt bis“ fertig ist. Dann verfällt die Priorität; sie verfällt auch, wenn die Klasse diese Runde gar nicht hat. "
+                + "Die Reihenfolge aller Klassen steht unter „Klassen“ → „Prioritäten der Klassen“.");
+        hint.getStyleClass().add("hint");
+        hint.setWrapText(true);
+        hint.setMaxWidth(620);
+        hint.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        VBox box = new VBox(8, title, row, hint);
+        box.getStyleClass().add("inner-card");
+        box.setPadding(new Insets(10, 12, 10, 12));
+        return box;
+    }
+
+    private void applyPriority(Tournament t, PlayingClass c) {
+        if (c == null || c.isPhase()) return;
+        String v = prioBox.getValue();
+        c.setPriority(v == null || "keine".equals(v) ? null : Integer.valueOf(v));
+        int i = untilBox.getItems().indexOf(untilBox.getValue());
+        c.setPriorityUntil(i < 0 ? "end" : UNTIL_CODES.get(i));
+        t.dispatch();
+        t.markModified();
     }
 
     /** Fragt nach, ob beim Wechsel Doppel → Einzel die Paarungen aufgelöst werden dürfen. */

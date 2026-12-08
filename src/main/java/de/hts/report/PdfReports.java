@@ -74,6 +74,69 @@ public final class PdfReports {
      * Spielzettel einer Begegnung. 1.4.0 (#108): Einzel und Doppel (A6) je nach Zettel-Design des Turniers als
      * Spielerzettel (Standard) oder Schiedsrichterzettel; Mannschaftsbegegnungen (A4) immer wie bisher.
      */
+    /**
+     * 1.17.0 (#215/#216): mehrere Spielzettel in einem Dokument – im Druckformat A4 je vier A6-Zettel unverändert auf einem
+     * A4-Blatt (2 × 2, gestrichelte Schnittlinien), sonst je Zettel eine A6-Seite. Mannschaftszettel (A4) bleiben eigene Seiten.
+     */
+    public static PDDocument slipSheets(Tournament t, List<Match> list) {
+        PDDocument out = newDoc("Spielzettel");
+        try {
+            org.apache.pdfbox.multipdf.LayerUtility lu = new org.apache.pdfbox.multipdf.LayerUtility(out);
+            List<PDDocument> open = new ArrayList<>();
+            List<Match> four = new ArrayList<>();
+            for (Match m : list) {
+                if (!t.isSlipsOnA4() || t.isTeamMatch(m)) {
+                    PDDocument s = slip(t, m);
+                    open.add(s);
+                    out.importPage(s.getPage(0));
+                    continue;
+                }
+                four.add(m);
+                if (four.size() == 4) {
+                    sheetOf(t, four, out, lu, open);
+                    four.clear();
+                }
+            }
+            if (!four.isEmpty()) sheetOf(t, four, out, lu, open);
+            // Quelldokumente erst nach dem Speichern schließen: importPage verweist auf deren Inhalte
+            java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+            out.save(bytes);
+            out.close();
+            for (PDDocument d : open) d.close();
+            return org.apache.pdfbox.Loader.loadPDF(bytes.toByteArray());
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("Spielzettel konnten nicht zusammengestellt werden: " + e.getMessage(), e);
+        }
+    }
+
+    private static void sheetOf(Tournament t, List<Match> four, PDDocument out, org.apache.pdfbox.multipdf.LayerUtility lu,
+                                List<PDDocument> open) throws java.io.IOException {
+        org.apache.pdfbox.pdmodel.PDPage a4 = new org.apache.pdfbox.pdmodel.PDPage(PDRectangle.A4);
+        out.addPage(a4);
+        float w = PDRectangle.A4.getWidth() / 2, h = PDRectangle.A4.getHeight() / 2;
+        try (org.apache.pdfbox.pdmodel.PDPageContentStream cs = new org.apache.pdfbox.pdmodel.PDPageContentStream(out, a4)) {
+            for (int i = 0; i < four.size(); i++) {
+                PDDocument s = slip(t, four.get(i));
+                open.add(s);
+                org.apache.pdfbox.pdmodel.graphics.form.PDFormXObject form = lu.importPageAsForm(s, 0);
+                PDRectangle box = s.getPage(0).getMediaBox();
+                float scale = Math.min(w / box.getWidth(), h / box.getHeight());
+                cs.saveGraphicsState();
+                cs.transform(new org.apache.pdfbox.util.Matrix(scale, 0, 0, scale, (i % 2) * w, i < 2 ? h : 0));
+                cs.drawForm(form);
+                cs.restoreGraphicsState();
+            }
+            cs.setLineDashPattern(new float[]{4, 4}, 0);
+            cs.setStrokingColor(0.6f, 0.6f, 0.6f);
+            cs.setLineWidth(0.5f);
+            cs.moveTo(w, 0);
+            cs.lineTo(w, 2 * h);
+            cs.moveTo(0, h);
+            cs.lineTo(2 * w, h);
+            cs.stroke();
+        }
+    }
+
     public static PDDocument slip(Tournament t, Match m) {
         if (t.isTeamMatch(m)) return teamSlip(t, m);
         return t.getSlipDesign() == SlipDesign.REFEREE ? refereeSlip(t, m) : playerSlip(t, m);

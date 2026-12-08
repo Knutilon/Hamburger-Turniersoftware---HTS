@@ -99,7 +99,7 @@ public final class TournamentFile {
 
     private static Map<String, String> readFolders(Element root) {
         Map<String, String> m = new java.util.LinkedHashMap<>();
-        for (String k : List.of("folder", "dir-pdf", "dir-xml", "test", "tables-off", "pres-secs", "pres-off", "pres-on", "pres-next", "late-fee-cents", "handicap", "hc", "imported", "model", "checkin-token", "slip-design", "online-checkin", "checkin-until", "online-marks")) {
+        for (String k : List.of("folder", "dir-pdf", "dir-xml", "test", "tables-off", "pres-secs", "pres-off", "pres-on", "pres-next", "late-fee-cents", "handicap", "hc", "imported", "model", "checkin-token", "slip-design", "slip-sheet", "online-checkin", "checkin-until", "online-marks")) {
             String v = root.getAttribute(k);
             if (v != null && !v.isBlank()) m.put(k, v);
         }
@@ -224,6 +224,7 @@ public final class TournamentFile {
                 m.put(CERT_OV_KEY + (++certNr), enc(kc[0]) + "|" + enc(kc[1]) + "|" + enc(ov.getValue()[0]) + "|" + enc(ov.getValue()[1]));
             }
             if (t.getSlipDesign() != de.hts.tournament.SlipDesign.PLAYER) m.put("slip-design", t.getSlipDesign().name());   // 1.4.0 (#108)
+            if (t.isSlipsOnA4()) m.put("slip-sheet", "a4");                                    // 1.17.0 (#215)
             if (t.getLateFeeCents() > 0) m.put("late-fee-cents", String.valueOf(t.getLateFeeCents()));               // 1.0 (#82)
             if (!t.getPresentationOff().isEmpty()) m.put("pres-off", String.join("|", t.getPresentationOff()));
             if (!t.getPresentationOn().isEmpty()) m.put("pres-on", String.join("|", t.getPresentationOn()));
@@ -308,6 +309,7 @@ public final class TournamentFile {
                     if (q.length == 4) t.restoreCertOverride(dec(q[0]), dec(q[1]), dec(q[2]), dec(q[3]));
                 });
                 if (folders.get("slip-design") != null) t.setSlipDesign(de.hts.tournament.SlipDesign.fromName(folders.get("slip-design")));   // 1.4.0 (#108)
+                t.setSlipsOnA4("a4".equals(folders.get("slip-sheet")));                       // 1.17.0 (#215)
                 if (folders.get("pres-off") != null) {
                     for (String k : folders.get("pres-off").split("\\|")) if (!k.isBlank()) t.setPresentationOn(k, false);
                 }
@@ -476,6 +478,11 @@ public final class TournamentFile {
                 }
                 if (c.getCorrectionOf() != null) el.setAttribute("correction-of", c.getCorrectionOf());
                 if (c.isDeactivated()) el.setAttribute("deactivated", "true");
+                set(el, "priority", c.getPriority());                                         // 1.17.0 (#214)
+                if (c.getPriority() != null) el.setAttribute("priority-until", c.getPriorityUntil());
+                if (c.getDeferAskPause() > 0) el.setAttribute("defer-ask-pause", String.valueOf(c.getDeferAskPause()));   // #213
+                set(el, "outsourced-at", c.getOutsourcedAt());                                 // 1.17.0 (#218)
+                set(el, "outsourced-note", c.getOutsourcedNote());
                 if (!c.getExempt().isEmpty()) {
                     el.setAttribute("exempt", String.join(",", c.getExempt()));
                     el.setAttribute("exempt-places", String.valueOf(c.getExemptPlaces()));
@@ -559,6 +566,7 @@ public final class TournamentFile {
                 if (m.isCarried()) el.setAttribute("carried", "true");
                 if (m.isExportExcluded()) el.setAttribute("export", "false");
                 set(el, "retirement-of", m.getRetirementOf());
+                set(el, "deferred-at", m.getDeferredAt());                                     // 1.17.0 (#213)
                 matchesEl.appendChild(el);
             }
 
@@ -584,9 +592,10 @@ public final class TournamentFile {
         }
     }
 
-    private static Element toElement(Document doc, Player p) {
+    static Element toElement(Document doc, Player p) {
         Element el = doc.createElement("player");
         el.setAttribute("id", p.getId());
+        set(el, "sync-base", p.getSyncBase());                                                // 1.17.0 (#217)
         set(el, "firstname", p.getFirstname());
         set(el, "lastname", p.getLastname());
         set(el, "birthyear", p.getBirthyear());
@@ -775,6 +784,10 @@ public final class TournamentFile {
             }
             if (attr(el, "correction-of") != null && !attr(el, "correction-of").isBlank()) pc.setCorrectionOf(attr(el, "correction-of"));
             pc.setDeactivated("true".equals(attr(el, "deactivated")));
+            pc.setPriority(intAttr(el, "priority"));                                          // 1.17.0 (#214)
+            pc.setPriorityUntil(attr(el, "priority-until"));
+            pc.setDeferAskPause(intOr(el, "defer-ask-pause", 0));
+            if (attr(el, "outsourced-at") != null) pc.setOutsourced(dateTime(attr(el, "outsourced-at")), attr(el, "outsourced-note"));
             if (attr(el, "exempt") != null && !attr(el, "exempt").isBlank()) {
                 pc.setExempt(List.of(attr(el, "exempt").split(",")));
                 pc.setExemptPlaces(intOr(el, "exempt-places", 2));
@@ -890,6 +903,7 @@ public final class TournamentFile {
                     de.hts.tournament.Scoring.decode(attr(el, "points")), intOr(el, "retired", 0));
             m.restorePhaseInfo(intOr(el, "placement", 0), "true".equals(attr(el, "carried")));
             m.restoreExport("false".equals(attr(el, "export")), attr(el, "retirement-of"));
+            if (attr(el, "deferred-at") != null) m.setDeferredAt(dateTime(attr(el, "deferred-at")));
             String la = attr(el, "lineup-a"), lb = attr(el, "lineup-b");
             m.setLineups(la == null || la.isEmpty() ? List.of() : List.of(la.split(",")),
                     lb == null || lb.isEmpty() ? List.of() : List.of(lb.split(",")));
@@ -923,9 +937,10 @@ public final class TournamentFile {
                 classes, players, pairs, tables == null ? 1 : tables, matches, intOr(root, "winning-sets", 3), tableClasses, readFolders(root));
     }
 
-    private static Player fromElement(Element el) {
+    static Player fromElement(Element el) {
         Player p = new Player();
         if (attr(el, "id") != null) p.setId(attr(el, "id"));
+        p.setSyncBase(attr(el, "sync-base"));                                                  // 1.17.0 (#217)
         p.setFirstname(attr(el, "firstname"));
         p.setLastname(attr(el, "lastname"));
         p.setBirthyear(intAttr(el, "birthyear"));
@@ -1027,7 +1042,7 @@ public final class TournamentFile {
         };
     }
 
-    private static DocumentBuilder newBuilder() throws ParserConfigurationException {
+    static DocumentBuilder newBuilder() throws ParserConfigurationException {
         DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
         f.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
         f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);

@@ -91,7 +91,7 @@ public final class WorkspaceView {
     private final Label saveState = new Label();
     private final javafx.scene.layout.FlowPane startBox = new javafx.scene.layout.FlowPane(6, 6);   // 1.0: bricht bei wenig Platz um
     /** Knöpfe der Seite rechts oben in der Titelzeile (alle Seiten außer „Teilnehmende“) */
-    private final HBox topActions = new HBox(8);
+    private final javafx.scene.layout.FlowPane topActions = new javafx.scene.layout.FlowPane(8, 6);   // 1.17.0: umbrechen statt abschneiden
     /** „· ● Gestartet 14:05 Uhr“ in der Unterzeile */
     private final Label startedInfo = new Label();
     private final AppHeader header = new AppHeader();
@@ -361,6 +361,8 @@ public final class WorkspaceView {
         right.setAlignment(Pos.CENTER_RIGHT);
         right.setRowValignment(javafx.geometry.VPos.CENTER);
         right.setMinWidth(0);
+        topActions.prefWrapLengthProperty().bind(right.widthProperty());
+        topActions.setRowValignment(javafx.geometry.VPos.CENTER);
         HBox.setHgrow(right, Priority.ALWAYS);
         // 1.1: reicht die Breite nicht für Titel und Knöpfe nebeneinander, rutschen die Knöpfe in eine eigene Zeile
         // darunter (vorher überlagerten sie bei 125 %/150 % Skalierung die Zeile „Gestartet …“)
@@ -771,6 +773,80 @@ public final class WorkspaceView {
      * 1.4.0 (#108): Auswahl „Zettel-Design“ (Spielerzettel oder Schiedsrichterzettel) oben rechts im Reiter „Tische“;
      * gilt für alle Spielzettel (Einzel und Doppel) dieses Turniers.
      */
+    // --- 1.17.0 (#215/#216): Druckformat der Spielzettel und Sammeldruck (Reiter „Spiele“) ---------------------
+    private HBox printFormatBox;
+    private Button collectiveButton;
+    private static final String FMT_A6 = "A6 – ein Zettel je Blatt", FMT_A4 = "A4 – 4 Zettel je Blatt";
+
+    private HBox printFormatControl() {
+        if (printFormatBox != null) return printFormatBox;
+        Label lbl = new Label("Druckformat:");
+        lbl.getStyleClass().add("class-name");
+        lbl.setMinWidth(Region.USE_PREF_SIZE);
+        javafx.scene.control.ComboBox<String> box = new javafx.scene.control.ComboBox<>();
+        box.getItems().setAll(FMT_A6, FMT_A4);
+        box.setValue(tournament.isSlipsOnA4() ? FMT_A4 : FMT_A6);
+        box.setMinWidth(Region.USE_PREF_SIZE);
+        box.setCellFactory(lv -> new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(String v, boolean empty) {
+                super.updateItem(v, empty);
+                if (empty || v == null) {
+                    setGraphic(null);
+                    setText(null);
+                    return;
+                }
+                Label name = new Label(v);
+                name.setStyle("-fx-font-weight: bold;");
+                Label desc = new Label(FMT_A4.equals(v)
+                        ? "Vier Zettel im gewählten Zettel-Design auf ein Blatt, mit Schnittlinien. Der automatische Druck sammelt, bis 4 Spiele an Tischen sind."
+                        : "Jeder Spielzettel einzeln, sobald das Spiel an einen Tisch geht (wie bisher).");
+                desc.getStyleClass().add("hint");
+                desc.setWrapText(true);
+                desc.setMaxWidth(320);
+                desc.setMinHeight(Region.USE_PREF_SIZE);
+                setText(null);
+                setGraphic(new VBox(2, name, desc));
+            }
+        });
+        box.setButtonCell(new javafx.scene.control.ListCell<>() {
+            @Override
+            protected void updateItem(String v, boolean empty) {
+                super.updateItem(v, empty);
+                setText(empty ? null : v);
+            }
+        });
+        box.valueProperty().addListener((o, a, b) -> {
+            boolean a4 = FMT_A4.equals(b);
+            if (a4 != tournament.isSlipsOnA4()) {
+                tournament.setSlipsOnA4(a4);
+                setStatus("Druckformat der Spielzettel: " + b + ".");
+            }
+        });
+        box.setTooltip(new Tooltip("Spielzettel einzeln auf A6 oder zu viert auf A4 (im Zettel-Design vom Reiter „Tische“)"));
+        printFormatBox = new HBox(8, lbl, box);
+        printFormatBox.setAlignment(Pos.CENTER_LEFT);
+        return printFormatBox;
+    }
+
+    private Button collectivePrintButton() {
+        if (collectiveButton == null) {
+            collectiveButton = new Button();
+            collectiveButton.getStyleClass().add("navy-pill");
+            collectiveButton.setTooltip(new Tooltip("Spielzettel aller eingereihten Spiele im eingestellten Druckformat drucken"));
+            collectiveButton.setOnAction(e -> Reports.printCollective(tournament, this::setStatus));
+        }
+        updateCollectiveButton();
+        return collectiveButton;
+    }
+
+    private void updateCollectiveButton() {
+        if (collectiveButton == null) return;
+        int n = Reports.collectiveMatches(tournament).size();
+        collectiveButton.setText("Sammeldruck (" + n + (n == 1 ? " Spiel)" : " Spiele)"));
+        collectiveButton.setDisable(n == 0);
+    }
+
     private HBox slipDesignControl() {
         if (slipDesignBox != null) return slipDesignBox;
         Label lbl = new Label("Zettel-Design:");
@@ -874,6 +950,18 @@ public final class WorkspaceView {
                 pageActions.getChildren().add(4, template);
             }
             pageActions.getChildren().addAll(attendanceMenu());          // 1.13.0 (#192): direkt in die Leiste
+            // 1.17.0 (#217): Anmelde-Laptops – Anmeldungen per HTS-Austauschdatei übertragen
+            Button exp = new Button("Anmeldungen exportieren", Icons.of(Icons.SAVE, 16));
+            exp.getStyleClass().add("pill");
+            exp.setTooltip(new Tooltip("Alle Teilnehmenden mit allen Angaben als HTS-Austauschdatei speichern (z. B. für USB-Stick)"));
+            exp.setOnAction(e -> ExchangeUi.exportParticipants(stage, tournament, this::setStatus));
+            Button imp = new Button("Austauschdatei importieren", Icons.of(Icons.UPLOAD, 16));
+            imp.getStyleClass().add("pill");
+            imp.setTooltip(new Tooltip("Anmeldungen oder eine Klasse von einem anderen HTS-Laptop einlesen und zusammenführen"));
+            imp.setOnAction(e -> {
+                if (ExchangeUi.importFile(stage, tournament, this::setStatus)) participants.refresh();
+            });
+            pageActions.getChildren().addAll(exp, imp);
             pageContent.getChildren().setAll(participantsCard);
             participants.refresh();
         } else if (page == Page.HANDICAP) {
@@ -904,7 +992,7 @@ public final class WorkspaceView {
         } else if (page == Page.MATCHES) {
             header.select("matches");
             pageTitle.setText("Spiele");
-            topActions.getChildren().add(undoResultButton());
+            topActions.getChildren().addAll(undoResultButton(), printFormatControl(), collectivePrintButton());
             pageContent.getChildren().setAll(matchesView.getRoot());
             matchesView.refresh();
         } else {
@@ -913,7 +1001,22 @@ public final class WorkspaceView {
             Button add = new Button("Klasse anlegen", Icons.of(Icons.PLUS, 16));
             add.getStyleClass().add("navy-pill");
             add.setOnAction(e -> classes.newClass());
-            topActions.getChildren().addAll(add);
+            Button prio = new Button("Prioritäten der Klassen");                       // 1.17.0 (#214)
+            prio.getStyleClass().add("pill");
+            prio.setTooltip(new javafx.scene.control.Tooltip("Reihenfolge, in der die Klassen Tische bekommen – bis zu einer Runde"));
+            prio.setOnAction(e -> {
+                if (new PriorityDialog(getRoot().getScene().getWindow(), tournament).showAndWait().orElse(false)) {
+                    setStatus("Prioritäten der Klassen gespeichert.");
+                    classes.refresh();
+                }
+            });
+            Button imp = new Button("Austauschdatei importieren", Icons.of(Icons.UPLOAD, 16));   // 1.17.0 (#218)
+            imp.getStyleClass().add("pill");
+            imp.setTooltip(new javafx.scene.control.Tooltip("Eine ausgelagerte Klasse zurückholen bzw. eine Klasse von einem anderen HTS-Laptop übernehmen"));
+            imp.setOnAction(e -> {
+                if (ExchangeUi.importFile(stage, tournament, this::setStatus)) classes.refresh();
+            });
+            topActions.getChildren().addAll(imp, prio, add);
             pageContent.getChildren().setAll(classes.getRoot());
             classes.refresh();
         }
@@ -985,6 +1088,7 @@ public final class WorkspaceView {
 
     /** 1.0 (#77): alle 2 s Rückfragen abholen, alle 20 s fällige Runden einreihen. */
     private void scheduleTick() {
+        if (currentPage == Page.MATCHES) updateCollectiveButton();               // 1.17.0 (#216): Anzahl aktuell halten
         if (scheduleAsking) return;
         if (++scheduleTicks % 10 == 0 && tournament.releaseDueRounds()) onRunningChanged();
         if (scheduleTicks % 15 == 0) checkLaterReminders();         // 1.13.0 (#191): alle 30 Sekunden
@@ -1525,6 +1629,12 @@ public final class WorkspaceView {
             if (!ip.waitingList()) partnerLinks.add(new String[]{ip.competition(), ip.firstKey(), ip.secondKey()});
         }
         Tournament.MergeResult merge = tournament.mergeImportedEntries(result.players(), partnerLinks);
+        // 1.17.0 (#217): Stand nach dem click-TT-Import als gemeinsamer Ausgangspunkt für Anmelde-Laptops merken
+        for (Player p : tournament.getPlayers()) {
+            if (p.getSyncBase() == null && p.getAttendance() == de.hts.player.Attendance.UNKNOWN) {
+                p.setSyncBase(de.hts.persistence.ExchangeFile.fingerprint(p));
+            }
+        }
         int newPairs = partnerLinks.size();
         participants.refresh();
         classes.refresh();

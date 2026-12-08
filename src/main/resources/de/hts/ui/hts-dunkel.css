@@ -259,3 +259,14 @@
 .button.zoom-badge { -fx-background-color: rgba(227, 232, 236, 0.95); -fx-text-fill: #15191e; -fx-border-color: transparent; }
 .button.zoom-badge:hover { -fx-background-color: white; }
 .label.cert-preview-hint { -fx-text-fill: #5f6b78; }
+
+/* --- 1.17.0 (#213/#214/#218) --- */
+.chip-deferred { -fx-background-color: #4a3b12; -fx-text-fill: #ffd98a; }
+.queue-row.queue-deferred { -fx-background-color: #2b2414; -fx-border-color: #f0b429; }
+.queue-row.queue-waiting { -fx-background-color: #25211a; -fx-border-color: #5c4a1f; }
+.queue-prio-head { -fx-text-fill: #e3e8ec; }
+.queue-prio-head.queue-prio-waiting { -fx-text-fill: #ffd98a; }
+.prio-badge { -fx-background-color: #187250; -fx-text-fill: white; }
+.prio-reason { -fx-text-fill: #ffd98a; }
+.outsourced-bar { -fx-background-color: #4a3b12; }
+.outsourced-bar .label { -fx-text-fill: #ffd98a; }

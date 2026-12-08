@@ -9,6 +9,7 @@
 package de.hts.ui;
 
 import de.hts.tournament.Match;
+import de.hts.tournament.PlayingClass;
 import de.hts.tournament.Tournament;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -281,7 +282,33 @@ public final class TablesView {
             queueList.getChildren().add(l);
         }
         int pos = 1;
+        java.util.Map<String, Integer> ranks = tournament.priorityRanks();
+        Integer lastRank = -1;
+        boolean lastDeferred = false;
         for (Match m : queue) {
+            // 1.17.0 (#214): Warteschlange nach Priorität gruppiert (zurückgestellte Spiele stehen davor)
+            if (!ranks.isEmpty() && !m.isDeferred() && pos <= QUEUE_SHOWN) {
+                Integer r = ranks.get(tournament.rootNameOfMatch(m));
+                if (!java.util.Objects.equals(r, lastRank) || lastDeferred) {
+                    lastRank = r;
+                    PlayingClass blocker = tournament.priorityBlocker(m);
+                    String head;
+                    if (r == null) head = "ohne Priorität · nach allen Prioritäten";
+                    else {
+                        List<String> names = tournament.activePriorityClasses().stream()
+                                .filter(c -> r.equals(ranks.get(c.getName())))
+                                .map(c -> c.getName() + " bis " + Tournament.priorityUntilLabel(c.getPriorityUntil())).toList();
+                        head = "Priorität " + r + " · " + String.join(", ", names);
+                    }
+                    if (blocker != null && r != null) head += " · angehalten, bis Priorität " + ranks.get(blocker.getName()) + " fertig ist";
+                    Label h = new Label(head);
+                    h.getStyleClass().addAll("queue-prio-head", blocker != null && r != null ? "queue-prio-waiting" : "queue-prio-free");
+                    h.setWrapText(true);
+                    h.setMinHeight(Region.USE_PREF_SIZE);
+                    queueList.getChildren().add(h);
+                }
+            }
+            lastDeferred = m.isDeferred();
             if (pos > QUEUE_SHOWN) {            // 1.0.1: große Turniere – nur die nächsten Spiele als Zeilen (sonst sekundenlanger Aufbau)
                 Label more = new Label("Weitere " + (queue.size() - QUEUE_SHOWN) + " eingereihte Spiele – alle unter „Spiele“ mit dem Filter „eingereiht“.");
                 more.getStyleClass().add("hint");
@@ -314,6 +341,29 @@ public final class TablesView {
             texts.setMinWidth(0);
             HBox.setHgrow(texts, Priority.ALWAYS);
             HBox row = new HBox(8, nr, texts, qsp, call);
+            if (m.isDeferred()) {
+                // 1.17.0 (#213): zurückgestellt – Markierung mit Uhrzeit, „wieder normal einreihen“
+                Label dchip = new Label("zurückgezogen " + m.getDeferredAt().toLocalTime().withSecond(0).toString());
+                dchip.getStyleClass().addAll("chip", "chip-deferred");
+                dchip.setMinWidth(Region.USE_PREF_SIZE);
+                texts.getChildren().add(0, dchip);
+                Button normal = new Button("wieder normal einreihen");
+                normal.getStyleClass().addAll("pill", "small-pill");
+                normal.setTooltip(new Tooltip("Markierung entfernen – das Spiel bekommt wieder automatisch einen Tisch"));
+                normal.setWrapText(true);
+                normal.setMinHeight(Region.USE_PREF_SIZE);
+                normal.setOnAction(e -> {
+                    tournament.requeueDeferred(m);
+                    status.accept("Spiel " + m.getNumber() + " ist wieder normal eingereiht.");
+                    changed();
+                });
+                javafx.scene.layout.FlowPane btns = new javafx.scene.layout.FlowPane(6, 4, call, normal);
+                texts.getChildren().add(btns);
+                row.getChildren().setAll(nr, texts);
+                row.getStyleClass().add("queue-deferred");
+            } else if (!ranks.isEmpty() && tournament.priorityBlocker(m) != null) {
+                row.getStyleClass().add("queue-waiting");
+            }
             row.setAlignment(Pos.CENTER_LEFT);
             row.getStyleClass().add("queue-row");
             queueList.getChildren().add(row);
@@ -362,12 +412,26 @@ public final class TablesView {
     private String cardKey(int t, Match m, boolean queueEmpty) {
         StringBuilder k = new StringBuilder().append(tournament.tableName(t)).append('|').append(tournament.getTableExcluded(t))
                 .append('|').append(tournament.isTableDisabled(t)).append('|').append(tournament.rootClasses().size());
-        if (m == null) return k.append("|frei|").append(queueEmpty).toString();
+        if (m == null) {
+            // 1.17.0 (#213/#214): zurückgestelltes Spiel bzw. Warten auf Priorität gehören zum Inhalt der Kachel
+            Match d = tournament.isTableDisabled(t) ? null : deferredFor(t);
+            Tournament.PriorityWait w = d != null || tournament.isTableDisabled(t) ? null : tournament.priorityWaitAt(t);
+            return k.append("|frei|").append(queueEmpty).append('|').append(d == null ? "" : d.getId())
+                    .append('|').append(w == null ? "" : w.match().getId() + "/" + w.blocker().getName()).toString();
+        }
         k.append('|').append(System.identityHashCode(m)).append('|').append(m.getStatus()).append('|').append(m.getClassName()).append('|')
                 .append(m.getStage()).append('|').append(m.getNumber()).append('|').append(tournament.entrantName(m, m.getA())).append('|')
                 .append(tournament.entrantName(m, m.getB()));
         if (m.getStartedAt() != null) k.append('|').append(Duration.between(m.getStartedAt(), LocalDateTime.now()).toMinutes());
         return k.toString();
+    }
+
+    /** Zurückgestelltes Spiel, das an diesem freien Tisch angeboten wird – nur am ersten passenden freien Tisch. */
+    private Match deferredFor(int t) {
+        Match d = tournament.deferredPlayableAt(t);
+        if (d == null) return null;
+        Integer first = tournament.freeTables().stream().filter(x -> tournament.tableAccepts(x, d)).findFirst().orElse(null);
+        return first != null && first == t ? d : null;
     }
 
     /** 1.13.0 (#193): freier bzw. deaktivierter Tisch als kompakte Zeile – Name, Klassen, Status, Knopf. */
@@ -405,6 +469,43 @@ public final class TablesView {
         HBox line2 = new HBox(8, only, toggle);
         line2.setAlignment(Pos.CENTER_LEFT);
         VBox row = new VBox(4, line1, line2);
+        if (!off) {
+            Match deferred = deferredFor(t);
+            Tournament.PriorityWait wait = deferred == null ? tournament.priorityWaitAt(t) : null;
+            String text = null;
+            Button extra = null;
+            if (deferred != null) {
+                // 1.17.0 (#213): zurückgestelltes Spiel bekommt keinen Tisch automatisch – hier bewusst holen
+                text = "Spiel " + deferred.getNumber() + " (" + deferred.getClassName() + ") ist zurückgestellt und könnte hier gespielt werden.";
+                extra = new Button("Spiel " + deferred.getNumber() + " doch hier spielen");
+                extra.getStyleClass().addAll("navy-pill", "small-pill");
+                extra.setOnAction(e -> callHere(deferred, t));
+            } else if (wait != null) {
+                // 1.17.0 (#214): höhere Priorität noch nicht fertig – Tisch wartet
+                Integer r = tournament.effectivePriority(wait.blocker());
+                chip.setText("wartet auf Priorität " + (r == null ? "" : r));
+                chip.getStyleClass().setAll("chip", "chip-paused");
+                Integer mine = tournament.effectivePriority(tournament.findClass(wait.match().getClassName()).orElse(null));
+                text = "Ein Spiel von " + tournament.rootNameOfMatch(wait.match())
+                        + (mine == null ? " (ohne Priorität)" : " (Priorität " + mine + ")") + " wäre möglich. "
+                        + wait.blocker().getName() + " ist aber noch nicht bis „"
+                        + Tournament.priorityUntilLabel(wait.blocker().getPriorityUntil()) + "“ fertig.";
+                extra = new Button("Spiel " + wait.match().getNumber() + " (" + tournament.rootNameOfMatch(wait.match()) + ") trotzdem hier spielen");
+                extra.getStyleClass().addAll("pill", "small-pill");
+                extra.setOnAction(e -> callHere(wait.match(), t));
+                row.getStyleClass().add("table-paused");
+            }
+            if (text != null) {
+                Label hint = new Label(text);
+                hint.getStyleClass().add("hint");
+                hint.setWrapText(true);
+                hint.setMinHeight(Region.USE_PREF_SIZE);
+                extra.setWrapText(true);
+                extra.setMinHeight(Region.USE_PREF_SIZE);
+                extra.setMaxWidth(Double.MAX_VALUE);
+                row.getChildren().addAll(hint, extra);
+            }
+        }
         row.getStyleClass().addAll("table-card", "table-compact", off ? "table-disabled" : "table-free");
         row.setMinWidth(0);
         row.setMaxWidth(Double.MAX_VALUE);
@@ -509,10 +610,14 @@ public final class TablesView {
         move.setOnAction(e -> moveMatch(m));
         Button back = new Button("zurückziehen");
         back.getStyleClass().addAll("pill", "small-pill");
-        back.setTooltip(new Tooltip("Spiel vom Tisch nehmen – es reiht sich hinten in der Warteschlange wieder ein"));
+        back.setTooltip(new Tooltip("Spiel vom Tisch nehmen – es bleibt vorn in der Warteschlange, markiert als „zurückgezogen“, "
+                + "und bekommt keinen Tisch automatisch"));
         back.setOnAction(e -> {
             tournament.withdrawMatch(m);
-            status.accept("Spiel " + m.getNumber() + " zurückgezogen – " + tournament.tableName(t) + " ist neu belegt bzw. frei.");
+            Match now = tournament.activeMatchAt(t).orElse(null);
+            status.accept("Spiel " + m.getNumber() + " zurückgezogen – " + tournament.tableName(t)
+                    + (now == null ? " ist frei." : " spielt jetzt Spiel " + now.getNumber() + ".")
+                    + " Das Spiel steht als „zurückgezogen“ vorn in der Warteschlange.");
             changed();
         });
         VBox actions = new VBox(6);
@@ -599,6 +704,17 @@ public final class TablesView {
     }
 
     /** Laufendes Spiel an einen anderen Tisch (belegt = tauschen) bzw. eingereihtes Spiel an einen freien Tisch. */
+    /** 1.17.0: ein Spiel (zurückgestellt oder wegen Priorität wartend) bewusst an diesen freien Tisch holen. */
+    private void callHere(Match m, int table) {
+        try {
+            tournament.moveMatch(m, table);
+            status.accept("Spiel " + m.getNumber() + " jetzt an " + tournament.tableName(table) + ".");
+            changed();
+        } catch (IllegalStateException | IllegalArgumentException ex) {
+            status.accept(ex.getMessage());
+        }
+    }
+
     private void moveMatch(Match m) {
         boolean active = m.getStatus().atTable();
         List<String> choices = new java.util.ArrayList<>();

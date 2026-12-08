@@ -520,7 +520,7 @@ public final class LiveServer {
         // 1.7.0 (#147): laufende Spiele nur als „laufend“ (kein Punktestand)
         String chip = switch (m.getStatus()) {
             case ACTIVE, PAUSED -> "<span class=\"chip run\">laufend</span>";
-            case QUEUED -> "<span class=\"chip queue\">eingereiht</span>";
+            case QUEUED -> m.isDeferred() ? "<span class=\"chip queue\">zurückgestellt</span>" : "<span class=\"chip queue\">eingereiht</span>";
             case DONE -> "<span class=\"chip res\">" + esc(m.getResultText()) + "</span>"
                     + (m.getSetsText().isEmpty() ? "" : "<div class=\"muted\">" + esc(m.getSetsText()) + "</div>");
             case CANCELLED -> "<span class=\"chip\">nicht gespielt</span>";
@@ -867,7 +867,7 @@ public final class LiveServer {
         boolean walkover = done && m.getSetsText() != null && m.getSetsText().startsWith("kampflos");
         String status = switch (m.getStatus()) {
             case ACTIVE, PAUSED -> "<span class=\"chip run\">laufend" + (m.getTable() == null ? "" : " · " + esc(t.tableName(m.getTable()))) + "</span>";
-            case QUEUED -> "<span class=\"chip queue\">eingereiht</span>";
+            case QUEUED -> m.isDeferred() ? "<span class=\"chip queue\">zurückgestellt</span>" : "<span class=\"chip queue\">eingereiht</span>";
             case CANCELLED -> "<span class=\"chip\">nicht gespielt</span>";
             case DONE -> "";
             default -> "<span class=\"chip\">offen</span>";
@@ -1068,8 +1068,12 @@ public final class LiveServer {
         b.append("<div class=\"note\">Diese Seite als Lesezeichen speichern bzw. zum Startbildschirm hinzufügen – dann sind die eigenen "
                 + "Spiele mit einem Tippen wieder da.<br><a class=\"btn light\" href=\"#\" data-share=\"1\">Link kopieren</a></div>");
         List<Match> now = mine.stream().filter(m -> m.getStatus().atTable()).toList();
+        java.util.Map<Match, Integer> qpos = new java.util.HashMap<>();             // 1.17.0: Reihenfolge wie die Warteschlange in HTS
+        List<Match> q = t.queue();
+        for (int i = 0; i < q.size(); i++) qpos.put(q.get(i), i);
         List<Match> next = mine.stream().filter(m -> m.getStatus() == MatchStatus.QUEUED || m.getStatus() == MatchStatus.PLANNED)
-                .sorted(Comparator.comparingInt((Match m) -> m.getStatus() == MatchStatus.QUEUED ? 0 : 1).thenComparingInt(Match::getNumber)).toList();
+                .sorted(Comparator.comparingInt((Match m) -> m.getStatus() == MatchStatus.QUEUED ? 0 : 1)
+                        .thenComparingInt(m -> qpos.getOrDefault(m, Integer.MAX_VALUE)).thenComparingInt(Match::getNumber)).toList();
         List<Match> done = mine.stream().filter(m -> m.getStatus() == MatchStatus.DONE).sorted(Comparator.comparingInt(Match::getNumber).reversed()).toList();
         if (!now.isEmpty()) {
             b.append("<h2>Jetzt am Tisch</h2><div class=\"card\">");
@@ -1141,7 +1145,7 @@ public final class LiveServer {
         String w = m.winner();
         String chip = switch (m.getStatus()) {
             case ACTIVE, PAUSED -> "<span class=\"chip run\">laufend</span>";
-            case QUEUED -> "<span class=\"chip queue\">eingereiht</span>";
+            case QUEUED -> m.isDeferred() ? "<span class=\"chip queue\">zurückgestellt</span>" : "<span class=\"chip queue\">eingereiht</span>";
             case DONE -> "<span class=\"chip done\">beendet</span>";
             case CANCELLED -> "<span class=\"chip\">nicht gespielt</span>";
             default -> "<span class=\"chip\">geplant</span>";

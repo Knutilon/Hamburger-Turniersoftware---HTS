@@ -1713,15 +1713,341 @@ public final class Tournament {
         PlayingClass c = findClass(m.getClassName()).orElse(null);
         m.setTable(null);
         m.setStartedAt(null);
-        if (c != null && c.isPaused()) {
-            m.setStatus(MatchStatus.PLANNED);
-            m.setQueueOrder(++queueCounter);
-        } else {
-            m.setStatus(MatchStatus.QUEUED);
-            m.setQueueOrder(++queueCounter);
+        // 1.17.0 (#213): Platz in der Warteschlange behalten, aber als „zurückgestellt“ markieren – kein Tisch automatisch
+        m.setStatus(c != null && c.isPaused() ? MatchStatus.PLANNED : MatchStatus.QUEUED);
+        m.setDeferredAt(LocalDateTime.now().withNano(0));
+        dispatch();
+        markModified();
+    }
+
+    // --- 1.17.0 (#213): zurückgestellte Spiele ------------------------------------------------------------
+
+    /** Offene Rückfrage nach einem Ergebnis: zurückgestelltes Spiel {@code match} jetzt an Tisch {@code table}? */
+    public record DeferAsk(Match match, int table) { }
+
+    private DeferAsk deferAsk;
+
+    /** Zurückgestellte Spiele (vorn in der Warteschlange, zuletzt zurückgezogenes zuerst). */
+    public List<Match> deferredMatches() {
+        return queue().stream().filter(Match::isDeferred).toList();
+    }
+
+    /** „wieder normal einreihen“: an den alten Platz der Warteschlange, ohne Markierung. */
+    public void requeueDeferred(Match m) {
+        if (m.getDeferredAt() == null) return;
+        m.setDeferredAt(null);
+        dispatch();
+        markModified();
+    }
+
+    /** Die offene Rückfrage (oder {@code null}); bleibt bestehen, bis {@link #answerDeferAsk} sie beantwortet. */
+    public DeferAsk pendingDeferAsk() {
+        DeferAsk a = deferAsk;
+        if (a == null) return null;
+        if (!a.match().isDeferred() || activeMatchAt(a.table()).isPresent() || disabledTables.contains(a.table())) {
+            deferAsk = null;
+            return null;
+        }
+        return a;
+    }
+
+    /**
+     * Antwort auf die Rückfrage: {@code play} = das zurückgestellte Spiel an den frei gehaltenen Tisch, sonst bekommt der Tisch
+     * das nächste Spiel. {@code pauseResults} &gt; 0: so viele weitere Ergebnisse dieser Klasse nicht mehr fragen.
+     */
+    public void answerDeferAsk(boolean play, int pauseResults) {
+        DeferAsk a = pendingDeferAsk();
+        deferAsk = null;
+        if (a == null) {
+            dispatch();
+            return;
+        }
+        PlayingClass root = findClass(a.match().getClassName()).map(this::rootOf).orElse(null);
+        if (root != null && pauseResults > 0) root.setDeferAskPause(pauseResults);
+        if (play) {
+            try {
+                moveMatch(a.match(), a.table());
+            } catch (IllegalStateException e) {
+                dispatch();
+                throw e;
+            }
         }
         dispatch();
         markModified();
+    }
+
+    /**
+     * Nach einem Ergebnis: Ist ein zurückgestelltes Spiel jetzt spielbar, wird der frei gewordene Tisch für die Rückfrage
+     * frei gehalten. Gefragt wird für Spiele derselben Klasse und für Klassen, in denen sonst nichts mehr offen ist
+     * (sonst käme dort nie eine Rückfrage). Ist die Rückfrage für die Klasse ausgesetzt, zählt das Ergebnis herunter.
+     */
+    private void prepareDeferAsk(Match finished, Integer freed) {
+        deferAsk = null;
+        if (simulating) return;
+        PlayingClass fRoot = findClass(finished.getClassName()).map(this::rootOf).orElse(null);
+        boolean paused = false;
+        if (fRoot != null && fRoot.getDeferAskPause() > 0) {
+            fRoot.setDeferAskPause(fRoot.getDeferAskPause() - 1);
+            paused = true;
+        }
+        if (freed == null || disabledTables.contains(freed)) return;
+        java.util.Set<String> busy = new java.util.HashSet<>();
+        for (Match x : matches) if (x.getStatus().atTable()) busy.addAll(personsOf(x));
+        for (Match d : deferredMatches()) {
+            if (isOutsourced(d) || !d.isReady() || !tableAccepts(freed, d)) continue;
+            if (personsOf(d).stream().anyMatch(busy::contains)) continue;
+            PlayingClass dRoot = findClass(d.getClassName()).map(this::rootOf).orElse(null);
+            boolean sameClass = dRoot != null && dRoot == fRoot;
+            if (sameClass && paused) continue;
+            if (!sameClass) {
+                if (dRoot != null && dRoot.getDeferAskPause() > 0) continue;
+                PlayingClass dr = dRoot;
+                boolean othersOpen = matches.stream().anyMatch(x -> x != d && !x.isDeferred()
+                        && (x.getStatus() == MatchStatus.QUEUED || x.getStatus().atTable())
+                        && dr != null && findClass(x.getClassName()).map(this::rootOf).orElse(null) == dr);
+                if (othersOpen) continue;
+            }
+            deferAsk = new DeferAsk(d, freed);
+            return;
+        }
+    }
+
+    /** Spielbare Spiele für einen freien Tisch: beide Gegner fest, niemand gerade am Tisch, Tisch für die Klasse frei. */
+    private List<Match> playableFor(int table) {
+        java.util.Set<String> busy = new java.util.HashSet<>();
+        for (Match x : matches) if (x.getStatus().atTable()) busy.addAll(personsOf(x));
+        return queue().stream().filter(m -> m.isReady() && !isOutsourced(m) && tableAccepts(table, m)
+                && personsOf(m).stream().noneMatch(busy::contains)).toList();
+    }
+
+    /** Zurückgestelltes Spiel, das jetzt an diesem freien Tisch gespielt werden könnte (oder {@code null}). */
+    public Match deferredPlayableAt(int table) {
+        return playableFor(table).stream().filter(Match::isDeferred).findFirst().orElse(null);
+    }
+
+    /** Ein spielbares Spiel, das nur wegen einer höheren Priorität wartet, mit der aufhaltenden Klasse (#214). */
+    public record PriorityWait(Match match, PlayingClass blocker) { }
+
+    /** Wartet dieser freie Tisch auf eine höhere Priorität? ({@code null} = nein) */
+    public PriorityWait priorityWaitAt(int table) {
+        for (Match m : playableFor(table)) {
+            if (m.isDeferred()) continue;
+            PlayingClass b = priorityBlocker(m);
+            if (b == null) return null;                       // ein Spiel darf gespielt werden – kein Warten wegen Priorität
+            return new PriorityWait(m, b);
+        }
+        return null;
+    }
+
+    // --- 1.17.0 (#214): Prioritäten der Klassen -------------------------------------------------------------
+
+    /** Name der Hauptklasse eines Spiels. */
+    public String rootNameOfMatch(Match m) {
+        return rootNameOf(m);
+    }
+
+    private String rootNameOf(Match m) {
+        PlayingClass c = findClass(m.getClassName()).orElse(null);
+        return c == null ? m.getClassName() : rootOf(c).getName();
+    }
+
+    public static final String OUTSOURCED_MSG = "Die Klasse ist an einen anderen Laptop ausgelagert – Ergebnisse dort eintragen. "
+            + "Mit „Austauschdatei importieren“ kommt sie zurück.";
+
+    /** Ist die Klasse des Spiels ausgelagert (#218)? */
+    public boolean isOutsourced(Match m) {
+        PlayingClass c = findClass(m.getClassName()).orElse(null);
+        return c != null && rootOf(c).isOutsourced();
+    }
+
+    /** Hauptklassen mit (noch geltender) Priorität, nach Priorität sortiert. */
+    public List<PlayingClass> activePriorityClasses() {
+        return classes.stream().filter(c -> !c.isPhase() && priorityActive(c))
+                .sorted(java.util.Comparator.comparingInt((PlayingClass c) -> c.getPriority()).thenComparing(PlayingClass::getName))
+                .toList();
+    }
+
+    /** Hauptklassen mit vergebener, aber verfallener Priorität. */
+    public List<PlayingClass> expiredPriorityClasses() {
+        return classes.stream().filter(c -> !c.isPhase() && c.getPriority() != null && !priorityActive(c))
+                .sorted(java.util.Comparator.comparingInt((PlayingClass c) -> c.getPriority()).thenComparing(PlayingClass::getName))
+                .toList();
+    }
+
+    /**
+     * Rang je Hauptklasse für die Warteschlange (1 = höchste geltende Priorität; gleiche Zahl = gleichrangig; ohne
+     * Priorität fehlt die Klasse = nach allen). Leer, wenn keine Priorität gilt – dann sind alle Klassen gleichwertig.
+     */
+    public java.util.Map<String, Integer> priorityRanks() {
+        java.util.Map<String, Integer> rank = new java.util.HashMap<>();
+        int r = 0;
+        Integer last = null;
+        for (PlayingClass c : activePriorityClasses()) {
+            if (!c.getPriority().equals(last)) {
+                r++;
+                last = c.getPriority();
+            }
+            rank.put(c.getName(), r);
+        }
+        return rank;
+    }
+
+    /** Angezeigte (nachgerückte) Priorität einer Hauptklasse, {@code null} = keine bzw. verfallen. */
+    public Integer effectivePriority(PlayingClass c) {
+        return c == null ? null : priorityRanks().get(rootOf(c).getName());
+    }
+
+    /**
+     * Klasse höherer Priorität, die dieses Spiel noch aufhält ({@code null} = darf gespielt werden). Ein Spiel wartet,
+     * solange eine Klasse mit höherer (kleinerer) geltender Priorität bis zu ihrer Runde nicht fertig ist; Klassen ohne
+     * Priorität warten auf alle Prioritäten.
+     */
+    public PlayingClass priorityBlocker(Match m) {
+        java.util.Map<String, Integer> rank = priorityRanks();
+        if (rank.isEmpty()) return null;
+        int mine = rank.getOrDefault(rootNameOf(m), Integer.MAX_VALUE);
+        if (mine == 1) return null;
+        PlayingClass best = null;
+        int bestRank = Integer.MAX_VALUE;
+        for (PlayingClass c : activePriorityClasses()) {
+            int r = rank.get(c.getName());
+            if (!priorityRunning(c)) continue;          // noch nicht gestartet bzw. angehalten: hält niemanden auf
+            if (r < mine && r < bestRank) {
+                best = c;
+                bestRank = r;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Läuft die Klasse gerade – hat sie eingereihte oder laufende Spiele? Nur dann hält ihre Priorität andere auf (eine noch
+     * nicht gestartete, angehaltene oder auf den Start der nächsten Phase wartende Klasse hält niemanden auf).
+     */
+    private boolean priorityRunning(PlayingClass root) {
+        for (PlayingClass ph : phasesOf(root)) {
+            if (ph.isSideClass() || ph.isPaused()) continue;
+            for (Match m : matchesOf(ph)) {
+                if ((m.getStatus() == MatchStatus.QUEUED && !m.isDeferred()) || m.getStatus() == MatchStatus.ACTIVE) return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Gilt die Priorität noch? Sie verfällt, wenn die Klasse bis zur Runde „gilt bis“ fertig ist, wenn es diese Runde in
+     * der Klasse nicht gibt, wenn die Klasse beendet oder ausgelagert ist.
+     */
+    public boolean priorityActive(PlayingClass root) {
+        if (root == null || root.getPriority() == null || root.isFinished() || root.isOutsourced()) return false;
+        String u = root.getPriorityUntil();
+        List<PlayingClass> ph = phasesOf(root).stream().filter(p -> !p.isSideClass()).toList();
+        PlayingClass last = ph.get(ph.size() - 1);
+        if ("groups".equals(u)) {
+            PlayingClass g = ph.stream().filter(p -> p.getMode() == TournamentMode.GROUPS || p.getMode() == TournamentMode.PLACEMENT)
+                    .findFirst().orElse(null);
+            if (g == null) {
+                // noch kein Modus: die Gruppenphase kann noch kommen; sonst gibt es keine
+                return last.getMode() == TournamentMode.NONE;
+            }
+            List<Match> gm = matchesOf(g).stream().filter(x -> x.getGroupIndex() >= 0 && !x.isKnockout()).toList();
+            return gm.isEmpty() || gm.stream().anyMatch(x -> x.getStatus() != MatchStatus.DONE && x.getStatus() != MatchStatus.CANCELLED);
+        }
+        if (u != null && u.startsWith("ko:")) {
+            int depth;
+            try {
+                depth = Integer.parseInt(u.substring(3));
+            } catch (NumberFormatException e) {
+                return false;
+            }
+            PlayingClass ko = ph.stream().filter(p -> p.getMode() == TournamentMode.KNOCKOUT).findFirst().orElse(null);
+            if (ko == null) {
+                // KO kommt noch (kein Modus oder als nächste Phase vorgesehen) – sonst gibt es sie nicht
+                return last.getMode() == TournamentMode.NONE || last.getNextPhase() == TournamentMode.KNOCKOUT;
+            }
+            int size = ko.getDraw().size();
+            if (size < 2) return true;                                   // noch nicht ausgelost
+            int rounds = Integer.numberOfTrailingZeros(Integer.highestOneBit(size));
+            if (depth > rounds - 1) return false;                        // diese Runde gibt es nicht
+            for (Match x : matchesOf(ko)) {
+                if (!x.isKnockout()) continue;
+                int d = Math.max(0, rounds - 1 - x.getKoRound());
+                if (d >= depth && x.getStatus() != MatchStatus.DONE && x.getStatus() != MatchStatus.CANCELLED) return true;
+            }
+            return false;
+        }
+        return true;                                                     // „end“: bis die Klasse beendet ist
+    }
+
+    /** Stand der Priorität einer Hauptklasse, z. B. „noch 7 Spiele“ oder „noch nicht ausgelost“. */
+    public String priorityStatus(PlayingClass root) {
+        if (root == null) return "";
+        if (!priorityActive(root)) {
+            String r = priorityExpiredReason(root);
+            return r == null ? "" : "verfallen: " + r;
+        }
+        long open = 0;
+        boolean any = false;
+        String u = root.getPriorityUntil();
+        for (PlayingClass ph : phasesOf(root)) {
+            if (ph.isSideClass()) continue;
+            boolean groupsPhase = ph.getMode() == TournamentMode.GROUPS || ph.getMode() == TournamentMode.PLACEMENT;
+            if ("groups".equals(u) && !groupsPhase) continue;
+            int rounds = 0;
+            if (u != null && u.startsWith("ko:")) {
+                if (ph.getMode() != TournamentMode.KNOCKOUT) continue;
+                rounds = Integer.numberOfTrailingZeros(Integer.highestOneBit(Math.max(2, ph.getDraw().size())));
+            }
+            for (Match m : matchesOf(ph)) {
+                if (u != null && u.startsWith("ko:")) {
+                    if (!m.isKnockout()) continue;
+                    int depth = Integer.parseInt(u.substring(3));
+                    if (Math.max(0, rounds - 1 - m.getKoRound()) < depth) continue;
+                }
+                any = true;
+                if (m.getStatus() != MatchStatus.DONE && m.getStatus() != MatchStatus.CANCELLED) open++;
+            }
+        }
+        if (!any) return root.getMode() == TournamentMode.NONE ? "noch nicht ausgelost" : "Runde steht noch aus";
+        return open == 1 ? "noch 1 Spiel" : "noch " + open + " Spiele";
+    }
+
+    /** Lesbarer Text zu „gilt bis“. */
+    public static String priorityUntilLabel(String u) {
+        if ("groups".equals(u)) return "Ende der Gruppenphase";
+        if (u != null && u.startsWith("ko:")) {
+            return switch (u.substring(3)) {
+                case "0" -> "KO: Finale";
+                case "1" -> "KO: Halbfinale";
+                case "2" -> "KO: Viertelfinale";
+                case "3" -> "KO: Achtelfinale";
+                case "4" -> "KO: Sechzehntelfinale";
+                default -> "KO-Runde";
+            };
+        }
+        return "Ende der Klasse";
+    }
+
+    /** Warum ist die Priorität verfallen? ({@code null}, wenn sie gilt oder keine vergeben ist) */
+    public String priorityExpiredReason(PlayingClass root) {
+        if (root == null || root.getPriority() == null || priorityActive(root)) return null;
+        if (root.isOutsourced()) return "ausgelagert";
+        if (root.isFinished()) return "Klasse beendet";
+        String u = root.getPriorityUntil();
+        if ("groups".equals(u)) {
+            boolean hasGroups = phasesOf(root).stream().anyMatch(p -> p.getMode() == TournamentMode.GROUPS || p.getMode() == TournamentMode.PLACEMENT);
+            return hasGroups ? "Gruppenphase fertig" : "keine Gruppenphase";
+        }
+        if (u != null && u.startsWith("ko:")) {
+            PlayingClass ko = phasesOf(root).stream().filter(p -> p.getMode() == TournamentMode.KNOCKOUT).findFirst().orElse(null);
+            if (ko == null) return "keine KO-Phase";
+            int size = ko.getDraw().size();
+            int rounds = Integer.numberOfTrailingZeros(Integer.highestOneBit(Math.max(2, size)));
+            int depth = Integer.parseInt(u.substring(3));
+            if (depth > rounds - 1) return "KO hat kein " + priorityUntilLabel(u).substring(4);
+            return priorityUntilLabel(u).substring(4) + " fertig";
+        }
+        return "fertig";
     }
 
     /** Freie Tische (1 … Anzahl), aufsteigend. */
@@ -1793,8 +2119,14 @@ public final class Tournament {
 
     /** Warteschlange: eingereihte Spiele in Reihenfolge. */
     public List<Match> queue() {
+        // 1.17.0: zurückgestellte Spiele vorn (zuletzt zurückgezogenes zuerst), dann nach Priorität der Klasse (#214)
+        java.util.Map<String, Integer> rank = priorityRanks();
         return matches.stream().filter(m -> m.getStatus() == MatchStatus.QUEUED)
-                .sorted(java.util.Comparator.comparingLong(Match::getQueueOrder)).toList();
+                .sorted(java.util.Comparator.comparingInt((Match m) -> m.isDeferred() ? 0 : 1)
+                        .thenComparing(m -> m.isDeferred() ? m.getDeferredAt() : null,
+                                java.util.Comparator.nullsLast(java.util.Comparator.<LocalDateTime>reverseOrder()))
+                        .thenComparingInt(m -> rank.isEmpty() ? 0 : rank.getOrDefault(rootNameOf(m), Integer.MAX_VALUE))
+                        .thenComparingLong(Match::getQueueOrder)).toList();
     }
 
     /**
@@ -1803,12 +2135,22 @@ public final class Tournament {
      */
     public void dispatch() {
         List<Integer> free = new java.util.ArrayList<>(freeTables());
+        if (deferAsk != null) free.remove(Integer.valueOf(deferAsk.table()));      // 1.17.0 (#213): Tisch für die Rückfrage frei halten
         if (free.isEmpty()) return;
         java.util.Set<String> busy = new java.util.HashSet<>();
         for (Match m : matches) if (m.getStatus().atTable()) busy.addAll(personsOf(m));
         List<Match> activated = new java.util.ArrayList<>();
+        // 1.17.0 (#214): einmal je Verteilen – höchste (kleinste) Priorität, die gerade läuft
+        java.util.Map<String, Integer> rank = priorityRanks();
+        int minRunning = Integer.MAX_VALUE;
+        if (!rank.isEmpty()) {
+            for (PlayingClass pc : activePriorityClasses()) if (priorityRunning(pc)) minRunning = Math.min(minRunning, rank.get(pc.getName()));
+        }
         for (Match m : queue()) {
             if (free.isEmpty()) break;
+            if (m.isDeferred()) continue;                                           // 1.17.0 (#213): nur nach Rückfrage / „an Tisch“
+            if (!rank.isEmpty() && rank.getOrDefault(rootNameOf(m), Integer.MAX_VALUE) > minRunning) continue;   // #214: höhere Priorität läuft noch
+            if (isOutsourced(m)) continue;                                          // 1.17.0 (#218): Klasse ist ausgelagert
             java.util.Set<String> persons = personsOf(m);
             if (persons.stream().anyMatch(busy::contains)) continue;
             // erster freier Tisch, der für die Klasse dieses Spiels freigegeben ist – sonst ein späteres Spiel nehmen
@@ -1894,9 +2236,11 @@ public final class Tournament {
             if (personsOf(m).stream().anyMatch(busy::contains)) {
                 throw new IllegalStateException("Mindestens eine Person aus diesem Spiel spielt gerade an einem anderen Tisch.");
             }
+            if (isOutsourced(m)) throw new IllegalStateException("Die Klasse ist an einen anderen Laptop ausgelagert.");
             m.setStatus(MatchStatus.ACTIVE);
             m.setTable(table);
             m.setStartedAt(LocalDateTime.now().withNano(0));
+            if (deferAsk != null && deferAsk.table() == table) deferAsk = null;
             for (java.util.function.Consumer<Match> l : activationListeners) l.accept(m);
         } else {
             throw new IllegalStateException("Nur laufende oder eingereihte Spiele können an einen Tisch verschoben werden.");
@@ -4641,6 +4985,7 @@ public final class Tournament {
             throw new IllegalStateException("Ein Ergebnis kann nur für ein aktives oder eingereihtes Spiel erfasst werden.");
         }
         if (!m.isReady()) throw new IllegalStateException("Die Gegner dieses Spiels stehen noch nicht fest.");
+        if (isOutsourced(m)) throw new IllegalStateException(OUTSOURCED_MSG);
         undoMatch = m;                                   // 1.5.0 (#131): für „Letztes Ergebnis zurücknehmen“
         undoTable = m.getTable();
         undoStarted = m.getStartedAt();
@@ -4659,6 +5004,7 @@ public final class Tournament {
         findClass(m.getClassName()).ifPresent(c -> {           // 1.0 (#77): nächste Runde nach Zeitplan freigeben/erfragen
             if (c.isStarted() && hasSchedule(c)) queueReady(c);
         });
+        prepareDeferAsk(m, undoTable);
         dispatch();
         markModified();
     }
@@ -4864,6 +5210,8 @@ public final class Tournament {
      * als Korrektur (bei Siegerwechsel im KO-System wie {@link #correctResult(Match, List, int, boolean)}).
      */
     public void recordTeamResult(Match m, List<String> lineupA, List<String> lineupB, List<Integer> winners, boolean resetFollowing) {
+        if (isOutsourced(m)) throw new IllegalStateException(OUTSOURCED_MSG);
+        Integer freedTable = null;
         if (!isTeamMatch(m)) throw new IllegalArgumentException("Kein Spiel eines 2er/3er Turniers.");
         if (!m.isReady()) throw new IllegalStateException("Die Gegner dieses Spiels stehen noch nicht fest.");
         boolean correction = m.getStatus() == MatchStatus.DONE;
@@ -4907,6 +5255,7 @@ public final class Tournament {
         if (correction) {
             syncCarriedCopies(m);
         } else {
+            freedTable = m.getTable();
             m.setStatus(MatchStatus.DONE);
             m.setTable(null);
             m.setFinishedAt(LocalDateTime.now().withNano(0));
@@ -4914,6 +5263,7 @@ public final class Tournament {
         if (m.isKnockout() && c != null) resolveKnockout(c);
         if (c != null && c.getMode() == TournamentMode.PLAN) resolvePlan(c);
         if (correction && c != null && !c.isSideClass()) updateCorrection(c);       // 1.3 (#107)
+        if (!correction) prepareDeferAsk(m, freedTable);
         dispatch();
         markModified();
     }
@@ -4966,6 +5316,7 @@ public final class Tournament {
      * {@link FollowUpConflict}.
      */
     public void correctResult(Match m, List<int[]> sets, int retired, boolean resetFollowing) {
+        if (isOutsourced(m)) throw new IllegalStateException(OUTSOURCED_MSG);
         if (m.getStatus() != MatchStatus.DONE) throw new IllegalStateException("Nur abgeschlossene Spiele können korrigiert werden.");
         Scoring.Evaluation ev = evaluateScore(m, sets, retired);
         String newWinner = ev.winner() == 1 ? m.getA() : m.getB();
@@ -5192,6 +5543,60 @@ public final class Tournament {
         if (c.isStarted()) {
             throw new IllegalStateException("„" + c.getName() + "“ läuft bereits – die Auslosung kann nicht mehr geändert werden.");
         }
+    }
+
+    /** 1.17.0 (#218): Paarung zum Ersetzen einer Klasse (Personen dieses Turniers). */
+    public record PairSpec(String id, String className, Player first, Player second, Player third) { }
+
+    /**
+     * 1.17.0 (#218): Klasse aus einer Austauschdatei übernehmen – alle Klassen {@code oldNames} (Phasen der bisherigen Fassung)
+     * samt Paarungen und Spielen entfernen und die neue Fassung einsetzen. Die Zuordnung der Personen ist schon übernommen.
+     */
+    public void replaceClassData(java.util.Set<String> oldNames, List<PlayingClass> newClasses, List<PairSpec> newPairs, List<Match> newMatches) {
+        java.util.Set<String> newNames = new java.util.HashSet<>();
+        for (PlayingClass c : newClasses) newNames.add(c.getName());
+        classes.removeIf(c -> oldNames.contains(c.getName()) || newNames.contains(c.getName()));
+        pairs.removeIf(pair -> oldNames.contains(pair.getClassName()) || newNames.contains(pair.getClassName()));
+        matches.removeIf(m -> oldNames.contains(m.getClassName()) || newNames.contains(m.getClassName()));
+        for (String n : oldNames) {
+            if (newNames.contains(n)) continue;
+            for (Player p : players) p.forgetClass(n);
+            tableClasses.values().forEach(set -> set.remove(n));
+        }
+        tableClasses.values().removeIf(java.util.Set::isEmpty);
+        classes.addAll(newClasses);
+        for (PairSpec ps : newPairs) {
+            Player a = ps.first(), b = ps.second();
+            if (a == null && b == null) continue;
+            if (a == null) {
+                a = b;
+                b = null;
+            }
+            restorePair(ps.id(), ps.className(), a, b, ps.third());
+        }
+        matches.addAll(newMatches);
+        queueCounter = Math.max(queueCounter, newMatches.stream().mapToLong(Match::getQueueOrder).max().orElse(0));
+        cacheAt = -1;
+        markModified();
+    }
+
+    /** 1.17.0 (#218): Klasse als ausgelagert markieren bzw. die Sperre aufheben. */
+    public void setOutsourced(PlayingClass c, boolean on, String note) {
+        PlayingClass root = rootOf(c);
+        root.setOutsourced(on ? LocalDateTime.now().withNano(0) : null, note);
+        if (on) {
+            // laufende Spiele der Klasse vom Tisch – sie werden auf dem anderen Laptop gespielt
+            for (Match m : matches) {
+                PlayingClass mc = findClass(m.getClassName()).orElse(null);
+                if (mc != null && rootOf(mc) == root && m.getStatus().atTable()) {
+                    m.setTable(null);
+                    m.setStartedAt(null);
+                    m.setStatus(MatchStatus.QUEUED);
+                }
+            }
+        }
+        dispatch();
+        markModified();
     }
 
     /** Nur zum Laden. */
@@ -6061,6 +6466,15 @@ public final class Tournament {
     }
 
     /** 1.4.0 (#108): Aussehen der Spielzettel (A6), Standard: Spielerzettel. */
+    /** 1.17.0 (#215): Druckformat der Spielzettel – {@code true} = bis zu 4 Zettel auf einem A4-Blatt, sonst A6 einzeln. */
+    private boolean slipsOnA4;
+    public boolean isSlipsOnA4() { return slipsOnA4; }
+    public void setSlipsOnA4(boolean b) {
+        if (b == slipsOnA4) return;
+        slipsOnA4 = b;
+        markModified();
+    }
+
     private SlipDesign slipDesign = SlipDesign.PLAYER;
 
     public SlipDesign getSlipDesign() { return slipDesign; }
@@ -6733,7 +7147,7 @@ public final class Tournament {
             for (Match m : matches) {
                 if (!m.isReady() || (m.getStatus() != MatchStatus.QUEUED && m.getStatus() != MatchStatus.ACTIVE)) continue;
                 PlayingClass c = findClass(m.getClassName()).orElse(null);
-                if (c == null || !c.isStarted() || c.isPaused() || rootOf(c).isFinished()) continue;
+                if (c == null || !c.isStarted() || c.isPaused() || rootOf(c).isFinished() || rootOf(c).isOutsourced()) continue;
                 next = m;
                 break;
             }

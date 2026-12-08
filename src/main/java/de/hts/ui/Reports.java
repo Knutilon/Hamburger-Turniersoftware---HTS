@@ -25,6 +25,8 @@ import javax.print.attribute.standard.MediaSizeName;
 import java.awt.print.PrinterJob;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.prefs.Preferences;
 
@@ -113,8 +115,68 @@ final class Reports {
 
     /** Druckt den Spielzettel ohne Rückfrage (1.13.0 #194: auf dem Drucker für Spielzettel, sonst Standarddrucker; A6, falls möglich). */
     static void printSlipSilently(Tournament t, Match m, Consumer<String> status) {
+        if (t.isSlipsOnA4() && !t.isTeamMatch(m)) {
+            // 1.17.0 (#215): Druckformat A4 – sammeln, bis 4 Spiele an Tischen sind, dann ein Blatt
+            List<Match> pend = PENDING_A4.computeIfAbsent(t, k -> new ArrayList<>());
+            pend.removeIf(x -> !x.getStatus().atTable() || x == m);
+            pend.add(m);
+            if (pend.size() < 4) {
+                status.accept("Spielzettel Spiel " + m.getNumber() + " wartet auf ein A4-Blatt (" + pend.size()
+                        + " von 4) – „Sammeldruck“ druckt sofort.");
+                return;
+            }
+            List<Match> sheet = new ArrayList<>(pend.subList(0, 4));
+            pend.subList(0, 4).clear();
+            printSheets(t, sheet, "Spielzettel (A4) – Spiele " + numbers(sheet), status);
+            return;
+        }
         PDDocument doc = PdfReports.slip(t, m);   // Daten auf dem FX-Thread lesen
         String job = "Spielzettel " + t.tableName(m.getTable()) + " – Spiel " + m.getNumber();
+        printSilently(doc, job, false, status);
+    }
+
+    /** 1.17.0 (#215): beim Druckformat A4 noch nicht gedruckte Spielzettel je Turnier (Spiele an Tischen). */
+    private static final java.util.Map<Tournament, List<Match>> PENDING_A4 = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    /** Wie viele Spielzettel warten auf ein volles A4-Blatt? */
+    static int pendingA4(Tournament t) {
+        List<Match> pend = PENDING_A4.get(t);
+        if (pend == null) return 0;
+        pend.removeIf(x -> !x.getStatus().atTable());
+        return pend.size();
+    }
+
+    /** Spiele für den Sammeldruck: wartende A4-Zettel (Spiele an Tischen) und alle eingereihten Spiele mit festen Gegnern. */
+    static List<Match> collectiveMatches(Tournament t) {
+        List<Match> list = new ArrayList<>();
+        List<Match> pend = PENDING_A4.get(t);
+        if (pend != null) for (Match m : pend) if (m.getStatus().atTable()) list.add(m);
+        for (Match m : t.queue()) if (m.isReady() && !list.contains(m)) list.add(m);
+        return list;
+    }
+
+    /** 1.17.0 (#216): Sammeldruck – alle eingereihten Spiele (und wartende A4-Zettel) im eingestellten Druckformat. */
+    static void printCollective(Tournament t, Consumer<String> status) {
+        List<Match> list = collectiveMatches(t);
+        if (list.isEmpty()) {
+            status.accept("Keine eingereihten Spiele mit feststehenden Gegnern – nichts zu drucken.");
+            return;
+        }
+        PENDING_A4.remove(t);
+        printSheets(t, list, "Sammeldruck Spielzettel (" + list.size() + " Spiele)", status);
+    }
+
+    private static String numbers(List<Match> list) {
+        return String.join(", ", list.stream().map(x -> String.valueOf(x.getNumber())).toList());
+    }
+
+    private static void printSheets(Tournament t, List<Match> list, String job, Consumer<String> status) {
+        PDDocument doc = PdfReports.slipSheets(t, list);   // Daten auf dem FX-Thread lesen
+        printSilently(doc, job, t.isSlipsOnA4(), status);
+    }
+
+    /** Ohne Rückfrage auf dem Drucker für Spielzettel drucken (A4 bzw. A6, falls der Drucker es kennt). */
+    private static void printSilently(PDDocument doc, String job, boolean a4Sheet, Consumer<String> status) {
         PRINTER.submit(() -> {
             String msg;
             try (doc) {
@@ -128,10 +190,12 @@ final class Reports {
                     pj.setPageable(new PDFPageable(doc));
                     PrintRequestAttributeSet attrs = new HashPrintRequestAttributeSet();
                     attrs.add(new JobName(job, null));
-                    boolean a6 = ps.isAttributeValueSupported(MediaSizeName.ISO_A6, null, null);
-                    if (a6) attrs.add(MediaSizeName.ISO_A6);
+                    MediaSizeName size = a4Sheet ? MediaSizeName.ISO_A4 : MediaSizeName.ISO_A6;
+                    boolean known = ps.isAttributeValueSupported(size, null, null);
+                    if (known) attrs.add(size);
                     pj.print(attrs);
-                    msg = job + " gedruckt (" + ps.getName() + (a6 ? ", A6)." : ", Drucker kennt kein A6 – Standardpapier).")
+                    String fmt = a4Sheet ? "A4" : "A6";
+                    msg = job + " gedruckt (" + ps.getName() + (known ? ", " + fmt + ")." : ", Drucker kennt kein " + fmt + " – Standardpapier).")
                             + (rs.note() == null ? "" : " " + rs.note());
                 }
             } catch (Exception e) {

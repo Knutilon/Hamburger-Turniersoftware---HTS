@@ -8,12 +8,13 @@
 
 # HTS – Hamburger Turniersoftware: Dokumentation
 
-Stand: 06.12.2026 · Programmversion **1.16.0**
+Stand: 08.12.2026 · Programmversion **1.17.0**
 
 ## Versionsverlauf der Dokumentation
 
 | Datum | Programmversion | Änderung |
 | --- | --- | --- |
+| 08.12.2026 | 1.17.0 | Zurückgezogene Spiele bleiben vorn und werden nach Rückfrage gespielt; Prioritäten der Klassen bis zu einer Runde; Spielzettel zu viert auf A4 und Sammeldruck; neues Kapitel 14 „HTS-Austauschdatei“ (Anmelde-Laptops, Klasse auslagern) mit Übersicht aller Exporte und Importe |
 | 06.12.2026 | 1.16.0 | Fertiges Turnier importieren: Gruppen- und KO-Phase, Freistellung, KO mit vielen Freilosen, Gruppen mit fehlenden Spielen, Abgleich der Platzierungen; Doppelklassen: „Alle Gemeldeten anzeigen“ statt „nicht gemeldete Spieler anzeigen“, ohne Vereinsfilter und ohne „Teilnehmende neu erfassen“; „alle anzeigen“ statt „nur passende“; „In der Klasse“ nach TTR nummeriert |
 | 04.12.2026 | 1.15.0 | Live-Website vor der Auslosung (gemeldete Teilnehmende nach QTTR, Doppelpaarungen mit Ø-TTR, „Klassen werden angelegt“, „Teilnehmende werden angelegt“); Stand mit Datum; Doppelklassen: „nicht gemeldete Spieler anzeigen“, Paarungen ohne eckigen Rahmen; Filter nennen ihre Art; Zurücknehmen ohne Doppelbelegung; schneller bei sehr großen Turnieren |
 | 04.12.2026 | 1.14.0 | Freilos im KO-Baum wie ein normales Spiel (Website und HTS); Dunkelmodus: Tischkacheln abgesetzt, Auswahl- und Eingabefelder rund; Zoom im ganzen Programm (Strg + Mausrad, Strg + Plus/Minus, Strg + 0); Startmenü-Verknüpfung zum Anheften an die Taskleiste (Windows); Versionsnummer im Fenstertitel; neue Version übernimmt den zuletzt gespeicherten Ausrichter; Hinweis der leeren Urkunden-Vorschau mittig |
@@ -273,6 +274,8 @@ Jugendliche dürfen sich zusätzlich bei Erwachsenen bzw. Damen melden. Jahrgang
 
 **Klasse löschen** (Knopf „Löschen“ oder Taste **Entf** in der Klassenliste) fragt nach und nennt, was verloren geht – nur, was es in der Klasse wirklich gibt: Zuordnungen, Meldungen, Auslosung, Phasen, eingetragene Ergebnisse. Vorausgewählt ist „Abbrechen“. Gibt es Ergebnisse, folgt eine zweite Rückfrage.
 
+**Prioritäten der Klassen (seit 1.17.0):** Im Dialog „Klasse bearbeiten“ steht der Abschnitt **„Priorität beim Einreihen“** mit „Priorität“ (keine, 1, 2, …) und **„gilt bis“**: Ende der Gruppenphase, eine KO-Runde (Achtelfinale, Viertelfinale, Halbfinale, Finale) oder Ende der Klasse. „bis Viertelfinale“ heißt: alle Spiele bis einschließlich Viertelfinale haben Vorrang. Ist die Runde fertig, **verfällt** die Priorität; sie verfällt auch, wenn die Klasse diese Runde gar nicht hat (z. B. „Achtelfinale“ bei 8 Teilnehmenden). Die übrigen **rücken nach**: Ist Priorität 1 fertig, wird Priorität 2 zur neuen Priorität 1. Klassen ohne Priorität kommen nach allen Prioritäten dran; sind keine Prioritäten vergeben, sind alle Klassen gleichwertig. Eine noch nicht gestartete oder angehaltene Klasse hält niemanden auf. Die Priorität lässt sich auch nach dem ersten Ergebnis noch ändern. Auf der Seite „Klassen“ zeigt der Knopf **„Prioritäten der Klassen“** (neben „Klasse anlegen“) die Reihenfolge aller Klassen: ändern mit ▲ ▼, „gilt bis“ je Klasse, Stand (z. B. „noch 7 Spiele“), verfallene Prioritäten durchgestrichen mit Grund, Klassen ohne Priorität mit „+ Prio“. Die Klassenliste zeigt die Marke „Priorität n“.
+
 **Klassenkopf:** Name und Kurzinfo (z. B. „Einzel · 66 in der Klasse · Jugend · Gruppenphase“) stehen in einer Zeile, rechts der Status („ausgelost“, „bereit“, „läuft“, „angehalten“, „beendet“) und bei Bedarf die Marke **„Start gesperrt“**.
 
 ### Reiter einer Klasse
@@ -493,6 +496,8 @@ stateDiagram-v2
 - Ein freier Tisch bekommt das nächste eingereihte Spiel. Spielt eine Person daraus gerade an einem anderen Tisch, wird das Spiel übersprungen.
 - Kann eine Klasse gerade kein Spiel stellen, bekommen andere gestartete Klassen den Tisch.
 - Ist ein Ergebnis eingetragen, wird der Tisch frei und sofort neu belegt.
+- **Zurückgezogene Spiele (seit 1.17.0):** „zurückziehen“ nimmt ein Spiel vom Tisch. Es bleibt **vorn in der Warteschlange**, markiert als **„zurückgezogen hh:mm“** (auf der Live-Seite und dem zweiten Bildschirm „zurückgestellt“), und bekommt **keinen Tisch automatisch**. Der Tisch bekommt das nächste spielbare Spiel oder bleibt frei; eine freie Tischkarte bietet dann „Spiel n doch hier spielen“ an. In der Warteschlange stehen „an Tisch“ und „wieder normal einreihen“ (Markierung weg, das Spiel bekommt wieder automatisch einen Tisch). Wird in derselben Klasse ein Ergebnis eingetragen und sind beide Personen des zurückgezogenen Spiels frei, hält HTS den frei gewordenen Tisch fest und fragt: **„Ja – Spiel n an Tisch x“** oder **„Nein – weiter zurückstellen“**. Mit „Nicht mehr fragen für die nächsten [n] Partien dieser Klasse“ setzt man die Frage aus. Hat die Klasse sonst kein offenes Spiel mehr, fragt HTS beim nächsten Ergebnis einer anderen Klasse.
+- **Prioritäten der Klassen (seit 1.17.0):** Eine Klasse mit Priorität bekommt Tische vor Klassen mit niedrigerer oder ohne Priorität – bis die Runde unter „gilt bis“ fertig ist. Läuft eine Klasse höherer Priorität (eingereihte oder laufende Spiele), wartet ein freier Tisch auf sie, auch wenn ein Spiel einer niedrigeren Priorität schon möglich wäre: Die Karte zeigt **„wartet auf Priorität n“** und den Grund, mit „Spiel x trotzdem hier spielen“. Die Warteschlange ist nach Priorität gruppiert (Abschnitt 4, „Prioritäten der Klassen“).
 - Die Seite „Tische“ zeigt je Tisch eine Karte und rechts die Warteschlange. Die Anzahl der Tische lässt sich dort ändern.
 - **Seit 1.13.0:** oben **„Belegt (n)“** – belegte Tische als volle Karten in bis zu drei gleich breiten Spalten über die ganze Breite (bei schmalem Fenster zwei bzw. eine) –, darunter **„Frei (n)“** mit freien und deaktivierten Tischen als kompakte Karten (Name, Status, Klassen, Knopf „Tisch deaktivieren“ bzw. „aktivieren“). Die **Trennlinie** zwischen Tischen und Warteschlange lässt sich mit der Maus verschieben; HTS merkt sich die Breite der Warteschlange (mindestens 240 Bildpunkte), Doppelklick auf die Trennlinie stellt die Standardbreite wieder her. Beim Aktualisieren werden nur Karten neu aufgebaut, deren Tisch sich geändert hat.
 
@@ -518,7 +523,7 @@ Auf der Karte eines freien Tisches schaltet **Tisch deaktivieren** ihn ab: Er be
 | Ergebnis | Ergebnis Satz für Satz eintragen (Abschnitt 7) |
 | Drucken | Spielzettel (A6) als PDF zeigen, speichern oder erneut drucken |
 | wechseln | Spiel an einen anderen Tisch verschieben; ist er belegt, tauschen die Spiele |
-| zurückziehen | Spiel vom Tisch nehmen; es reiht sich hinten in der Warteschlange ein |
+| zurückziehen | Spiel vom Tisch nehmen; seit 1.17.0 bleibt es vorn in der Warteschlange als „zurückgezogen“ und bekommt keinen Tisch automatisch (siehe „Warteschlange und Tische“) |
 | fortsetzen | nur bei pausierten Spielen: das Spiel läuft am Tisch weiter |
 | Tisch deaktivieren / aktivieren | nur bei freien bzw. deaktivierten Tischen (siehe oben) |
 
@@ -617,6 +622,8 @@ Abgeschlossene Spiele lassen sich jederzeit korrigieren, auch in abgeschlossenen
 - Die Auswirkung betrifft nur die **direkt folgende** Phase: Eine Korrektur in Phase 1 bei laufender Phase 3 ändert nur das Ergebnis; eine Korrektur in Phase 2 kann einen Korrektur-Reiter für Phase 3 erzeugen. Bei Phasen aus Dateien vor 1.3.0 fehlt das gespeicherte Los – dort entsteht kein Korrektur-Reiter.
 
 ### Seite „Spiele“
+
+**Druckformat und Sammeldruck (seit 1.17.0):** Oben rechts wählt **„Druckformat:“** zwischen **„A6 – ein Zettel je Blatt“** und **„A4 – 4 Zettel je Blatt“**. Bei A4 setzt HTS je vier Spielzettel im eingestellten Zettel-Design unverändert auf ein A4-Blatt (2 × 2, gestrichelte Schnittlinien; ein A6-Zettel ist genau ein Viertel von A4). Der automatische Druck sammelt dann, bis 4 Spiele an Tischen sind, und druckt ein Blatt. Der Knopf **„Sammeldruck (n Spiele)“** druckt sofort die Zettel aller eingereihten Spiele mit feststehenden Gegnern (dazu noch wartende A4-Zettel) im eingestellten Format. Das Druckformat wird im Turnier gespeichert.
 
 Die Seite listet alle Spiele aller Klassen. Gefiltert wird nach Status (standardmäßig aktiv, pausiert und eingereiht), nach Klasse und nach **Gruppe** (alle Gruppen und KO-Runden der gewählten Klasse; bei „Alle Klassen“ filtert z. B. „Gruppe A“ die Gruppe A aller Klassen). Die Spalte mit Gruppe bzw. Runde heißt „Gruppe“. Die Filterzeile bricht bei wenig Platz um. Das Suchfeld (Vorname, Nachname, Verein) findet die Spiele einer Person bzw. eines Doppels. Die Spalte „Tisch“ zeigt die Nummer bzw. den eigenen Tischnamen. Die Spalte „Export“ steuert die click-TT-Ergebnisdatei (Abschnitt 10). Spiele einer deaktivierten Phase (seit 1.3.0) sind grau hinterlegt, haben den Status „deaktiviert“, in der Spalte „Gruppe“ den Zusatz „(Phase deaktiviert)“ und beim Export „nein (deaktiviert)“; Spiele eines Korrektur-Reiters erscheinen hier erst, wenn die Phase weitergeführt wird.
 
@@ -853,6 +860,8 @@ Zu lange Namen werden kleiner gesetzt, nie mit „…“ gekürzt. Die Schrift C
 
 Sobald ein Spiel an einen Tisch geht, druckt HTS den Spielzettel ohne Rückfrage auf dem Windows-Standarddrucker. Kann der Drucker kein A6, wird in A6-Größe auf das Standardpapier gedruckt. Auf der Seite „Tische“ lässt sich das mit dem Häkchen „Spielzettel automatisch drucken“ abschalten; die Einstellung gilt je Rechner. Wird ein Spiel mit „an Tisch“ geholt, druckt HTS ebenfalls; bei „wechseln“ nicht. In Testturnieren werden beim Simulieren keine Spielzettel gedruckt.
 
+Seit 1.17.0 gibt es das **Druckformat A4** (Seite „Spiele“): Dann wartet der automatische Druck, bis vier Spiele an Tischen sind, und druckt sie auf ein A4-Blatt; „Sammeldruck“ druckt sofort.
+
 ### PDF-Viewer
 
 - Zoom mit − und +
@@ -995,7 +1004,51 @@ Mannschaftskämpfe: Teams werden wie Doppelpaarungen gebildet (Drag & Drop, „T
 
 Ergebnis: Aufstellung beider Teams wählen und je Partie den Sieger eintragen (mit Vorgabe je Partie). Gruppenwertung nach Begegnungen, Partien, festem Los. Spielzettel A4 je Begegnung.
 
-## 14. Dateien, Technik und Grenzen
+## 14. HTS-Austauschdatei (seit 1.17.0)
+
+Mit der **HTS-Austauschdatei** wandern Anmeldungen oder eine ganze Klasse zwischen HTS-Laptops – per Datei, z. B. auf einem USB-Stick, ohne Netzwerk. Dabei geht nichts verloren: Anmeldestatus, Zuordnungen und Meldungen zu Klassen, Name und Vorname, Spielernummer (intern und Lizenz), Verein, Jahrgang, Geschlecht, TTR, Doppelpartner, Startgebühr, Nachmeldungen und neu erfasste Personen, bei einer Klasse auch Einstellungen, Auslosung, Paarungen, Spiele mit Tisch, Uhrzeit, Satzergebnis, Aufgabe und kampflos.
+
+**Aufbau:** Die Datei ist aufgebaut wie die click-TT-Turnierdatei (Konkurrenzen, Personen, Spiele), damit man sie lesen kann. Alles, was click-TT nicht kennt, steht verlustfrei in einem eigenen HTS-Teil. Die Austauschdatei ist **kein click-TT-Upload** – dafür bleibt „Ergebnisse für click-TT exportieren“ (Abschnitt 10).
+
+### Anmelde-Laptops (Anmeldungen hin und her)
+
+Bei großen Turnieren melden ein oder mehrere **Anmelde-Laptops** am Halleneingang die Spielerinnen und Spieler an; die Turnierleitung lost aus und spielt.
+
+1. **Turnierleitung:** Meldeliste wie gewohnt importieren („XML der Teilnehmenden importieren“), dann auf der Seite „Teilnehmende“ **„Anmeldungen exportieren“** und die Datei auf den USB-Stick speichern.
+2. **Anmelde-Laptop:** ein neues (leeres) Turnier anlegen, auf der Seite „Teilnehmende“ **„Austauschdatei importieren“** und die Datei der Turnierleitung wählen. Alle Personen und Klassen sind da.
+3. **Anmelde-Laptop:** wie gewohnt anmelden, abmelden, „kommt später“, Startgebühr, Nachmeldungen erfassen.
+4. **Anmelde-Laptop:** „Anmeldungen exportieren“ → Datei zur Turnierleitung.
+5. **Turnierleitung:** „Austauschdatei importieren“. Die Vorschau zeigt, wer **neu** ist, was **aus der Datei übernommen** wird, was **hier geändert** wurde und bleibt, und wie viele **unverändert** sind. Mit mehreren Anmelde-Laptops nacheinander jede Datei importieren.
+6. **Zurück (beliebig oft):** Die Turnierleitung exportiert ihren zusammengeführten Stand, die Anmelde-Laptops importieren ihn – dann weiß jeder Anmelde-Laptop, wer an einem anderen schon angemeldet wurde.
+
+**Wie HTS zusammenführt:** Personen werden über die interne HTS-Kennung, sonst die Spielernummer, sonst Name + Jahrgang + Verein wiedererkannt. Jedes Gerät merkt sich je Person den zuletzt abgeglichenen Stand. Hat nur eine Seite seitdem etwas geändert, gilt deren Fassung. **Haben beide Seiten dieselbe Person geändert, ist es ein Konflikt:** Die Vorschau zeigt beide Fassungen Feld für Feld nebeneinander, und man wählt je Person „Fassung von hier gilt“ oder „Fassung aus der Datei gilt“. Gelöscht wird beim Import nie etwas. Klassen, die bei der Turnierleitung schon ausgelost sind, behalten ihre Teilnehmenden (Hinweis im Bericht). Klassen, die es noch nicht gibt, werden angelegt.
+
+### Klasse auslagern und zurückholen (z. B. Nebenhalle)
+
+Beispiel: Die Vorrunde „Erwachsene bis 1300“ wird mit einem zweiten Laptop in der Nebenhalle gespielt, die KO-Runde in der Haupthalle.
+
+1. **Hauptlaptop:** auf der Seite „Klassen“ die Klasse wählen, **„Klasse auslagern“**. HTS nennt Personen, die auch in anderen Klassen spielen (HTS kann nicht erkennen, ob sie gerade auf dem anderen Laptop spielen), und speichert die Klasse als Austauschdatei. Danach ist die Klasse am Hauptlaptop **„ausgelagert“**: Ihre Spiele bekommen keinen Tisch, Ergebnisse und Änderungen sind gesperrt; Klassenliste und Klassenkopf zeigen „ausgelagert“.
+2. **Neben-Laptop:** ein Turnier öffnen oder neu anlegen, auf der Seite „Klassen“ **„Austauschdatei importieren“**. Die Klasse kommt mit ihren Personen, Auslosung und Spielen; dann wie gewohnt starten und spielen.
+3. **Neben-Laptop:** wenn die Vorrunde fertig ist (oder jederzeit zwischendurch), „Klasse auslagern“ → Datei zurück zum Hauptlaptop. Damit ist die Klasse auf dem Neben-Laptop gesperrt.
+4. **Hauptlaptop:** „Austauschdatei importieren“. Die Klasse wird durch die Fassung aus der Datei ersetzt (alle Phasen, Paarungen, Auslosung, Ergebnisse), die Sperre fällt weg, Phase 2 läuft wie gewohnt. Die Zugehörigkeit zur Klasse kommt aus der Datei; weichen persönliche Angaben ab (Name, Nummer, Verein, Anmeldestatus …), entscheidet man je Person wie bei Konflikten.
+
+Ist die Datei verloren, hebt **„Sperre aufheben“** (statt „Klasse auslagern“) die Sperre nach Rückfrage auf – was auf dem anderen Laptop gespielt wurde, fehlt dann.
+
+### Übersicht: alle Exporte und Importe
+
+| Was | Wo | Format | Wofür |
+| --- | --- | --- | --- |
+| Teilnehmende importieren | Teilnehmende → „XML der Teilnehmenden importieren“ | click-TT-XML | Meldeliste aus click-TT (Abschnitt 3) |
+| Teilnehmende importieren (Vorgabeturnier) | Teilnehmende → „CSV der Teilnehmenden importieren“ | CSV | Vorname, Nachname, TTR, Klasse (Abschnitt 13) |
+| Fertiges Turnier importieren | Turnierübersicht | click-TT-Ergebnis-XML | abgeschlossenes Turnier nachträglich übernehmen |
+| Ergebnisse exportieren | „click-TT-Ergebnisdatei (XML)“ | click-TT-XML | Upload nach click-TT (Abschnitt 10) |
+| Anmeldungen exportieren / importieren | Teilnehmende → „Anmeldungen exportieren“ / „Austauschdatei importieren“ | HTS-Austauschdatei | Anmelde-Laptops (dieser Abschnitt) |
+| Klasse auslagern / zurückholen | Klassen → „Klasse auslagern“ / „Austauschdatei importieren“ | HTS-Austauschdatei | Nebenhalle (dieser Abschnitt) |
+| Turnierdatei | Turnierübersicht (Kopie, Sicherung) | .hts | ganzes Turnier sichern bzw. weitergeben |
+| PDFs | Druck-Knöpfe, PDF-Viewer | PDF | Aushänge, Spielzettel, Urkunden, Ergebnisse (Abschnitt 9) |
+| Live-Seite | „Live im Internet“ | Web | Ergebnisse und Warteschlange für alle (Abschnitt 11) |
+
+## 15. Dateien, Technik und Grenzen
 
 ### Dateien
 
