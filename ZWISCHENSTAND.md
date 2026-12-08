@@ -15,8 +15,13 @@ PFLICHT BEI JEDEM „KOMPILIEREN“ (Nutzer 18.11.2026):
   mitziehen – Claude-Dokument „HTS-Dokumentation“ (Docs-Artifact 5b0b78d4-…, volle Ids mit Präfix mc3yk00qn9b) UND
   docs/HTS-Dokumentation.md (kommt in alle drei Pakete). Stand 23.11.2026: beide auf 1.5.1 (Docs-Dokument
   https://claude.ai/artifact/CF57Uw5Z3LoTJc9kK3R972, Knoten dc7b8f6f-8478) → bei jedem „kompilieren“ die neue Version
-  nachtragen (Stand-Zeile, „Neu in“, Kapitel). KEIN Versionsverlauf mehr (Nutzer 08.12.2026: aus beiden Fassungen
-  entfernt, nicht weiter mitführen).
+  nachtragen (Stand-Zeile, betroffene Kapitel). KEIN Versionsverlauf mehr (Nutzer 08.12.2026: aus beiden Fassungen
+  entfernt, nicht weiter mitführen). HANDBUCH FÜR ENDANWENDER (Nutzer 08.12.2026, am selben Tag komplett überarbeitet):
+  nur beschreiben, WELCHE Funktionen es gibt und WIE sie funktionieren – ausführlich; nirgends „seit 1.x“, keine
+  „Neu in x.y“-Absätze (Neuerungen nur in der README), keine Versionsunterscheidungen, keine Server-Befehle oder
+  Entwicklertechnik (Server-Einrichtung steht nur in docs/LIVE-SERVER.md im Server-Paket). Neue Funktionen in das
+  passende Kapitel einarbeiten. Diagramme im Claude-Dokument sind Widgets (Spielstatus 9a3e527e-659a, Phasen
+  979444b4-de19), in der md als mermaid.
   Ersetzt die alte Regel „Dokumentation nur auf Zuruf“.
 - ABLÄUFE UND EXPORTE IM HANDBUCH (Nutzer 07.12.2026): Neue Abläufe (z. B. Anmelde-Laptops, Klasse auslagern und
   zurückholen) und jede Export-/Importmöglichkeit Schritt für Schritt im Handbuch beschreiben (beide Fassungen: Claude-Docs
