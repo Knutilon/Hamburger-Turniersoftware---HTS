@@ -65,6 +65,13 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Gerät; Ergebnisse als Bug/Feature melden.
 2. OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
    zu bestätigen) – erst auf Zuruf.
+3. GELÖSCHTE TURNIERE AUCH VOM LIVE-SERVER ENTFERNEN (Issue #219, Bug, Nutzer 08.12.2026): In HTS gelöschte Turniere
+   bleiben live sichtbar (Ja/Nein-Frage beim Löschen, außerhalb von HTS gelöschte Dateien, kein Weg für verwaiste
+   Turniere). Vorschlag: (a) Löschen entfernt immer auch vom Server (keine Ja/Nein-Frage; Löschauftrag wird bei
+   fehlender Verbindung nachgeholt); (b) Reiter „Webserver“ → „Meine Live-Turniere“: Server liefert alle Turniere des
+   eigenen Schlüssels (neue Abfrage), Anzeige „auf diesem Rechner: ja / nicht vorhanden“, je Turnier „Vom Live-Server
+   löschen“ mit Rückfrage (keine automatische Löschung – Schlüssel kann von mehreren Rechnern geteilt sein);
+   (c) Betreiber-Verwaltung: Turniere je Schlüssel anzeigen und einzeln löschen; (d) Handbuch ergänzen.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
