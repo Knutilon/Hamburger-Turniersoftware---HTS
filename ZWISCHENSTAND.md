@@ -90,6 +90,13 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Ergänzung 09.12.2026: dasselbe auf der Seite „Spiele“ (heute 4 Reihen: Letztes Ergebnis zurücknehmen / Druckformat-
    Auswahl / Sammeldruck / Gesamtergebnis als PDF + click-TT-Ergebnisdatei). Auf beiden Seiten alle Knöpfe EINHEITLICH
    GROSS (gleiche Höhe und Schrift; Druckformat-Auswahl nicht breiter als nötig, gleiche Höhe wie die Knöpfe).
+5. DESIGN VEREINHEITLICHEN + KLASSEN-SEITE ÜBERSICHTLICHER (Issue #221, Nutzer 09.12.2026; Design-Canvas
+   https://claude.ai/artifact/HtyLEBiSWdgC7bcuGc2MKa – FREIGABE STEHT AUS). Gemessen: Knöpfe 30/31/32/34/36 px, Schrift
+   11–13 px; Menü-Knöpfe anderer Stil als Auswahlfelder, Vereinsauswahl anderer Pfeil; Ergebnis-Exporte auf jedem Reiter;
+   Navigation bricht bei 1093 px um; „Verfügbar“ Kasten im Kasten (availableCard „card“ in „inner-card“). Vorschlag:
+   alles 32 px/13 px (runde Pfeile 40 px), einheitlicher Pfeil; „Ergebnisse ▾“-Menü; kompakte Klassenliste mit Suche und
+   Filter, Klassenaktionen in den Klassenkopf; Doppel/Teams nur runder Pfeil statt „Als Doppel →“; kein Kasten im Kasten;
+   „Modus festlegen“ kleiner unten rechts; Navigation in einer Zeile. Ergänzt #220.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
