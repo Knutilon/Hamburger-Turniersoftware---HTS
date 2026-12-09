@@ -100,6 +100,8 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Ergänzung Nutzer 09.12.2026: Knopf „Alle anwesenden Gemeldeten übernehmen“ heißt „Anwesende übernehmen“ (auch
    im Gebühren-Hinweis und im Handbuch); „Teilnehmende neu erfassen“ auf der Klassen-Seite entfällt – Erfassen nur noch
    auf dem Reiter „Teilnehmende“ (Handbuch anpassen).
+   Ergänzung 2: Häkchen „alle anzeigen“ und „Alle Gemeldeten anzeigen“ (unter „Verfügbar“) wandern als Optionen in
+   ein neues Ausklapp-Menü mit dem Titel „Anzeigen“ neben der Suche (Einzel: nur „Alle anzeigen“).
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
