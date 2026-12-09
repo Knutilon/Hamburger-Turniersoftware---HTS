@@ -77,6 +77,11 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    eigenen Schlüssels (neue Abfrage), Anzeige „auf diesem Rechner: ja / nicht vorhanden“, je Turnier „Vom Live-Server
    löschen“ mit Rückfrage (keine automatische Löschung – Schlüssel kann von mehreren Rechnern geteilt sein);
    (c) Betreiber-Verwaltung: Turniere je Schlüssel anzeigen und einzeln löschen; (d) Handbuch ergänzen.
+   Ergänzung 09.12.2026 (Turnier-ID, Ursache doppelter Live-Einträge: „Turnierdatei übernehmen“ vergibt eine neue ID):
+   (e) „Turnierdatei übernehmen“ behält die ID, solange auf diesem Rechner kein Turnier mit derselben ID existiert;
+   bei echtem Doppel Rückfrage „als dasselbe Turnier fortsetzen“ / „als Kopie mit neuer ID“; (f) Kopien erben die
+   Veröffentlichung nicht (Veröffentlichen aus, „published-once“ nicht übernehmen); (g) „Meine Live-Turniere“ zeigt
+   die Turnier-ID, damit Live-Eintrag und lokales Turnier zuzuordnen sind.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
