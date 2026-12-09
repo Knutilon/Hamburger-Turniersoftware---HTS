@@ -82,6 +82,11 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    bei echtem Doppel Rückfrage „als dasselbe Turnier fortsetzen“ / „als Kopie mit neuer ID“; (f) Kopien erben die
    Veröffentlichung nicht (Veröffentlichen aus, „published-once“ nicht übernehmen); (g) „Meine Live-Turniere“ zeigt
    die Turnier-ID, damit Live-Eintrag und lokales Turnier zuzuordnen sind.
+4. KLASSEN-SEITE: KNÖPFE HÖCHSTENS IN ZWEI REIHEN (Issue #220, Nutzer 09.12.2026): Oben rechts stehen die Knöpfe in drei
+   Reihen (Austauschdatei importieren, Prioritäten der Klassen / Klasse anlegen / Turnier starten, Gesamtergebnis als PDF,
+   click-TT-Ergebnisdatei) – auch auf breitem Bildschirm. Höchstens zwei Reihen, notfalls Knöpfe kleiner (Schrift,
+   Innenabstand); eine gemeinsame umbrechende Leiste statt fester Gruppen; Hauptaktionen hervorgehoben; nie „…“.
+   Prüfen bei 1093 × 614 und 911 × 512, hell/dunkel; andere Seiten mit Knopfleisten ggf. angleichen.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
