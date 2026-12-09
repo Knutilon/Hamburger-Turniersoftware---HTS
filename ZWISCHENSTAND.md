@@ -87,6 +87,9 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    click-TT-Ergebnisdatei) – auch auf breitem Bildschirm. Höchstens zwei Reihen, notfalls Knöpfe kleiner (Schrift,
    Innenabstand); eine gemeinsame umbrechende Leiste statt fester Gruppen; Hauptaktionen hervorgehoben; nie „…“.
    Prüfen bei 1093 × 614 und 911 × 512, hell/dunkel; andere Seiten mit Knopfleisten ggf. angleichen.
+   Ergänzung 09.12.2026: dasselbe auf der Seite „Spiele“ (heute 4 Reihen: Letztes Ergebnis zurücknehmen / Druckformat-
+   Auswahl / Sammeldruck / Gesamtergebnis als PDF + click-TT-Ergebnisdatei). Auf beiden Seiten alle Knöpfe EINHEITLICH
+   GROSS (gleiche Höhe und Schrift; Druckformat-Auswahl nicht breiter als nötig, gleiche Höhe wie die Knöpfe).
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
