@@ -97,6 +97,9 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    alles 32 px/13 px (runde Pfeile 40 px), einheitlicher Pfeil; „Ergebnisse ▾“-Menü; kompakte Klassenliste mit Suche und
    Filter, Klassenaktionen in den Klassenkopf; Doppel/Teams nur runder Pfeil statt „Als Doppel →“; kein Kasten im Kasten;
    „Modus festlegen“ kleiner unten rechts; Navigation in einer Zeile. Ergänzt #220.
+   Ergänzung Nutzer 09.12.2026: Knopf „Alle anwesenden Gemeldeten übernehmen“ heißt „Anwesende übernehmen“ (auch
+   im Gebühren-Hinweis und im Handbuch); „Teilnehmende neu erfassen“ auf der Klassen-Seite entfällt – Erfassen nur noch
+   auf dem Reiter „Teilnehmende“ (Handbuch anpassen).
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
