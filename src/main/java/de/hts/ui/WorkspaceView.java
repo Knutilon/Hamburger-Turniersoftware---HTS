@@ -89,9 +89,11 @@ public final class WorkspaceView {
     private final StackPane participantsCard = new StackPane();
     private final Label statusLabel = new Label("Bereit.");
     private final Label saveState = new Label();
-    private final javafx.scene.layout.FlowPane startBox = new javafx.scene.layout.FlowPane(6, 6);   // 1.0: bricht bei wenig Platz um
+    // 1.18.0 (#220): Seiten- und Startknöpfe in EINER umbrechenden Leiste (headerActions) – höchstens zwei Reihen
+    private final Slot startBox = new Slot();
+    private final javafx.scene.layout.FlowPane headerActions = new javafx.scene.layout.FlowPane(8, 6);
     /** Knöpfe der Seite rechts oben in der Titelzeile (alle Seiten außer „Teilnehmende“) */
-    private final javafx.scene.layout.FlowPane topActions = new javafx.scene.layout.FlowPane(8, 6);   // 1.17.0: umbrechen statt abschneiden
+    private final Slot topActions = new Slot();
     /** „· ● Gestartet 14:05 Uhr“ in der Unterzeile */
     private final Label startedInfo = new Label();
     private final AppHeader header = new AppHeader();
@@ -298,22 +300,35 @@ public final class WorkspaceView {
      * aktiv, wenn das Turnier gespielt ist (alle Klassen beendet). Vorgabeturnier: kein click-TT-Export.
      */
     private void addExportButtons() {
+        // 1.18.0 (#221): beide Exporte in einem Menü „Ergebnisse“ – spart auf jedem Reiter eine Knopfreihe
         boolean done = tournament.isStarted() && tournament.isCompletelyFinished();
         List<String> open = tournament.rootClasses().stream().filter(c -> !c.isFinished()).map(PlayingClass::getName).toList();
-        String why = done ? null : !tournament.isStarted() ? "Erst möglich, wenn das Turnier gespielt ist (noch nicht gestartet)"
-                : "Erst möglich, wenn alle Klassen beendet sind (noch offen: " + String.join(", ", open) + ")";
-        Button pdf = new Button("Gesamtergebnis als PDF");
-        pdf.getStyleClass().add("pill");
-        pdf.setMinWidth(Region.USE_PREF_SIZE);
+        String why = done ? null : !tournament.isStarted() ? "Erst möglich, wenn das Turnier gespielt ist (noch nicht gestartet)."
+                : "Erst möglich, wenn alle Klassen beendet sind (noch offen: " + String.join(", ", open) + ").";
+        javafx.scene.control.MenuButton results = new javafx.scene.control.MenuButton("Ergebnisse");
+        results.getStyleClass().add("action-menu");
+        results.setMinWidth(Region.USE_PREF_SIZE);
+        javafx.scene.control.MenuItem pdf = new javafx.scene.control.MenuItem("Gesamtergebnis als PDF");
         pdf.setOnAction(e -> Reports.showTournamentResults(stage, tournament, this::setStatus));
-        startBox.getChildren().add(withDisabledHint(pdf, why));
+        pdf.setDisable(why != null);
+        results.getItems().add(pdf);
         if (!tournament.isHandicap()) {
-            Button ctt = new Button("click-TT-Ergebnisdatei (XML)");
-            ctt.getStyleClass().add("pill");
-            ctt.setMinWidth(Region.USE_PREF_SIZE);
+            javafx.scene.control.MenuItem ctt = new javafx.scene.control.MenuItem("click-TT-Ergebnisdatei (XML)");
             ctt.setOnAction(e -> exportClickTt());
-            startBox.getChildren().add(withDisabledHint(ctt, why));
+            ctt.setDisable(why != null);
+            results.getItems().add(ctt);
         }
+        if (why != null) {
+            Label w = new Label(why);
+            w.setWrapText(true);
+            w.setMaxWidth(340);
+            w.getStyleClass().add("hint");
+            javafx.scene.control.CustomMenuItem info = new javafx.scene.control.CustomMenuItem(w, false);
+            info.getStyleClass().add("menu-note");
+            results.getItems().addAll(new javafx.scene.control.SeparatorMenuItem(), info);
+            results.setTooltip(new Tooltip(why));
+        }
+        startBox.getChildren().add(0, results);
     }
 
     /** Deaktivierter Knopf mit Hinweis beim Darüberfahren (Tooltip über einen Rahmen, da deaktivierte Knöpfe keinen zeigen). */
@@ -346,23 +361,21 @@ public final class WorkspaceView {
         VBox titles = new VBox(2, pageTitle, subLine);
         titles.setMinWidth(Region.USE_PREF_SIZE);
 
-        startBox.setAlignment(Pos.CENTER_RIGHT);
-        Ui.oneLineWhenPossible(startBox);
+        topActions.onChange = this::rebuildHeaderActions;
+        startBox.onChange = this::rebuildHeaderActions;
+        headerActions.setAlignment(Pos.CENTER_RIGHT);
+        headerActions.setRowValignment(javafx.geometry.VPos.CENTER);
+        headerActions.setMinWidth(0);
+        headerActions.getStyleClass().add("header-actions");
+        Ui.oneLineWhenPossible(headerActions);
         tournament.startedAtProperty().addListener((o, a, b) -> updateStartBox());
         tournament.getPlayers().addListener((javafx.collections.ListChangeListener<Player>) ch -> updateStartBox());
         tournament.getClasses().addListener((javafx.collections.ListChangeListener<PlayingClass>) ch -> updateStartBox());
         tournament.tableCountProperty().addListener((o, a, b) -> updateStartBox());
         updateStartBox();
 
-        // rechts oben: Knöpfe der Seite, dahinter die Startknöpfe – bei wenig Platz rechtsbündig umbrechen
-        topActions.setAlignment(Pos.CENTER_RIGHT);
-        topActions.managedProperty().bind(topActions.visibleProperty());
-        javafx.scene.layout.FlowPane right = new javafx.scene.layout.FlowPane(10, 6, topActions, startBox);
-        right.setAlignment(Pos.CENTER_RIGHT);
-        right.setRowValignment(javafx.geometry.VPos.CENTER);
-        right.setMinWidth(0);
-        topActions.prefWrapLengthProperty().bind(right.widthProperty());
-        topActions.setRowValignment(javafx.geometry.VPos.CENTER);
+        // rechts oben: Knöpfe der Seite, dahinter die Startknöpfe – eine Leiste, bei wenig Platz rechtsbündig umbrechen
+        javafx.scene.layout.FlowPane right = headerActions;
         HBox.setHgrow(right, Priority.ALWAYS);
         // 1.1: reicht die Breite nicht für Titel und Knöpfe nebeneinander, rutschen die Knöpfe in eine eigene Zeile
         // darunter (vorher überlagerten sie bei 125 %/150 % Skalierung die Zeile „Gestartet …“)
@@ -786,7 +799,10 @@ public final class WorkspaceView {
         javafx.scene.control.ComboBox<String> box = new javafx.scene.control.ComboBox<>();
         box.getItems().setAll(FMT_A6, FMT_A4);
         box.setValue(tournament.isSlipsOnA4() ? FMT_A4 : FMT_A6);
+        // 1.18.0 (#220): nur so breit wie der längste Eintrag (die Beschreibungen stehen nur in der Liste)
+        box.setPrefWidth(Math.ceil(Math.max(Ui.textWidth(FMT_A6, false, 13), Ui.textWidth(FMT_A4, false, 13))) + 90);
         box.setMinWidth(Region.USE_PREF_SIZE);
+        box.setMaxWidth(Region.USE_PREF_SIZE);
         box.setCellFactory(lv -> new javafx.scene.control.ListCell<>() {
             @Override
             protected void updateItem(String v, boolean empty) {
@@ -855,8 +871,11 @@ public final class WorkspaceView {
         javafx.scene.control.ComboBox<de.hts.tournament.SlipDesign> box = new javafx.scene.control.ComboBox<>();
         box.getItems().setAll(de.hts.tournament.SlipDesign.values());
         box.setValue(tournament.getSlipDesign());
-        box.setPrefWidth(210);                          // 1.5.0: feste Breite (Beschreibungen nur in der Liste) – passt auch hochkant
-        box.setMinWidth(210);
+        double longest = 0;                             // 1.18.0 (#220): so breit wie der längste Eintrag
+        for (de.hts.tournament.SlipDesign d : de.hts.tournament.SlipDesign.values()) longest = Math.max(longest, Ui.textWidth(d.getLabel(), false, 13));
+        box.setPrefWidth(Math.ceil(longest) + 90);
+        box.setMinWidth(Region.USE_PREF_SIZE);
+        box.setMaxWidth(Region.USE_PREF_SIZE);
         box.setCellFactory(lv -> new javafx.scene.control.ListCell<>() {
             @Override
             protected void updateItem(de.hts.tournament.SlipDesign d, boolean empty) {
@@ -1911,6 +1930,40 @@ public final class WorkspaceView {
     }
 
     /** 1.1: Titel links, Knöpfe rechts – bei zu wenig Breite die Knöpfe in einer eigenen Zeile (rechtsbündig) darunter. */
+    /** 1.18.0 (#220): Gruppe von Kopfknöpfen ohne eigenen Platz in der Oberfläche – angezeigt in {@code headerActions}. */
+    static final class Slot {
+        private final javafx.collections.ObservableList<Node> children = javafx.collections.FXCollections.observableArrayList();
+        private boolean visible = true;
+        Runnable onChange = () -> { };
+
+        Slot() {
+            children.addListener((javafx.collections.ListChangeListener<Node>) ch -> onChange.run());
+        }
+
+        javafx.collections.ObservableList<Node> getChildren() {
+            return children;
+        }
+
+        void setVisible(boolean b) {
+            visible = b;
+            onChange.run();
+        }
+
+        void setManaged(boolean b) {
+            // wie setVisible – nur zur Lesbarkeit an den bisherigen Aufrufstellen
+        }
+
+        boolean isVisible() {
+            return visible;
+        }
+    }
+
+    private void rebuildHeaderActions() {
+        List<Node> all = new ArrayList<>(topActions.getChildren());
+        if (startBox.isVisible()) all.addAll(startBox.getChildren());
+        if (!headerActions.getChildren().equals(all)) headerActions.getChildren().setAll(all);
+    }
+
     static final class HeaderRow extends javafx.scene.layout.Pane {
         private static final double GAP = 12;
         private final Region left;
@@ -1931,8 +1984,25 @@ public final class WorkspaceView {
             return javafx.geometry.Orientation.HORIZONTAL;       // Höhe hängt von der Breite ab (eine oder zwei Zeilen)
         }
 
+        /** Breite rechts neben dem Titel. */
+        private double besideWidth(double w) {
+            return innerWidth(w) - left.prefWidth(-1) - GAP;
+        }
+
+        /** 1.18.0 (#220): Knöpfe neben dem Titel, solange sie dort in höchstens zwei Reihen passen. */
         private boolean oneRow(double w) {
-            return w < 0 || left.prefWidth(-1) + GAP + right.prefWidth(-1) <= innerWidth(w) + 0.5;
+            if (w < 0) return true;
+            double bw = besideWidth(w);
+            if (right.prefWidth(-1) <= bw + 0.5) return true;
+            if (bw < 240) return false;
+            double row = 0;
+            for (Node c : right.getChildrenUnmodifiable()) if (c.isManaged()) row = Math.max(row, c.prefHeight(-1));
+            double vgap = right instanceof javafx.scene.layout.FlowPane fp ? fp.getVgap() : 6;
+            return right.prefHeight(bw) <= 2 * row + vgap + 0.5;
+        }
+
+        private double rightWidth(double w) {
+            return Math.min(right.prefWidth(-1), Math.max(0, besideWidth(w)));
         }
 
         @Override
@@ -1948,7 +2018,7 @@ public final class WorkspaceView {
         @Override
         protected double computePrefHeight(double w) {
             double ins = snappedTopInset() + snappedBottomInset();
-            if (oneRow(w)) return ins + Math.max(left.prefHeight(-1), right.prefHeight(right.prefWidth(-1)));
+            if (oneRow(w)) return ins + Math.max(left.prefHeight(-1), right.prefHeight(w < 0 ? right.prefWidth(-1) : rightWidth(w)));
             return ins + left.prefHeight(-1) + GAP / 2 + right.prefHeight(innerWidth(w));
         }
 
@@ -1962,7 +2032,7 @@ public final class WorkspaceView {
             double x0 = snappedLeftInset(), y0 = snappedTopInset(), iw = innerWidth(getWidth());
             double lw = Math.min(left.prefWidth(-1), iw), lh = left.prefHeight(lw);
             if (oneRow(getWidth())) {
-                double rw = right.prefWidth(-1), rh = right.prefHeight(rw);
+                double rw = rightWidth(getWidth()), rh = right.prefHeight(rw);
                 double h = Math.max(lh, rh);
                 left.resizeRelocate(x0, y0 + (h - lh) / 2, lw, lh);
                 right.resizeRelocate(x0 + iw - rw, y0 + (h - rh) / 2, rw, rh);

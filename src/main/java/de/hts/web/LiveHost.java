@@ -331,6 +331,10 @@ public final class LiveHost {
             json(ex, 200, "{\"ok\":true,\"server\":\"HTS-Live-Server\",\"version\":" + LiveServer.json(de.hts.HtsApp.VERSION) + "}");
             return;
         }
+        if ((rest.equals("turniere") || rest.equals("turniere/")) && "GET".equals(method)) {   // 1.18.0 (#219): eigene Turniere
+            json(ex, 200, listJson(who));
+            return;
+        }
         if (!rest.startsWith("turniere/")) {
             text(ex, 404, "Unbekannte Anfrage");
             return;
@@ -386,6 +390,46 @@ public final class LiveHost {
             }
             default -> text(ex, 405, "Nicht erlaubt");
         }
+    }
+
+    /**
+     * 1.18.0 (#219): alle Turniere des Schlüssels (Betreiber: alle) als JSON – Kennung, Name, Datum, Stand, Zustand,
+     * Adresse. Damit zeigt HTS „Meine Live-Turniere“ und kann verwaiste Turniere löschen.
+     */
+    String listJson(Principal who) {
+        StringBuilder b = new StringBuilder("{\"turniere\":[");
+        boolean first = true;
+        List<Entry> list = new ArrayList<>(entries.values());
+        list.sort(java.util.Comparator.comparing((Entry e) -> e.date == null ? LocalDate.MIN : e.date).reversed()
+                .thenComparing(e -> e.name));
+        for (Entry e : list) {
+            if (!who.operator() && !who.owner().equals(e.owner)) continue;
+            if (!first) b.append(',');
+            first = false;
+            b.append("{\"id\":").append(LiveServer.json(e.id))
+                    .append(",\"name\":").append(LiveServer.json(e.name))
+                    .append(",\"datum\":").append(LiveServer.json(e.date == null ? "" : e.date.toString()))
+                    .append(",\"stand\":").append(e.updated)
+                    .append(",\"zustand\":").append(LiveServer.json(e.finalOnly ? "nur Endergebnis" : e.state))
+                    .append(",\"adresse\":").append(LiveServer.json(e.slug.isEmpty() ? "" : "/live/" + e.slug))
+                    .append('}');
+        }
+        return b.append("]}").toString();
+    }
+
+    /** 1.18.0 (#219): Betreiber-Verwaltung – Turniere eines Schlüssels. */
+    List<Entry> tournamentsOf(String owner) {
+        List<Entry> l = new ArrayList<>();
+        for (Entry e : entries.values()) if (owner.equals(e.owner)) l.add(e);
+        l.sort(java.util.Comparator.comparing((Entry e) -> e.date == null ? LocalDate.MIN : e.date).reversed());
+        return l;
+    }
+
+    /** 1.18.0 (#219): Betreiber-Verwaltung – ein Turnier löschen. */
+    boolean deleteTournament(String id) throws IOException {
+        if (id == null || !ID.matcher(id).matches() || !entries.containsKey(id)) return false;
+        delete(id);
+        return true;
     }
 
     /**

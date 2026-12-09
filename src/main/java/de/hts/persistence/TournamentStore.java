@@ -331,13 +331,67 @@ public final class TournamentStore {
      * Die Originaldatei bleibt unverändert.
      */
     public Tournament importFile(Path source) throws IOException {
+        return importFile(source, ImportMode.AUTO);
+    }
+
+    /** 1.18.0 (#219): wie eine übernommene Turnierdatei ihre Turnier-ID bekommt. */
+    public enum ImportMode {
+        /** ID behalten, wenn es sie hier noch nicht gibt, sonst neue ID (Kopie). */
+        AUTO,
+        /** Kopie mit neuer ID – ohne Veröffentlichung. */
+        NEW_ID,
+        /** Vorhandenes Turnier mit derselben ID durch die Datei ersetzen (dasselbe Turnier fortsetzen). */
+        REPLACE
+    }
+
+    /** 1.18.0 (#219): Turnier-ID in einer Turnierdatei (oder {@code null}). */
+    public static String idIn(Path source) throws IOException {
+        String id = TournamentFile.load(source).id();
+        return isValidId(id) ? id : null;
+    }
+
+    /** 1.18.0 (#219): Gibt es hier ein Turnier mit dieser ID? */
+    public boolean contains(String id) {
+        if (id == null) return false;
+        if (!files.containsKey(id)) {
+            try {
+                list();
+            } catch (IOException | RuntimeException e) {
+                return false;
+            }
+        }
+        return files.containsKey(id);
+    }
+
+    /**
+     * 1.18.0 (#219): Turnierdatei übernehmen. Die Turnier-ID bleibt erhalten, solange es hier kein Turnier mit derselben ID
+     * gibt – so setzt ein zweiter Laptop dasselbe Live-Turnier fort, statt im Internet ein zweites anzulegen. Eine Kopie
+     * (neue ID) wird nicht veröffentlicht. {@link ImportMode#REPLACE} ersetzt das vorhandene Turnier (gleicher Speicherort).
+     */
+    public Tournament importFile(Path source, ImportMode mode) throws IOException {
         Tournament t = TournamentFile.load(source).toTournament();
-        t.setId(newId(t.getDate()));
+        String fileId = idIn(source);
+        if (mode == ImportMode.REPLACE && fileId != null && contains(fileId)) {
+            Path target = files.get(fileId);
+            Tournament old = load(fileId);
+            t.setId(fileId);
+            t.setFolder(old.getFolder());
+            t.setFlatLayout(old.isFlatLayout());
+            TournamentFile.save(target, t);
+            t.markSaved();
+            return t;
+        }
+        boolean keep = mode == ImportMode.AUTO && fileId != null && !contains(fileId);
+        t.setId(keep ? fileId : newId(t.getDate()));
         if (t.getName() == null || t.getName().isBlank()) {
             String fn = source.getFileName().toString();
             t.setName(fn.endsWith("." + TournamentFile.EXTENSION) ? fn.substring(0, fn.length() - 4) : fn);
         }
-        t.setPublishedOnce(false);
+        if (!keep) {                                       // Kopie: eigenes Turnier, nicht automatisch im Internet
+            t.setPublishedOnce(false);
+            t.setPublish(false);
+        }
+        t.setFolder(null);
         if (!placeFlat(t, null)) t.setFolder(uniqueFolder(t.getName()).toString());
         save(t);
         return t;
@@ -384,7 +438,7 @@ public final class TournamentStore {
         t.setXmlDir(null);
         t.setFlatLayout(false);
         t.setPublishedOnce(false);
-        t.setPublish(!test);                                // 1.8.0 (#156)
+        t.setPublish(false);                                // 1.18.0 (#219): Kopien erben die Veröffentlichung nicht
         boolean flat = placeFlat(t, fileDir);
         if (!flat) t.setFolder(uniqueFolder(name).toString());
         switch (mode == null ? CopyMode.WITHOUT_DRAW : mode) {

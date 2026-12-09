@@ -157,6 +157,16 @@ final class KeyAdmin {
         }
         String id = f.getOrDefault("id", "");
         long now = System.currentTimeMillis();
+        if ("turnier-loeschen".equals(f.get("tat"))) {                     // 1.18.0 (#219): ein Turnier vom Server löschen
+            String tid = f.getOrDefault("tid", "");
+            String name = tid;
+            for (LiveHost.Entry e : host.tournamentsOf(id.equals("betreiber") ? "" : id)) if (e.id.equals(tid)) name = e.name;
+            boolean done = host.deleteTournament(tid);
+            String who = id.matches("[A-Za-z0-9_-]{1,64}") ? id : "";
+            redirect(ex, "/admin?turniere=" + who + "&ok=" + java.net.URLEncoder.encode(done ? "Turnier „" + name + "“ gelöscht" : "Aktion nicht möglich",
+                    StandardCharsets.UTF_8) + "#turniere");
+            return;
+        }
         OrganizerKeys.Key k = host.keys.get(id);
         String msg;
         switch (f.getOrDefault("tat", "")) {
@@ -229,7 +239,7 @@ final class KeyAdmin {
             rows.append("<tr><td><b>Betreiber</b> <span class=\"muted\">(Schlüssel aus server.properties)</span></td><td>–</td><td>–</td>")
                     .append("<td><span class=\"chip c-on\">aktiv</span></td><td>").append(when(host.lastOperatorUse, now))
                     .append(host.lastOperatorUse == 0 ? " <span class=\"muted\">(seit dem Start)</span>" : "").append("</td><td>")
-                    .append(counts.getOrDefault("", 0)).append("</td><td><span class=\"muted\">fest (install.sh)</span></td></tr>");
+                    .append(countLink("betreiber", counts.getOrDefault("", 0))).append("</td><td><span class=\"muted\">fest (install.sh)</span></td></tr>");
         }
         for (OrganizerKeys.Key k : all) {
             if (k.status == OrganizerKeys.Status.OFFEN) continue;
@@ -257,7 +267,7 @@ final class KeyAdmin {
             rows.append("<tr><td><b>").append(esc(k.org)).append("</b></td><td>").append(esc(k.name)).append("</td><td><a href=\"mailto:").append(esc(k.email))
                     .append("\">").append(esc(k.email)).append("</a></td><td>").append(chip).append("</td><td>")
                     .append(k.status == OrganizerKeys.Status.ABGELEHNT ? "abgelehnt am " + DAY.format(Instant.ofEpochMilli(k.decided)) : when(k.lastUsed, now))
-                    .append("</td><td>").append(counts.getOrDefault(k.id, 0)).append("</td><td><div class=\"acts\">").append(acts).append("</div></td></tr>");
+                    .append("</td><td>").append(countLink(k.id, counts.getOrDefault(k.id, 0))).append("</td><td><div class=\"acts\">").append(acts).append("</div></td></tr>");
         }
         StringBuilder b = new StringBuilder("<!doctype html><html lang=\"de\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
                 + "<title>Verwaltung – " + esc(host.siteTitle()) + "</title><link rel=\"icon\" href=\"/favicon.png\"><style>" + CSS + "</style></head><body>"
@@ -281,8 +291,40 @@ final class KeyAdmin {
                 .append(rows).append("</tbody></table></div>")
                 .append("<p class=\"foot\">Gesperrt: Der Schlüssel kann nichts mehr hochladen, die Turniere bleiben sichtbar. Löschen: Schlüssel weg; seine Turniere bleiben, "
                         + "bis sie nach der Aufbewahrungsfrist verschwinden. Abgelehnte Anträge werden nach 30 Tagen automatisch gelöscht. Der Server speichert nur Prüfwerte der Schlüssel.</p>")
-                .append("</section></main></body></html>");
+                .append("</section>");
+        String tw = q.getOrDefault("turniere", "");                       // 1.18.0 (#219): Turniere eines Schlüssels
+        if (tw.matches("[A-Za-z0-9_-]{1,64}")) {
+            String owner = tw.equals("betreiber") ? "" : tw;
+            OrganizerKeys.Key ok2 = owner.isEmpty() ? null : host.keys.get(owner);
+            String org = owner.isEmpty() ? "Betreiber" : ok2 == null ? "(gelöschter Schlüssel)" : ok2.org;
+            List<LiveHost.Entry> ts = host.tournamentsOf(owner);
+            b.append("<section class=\"card\" id=\"turniere\"><div class=\"sh\"><span><b>Turniere von ").append(esc(org)).append("</b><span class=\"muted\">")
+                    .append(ts.size()).append(ts.size() == 1 ? " Turnier" : " Turniere").append("</span></span><a class=\"btn l\" href=\"/admin\">Schließen</a></div>");
+            if (ts.isEmpty()) b.append("<p class=\"muted\" style=\"margin:6px 0 10px\">Keine Turniere auf dem Server.</p>");
+            else {
+                b.append("<div class=\"tw\"><table><thead><tr><th>Turnier</th><th>Datum</th><th>Stand</th><th>Kennung</th><th>Aktion</th></tr></thead><tbody>");
+                for (LiveHost.Entry e : ts) {
+                    String del = "<form method=\"post\" action=\"/admin/aktion\" onsubmit=\"return confirm('" + esc(("Turnier „" + e.name + "“ vom Server löschen? Es verschwindet sofort von der Live-Seite.").replace("'", "’"))
+                            + "')\"><input type=\"hidden\" name=\"t\" value=\"" + token + "\"><input type=\"hidden\" name=\"id\" value=\"" + esc(tw)
+                            + "\"><input type=\"hidden\" name=\"tid\" value=\"" + esc(e.id) + "\"><input type=\"hidden\" name=\"tat\" value=\"turnier-loeschen\">"
+                            + "<button class=\"btn l\" type=\"submit\">Löschen</button></form>";
+                    b.append("<tr><td><b>").append(esc(e.name)).append("</b>").append(e.slug.isEmpty() ? "" : " <a class=\"muted\" href=\"/live/" + esc(e.slug) + "\">ansehen</a>")
+                            .append("</td><td>").append(e.date == null ? "–" : DAY_ONLY.format(e.date)).append("</td><td>").append(when(e.updated, now))
+                            .append("</td><td class=\"muted\">").append(esc(e.id)).append("</td><td><div class=\"acts\">").append(del).append("</div></td></tr>");
+                }
+                b.append("</tbody></table></div>");
+            }
+            b.append("<p class=\"foot\">Löschen entfernt das Turnier sofort und endgültig von der Live-Seite. Ist es in HTS noch zum Veröffentlichen eingeschaltet, "
+                    + "lädt HTS es bei der nächsten Änderung wieder hoch.</p></section>");
+        }
+        b.append("</main></body></html>");
         return b.toString();
+    }
+
+    private static final java.time.format.DateTimeFormatter DAY_ONLY = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy");
+
+    private static String countLink(String id, int n) {
+        return n == 0 ? "0" : "<a href=\"/admin?turniere=" + esc(id) + "#turniere\">" + n + "</a>";
     }
 
     private String button(OrganizerKeys.Key k, String tat, String label, boolean light, String filter, String confirm) {

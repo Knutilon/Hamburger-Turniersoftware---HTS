@@ -40,7 +40,7 @@ import java.util.Locale;
 final class SearchChoice extends HBox {
 
     private final TextField field = new TextField();
-    private final Label arrow = new Label("▾");
+    private final javafx.scene.layout.StackPane arrow = new javafx.scene.layout.StackPane();   // 1.18.0 (#221): gleicher Pfeil wie Auswahlfelder
     private final ObjectProperty<String> value = new SimpleObjectProperty<>();
     private final ObservableList<String> items = FXCollections.observableArrayList();
     private final FilteredList<String> shown = new FilteredList<>(items, x -> true);
@@ -52,6 +52,10 @@ final class SearchChoice extends HBox {
         getStyleClass().add("search-choice");
         field.getStyleClass().add("search-choice-field");
         arrow.getStyleClass().add("search-choice-arrow");
+        javafx.scene.layout.Region tri = new javafx.scene.layout.Region();
+        tri.getStyleClass().add("arrow");
+        tri.setMaxSize(javafx.scene.layout.Region.USE_PREF_SIZE, javafx.scene.layout.Region.USE_PREF_SIZE);
+        arrow.getChildren().add(tri);
         field.setPromptText(searchPrompt);
         HBox.setHgrow(field, Priority.ALWAYS);
         setAlignment(Pos.CENTER_LEFT);

@@ -29,7 +29,7 @@ import java.util.Map;
 public final class AppHeader {
 
     private final VBox root = new VBox();
-    private final javafx.scene.layout.FlowPane menu = new javafx.scene.layout.FlowPane(6, 4);   // 0.36: bricht bei schmalen Fenstern um
+    private final javafx.scene.layout.FlowPane menu = new javafx.scene.layout.FlowPane(2, 4);   // 0.36: bricht bei schmalen Fenstern um; 1.18.0: enger (#221)
     private final HBox tools = new HBox(10);
     private final Map<String, Button> items = new LinkedHashMap<>();
     private final Label context = new Label();

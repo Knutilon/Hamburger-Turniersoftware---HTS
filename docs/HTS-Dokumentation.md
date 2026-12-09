@@ -6,7 +6,7 @@
 
 # HTS – Hamburger Turniersoftware: Handbuch
 
-Stand: Programmversion **1.17.0**
+Stand: Programmversion **1.18.0**
 
 ## 1. Überblick
 
@@ -89,7 +89,7 @@ Die Turnierübersicht hat diese Reiter:
 | Turniere | alle Turniere, deren Datum höchstens 14 Tage zurückliegt (auch künftige und solche ohne Datum), das neueste zuerst |
 | Archivierte Turniere | ältere Turniere; Öffnen, Bearbeiten und Löschen funktionieren hier genauso. Ändert man das Datum, wandert ein Turnier entsprechend. |
 | Ausrichter | Name des Verbands bzw. Vereins und Logo (siehe unten) |
-| Webserver | Adresse und Schlüssel für „Live im Internet“ (Abschnitt 11) |
+| Webserver | Adresse und Schlüssel für „Live im Internet“, Liste „Meine Live-Turniere“ (Abschnitt 11) |
 | Programm | Dunkelmodus, Drucker, Bedienung (Tablet-Modus), Speicherorte, Programmordner, Protokoll |
 
 **Ausrichter:** Name des Verbands bzw. Vereins und ein Logo – **Logo hochladen** (PNG, JPG oder SVG), **Standard-Logo (HaTTV)** oder **Kein Logo**. Das Logo steht oben rechts auf dem Schiedsrichterzettel und auf den Live-Seiten im Internet, der Name auf der Startseite der Live-Seiten. Die Angaben gelten für alle Turniere auf diesem Rechner.
@@ -119,7 +119,7 @@ Die weiße Kopfleiste zeigt links das HTS-Logo und daneben das geöffnete Turnie
 
 „Spiele“ ist ausgegraut, bis das Turnier oder eine Klasse gestartet ist. Wird das Fenster schmal, bricht das Menü in eine zweite Zeile um.
 
-**Kopfbereich einer Seite:** Unter dem Seitentitel stehen Turniername, Datum und – sobald gestartet – „● Gestartet hh:mm Uhr“. Rechts oben stehen die Knöpfe der Seite, z. B. „Turnier starten“, „Klasse anlegen“, „Prioritäten der Klassen“, „Letztes Ergebnis zurücknehmen“, „Gesamtergebnis als PDF“ und „click-TT-Ergebnisdatei (XML)“. Reicht der Platz nicht, brechen sie in eine weitere Zeile um.
+**Kopfbereich einer Seite:** Unter dem Seitentitel stehen Turniername, Datum und – sobald gestartet – „● Gestartet hh:mm Uhr“. Rechts oben stehen die Knöpfe der Seite, z. B. „Turnier starten“, „Klasse anlegen“, „Prioritäten der Klassen“, „Letztes Ergebnis zurücknehmen“ und das Menü **Ergebnisse** mit „Gesamtergebnis als PDF“ und „click-TT-Ergebnisdatei (XML)“ (aktiv, sobald alle Klassen beendet sind; sonst nennt das Menü den Grund). Reicht der Platz nicht, brechen die Knöpfe in eine zweite Reihe um. Alle Knöpfe, Menüs, Auswahl- und Suchfelder sind gleich hoch.
 
 ### Bedienregeln
 
@@ -151,9 +151,11 @@ Auf Windows-Tablets lässt sich HTS mit dem Finger bedienen. Sobald ein Finger d
 
 In der Turnierübersicht legt **Neues Turnier** ein Turnier an. Pflicht sind Name, Datum und die Anzahl der Spieltische; das Turnier ist sofort gespeichert. Jede Karte zeigt Datum, Anzahl Teilnehmende und Klassen sowie den Status.
 
-- **Öffnen** oder Doppelklick öffnet das Turnier, **Bearbeiten** ändert Name, Datum, Spieltische, Nachmeldegebühr, Turnierwelt-Link, Online-Anmeldung und den Ort der Turnierdatei, **Löschen** entfernt die Turnierdatei (Exporte bleiben erhalten). Ist das Turnier im Internet veröffentlicht, fragt HTS beim Löschen, ob es auch dort verschwinden soll.
+- **Öffnen** oder Doppelklick öffnet das Turnier, **Bearbeiten** ändert Name, Datum, Spieltische, Nachmeldegebühr, Turnierwelt-Link, Online-Anmeldung und den Ort der Turnierdatei, **Löschen** entfernt die Turnierdatei (Exporte bleiben erhalten). Ein im Internet veröffentlichtes Turnier verschwindet dabei auch von der Live-Seite; ist der Live-Server gerade nicht erreichbar, holt HTS das beim nächsten Start nach.
 - **Kopie von:** Beim Anlegen lässt sich ein bestehendes Turnier als Vorlage wählen – **ohne Auslosung** (Teilnehmende, Klassen, Zuordnungen, Einstellungen, Tische; Standard), **alles** (mit Auslosungen, Spielen und Ergebnissen) oder **nur Teilnehmende**. Das Original bleibt unverändert.
-- **Turnierdatei übernehmen** holt eine vorhandene `.hts`-Datei als neues Turnier herein (z. B. von einem anderen Rechner).
+- **Turnierdatei übernehmen** holt eine vorhandene `.hts`-Datei herein, z. B. von einem anderen Rechner. Das Turnier behält seine **Turnier-ID** – es bleibt dasselbe Turnier, auch im Internet (es entsteht kein zweiter Eintrag auf der Live-Seite). Gibt es auf diesem Rechner schon ein Turnier mit derselben ID, fragt HTS:
+  - **Als dasselbe Turnier fortsetzen** – ersetzt das vorhandene Turnier durch den Stand aus der Datei (z. B. wenn es auf einem anderen Laptop weitergespielt wurde);
+  - **Als Kopie mit neuer ID** – legt ein zweites, eigenes Turnier an, das nicht automatisch veröffentlicht wird.
 - **Fertiges Turnier importieren (click-TT)** liest eine click-TT-Ergebnisdatei (aus click-TT, poinTT oder HTS) und legt daraus ein neues, abgeschlossenes Turnier an: je Konkurrenz eine Klasse, alle Spiele mit Sätzen und die Platzierungen. Ein Turnier mit Gruppen- und KO-Runde wird als zwei Phasen übernommen, auch wenn die Datei keine „Phase n“ nennt. Wer im KO spielt, aber keine Gruppenspiele hat, gilt als **freigestellt**. KO-Felder mit vielen Freilosen werden aus den Spielen zurückgebaut, fehlende Gruppenspiele (z. B. nach Aufgabe) gelten als „nicht gespielt“. Zum Schluss vergleicht HTS die Platzierungen der Datei mit dem eigenen Endergebnis und meldet Abweichungen; nicht Angetretene stehen ohne Klasse in der Teilnehmendenliste.
 - **Vorgabeturnier:** Option beim Anlegen (später nicht umschaltbar); siehe Abschnitt 13.
 - **Testturnier:** Das Häkchen beim Anlegen bzw. Bearbeiten markiert ein Übungsturnier (Karte „Testturnier“). Dort trägt der **Würfel-Knopf** in der Kopfleiste alle offenen Spiele der laufenden Phasen zufällig und regelgerecht ein (Best of 5 bzw. 7, Verlängerung bis höchstens 20:18), samt der Folgerunden im KO- und Schweizer System – ohne Spielzettel zu drucken und ohne Phasen abzuschließen. Angehaltene Phasen werden nicht simuliert. Testturniere werden nicht automatisch im Internet veröffentlicht.
@@ -172,7 +174,7 @@ Ein erneuter Import ergänzt und aktualisiert, löscht aber niemanden. HTS hebt 
 
 ### Von Hand erfassen
 
-**Hinzufügen** (Seite „Teilnehmende“) bzw. **Teilnehmende neu erfassen** (in einer Einzelklasse) fragt Vorname, Nachname, Geschlecht, Jahrgang, Verein und TTR ab; alle Felder sind Pflicht (im Vorgabeturnier sind Verein und Jahrgang freiwillig). In der Klassenansicht kommt die neue Person direkt in die Klasse. Von Hand erfasste Personen gelten sofort als angemeldet. **Bearbeiten** und **Löschen** stehen neben „Hinzufügen“.
+**Hinzufügen** (Seite „Teilnehmende“) fragt Vorname, Nachname, Geschlecht, Jahrgang, Verein und TTR ab; alle Felder sind Pflicht (im Vorgabeturnier sind Verein und Jahrgang freiwillig). Von Hand erfasste Personen gelten sofort als angemeldet und stehen danach auf der Seite „Klassen“ unter „Verfügbar“. **Bearbeiten** und **Löschen** stehen neben „Hinzufügen“.
 
 ### Liste, Filter und Markierung
 
@@ -216,7 +218,11 @@ Die Gebühr einer Person ist die Summe der Startgebühren ihrer Einzelklassen (D
 
 ## 4. Klassen
 
-Eine Klasse ist eine Konkurrenz, z. B. „Mädchen U15 Einzel“. Auf der Seite „Klassen“ steht links die Liste der Klassen (mit Knöpfen „Bearbeiten“, „Löschen“ und „Klasse auslagern“), rechts die gewählte Klasse mit ihren Reitern. Doppelklassen tragen in der Liste das Abzeichen „Doppel“; Klassen mit Priorität die Marke „Priorität n“, ausgelagerte Klassen die Marke „ausgelagert“.
+Eine Klasse ist eine Konkurrenz, z. B. „Mädchen U15 Einzel“. Auf der Seite „Klassen“ steht links die Liste der Klassen, rechts die gewählte Klasse mit ihren Reitern.
+
+- **Klassenliste:** je Klasse eine kompakte Zeile mit Name, Zahl der Teilnehmenden bzw. Doppel und Altersklasse; rechts „läuft“ oder „beendet“. Klassen mit Priorität tragen die Marke „Priorität n“, ausgelagerte Klassen die Marke „ausgelagert“.
+- **Klasse suchen** (über der Liste) filtert nach dem Klassennamen; die Schalter **Alle · Einzel · Doppel** zeigen nur Einzel- bzw. Doppelklassen.
+- **Bearbeiten**, **Auslagern** und **Löschen** stehen rechts im Kopf der gewählten Klasse.
 
 ### Klasse anlegen und bearbeiten
 
@@ -275,9 +281,9 @@ Je Seite zeigt die Reiterleiste höchstens 6 Reiter; hat eine Klasse mehr, blät
 ### Teilnehmende zuordnen
 
 - **Verfügbar** (links) = angemeldete Personen, die noch nicht in der Klasse sind; **In der Klasse** (rechts) = spielt mit.
-- **Alle anwesenden Gemeldeten übernehmen** holt alle angemeldeten Gemeldeten dieser Klasse auf einmal herein (Doppel mit dem gemeldeten Partner).
-- Zuordnen per Drag & Drop, Doppelklick oder Pfeilknöpfe. Eine Person kann in mehreren Klassen spielen. Nachrücker zieht die Turnierleitung von Hand in die Klasse. Wer zurück nach „Verfügbar“ gezogen wird, bleibt angemeldet und ist wieder gemeldet bzw. Nachrücker.
-- **Filter über „Verfügbar“:** Suche (Vorname, Nachname, Verein) und Geschlecht. Standardmäßig stehen dort nur Personen, die nach Alter und Geschlecht in die Klasse passen; das Häkchen **„alle anzeigen“** zeigt alle. HTS merkt sich die Filter je Klasse, solange das Turnier offen ist.
+- **Anwesende übernehmen** holt alle angemeldeten Gemeldeten dieser Klasse auf einmal herein (Doppel mit dem gemeldeten Partner).
+- Zuordnen per Drag & Drop, Doppelklick oder die runden Pfeile zwischen den Listen (→ hinzufügen, ← entfernen; beim Darüberfahren steht, was der Pfeil tut). Unten links steht ein kurzer Bedienhinweis, unten rechts **Teilnehmende fertig – Modus festlegen**. Eine Person kann in mehreren Klassen spielen. Nachrücker zieht die Turnierleitung von Hand in die Klasse. Wer zurück nach „Verfügbar“ gezogen wird, bleibt angemeldet und ist wieder gemeldet bzw. Nachrücker.
+- **Filter über „Verfügbar“:** Suche (Vorname, Nachname, Verein) und Geschlecht (im Doppel zusätzlich „Einzelklasse“). Standardmäßig stehen dort nur Personen, die nach Alter und Geschlecht in die Klasse passen; im Menü **Anzeigen** (neben der Suche) zeigt die Option **„Alle anzeigen“** alle. HTS merkt sich die Filter je Klasse, solange das Turnier offen ist.
 - **„Nr.“ unter „In der Klasse“** ist der Rang nach TTR: höchster TTR = Nr. 1, ohne TTR am Ende, bei Gleichstand nach Name. Die Tabelle ist beim Öffnen danach sortiert; andere Spalten sortiert ein Klick auf die Überschrift.
 - Die Spalte „Nachrücker“ zeigt, wer für diese Klasse auf der Warteliste stand.
 
@@ -285,9 +291,9 @@ Je Seite zeigt die Reiterleiste höchstens 6 Reiter; hat eine Klasse mehr, blät
 
 ### Doppel
 
-In einer Doppelklasse steht links „Verfügbar“, rechts „Doppelpaarungen“. Man zieht zwei Personen auf „Neues Doppel“ oder auf den freien Platz einer Paarung; zurück in die Liste ziehen nimmt eine Person aus der Paarung. Unvollständige Paarungen sind ausgegraut und werden nicht ausgelost. Neue Personen erfasst man in Doppelklassen über die Seite „Teilnehmende“.
+In einer Doppelklasse steht links „Verfügbar“, rechts „Doppelpaarungen“. Man markiert eine oder zwei Personen und legt sie mit dem runden Pfeil als Doppel an – oder zieht sie auf „Neues Doppel“ bzw. auf den freien Platz einer Paarung; zurück in die Liste ziehen nimmt eine Person aus der Paarung. Unvollständige Paarungen sind ausgegraut und werden nicht ausgelost. Neue Personen erfasst man in Doppelklassen über die Seite „Teilnehmende“.
 
-- **Alle Gemeldeten anzeigen** (Häkchen unter „Verfügbar“): zeigt zusätzlich alle für diese Klasse Gemeldeten, auch wenn sie heute noch nicht angemeldet sind (nur endgültig Abgemeldete nicht). So lassen sich Paarungen schon vorbereiten. Paarungen mit noch nicht Angemeldeten sind farbig hervorgehoben mit „nicht angemeldet: …“; ausgelost bzw. gestartet werden kann erst, wenn alle angemeldet sind.
+- **Alle Gemeldeten anzeigen** (Option im Menü **Anzeigen** über „Verfügbar“): zeigt zusätzlich alle für diese Klasse Gemeldeten, auch wenn sie heute noch nicht angemeldet sind (nur endgültig Abgemeldete nicht). So lassen sich Paarungen schon vorbereiten. Paarungen mit noch nicht Angemeldeten sind farbig hervorgehoben mit „nicht angemeldet: …“; ausgelost bzw. gestartet werden kann erst, wenn alle angemeldet sind.
 - **Partner zulosen** bildet aus allen, die in der Klasse noch ohne Partner/in sind, rein zufällig Doppel. Bei ungerader Zahl bleibt eine Person übrig; HTS weist darauf hin.
 - **TTR eines Doppels** (Setzung und Anzeige): der Mittelwert beider Werte. Hat eine Person keinen TTR, zählt der Wert der Partnerin bzw. des Partners; haben beide keinen, bekommt das Doppel 0 und wird zuletzt gesetzt.
 - **Suche über den Doppelpaarungen:** findet beide Personen; angezeigt werden nur passende Paarungen, die Nummern bleiben. Drag & Drop funktioniert auch in der gefilterten Liste.
@@ -755,7 +761,7 @@ Alle Ausdrucke entstehen als PDF und öffnen sich im eingebauten PDF-Viewer. Nur
 | Phase (Platzierungsplan) | Phasen-Reiter → PDF / Drucken | A4 quer | je Abschnitt die Spiele mit Paarung, Ergebnis und Weg von Sieger und Verlierer |
 | Qualifikation | Phasen-Reiter → PDF / Drucken ▾ | A4 | Listen der Qualifizierten und Nachrücker, Spielplan der Runden |
 | Endergebnis | Reiter Endergebnis → Als PDF anzeigen / drucken | A4 hoch | alle Platzierungen der Klasse |
-| Gesamtergebnis | Seite „Klassen“ → Gesamtergebnis als PDF | A4 hoch | Endergebnis aller Klassen, jede Klasse auf neuer Seite |
+| Gesamtergebnis | Menü **Ergebnisse** (oben rechts) → Gesamtergebnis als PDF | A4 hoch | Endergebnis aller Klassen, jede Klasse auf neuer Seite |
 | Kassenübersicht, Quittung | Teilnehmende → Startgebühren ▾ | A4 | Einnahmen nach bar, Überweisung, erlassen und offen; Quittung je Verein |
 | Abgemeldete | Teilnehmende → Abgemeldete als PDF | A4 hoch | endgültig Abgemeldete je Klasse |
 | QR-Code-Aushang Live-Seite | Live im Internet → QR-Code-Aushang drucken | A4 | großer QR-Code zur Live-Seite, Turniername, Datum, Adresse, Logo |
@@ -804,7 +810,7 @@ Namen mit Zeichen, die die PDF-Schrift nicht kennt (z. B. Ł), werden in ihrer G
 
 ## 10. Ergebnisse exportieren (click-TT)
 
-Auf der Seite „Klassen“ stehen oben rechts **Gesamtergebnis als PDF** und **click-TT-Ergebnisdatei (XML)** – aktiv, sobald alle ausgelosten Klassen beendet sind. Die Ergebnisdatei lädt man in click-TT beim Turnier hoch.
+Oben rechts im Menü **Ergebnisse** stehen **Gesamtergebnis als PDF** und **click-TT-Ergebnisdatei (XML)** – aktiv, sobald alle ausgelosten Klassen beendet sind; bis dahin nennt das Menü die noch offenen Klassen. Die Ergebnisdatei lädt man in click-TT beim Turnier hoch.
 
 ### So entsteht die Datei
 
@@ -845,9 +851,20 @@ HTS zeigt den Turnierstand auf Wunsch live im Internet – für Zuschauerinnen u
 
 Adresse und Schlüssel liegen verschlüsselt auf diesem Rechner und unter diesem Benutzerkonto. Auf einem anderen Rechner müssen sie neu eingetragen werden.
 
+### Meine Live-Turniere
+
+Im Reiter **Webserver** der Turnierübersicht listet **Meine Live-Turniere** alle Turniere, die mit dem eigenen Schlüssel auf dem Live-Server liegen – auch solche, die auf diesem Rechner gelöscht wurden oder von einem anderen Laptop des Vereins stammen.
+
+1. Die Liste lädt beim Öffnen des Reiters (wenn Adresse und Schlüssel eingetragen sind); **Liste laden** aktualisiert sie.
+2. Je Turnier stehen Name, Datum, Stand, Zustand und die **Turnier-ID**, dazu die Marke **auf diesem Rechner** oder **nicht auf diesem Rechner**. „Nicht auf diesem Rechner“ heißt nicht zwingend verwaist – das Turnier kann auf einem anderen Laptop weiterlaufen.
+3. **Ansehen** öffnet die Live-Seite im Browser.
+4. **Vom Live-Server löschen** entfernt das Turnier nach einer Rückfrage sofort von der Live-Seite. Gibt es das Turnier auf diesem Rechner, bleibt es dort erhalten; HTS schaltet dort nur das Veröffentlichen aus, damit es nicht wieder hochgeladen wird.
+
+HTS löscht hier nichts von selbst, weil sich mehrere Rechner eines Vereins einen Schlüssel teilen können.
+
 ### Ein Turnier veröffentlichen
 
-1. Im Turnier → **Live im Internet**: **Dieses Turnier veröffentlichen** (bei neuen, kopierten und importierten Turnieren schon eingeschaltet, bei Testturnieren nicht).
+1. Im Turnier → **Live im Internet**: **Dieses Turnier veröffentlichen** (bei neuen und importierten Turnieren schon eingeschaltet, bei Kopien und Testturnieren nicht).
 2. HTS lädt nach jeder Änderung den Stand hoch – höchstens alle 30 Sekunden, damit auch über das Handy wenig Datenvolumen anfällt. Die Live-Seiten zeigen den Stand also mit bis zu etwa einer halben Minute Verzögerung. Unten rechts steht z. B. „Live: veröffentlicht vor 5 s“; bei einem Funkloch „keine Verbindung – wird nachgeholt“.
 3. **Adresse kopieren** liefert die Adresse für Zuschauer, z. B. für die Vereinsseite: `https://<Server>/live/<Turniername>_<TT>_<MM>_<JJJJ>`.
 4. **QR-Code-Aushang drucken:** A4-Blatt mit großem QR-Code zur Live-Seite, Turniername, Datum, Adresse und Logo – zum Aushängen in der Halle. Beim **Turnier starten** erinnert HTS daran.
@@ -857,7 +874,7 @@ Adresse und Schlüssel liegen verschlüsselt auf diesem Rechner und unter diesem
 
 - Vornamen erscheinen im Internet **immer abgekürzt** („M. Mustermann“).
 - **Nur Endergebnis behalten** entfernt nach dem Turnier alles außer den Endergebnissen; **Live-Daten löschen** entfernt das Turnier ganz. Beides schaltet das Veröffentlichen aus.
-- Wird ein veröffentlichtes Turnier in der Turnierübersicht gelöscht, fragt HTS, ob es auch aus dem Internet verschwinden soll.
+- Wird ein veröffentlichtes Turnier in der Turnierübersicht gelöscht, verschwindet es auch aus dem Internet (bei fehlender Verbindung holt HTS das nach).
 - Spätestens 90 Tage nach der letzten Änderung löscht der Server ein Turnier von selbst.
 - Die Live-Seiten setzen keine Cookies, speichern nichts im Browser, laden keine Inhalte von Drittanbietern, und Suchmaschinen werden von den Turnierseiten ferngehalten.
 - Bitte in der Ausschreibung auf die Veröffentlichung im Internet hinweisen.
@@ -941,12 +958,12 @@ Bei großen Turnieren melden ein oder mehrere **Anmelde-Laptops** am Halleneinga
 
 Beispiel: Die Vorrunde „Erwachsene bis 1300“ wird mit einem zweiten Laptop in der Nebenhalle gespielt, die KO-Runde in der Haupthalle.
 
-1. **Hauptlaptop:** auf der Seite „Klassen“ die Klasse wählen, **„Klasse auslagern“**. HTS nennt Personen, die auch in anderen Klassen spielen (HTS kann nicht erkennen, ob sie gerade auf dem anderen Laptop spielen), und speichert die Klasse als Austauschdatei. Danach ist die Klasse am Hauptlaptop **„ausgelagert“**: Ihre Spiele bekommen keinen Tisch, Ergebnisse und Änderungen sind gesperrt; Klassenliste und Klassenkopf zeigen „ausgelagert“.
+1. **Hauptlaptop:** auf der Seite „Klassen“ die Klasse wählen, im Klassenkopf **„Auslagern“**. HTS nennt Personen, die auch in anderen Klassen spielen (HTS kann nicht erkennen, ob sie gerade auf dem anderen Laptop spielen), und speichert die Klasse als Austauschdatei. Danach ist die Klasse am Hauptlaptop **„ausgelagert“**: Ihre Spiele bekommen keinen Tisch, Ergebnisse und Änderungen sind gesperrt; Klassenliste und Klassenkopf zeigen „ausgelagert“.
 2. **Neben-Laptop:** ein Turnier öffnen oder neu anlegen, auf der Seite „Klassen“ **„Austauschdatei importieren“**. Die Klasse kommt mit ihren Personen, Auslosung und Spielen; dann wie gewohnt starten und spielen.
-3. **Neben-Laptop:** wenn die Vorrunde fertig ist (oder jederzeit zwischendurch), „Klasse auslagern“ → Datei zurück zum Hauptlaptop. Damit ist die Klasse auf dem Neben-Laptop gesperrt.
+3. **Neben-Laptop:** wenn die Vorrunde fertig ist (oder jederzeit zwischendurch), „Auslagern“ → Datei zurück zum Hauptlaptop. Damit ist die Klasse auf dem Neben-Laptop gesperrt.
 4. **Hauptlaptop:** „Austauschdatei importieren“. Die Klasse wird durch die Fassung aus der Datei ersetzt (alle Phasen, Paarungen, Auslosung, Ergebnisse), die Sperre fällt weg, Phase 2 läuft wie gewohnt. Die Zugehörigkeit zur Klasse kommt aus der Datei; weichen persönliche Angaben ab (Name, Nummer, Verein, Anmeldestatus …), entscheidet man je Person wie bei Konflikten.
 
-Ist die Datei verloren, hebt **„Sperre aufheben“** (statt „Klasse auslagern“) die Sperre nach Rückfrage auf – was auf dem anderen Laptop gespielt wurde, fehlt dann.
+Ist die Datei verloren, hebt **„Sperre aufheben“** (statt „Auslagern“) die Sperre nach Rückfrage auf – was auf dem anderen Laptop gespielt wurde, fehlt dann.
 
 ### Übersicht: alle Exporte und Importe
 
@@ -955,9 +972,9 @@ Ist die Datei verloren, hebt **„Sperre aufheben“** (statt „Klasse auslager
 | Teilnehmende importieren | Teilnehmende → „XML der Teilnehmenden importieren“ | click-TT-XML | Meldeliste aus click-TT (Abschnitt 3) |
 | Teilnehmende importieren (Vorgabeturnier) | Teilnehmende → „CSV der Teilnehmenden importieren“ | CSV | Vorname, Nachname, TTR, Klasse (Abschnitt 13) |
 | Fertiges Turnier importieren | Turnierübersicht | click-TT-Ergebnis-XML | abgeschlossenes Turnier nachträglich übernehmen |
-| Ergebnisse exportieren | „click-TT-Ergebnisdatei (XML)“ | click-TT-XML | Upload nach click-TT (Abschnitt 10) |
+| Ergebnisse exportieren | Menü „Ergebnisse“ → „click-TT-Ergebnisdatei (XML)“ | click-TT-XML | Upload nach click-TT (Abschnitt 10) |
 | Anmeldungen exportieren / importieren | Teilnehmende → „Anmeldungen exportieren“ / „Austauschdatei importieren“ | HTS-Austauschdatei | Anmelde-Laptops (dieser Abschnitt) |
-| Klasse auslagern / zurückholen | Klassen → „Klasse auslagern“ / „Austauschdatei importieren“ | HTS-Austauschdatei | Nebenhalle (dieser Abschnitt) |
+| Klasse auslagern / zurückholen | Klassen → Klassenkopf „Auslagern“ / „Austauschdatei importieren“ | HTS-Austauschdatei | Nebenhalle (dieser Abschnitt) |
 | Turnierdatei | Turnierübersicht (Kopie, Sicherung) | .hts | ganzes Turnier sichern bzw. weitergeben |
 | PDFs | Druck-Knöpfe, PDF-Viewer | PDF | Aushänge, Spielzettel, Urkunden, Ergebnisse (Abschnitt 9) |
 | Live-Seite | „Live im Internet“ | Web | Ergebnisse und Warteschlange für alle (Abschnitt 11) |
@@ -975,7 +992,7 @@ Ist die Datei verloren, hebt **„Sperre aufheben“** (statt „Klasse auslager
 | PDF-Dateien | Export-Ordner (Name beginnt mit Turniername und Datum) | aus dem PDF-Viewer gespeichert |
 | Ausrichter, Programmeinstellungen, Ordner „Protokoll“ | Programmordner (dort, wo „HTS starten“ liegt) | Name und Logo des Ausrichters, Dunkelmodus, Drucker, Speicherorte, Protokolle |
 
-**Sichern und weitergeben:** Eine Turnierdatei enthält das ganze Turnier – zum Sichern einfach die `.hts`-Datei kopieren, auf einem anderen Rechner mit **Turnierdatei übernehmen** öffnen. Neuere HTS-Versionen öffnen Turnierdateien älterer Versionen; eine Datei aus einer neueren Version lehnt eine ältere HTS-Version mit Hinweis ab.
+**Sichern und weitergeben:** Eine Turnierdatei enthält das ganze Turnier – zum Sichern einfach die `.hts`-Datei kopieren, auf einem anderen Rechner mit **Turnierdatei übernehmen** öffnen (die Turnier-ID bleibt, siehe Abschnitt 3). Neuere HTS-Versionen öffnen Turnierdateien älterer Versionen; eine Datei aus einer neueren Version lehnt eine ältere HTS-Version mit Hinweis ab.
 
 ### Bekannte Grenzen
 
@@ -1015,6 +1032,7 @@ Ist die Datei verloren, hebt **„Sperre aufheben“** (statt „Klasse auslager
 | Ausrichter-Schlüssel | persönlicher Schlüssel eines Vereins bzw. Verbands für „Live im Internet“ |
 | Vorgabeturnier | Turnier mit Punktevorsprung nach TTR-Unterschied |
 | nicht gespielt | Status offener Spiele nach „Phase vorzeitig beenden“; zählt nicht, kein Export |
+| Turnier-ID | eindeutige Kennung eines Turniers (z. B. „2026-12-05_3f9a2c1b“); bleibt bei „Turnierdatei übernehmen“ erhalten, eine Kopie bekommt eine neue – der Live-Server führt jedes Turnier unter seiner ID |
 | Testturnier | Übungsturnier, in dem alle offenen Spiele per Würfel-Knopf simuliert werden können |
 | Tischname | eigener Name eines Tisches (bis 30 Zeichen) statt „Tisch n“ |
 | Setzung | Reihenfolge nach TTR bzw. Doppel-TTR (Phase 1) oder nach Platzierung (ab Phase 2) |

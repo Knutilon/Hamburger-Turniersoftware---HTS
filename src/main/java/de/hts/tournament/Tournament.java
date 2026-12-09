@@ -6023,7 +6023,7 @@ public final class Tournament {
     }
 
     /**
-     * „Alle anwesenden Gemeldeten übernehmen“: anwesende Personen mit Meldung für die Klasse kommen in die Klasse; im
+     * „Anwesende übernehmen“: anwesende Personen mit Meldung für die Klasse kommen in die Klasse; im
      * Doppel mit dem gemeldeten Partner, wenn auch er anwesend und noch nicht gepaart ist.
      *
      * @return Anzahl der übernommenen Personen

@@ -32,6 +32,7 @@ import java.util.function.Supplier;
  *   <li>{@code DELETE <Adresse>/api/turniere/<ID>} – „Live-Daten löschen“</li>
  *   <li>{@code POST <Adresse>/api/turniere/<ID>/nur-endergebnis} – „nur Endergebnis behalten“</li>
  *   <li>{@code GET  <Adresse>/api/status} – „Verbindung testen“</li>
+ *   <li>{@code GET  <Adresse>/api/turniere} – 1.18.0 (#219): „Meine Live-Turniere“</li>
  * </ul>
  *
  * <p>1.10.0 (#170): höchstens alle 30 Sekunden; meldet der Server mit {@code X-HTS-Gzip: 1}, dass er komprimierte
@@ -366,6 +367,77 @@ public final class Publisher implements AutoCloseable {
         } catch (IOException | InterruptedException e) {
             if (e instanceof InterruptedException) Thread.currentThread().interrupt();
             return "Server nicht erreichbar" + (e.getMessage() == null ? "" : " (" + e.getMessage() + ")");
+        }
+    }
+
+    /** 1.18.0 (#219): ein Turnier des eigenen Schlüssels auf dem Live-Server. */
+    public record LiveEntry(String id, String name, String date, long updated, String state, String path) {
+    }
+
+    private static final String JSTR = "\"((?:[^\"\\\\]|\\\\.)*)\"";
+    private static final java.util.regex.Pattern ENTRY = java.util.regex.Pattern.compile(
+            "\\{\"id\":" + JSTR + ",\"name\":" + JSTR + ",\"datum\":" + JSTR + ",\"stand\":(-?\\d+),\"zustand\":" + JSTR + ",\"adresse\":" + JSTR + "\\}");
+
+    /** 1.18.0 (#219): Antwort von {@code GET /api/turniere} lesen. */
+    static java.util.List<LiveEntry> parseList(String json) {
+        java.util.List<LiveEntry> out = new java.util.ArrayList<>();
+        if (json == null) return out;
+        java.util.regex.Matcher m = ENTRY.matcher(json);
+        while (m.find()) {
+            out.add(new LiveEntry(unescape(m.group(1)), unescape(m.group(2)), unescape(m.group(3)), Long.parseLong(m.group(4)),
+                    unescape(m.group(5)), unescape(m.group(6))));
+        }
+        return out;
+    }
+
+    static String unescape(String s) {
+        StringBuilder b = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c != '\\' || i + 1 >= s.length()) {
+                b.append(c);
+                continue;
+            }
+            char n = s.charAt(++i);
+            switch (n) {
+                case 'n' -> b.append('\n');
+                case 'r' -> b.append('\r');
+                case 't' -> b.append('\t');
+                case 'u' -> {
+                    if (i + 4 < s.length()) {
+                        b.append((char) Integer.parseInt(s.substring(i + 1, i + 5), 16));
+                        i += 4;
+                    }
+                }
+                default -> b.append(n);
+            }
+        }
+        return b.toString();
+    }
+
+    /**
+     * 1.18.0 (#219): alle Turniere des eigenen Schlüssels vom Live-Server holen („Meine Live-Turniere“).
+     *
+     * @throws IOException mit verständlicher Meldung (nicht erreichbar, Schlüssel abgelehnt, Server zu alt)
+     */
+    public static java.util.List<LiveEntry> listOwn(String base, String key) throws IOException {
+        try {
+            HttpClient c = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build();
+            HttpRequest r = HttpRequest.newBuilder(URI.create(normalize(base) + "/api/turniere")).timeout(Duration.ofSeconds(20))
+                    .header("Authorization", "Bearer " + (key == null ? "" : key.strip())).header("X-HTS-Version", de.hts.HtsApp.VERSION).GET().build();
+            HttpResponse<String> resp = c.send(r, HttpResponse.BodyHandlers.ofString());
+            int code = resp.statusCode();
+            if (code == 401 || code == 403) throw new IOException(keyMessage(code, resp.body()));
+            if (code == 400 || code == 404 || code == 405) throw new IOException("Der Live-Server ist zu alt für diese Liste – bitte den Betreiber um ein Update bitten.");
+            if (code / 100 != 2) throw new IOException("Server antwortet mit HTTP " + code);
+            return parseList(resp.body());
+        } catch (IllegalArgumentException e) {
+            throw new IOException("Ungültige Adresse");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("abgebrochen");
+        } catch (java.net.ConnectException | java.net.http.HttpTimeoutException e) {
+            throw new IOException("Server nicht erreichbar");
         }
     }
 

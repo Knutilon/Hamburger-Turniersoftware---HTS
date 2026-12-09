@@ -15,6 +15,7 @@ URL-kodiert nach UTF-8, höchstens 120 Zeichen, ohne Steuerzeichen); fehlt die K
 | `PUT /api/turniere/<ID>` | Turnierdatei (`.hts`, `application/octet-stream`) | aktueller Stand des Turniers |
 | `PUT /api/turniere/<ID>/logo` | PNG (`image/png`) | Logo des Ausrichters, einmal je Sitzung |
 | `DELETE /api/turniere/<ID>` | – | „Live-Daten löschen“ |
+| `GET /api/turniere` | – | „Meine Live-Turniere“ (1.18.0): `{"turniere":[{"id","name","datum","stand","zustand","adresse"}, …]}` – nur Turniere des eigenen Schlüssels, Betreiber alle |
 | `POST /api/turniere/<ID>/nur-endergebnis` | – | „Nur Endergebnis behalten“ |
 | `GET /api/turniere/<ID>/anmeldungen` | – | seit 1.9.0: Meldungen der Online-Anmeldung abholen, Antwort `{"bis":N,"meldungen":[{"n":1,"id":"…","a":1,"t":Millisekunden}]}` (`a` 1 = angemeldet, 0 = nicht angemeldet) |
 | `POST /api/turniere/<ID>/anmeldungen` | `bis=<N>` (`application/x-www-form-urlencoded`) | seit 1.9.0: Quittung – der Server löscht alle Meldungen bis Nummer N |
@@ -40,7 +41,7 @@ URL-kodiert nach UTF-8, höchstens 120 Zeichen, ohne Steuerzeichen); fehlt die K
   die Uhrzeit noch nicht erreicht ist; höchstens 120 Meldungen je Minute und Turnier (sonst `429`). HTS holt die Meldungen
   alle 5 Sekunden ab, solange der Schalter an ist (bis 30 Minuten nach der Uhrzeit), übernimmt sie und quittiert.
 - Seit 1.8.0 sendet HTS `DELETE /api/turniere/<ID>` auch beim Löschen eines veröffentlichten Turniers in der
-  Turnierübersicht (nach Rückfrage); gelingt das nicht, merkt HTS den Auftrag (`webserver-loeschen.txt` im
+  Turnierübersicht (seit 1.18.0 immer, ohne Ja/Nein-Frage); gelingt das nicht, merkt HTS den Auftrag (`webserver-loeschen.txt` im
   Programmordner) und holt ihn beim nächsten Start bzw. Veröffentlichen nach.
 - Antworten mit 2xx gelten als Erfolg; alles andere (auch 401/403) als Fehler, der in HTS unten rechts angezeigt wird.
 - Seit 1.12.0 sendet HTS das Logo **nach** der Turnierdatei (ein Ausrichter-Schlüssel darf nur ein schon angelegtes

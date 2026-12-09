@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.17.0 (08.12.2026)
+# Zwischenstand HTS 1.18.0 (09.12.2026)
 
 ## Ablauf GitHub (BESTÄTIGT 03.11.2026)
 
@@ -61,47 +61,15 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 - click-TT-Upload der Ergebnisdatei: Praxistest erfolgreich (Nutzer 15.11.2026); Einschränkung unter „Bekannte
   Grenzen“ in der Doku gestrichen (mit 1.1.0 ausgeliefert).
 
-## Feature-Sammlung für 1.18.0 (NICHT kompilieren – bis „… kompilieren“)
+## Feature-Sammlung für 1.19.0 (NICHT kompilieren – bis „… kompilieren“)
 
-(neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.17.x)
+(neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.18.x)
 
 1. TABLET: TEST AUF ECHTEM GERÄT (Issue #133, offen aus 1.5.0): Die Tablet-Funktionen von 1.5.0 auf einem echten
    Windows-Tablet prüfen (Bildschirmtastatur/TabTip, Antippen, Zoom, Hochformat) – kann nur der Nutzer bzw. jemand mit
    Gerät; Ergebnisse als Bug/Feature melden.
 2. OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
    zu bestätigen) – erst auf Zuruf.
-3. GELÖSCHTE TURNIERE AUCH VOM LIVE-SERVER ENTFERNEN (Issue #219, Bug, Nutzer 08.12.2026): In HTS gelöschte Turniere
-   bleiben live sichtbar (Ja/Nein-Frage beim Löschen, außerhalb von HTS gelöschte Dateien, kein Weg für verwaiste
-   Turniere). Vorschlag: (a) Löschen entfernt immer auch vom Server (keine Ja/Nein-Frage; Löschauftrag wird bei
-   fehlender Verbindung nachgeholt); (b) Reiter „Webserver“ → „Meine Live-Turniere“: Server liefert alle Turniere des
-   eigenen Schlüssels (neue Abfrage), Anzeige „auf diesem Rechner: ja / nicht vorhanden“, je Turnier „Vom Live-Server
-   löschen“ mit Rückfrage (keine automatische Löschung – Schlüssel kann von mehreren Rechnern geteilt sein);
-   (c) Betreiber-Verwaltung: Turniere je Schlüssel anzeigen und einzeln löschen; (d) Handbuch ergänzen.
-   Ergänzung 09.12.2026 (Turnier-ID, Ursache doppelter Live-Einträge: „Turnierdatei übernehmen“ vergibt eine neue ID):
-   (e) „Turnierdatei übernehmen“ behält die ID, solange auf diesem Rechner kein Turnier mit derselben ID existiert;
-   bei echtem Doppel Rückfrage „als dasselbe Turnier fortsetzen“ / „als Kopie mit neuer ID“; (f) Kopien erben die
-   Veröffentlichung nicht (Veröffentlichen aus, „published-once“ nicht übernehmen); (g) „Meine Live-Turniere“ zeigt
-   die Turnier-ID, damit Live-Eintrag und lokales Turnier zuzuordnen sind.
-4. KLASSEN-SEITE: KNÖPFE HÖCHSTENS IN ZWEI REIHEN (Issue #220, Nutzer 09.12.2026): Oben rechts stehen die Knöpfe in drei
-   Reihen (Austauschdatei importieren, Prioritäten der Klassen / Klasse anlegen / Turnier starten, Gesamtergebnis als PDF,
-   click-TT-Ergebnisdatei) – auch auf breitem Bildschirm. Höchstens zwei Reihen, notfalls Knöpfe kleiner (Schrift,
-   Innenabstand); eine gemeinsame umbrechende Leiste statt fester Gruppen; Hauptaktionen hervorgehoben; nie „…“.
-   Prüfen bei 1093 × 614 und 911 × 512, hell/dunkel; andere Seiten mit Knopfleisten ggf. angleichen.
-   Ergänzung 09.12.2026: dasselbe auf der Seite „Spiele“ (heute 4 Reihen: Letztes Ergebnis zurücknehmen / Druckformat-
-   Auswahl / Sammeldruck / Gesamtergebnis als PDF + click-TT-Ergebnisdatei). Auf beiden Seiten alle Knöpfe EINHEITLICH
-   GROSS (gleiche Höhe und Schrift; Druckformat-Auswahl nicht breiter als nötig, gleiche Höhe wie die Knöpfe).
-5. DESIGN VEREINHEITLICHEN + KLASSEN-SEITE ÜBERSICHTLICHER (Issue #221, Nutzer 09.12.2026; Design-Canvas
-   https://claude.ai/artifact/HtyLEBiSWdgC7bcuGc2MKa – FREIGABE STEHT AUS). Gemessen: Knöpfe 30/31/32/34/36 px, Schrift
-   11–13 px; Menü-Knöpfe anderer Stil als Auswahlfelder, Vereinsauswahl anderer Pfeil; Ergebnis-Exporte auf jedem Reiter;
-   Navigation bricht bei 1093 px um; „Verfügbar“ Kasten im Kasten (availableCard „card“ in „inner-card“). Vorschlag:
-   alles 32 px/13 px (runde Pfeile 40 px), einheitlicher Pfeil; „Ergebnisse ▾“-Menü; kompakte Klassenliste mit Suche und
-   Filter, Klassenaktionen in den Klassenkopf; Doppel/Teams nur runder Pfeil statt „Als Doppel →“; kein Kasten im Kasten;
-   „Modus festlegen“ kleiner unten rechts; Navigation in einer Zeile. Ergänzt #220.
-   Ergänzung Nutzer 09.12.2026: Knopf „Alle anwesenden Gemeldeten übernehmen“ heißt „Anwesende übernehmen“ (auch
-   im Gebühren-Hinweis und im Handbuch); „Teilnehmende neu erfassen“ auf der Klassen-Seite entfällt – Erfassen nur noch
-   auf dem Reiter „Teilnehmende“ (Handbuch anpassen).
-   Ergänzung 2: Häkchen „alle anzeigen“ und „Alle Gemeldeten anzeigen“ (unter „Verfügbar“) wandern als Optionen in
-   ein neues Ausklapp-Menü mit dem Titel „Anzeigen“ neben der Suche (Einzel: nur „Alle anzeigen“).
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
@@ -125,6 +93,28 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 
 
 ## Umgesetzt
+
+1.18.0 (09.12.2026, Commit „HTS 1.18.0“, Closes #219–#221; Design-Canvas https://claude.ai/artifact/HtyLEBiSWdgC7bcuGc2MKa):
+   - #219: Server GET /api/turniere (eigene Turniere, Betreiber alle; JSON id/name/datum/stand/zustand/adresse),
+     LiveHost.listJson/tournamentsOf/deleteTournament; Verwaltung: Turnier-Anzahl verlinkt auf „Turniere von …“ mit
+     „Löschen“ je Turnier (tat=turnier-loeschen, Token + Origin). Client: Publisher.listOwn/parseList (LiveEntry);
+     Turnierübersicht → Webserver → Karte „Meine Live-Turniere“ (lädt automatisch, „auf diesem Rechner“/„nicht auf
+     diesem Rechner“, ID, Ansehen, Vom Live-Server löschen → PendingDeletes.deleteNow + lokal Veröffentlichen aus).
+     Turnier löschen entfernt veröffentlichte Turniere immer auch live (Hinweis in der Rückfrage, keine Ja/Nein-Frage).
+     TournamentStore.importFile(source, ImportMode AUTO/NEW_ID/REPLACE), idIn, contains: ID bleibt bei Übernahme,
+     Doppel → Rückfrage fortsetzen/Kopie; Kopien (auch copy()) ohne Veröffentlichung. Version1180Test (5 Tests).
+   - #220: WorkspaceView: topActions/startBox als Slot (keine eigene Fläche) → eine FlowPane headerActions;
+     HeaderRow lässt die Knöpfe neben dem Titel, solange sie in ≤ 2 Reihen passen; Druckformat- und Zettel-Design-
+     Auswahl nur so breit wie der längste Eintrag.
+   - #221: CSS-Block „einheitliche Größen“ (Knöpfe/Menüs/Felder min. 32 px, 13 px, runde Pfeile 40 px, einheitlicher
+     Pfeil – SearchChoice mit Region statt „▾“); Menü „Ergebnisse“ statt zwei Export-Knöpfen (Grund als Hinweis im
+     Menü); Navigation 14 px/enger (1093 px eine Zeile); ClassesView: Klassen-Suche + Filter Alle/Einzel/Doppel
+     (.segmented), kompakte Zellen (Zustand-Chip statt Einzel/Doppel-Abzeichen), Bearbeiten/Auslagern/Löschen im
+     Klassenkopf (Titel bricht um statt „…“), „Anwesende übernehmen“, Menü „Anzeigen“ (CheckMenuItems an showAll/
+     showRegistered), Filterzeile Einzelklasse + Geschlecht, runder Pfeil für Doppel/Teams, availableCard ohne „card“,
+     Bedienhinweis links neben „Modus festlegen“; „Teilnehmende neu erfassen“ entfernt (nur Reiter Teilnehmende).
+   - Handbuch (md + Claude-Docs): Kopfbereich/Ergebnisse-Menü, Turnierdatei übernehmen (ID), Löschen, Klassenliste,
+     Anzeigen-Menü, Pfeile, Meine Live-Turniere, Glossar „Turnier-ID“. Stress 1.000 Turniere 0 Fehler, 344 Tests.
 
 1.17.0 (08.12.2026, Commit „HTS 1.17.0“, Closes #213–#218; alle Punkte außer #133 und Nutzungsbedingungen):
    - #213: Match.deferredAt (gespeichert „deferred-at“); withdrawMatch behält den Platz und markiert; queue() sortiert

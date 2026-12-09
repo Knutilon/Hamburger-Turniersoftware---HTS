@@ -270,3 +270,6 @@
 .prio-reason { -fx-text-fill: #ffd98a; }
 .outsourced-bar { -fx-background-color: #4a3b12; }
 .outsourced-bar .label { -fx-text-fill: #ffd98a; }
+.search-choice > .search-choice-arrow > .arrow { -fx-background-color: #a3adb8; }   /* 1.18.0 (#221) */
+.segmented { -fx-background-color: #2a3139; }                                               /* 1.18.0 (#221) */
+.toggle-button.segment:selected { -fx-background-color: #3a434d; -fx-text-fill: #f3f5f7; }

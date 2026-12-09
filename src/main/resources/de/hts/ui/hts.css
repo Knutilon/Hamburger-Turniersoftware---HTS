@@ -1187,3 +1187,36 @@
 .prio-reason { -fx-text-fill: #8a5a00; }
 .outsourced-bar { -fx-background-color: #fff3d6; -fx-background-radius: 10; -fx-padding: 8 12 8 12; }
 .outsourced-bar .label { -fx-text-fill: #8a5a00; }
+
+/* --- 1.18.0 (#220/#221): einheitliche Größen – alle Knöpfe, Menü-Knöpfe, Auswahl- und Eingabefelder 32 px, Schrift 13 px --- */
+.button, .toggle-button, .menu-button { -fx-font-size: 13px; -fx-padding: 7 16 7 16; -fx-min-height: 32px; }
+.button.pill, .button.navy-pill, .button.accent { -fx-font-size: 13px; -fx-padding: 7 16 7 16; }
+.button.navy-pill.compact { -fx-font-size: 13px; -fx-padding: 7 16 7 16; }
+.button.small-pill, .small-pill { -fx-font-size: 13px; -fx-padding: 7 12 7 12; }
+.menu-button.action-menu { -fx-padding: 7 14 7 16; }
+.text-field, .combo-box, .date-picker > .text-field { -fx-font-size: 13px; -fx-padding: 7 12 7 12; }
+.combo-box-base, .text-field, .search-choice, .spinner, .choice-box { -fx-min-height: 32px; }
+.combo-box > .arrow-button { -fx-background-color: transparent; -fx-padding: 0 4 0 6; }
+.combo-box > .arrow-button > .arrow, .menu-button.action-menu > .arrow-button > .arrow, .search-choice > .search-choice-arrow > .arrow {
+    -fx-background-color: #4a5463; -fx-shape: "M 0 0 h 7 l -3.5 4 z"; -fx-padding: 0.18em 0.34em;
+}
+.search-choice > .search-choice-arrow { -fx-padding: 0 4 0 6; -fx-cursor: hand; }
+.button.round-button { -fx-min-width: 40; -fx-min-height: 40; -fx-max-width: 40; -fx-max-height: 40; -fx-padding: 0; }
+.menu-note { -fx-padding: 4 10 6 10; }
+.menu-note:focused { -fx-background-color: transparent; }
+/* Ausnahmen: Menüpunkte der Navigation, runde Kopf-Knöpfe, ⋮ in Tabellenzeilen, Schnell-Ergebnisse behalten ihr Maß */
+.button.menu-item { -fx-min-height: 0; }
+.button.round-tool { -fx-padding: 0; -fx-min-height: 46; }
+.button.row-menu { -fx-padding: 0 10 0 10; -fx-font-size: 15px; -fx-min-height: 0; }
+.button.quick-set { -fx-padding: 5 12 5 12; }
+.touch .button.quick-set { -fx-padding: 10 16 10 16; }
+.touch .button, .touch .toggle-button, .touch .menu-button, .touch .combo-box-base, .touch .text-field { -fx-min-height: 44px; }
+/* 1.18.0 (#221): Klassenliste – Filter Alle / Einzel / Doppel (zusammen 32 px hoch) */
+.segmented { -fx-background-color: -hts-row; -fx-background-radius: 999; -fx-padding: 3; }
+.toggle-button.segment { -fx-background-color: transparent; -fx-background-radius: 999; -fx-border-color: transparent; -fx-padding: 4 8 4 8;
+    -fx-min-height: 26px; -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -hts-muted; -fx-cursor: hand; }
+.toggle-button.segment:selected { -fx-background-color: white; -fx-text-fill: -hts-navy; -fx-effect: dropshadow(gaussian, rgba(31, 41, 51, 0.12), 4, 0, 0, 1); }
+.toggle-button.segment:hover { -fx-text-fill: -hts-navy; }
+.touch .toggle-button.segment { -fx-min-height: 38px; }
+/* 1.18.0 (#221): Navigation bei 1366 × 768 mit 125 % in einer Zeile */
+.button.menu-item { -fx-font-size: 14px; -fx-padding: 10 10 12 10; }

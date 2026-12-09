@@ -672,12 +672,145 @@ public final class OverviewView {
         form.getStyleClass().add("card");
         form.setPadding(new Insets(18, 20, 18, 20));
         form.setMaxWidth(760);
-        VBox page = new VBox(form);
+        VBox page = new VBox(16, form, liveListCard(addrHidden, keyHidden));    // 1.18.0 (#219)
         page.setPadding(new Insets(0, 40, 16, 40));
         javafx.scene.control.ScrollPane sp = new javafx.scene.control.ScrollPane(page);
         sp.setFitToWidth(true);
         sp.getStyleClass().add("page-scroll");
         root.setCenter(sp);
+    }
+
+    /**
+     * 1.18.0 (#219): „Meine Live-Turniere“ – alle Turniere des eigenen Schlüssels auf dem Live-Server, mit Vermerk, ob es sie
+     * auf diesem Rechner (noch) gibt, und „Vom Live-Server löschen“. Nichts wird automatisch gelöscht, weil sich mehrere
+     * Rechner eines Vereins einen Schlüssel teilen können.
+     */
+    private VBox liveListCard(javafx.scene.control.TextField addr, javafx.scene.control.TextField key) {
+        Label head = new Label("Meine Live-Turniere");
+        head.getStyleClass().add("card-heading");
+        Label info = new Label("Alle Turniere, die mit diesem Schlüssel auf dem Live-Server liegen – auch solche, die auf diesem Rechner "
+                + "gelöscht wurden oder von einem anderen Laptop des Vereins stammen. „nicht auf diesem Rechner“ heißt nicht "
+                + "zwingend verwaist: Es kann auf einem anderen Laptop weiterlaufen.");
+        info.getStyleClass().add("hint");
+        info.setWrapText(true);
+        info.setMinHeight(Region.USE_PREF_SIZE);
+        Label state = new Label();
+        state.setWrapText(true);
+        state.setMinHeight(Region.USE_PREF_SIZE);
+        VBox rows = new VBox(8);
+        Button load = new Button("Liste laden", Icons.of(Icons.REFRESH, 14));
+        load.getStyleClass().add("pill");
+        load.setMinWidth(Region.USE_PREF_SIZE);
+        VBox card = new VBox(10, head, info, load, state, rows);
+        card.getStyleClass().add("card");
+        card.setPadding(new Insets(18, 20, 18, 20));
+        card.setMaxWidth(760);
+        Runnable[] reload = new Runnable[1];
+        reload[0] = () -> {
+            String a = addr.getText(), k = key.getText();
+            if (a == null || a.isBlank() || k == null || k.isBlank()) {
+                state.setText("Bitte zuerst Adresse und Schlüssel eintragen und speichern.");
+                rows.getChildren().clear();
+                return;
+            }
+            state.setText("Lade Liste …");
+            load.setDisable(true);
+            Thread th = new Thread(() -> {
+                java.util.List<de.hts.web.Publisher.LiveEntry> list;
+                String err = null;
+                try {
+                    list = de.hts.web.Publisher.listOwn(a, k);
+                } catch (IOException ex) {
+                    list = java.util.List.of();
+                    err = ex.getMessage();
+                }
+                java.util.List<de.hts.web.Publisher.LiveEntry> fl = list;
+                String fe = err;
+                javafx.application.Platform.runLater(() -> {
+                    load.setDisable(false);
+                    rows.getChildren().clear();
+                    if (fe != null) {
+                        state.setText(fe);
+                        return;
+                    }
+                    java.util.Set<String> local = new java.util.HashSet<>();
+                    try {
+                        for (TournamentStore.Summary s : store.list()) if (s.id() != null) local.add(s.id());
+                    } catch (IOException | RuntimeException ignored) {
+                        // Liste unlesbar: alle als „nicht auf diesem Rechner“
+                    }
+                    long orphan = fl.stream().filter(x -> !local.contains(x.id())).count();
+                    state.setText(fl.isEmpty() ? "Mit diesem Schlüssel liegen keine Turniere auf dem Live-Server."
+                            : fl.size() + (fl.size() == 1 ? " Turnier" : " Turniere") + " auf dem Live-Server"
+                            + (orphan == 0 ? ", alle auf diesem Rechner." : ", davon " + orphan + " nicht auf diesem Rechner."));
+                    for (de.hts.web.Publisher.LiveEntry x : fl) rows.getChildren().add(liveRow(x, local.contains(x.id()), a, reload[0]));
+                });
+            }, "HTS-Live-Turniere");
+            th.setDaemon(true);
+            th.start();
+        };
+        load.setOnAction(e -> reload[0].run());
+        if (de.hts.web.WebSettings.configured()) reload[0].run();
+        return card;
+    }
+
+    private javafx.scene.Node liveRow(de.hts.web.Publisher.LiveEntry x, boolean local, String base, Runnable reload) {
+        Label name = new Label(x.name());
+        name.getStyleClass().add("class-name");
+        name.setWrapText(true);
+        name.setMinHeight(Region.USE_PREF_SIZE);
+        String day = "";
+        try {
+            if (!x.date().isBlank()) day = java.time.LocalDate.parse(x.date()).format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")) + " · ";
+        } catch (RuntimeException ignored) {
+            // Datum unlesbar
+        }
+        String stand = x.updated() <= 0 ? "" : "Stand " + java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm 'Uhr'")
+                .format(java.time.Instant.ofEpochMilli(x.updated()).atZone(java.time.ZoneId.systemDefault()));
+        Label meta = new Label(day + stand + (x.state().isBlank() ? "" : " · " + x.state()) + " · ID " + x.id());
+        meta.getStyleClass().add("hint");
+        meta.setWrapText(true);
+        meta.setMinHeight(Region.USE_PREF_SIZE);
+        Label chip = new Label(local ? "auf diesem Rechner" : "nicht auf diesem Rechner");
+        chip.getStyleClass().addAll("chip", local ? "chip-ready" : "chip-paused");
+        chip.setMinWidth(Region.USE_PREF_SIZE);
+        Button view = new Button("Ansehen");
+        view.getStyleClass().add("pill");
+        view.setMinWidth(Region.USE_PREF_SIZE);
+        view.setDisable(x.path().isBlank());
+        view.setOnAction(e -> de.hts.HtsApp.openLink(de.hts.web.Publisher.normalize(base) + x.path()));
+        Button del = new Button("Vom Live-Server löschen", Icons.of(Icons.TRASH, 14));
+        del.getStyleClass().add("pill");
+        del.setMinWidth(Region.USE_PREF_SIZE);
+        del.setOnAction(e -> {
+            if (!confirm("Vom Live-Server löschen", "Turnier „" + x.name() + "“ vom Live-Server löschen?\n"
+                    + "Es verschwindet sofort von der Live-Seite."
+                    + (local ? "\nAuf diesem Rechner bleibt es erhalten; das Veröffentlichen wird dort ausgeschaltet." : ""))) return;
+            String[] problem = {null};
+            Ui.busy(stage, "Wird vom Live-Server gelöscht", () -> problem[0] = de.hts.web.PendingDeletes.deleteNow(x.id()));
+            if (local) unpublishLocal(x.id());
+            if (problem[0] != null) showError("Löschen nicht möglich: " + problem[0] + ". HTS holt es beim nächsten Start nach.");
+            reload.run();
+        });
+        HBox top = new HBox(10, name, chip);
+        top.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        javafx.scene.layout.FlowPane acts = new javafx.scene.layout.FlowPane(8, 6, view, del);
+        VBox box = new VBox(4, top, meta, acts);
+        box.getStyleClass().add("inner-card");
+        return box;
+    }
+
+    /** 1.18.0 (#219): nach „Vom Live-Server löschen“ das Veröffentlichen des Turniers auf diesem Rechner ausschalten. */
+    private void unpublishLocal(String id) {
+        try {
+            de.hts.tournament.Tournament t = store.load(id);
+            if (t.isPublish()) {
+                t.setPublish(false);
+                store.save(t);
+            }
+        } catch (IOException | RuntimeException ex) {
+            de.hts.Log.warn("Veröffentlichen nicht ausgeschaltet: " + ex.getMessage());
+        }
     }
 
     private void showError(String text) {
@@ -781,11 +914,8 @@ public final class OverviewView {
 
     private void delete(TournamentStore.Summary s) {
         if (!confirm("Turnier löschen", "Turnier „" + s.name() + "“ mit " + s.participants() + " Teilnehmenden und "
-                + s.classes() + " Klassen endgültig löschen?")) return;
-        boolean askServer = wasPublished(s);                      // 1.8.0 (#154)
-        boolean fromServer = askServer && confirm("Live-Daten löschen", "Live-Daten auch vom Webserver löschen?\n"
-                + "Ja: Das Turnier verschwindet sofort von der Live-Seite.\n"
-                + "Nein: Es bleibt dort, bis es der Server automatisch löscht (90 Tage nach der letzten Änderung).");
+                + s.classes() + " Klassen endgültig löschen?" + (wasPublished(s) ? "\nEs wird auch von der Live-Seite im Internet entfernt." : ""))) return;
+        boolean fromServer = wasPublished(s);                     // 1.18.0 (#219): veröffentlichte Turniere immer auch live löschen
         try {
             store.delete(s);
             refresh();
@@ -859,9 +989,27 @@ public final class OverviewView {
         File f = chooser.showOpenDialog(stage);
         if (f == null) return;
         try {
-            Tournament t = store.importFile(f.toPath());
+            // 1.18.0 (#219): ID behalten – gibt es das Turnier hier schon, fragen: fortsetzen oder Kopie
+            TournamentStore.ImportMode mode = TournamentStore.ImportMode.AUTO;
+            String fid = TournamentStore.idIn(f.toPath());
+            if (fid != null && store.contains(fid)) {
+                ButtonType cont = new ButtonType("Als dasselbe Turnier fortsetzen", javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
+                ButtonType copy = new ButtonType("Als Kopie mit neuer ID", javafx.scene.control.ButtonBar.ButtonData.OTHER);
+                Alert a = new Alert(Alert.AlertType.CONFIRMATION, "", cont, copy, ButtonType.CANCEL);
+                a.initOwner(stage);
+                a.setTitle("Turnierdatei übernehmen");
+                a.setHeaderText("Dieses Turnier gibt es auf diesem Rechner schon");
+                a.setContentText("„Als dasselbe Turnier fortsetzen“ ersetzt das vorhandene Turnier durch den Stand aus der Datei "
+                        + "(z. B. wenn es auf einem anderen Laptop weitergespielt wurde); es bleibt dasselbe Turnier im Internet.\n\n"
+                        + "„Als Kopie mit neuer ID“ legt ein zweites, eigenes Turnier an; es wird nicht automatisch veröffentlicht.");
+                DialogSizing.fit(a);
+                var r = a.showAndWait().orElse(ButtonType.CANCEL);
+                if (r == ButtonType.CANCEL) return;
+                mode = r == cont ? TournamentStore.ImportMode.REPLACE : TournamentStore.ImportMode.NEW_ID;
+            }
+            Tournament t = store.importFile(f.toPath(), mode);
             refresh();
-            message.setText("„" + t.getName() + "“ übernommen.");
+            message.setText("„" + t.getName() + "“ übernommen" + (mode == TournamentStore.ImportMode.REPLACE ? " – vorhandenes Turnier ersetzt." : "."));
         } catch (IOException e) {
             error("Turnierdatei konnte nicht übernommen werden", e.getMessage());
         }

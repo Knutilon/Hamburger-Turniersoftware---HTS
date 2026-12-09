@@ -140,7 +140,12 @@ public final class ClassesView {
     /** Doppel: Einzelne ohne Partner/in einander zulosen */
     private final Button partnerBtn = new Button("Partner zulosen");
     private final Button newParticipantBtn = new Button("Teilnehmende neu erfassen", Icons.of(Icons.PLUS, 14));
-    private final Button takeOverBtn = new Button("Alle anwesenden Gemeldeten übernehmen");
+    private final TextField classSearch = new TextField();                                   // 1.18.0 (#221)
+    private final javafx.scene.control.ToggleGroup classKind = new javafx.scene.control.ToggleGroup();
+    private final javafx.scene.control.MenuButton showMenu = new javafx.scene.control.MenuButton("Anzeigen");
+    private final javafx.scene.layout.FlowPane classActions = new javafx.scene.layout.FlowPane(6, 6);
+    private final Label useHint = new Label();
+    private final Button takeOverBtn = new Button("Anwesende übernehmen");                // 1.18.0 (#221): kürzer
     /** Filter nach Einzelklasse – nur bei Doppelklassen sichtbar. */
     private final HBox filterRow = new HBox(8);
 
@@ -178,7 +183,41 @@ public final class ClassesView {
         this.assigned = new FilteredList<>(tournament.getPlayers(), p -> false);
 
         // --- Klassenliste ---
-        classList.setItems(new FilteredList<>(tournament.getClasses(), pc -> !pc.isPhase()));
+        // 1.18.0 (#221): Suche und Filter Alle / Einzel / Doppel über der Klassenliste
+        FilteredList<PlayingClass> shownClasses = new FilteredList<>(tournament.getClasses(), pc -> !pc.isPhase());
+        classList.setItems(shownClasses);
+        Runnable classFilter = () -> {
+            String q = classSearch.getText() == null ? "" : classSearch.getText().trim().toLowerCase(java.util.Locale.ROOT);
+            Object kind = classKind.getSelectedToggle() == null ? null : classKind.getSelectedToggle().getUserData();
+            PlayingClass sel = selectedClass();
+            shownClasses.setPredicate(pc -> !pc.isPhase()
+                    && (q.isEmpty() || pc.getName().toLowerCase(java.util.Locale.ROOT).contains(q))
+                    && (!"E".equals(kind) || !pc.isDoubles())
+                    && (!"D".equals(kind) || pc.isDoubles()));
+            if (sel != null && shownClasses.contains(sel)) classList.getSelectionModel().select(sel);
+        };
+        classSearch.setPromptText("Klasse suchen");
+        classSearch.textProperty().addListener((o, a, b) -> classFilter.run());
+        javafx.scene.control.ToggleButton kAll = new javafx.scene.control.ToggleButton("Alle");
+        javafx.scene.control.ToggleButton kSingles = new javafx.scene.control.ToggleButton("Einzel");
+        javafx.scene.control.ToggleButton kDoubles = new javafx.scene.control.ToggleButton("Doppel");
+        kAll.setUserData("A");
+        kSingles.setUserData("E");
+        kDoubles.setUserData("D");
+        javafx.scene.layout.HBox kindBox = new javafx.scene.layout.HBox(4);
+        for (javafx.scene.control.ToggleButton tb : List.of(kAll, kSingles, kDoubles)) {
+            tb.setToggleGroup(classKind);
+            tb.getStyleClass().add("segment");
+            tb.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(tb, Priority.ALWAYS);
+            kindBox.getChildren().add(tb);
+        }
+        kindBox.getStyleClass().add("segmented");
+        kAll.setSelected(true);
+        classKind.selectedToggleProperty().addListener((o, a, b) -> {
+            if (b == null) a.setSelected(true);                     // immer eine Auswahl
+            else classFilter.run();
+        });
         classList.setCellFactory(lv -> new ClassCell());
         classList.setPlaceholder(new Label("Noch keine Klassen.\n„Klasse anlegen“ legt eine an."));
         classList.getSelectionModel().selectedItemProperty().addListener((o, a, b) -> {
@@ -222,13 +261,29 @@ public final class ClassesView {
             }
         });
         classList.getSelectionModel().selectedItemProperty().addListener((o, a, b) ->
-                outBtn.setText(b != null && tournament.rootOf(b).isOutsourced() ? "Sperre aufheben" : "Klasse auslagern"));
+                outBtn.setText(b != null && tournament.rootOf(b).isOutsourced() ? "Sperre aufheben" : "Auslagern"));
         Label classesHeader = new Label("Klassen");
         classesHeader.getStyleClass().add("card-heading");
-        VBox left = new VBox(10, classesHeader, classList, new javafx.scene.layout.FlowPane(6, 6, editBtn, delBtn, outBtn));
+        Label classCount = new Label();
+        classCount.getStyleClass().add("hint");
+        classCount.textProperty().bind(javafx.beans.binding.Bindings.createStringBinding(() -> {
+            long n = tournament.getClasses().stream().filter(pc -> !pc.isPhase()).count();
+            return n == 1 ? "1 Klasse" : n + " Klassen";
+        }, tournament.getClasses()));
+        Region chSpacer = new Region();
+        HBox.setHgrow(chSpacer, Priority.ALWAYS);
+        HBox classesHead = new HBox(8, classesHeader, chSpacer, classCount);
+        classesHead.setAlignment(Pos.BASELINE_LEFT);
+        classSearch.setMaxWidth(Double.MAX_VALUE);
+        VBox left = new VBox(10, classesHead, classSearch, kindBox, classList);
         VBox.setVgrow(classList, Priority.ALWAYS);
         left.getStyleClass().add("card");
-        left.setMinWidth(240);
+        left.setMinWidth(250);
+        left.setPrefWidth(270);
+        // 1.18.0 (#221): Bearbeiten, Auslagern, Löschen stehen im Kopf der gewählten Klasse
+        outBtn.setText("Auslagern");
+        classActions.getChildren().addAll(editBtn, outBtn, delBtn);
+        classActions.setAlignment(Pos.CENTER_RIGHT);
 
         // --- Verfügbare Teilnehmende ---
         setupAvailableTable();
@@ -294,7 +349,17 @@ public final class ClassesView {
         Ui.growingSearch(inSearch);
         Ui.growingSearch(search);
         // 0.36: Zeilen brechen bei wenig Platz um (statt Texte/Knöpfe abzuschneiden)
-        javafx.scene.layout.FlowPane searchRow = new javafx.scene.layout.FlowPane(8, 6, search, sexFilter, showAll, showRegistered);
+        // 1.18.0 (#221): „alle anzeigen“ und „Alle Gemeldeten anzeigen“ als Optionen im Menü „Anzeigen“
+        javafx.scene.control.CheckMenuItem miAll = new javafx.scene.control.CheckMenuItem("Alle anzeigen (auch wer nicht in die Klasse passt)");
+        miAll.selectedProperty().bindBidirectional(showAll.selectedProperty());
+        javafx.scene.control.CheckMenuItem miReg = new javafx.scene.control.CheckMenuItem("Alle Gemeldeten anzeigen (auch noch nicht angemeldet)");
+        miReg.selectedProperty().bindBidirectional(showRegistered.selectedProperty());
+        miReg.visibleProperty().bind(showRegistered.visibleProperty());
+        showMenu.getItems().setAll(miAll, miReg);
+        showMenu.getStyleClass().add("action-menu");
+        showMenu.setMinWidth(Region.USE_PREF_SIZE);
+        showMenu.setTooltip(new Tooltip("Welche Personen unter „Verfügbar“ erscheinen"));
+        javafx.scene.layout.FlowPane searchRow = new javafx.scene.layout.FlowPane(8, 6, search, showMenu);
         searchRow.setAlignment(Pos.CENTER_LEFT);
         newParticipantBtn.getStyleClass().add("pill");
         newParticipantBtn.setOnAction(e -> newParticipantInClass());
@@ -316,7 +381,8 @@ public final class ClassesView {
         });
         Region availSpacer = new Region();
         HBox.setHgrow(availSpacer, Priority.ALWAYS);
-        javafx.scene.layout.FlowPane availableHead = new javafx.scene.layout.FlowPane(10, 6, availableTitle, takeOverBtn, newParticipantBtn);
+        // 1.18.0 (#221): „Teilnehmende neu erfassen“ nur noch auf dem Reiter „Teilnehmende“
+        javafx.scene.layout.FlowPane availableHead = new javafx.scene.layout.FlowPane(10, 6, availableTitle, takeOverBtn);
         availableHead.setAlignment(Pos.CENTER_LEFT);
         availableTitle.setMinWidth(Region.USE_PREF_SIZE);
         // 1.1 (#89): Hinweis auf Angemeldete ohne Zahlung (vor dem Start nicht hier) bzw. Bezahlen und übernehmen
@@ -332,9 +398,11 @@ public final class ClassesView {
         payAndAddBtn.setTooltip(new Tooltip("Markierte mit offener Gebühr als bar bezahlt vermerken und in die Klasse übernehmen"));
         payAndAddBtn.setOnAction(e -> payAndAdd());
         availableHead.getChildren().add(payAndAddBtn);
-        VBox availableCard = new VBox(8, availableHead, feeHint, filterRow, searchRow, availableTable);
+        javafx.scene.layout.FlowPane filtersRow = new javafx.scene.layout.FlowPane(8, 6, filterRow, sexFilter);
+        filtersRow.setAlignment(Pos.CENTER_LEFT);
+        VBox availableCard = new VBox(8, availableHead, feeHint, searchRow, filtersRow, availableTable);
         VBox.setVgrow(availableTable, Priority.ALWAYS);
-        availableCard.getStyleClass().add("card");
+        // 1.18.0 (#221): keine Karte in der Karte – der Rahmen kommt von „inner-card“ außen
         installDropTarget(availableCard, this::dropOnAvailable);
         // 1.13.0 (#191): Hinweis UNTER „Verfügbar“ – wer kommt später und passt nicht mehr in die Klasse
         laterHint.getStyleClass().add("later-banner");
@@ -437,7 +505,15 @@ public final class ClassesView {
         lockHint.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(lockHint, Priority.ALWAYS);
         lockHint.prefWrapLengthProperty().bind(javafx.beans.binding.Bindings.max(200, lockHint.widthProperty()));
-        HBox bottomBar = new HBox(10, lockHint, modeBtn);
+        // 1.18.0 (#221): ohne Startsperre steht links ein kurzer Bedienhinweis
+        useHint.getStyleClass().add("hint");
+        useHint.setWrapText(true);
+        useHint.setMinHeight(Region.USE_PREF_SIZE);
+        useHint.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(useHint, Priority.ALWAYS);
+        useHint.managedProperty().bind(useHint.visibleProperty());
+        useHint.visibleProperty().bind(lockHint.visibleProperty().not().and(modeBtn.visibleProperty()));
+        HBox bottomBar = new HBox(10, lockHint, useHint, modeBtn);
         bottomBar.setAlignment(Pos.CENTER_LEFT);
         VBox participantsPane = new VBox(8, lockBanner, lists, bottomBar);
         participantsPane.setPadding(new Insets(10, 0, 0, 0));
@@ -477,10 +553,16 @@ public final class ClassesView {
         VBox headText = new VBox(2);
         HBox oneLine = new HBox(10);
         oneLine.setAlignment(Pos.BASELINE_LEFT);
-        headText.setMinWidth(0);
         HBox.setHgrow(headText, Priority.ALWAYS);
         classCriteria.setMinHeight(Region.USE_PREF_SIZE);
         classTitle.setMinWidth(0);
+        classTitle.setWrapText(true);                    // 1.18.0 (#221): nie „…“ – bei wenig Platz umbrechen
+        classTitle.setMinHeight(Region.USE_PREF_SIZE);
+        // der Klassenname behält seine Zeile, solange es geht; eng wird es zuerst bei den Knöpfen (sie brechen um)
+        headText.minWidthProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(
+                () -> Math.min(classTitle.prefWidth(-1), 320), classTitle.textProperty(), classTitle.fontProperty()));
+        Ui.oneLineWhenPossible(classActions);
+        classActions.setMinWidth(130);
         Runnable arrange = () -> {
             double w = headText.getWidth();
             boolean fits = w <= 0 || classTitle.prefWidth(-1) + 10 + classCriteria.prefWidth(-1) <= w;
@@ -503,7 +585,7 @@ public final class ClassesView {
         lockChip.setMinWidth(Region.USE_PREF_SIZE);
         lockChip.managedProperty().bind(lockChip.visibleProperty());
         lockChip.setVisible(false);
-        HBox classHead = new HBox(10, headText, lockChip, classState);
+        HBox classHead = new HBox(10, headText, lockChip, classState, classActions);
         classHead.setAlignment(Pos.CENTER_LEFT);
         // Blättern: kleine Zeile rechts über der Reiterleiste, nur wenn es mehr als 6 Reiter gibt
         VBox classCard = new VBox(6, classHead, tabPager, classTabs);
@@ -772,6 +854,9 @@ public final class ClassesView {
         middle.setDisable(locked);
         classTabs.setDisable(!has);
         modeBtn.setVisible(has && !c.isDrawn());
+        if (c != null) useHint.setText(c.isDoubles()
+                ? "Markierte links wählen und mit dem Pfeil " + (c.isTeam() ? "als Team" : "als Doppel") + " anlegen – oder per Drag & Drop."
+                : "Markierte links wählen und mit → hinzufügen, rechts wählen und mit ← entfernen – oder per Drag & Drop.");
         modeBtn.setDisable(!has || !tournament.canChooseMode(c) || tournament.rootOf(c).isOutsourced());   // 1.17.0 (#218)
         updateClassState(c);
         syncTabs(c);
@@ -855,20 +940,23 @@ public final class ClassesView {
         middle.getChildren().clear();
         if (c == null) return;
         if (c.isDoubles()) {
-            Button pair = new Button(c.isTeam() ? "Als Team →" : "Als Doppel →");
+            Button pair = new Button("→");                     // 1.18.0 (#221): wie bei Einzel nur der Pfeil
+            pair.getStyleClass().add("round-button");
+            pair.setAccessibleText(c.isTeam() ? "Als Team anlegen" : "Als Doppel anlegen");
             pair.setTooltip(new Tooltip(c.isTeam() ? "Bis zu " + c.teamSize() + " markierte Teilnehmende als neues Team anlegen"
                     : "Ein oder zwei markierte Teilnehmende als neue Paarung anlegen"));
             pair.setOnAction(e -> pairSelected());
             pair.disableProperty().bind(availableTable.getSelectionModel().selectedItemProperty().isNull());
-            pair.setMaxWidth(Double.MAX_VALUE);
             middle.getChildren().add(pair);
         } else {
             Button add = new Button("→");
             add.setTooltip(new Tooltip("Markierte hinzufügen"));
+            add.setAccessibleText("Markierte hinzufügen");
             add.setOnAction(e -> addSelected());
             add.disableProperty().bind(availableTable.getSelectionModel().selectedItemProperty().isNull());
             Button remove = new Button("←");
             remove.setTooltip(new Tooltip("Markierte entfernen"));
+            remove.setAccessibleText("Markierte entfernen");
             remove.setOnAction(e -> removeSelected());
             remove.disableProperty().bind(assignedTable.getSelectionModel().selectedItemProperty().isNull());
             add.getStyleClass().add("round-button");
@@ -923,7 +1011,7 @@ public final class ClassesView {
         feeHint.setVisible(unpaid > 0);
         feeHint.setText(!running
                 ? (unpaid == 1 ? "1 Angemeldete/r hat" : unpaid + " Angemeldete haben") + " noch nicht bezahlt und erscheint hier nach dem Bezahlen. "
-                        + "„Alle anwesenden Gemeldeten übernehmen“ nimmt nur Bezahlte."
+                        + "„Anwesende übernehmen“ nimmt nur Bezahlte."
                 : "Angemeldete ohne Zahlung sind hellblau markiert und lassen sich übernehmen – oder gleich mit „Bezahlt – bar und in die Klasse“.");
         payAndAddBtn.setVisible(running && unpaid > 0 && !c.isDoubles());
         // 1.13.0 (#191): höchstens 4 „kommt später“ je Klasse – Zähler und Hinweis mit den Namen (passend zum Filter)
@@ -935,8 +1023,8 @@ public final class ClassesView {
         laterHint.setText(blocked.isEmpty() ? "" : (blocked.size() == 1 ? "1 Person kann" : blocked.size() + " Personen können")
                 + " nicht hinzugefügt werden (in der aktuellen Auswahl): " + String.join("; ", blocked) + ". "
                 + (blocked.size() == 1 ? "Die Person kommt" : "Sie kommen") + " später, und in der Klasse kommen bereits " + Tournament.LATER_MAX
-                + " Personen später – höchstens " + Tournament.LATER_MAX + " Freistellungen je Klasse. Auch „Alle anwesenden "
-                + "Gemeldeten übernehmen“ übernimmt " + (blocked.size() == 1 ? "die Person" : "sie") + " nicht.");
+                + " Personen später – höchstens " + Tournament.LATER_MAX + " Freistellungen je Klasse. Auch „Anwesende "
+                + "übernehmen“ übernimmt " + (blocked.size() == 1 ? "die Person" : "sie") + " nicht.");
         Ui.fitColumns(availableTable);             // 0.36: Spalten so breit wie ihr Inhalt, notfalls Scrollleiste
         Ui.fitColumns(assignedTable);
         if (c.isDoubles()) {
@@ -1676,15 +1764,17 @@ public final class ClassesView {
             name.getStyleClass().add("class-name");
             name.setWrapText(true);
             name.setMinWidth(0);
-            Label badge = new Label(c.getDiscipline().getLabel());
-            badge.getStyleClass().addAll("badge", c.isDoubles() ? "badge-doubles" : "badge-singles");
+            // 1.18.0 (#221): kompakt – Name, rechts nur der Zustand (läuft/beendet); Einzel/Doppel steht in der Zeile darunter
+            Label badge = new Label(c.isFinished() ? "beendet" : c.isStarted() ? "läuft" : "");
+            badge.getStyleClass().addAll("chip", c.isFinished() ? "chip-finished" : "chip-started");
+            badge.setVisible(c.isStarted() || c.isFinished());
+            badge.managedProperty().bind(badge.visibleProperty());
             String countText = c.isDoubles()
                     ? tournament.pairsIn(c).stream().filter(DoublesPair::isComplete).count() + (c.isTeam() ? " Teams" : " Doppel")
                     : tournament.countIn(c) + " Teilnehmende";
             Label count = new Label(countText);
             count.getStyleClass().add("hint");
-            Label crit = new Label(c.getType().getLabel() + criteriaSuffix(c)
-                    + (c.isFinished() ? " · beendet" : c.isStarted() ? " · läuft" : ""));
+            Label crit = new Label(c.getType().getLabel() + criteriaSuffix(c));
             crit.getStyleClass().add("hint");
             Region spacer = new Region();
             HBox.setHgrow(spacer, Priority.ALWAYS);

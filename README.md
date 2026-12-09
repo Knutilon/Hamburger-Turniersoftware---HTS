@@ -25,6 +25,23 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.18.0
+
+- **Gelöschte Turniere verschwinden auch live:** Wer ein veröffentlichtes Turnier in HTS löscht, entfernt es immer auch
+  vom Live-Server (bei fehlender Verbindung wird es nachgeholt).
+- **Meine Live-Turniere:** Im Reiter „Webserver“ listet HTS alle Turniere des eigenen Schlüssels auf dem Live-Server –
+  mit Turnier-ID, Vermerk „auf diesem Rechner“ bzw. „nicht auf diesem Rechner“ und „Vom Live-Server löschen“. Auch die
+  Server-Verwaltung zeigt die Turniere je Schlüssel und kann sie einzeln löschen.
+- **Turnier-ID bleibt:** „Turnierdatei übernehmen“ behält die ID – ein zweiter Laptop setzt dasselbe Live-Turnier fort,
+  statt ein zweites anzulegen. Gibt es das Turnier schon, fragt HTS: fortsetzen oder Kopie. Kopien werden nicht mehr
+  automatisch veröffentlicht.
+- **Einheitliche Oberfläche:** Alle Knöpfe, Menüs, Auswahl- und Suchfelder gleich hoch mit gleicher Schrift und gleichem
+  Pfeil; Kopfknöpfe in höchstens zwei Reihen; „Gesamtergebnis als PDF“ und „click-TT-Ergebnisdatei“ im Menü „Ergebnisse“;
+  Navigation bei 1366 × 768 (125 %) in einer Zeile.
+- **Seite „Klassen“ übersichtlicher:** kompakte Klassenliste mit Suche und Filter Alle/Einzel/Doppel; „Bearbeiten“,
+  „Auslagern“, „Löschen“ im Klassenkopf; „Anwesende übernehmen“; Optionen „Alle anzeigen“ und „Alle Gemeldeten anzeigen“
+  im Menü „Anzeigen“; Doppel per rundem Pfeil anlegen; kein Kasten im Kasten; kleinerer Knopf „Modus festlegen“.
+
 ## Neu in 1.17.0
 
 - **Zurückziehen:** Ein zurückgezogenes Spiel bleibt vorn in der Warteschlange, markiert als „zurückgezogen“, und bekommt
