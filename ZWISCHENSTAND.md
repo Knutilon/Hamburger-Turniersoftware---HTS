@@ -70,6 +70,12 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Gerät; Ergebnisse als Bug/Feature melden.
 2. OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
    zu bestätigen) – erst auf Zuruf.
+3. FEHLENDES KO-SPIEL BEIM IMPORT (Issue #222, Bug, Nutzer 09.12.2026): „Fertiges Turnier importieren“ aus einer Datei
+   ohne ein KO-Spiel (kampflos/nicht angetreten) → Sieger überspringt scheinbar eine Runde (Doppel stand AF → HF), und
+   die Live-Seite zeichnet den Baum ohne Linien (Lücke in Runde > 1 → Ersatzansicht). Nachgestellt mit der HEM-Datei
+   ohne VF-Spiel 94. Vorschlag: (1) Import ergänzt fehlende Spiele als „kampflos“ (ohne Sätze, nicht im Export,
+   Hinweis im Importbericht); (2) Live-Seite/KO-Baum zeigen Lücken in späteren Runden als Karte „ohne Spiel“, Linien
+   bleiben. HTS-Auslosungen selbst sind korrekt (1.600 geprüft).
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
