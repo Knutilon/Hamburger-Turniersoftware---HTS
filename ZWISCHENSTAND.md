@@ -89,6 +89,10 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    „Punkt für Punkt“ (Zähler mit „+1“ je Seite, „Letzten Punkt zurück“, Aufschlaganzeige, Satzende bei 11 mit 2 Punkten
    Vorsprung automatisch; jeder Punkt geht sofort an die Live-Seite, Zustand „live“ mit rotem Punkt). Live-Seite zeigt
    „live · 7:5 · Satz 3“ bzw. „läuft · Tisch n“.
+   Ergänzung 2: Über der Spielfolge immer sichtbar die Aufstellung beider Mannschaften (Einzel und Doppel, nicht
+   einklappbar). Punkt für Punkt: „Erster Aufschlag im Satz“ wählbar (mit dem ersten Punkt festgelegt; danach Wechsel
+   alle 2 Punkte, ab 10:10 nach jedem Punkt, Anzeige ●). Auszeit je Spieler/Partei („Auszeit Fiedler“, „Auszeit
+   Meyer“) – jede Seite einmal je Spiel, danach „Auszeit … genommen (Satz n)“.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
