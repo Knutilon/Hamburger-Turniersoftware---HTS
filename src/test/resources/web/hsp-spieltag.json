@@ -1,0 +1,272 @@
+{
+  "format": 1,
+  "id": "0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0",
+  "ausrichter": "TSV Elbinsel",
+  "liga": "Bezirksliga Herren",
+  "spieltag": "7",
+  "datum": "2026-12-13",
+  "uhrzeit": "14:00",
+  "spielort": "Sporthalle Elbinsel",
+  "system": "Sechser-Paarkreuz",
+  "heim": "TSV Elbinsel II",
+  "gast": "SC Fleetenkamp",
+  "punkte": [6, 3],
+  "saetze": [21, 14],
+  "baelle": [243, 243],
+  "zustand": "läuft · 6 : 3",
+  "beendet": false,
+  "aufstellungHeim": {
+    "einzel": [{
+        "pos": "A1",
+        "name": "Hansen",
+        "ersatz": false
+      }, {
+        "pos": "A2",
+        "name": "Brandt",
+        "ersatz": false
+      }, {
+        "pos": "A3",
+        "name": "Claussen",
+        "ersatz": false
+      }, {
+        "pos": "A4",
+        "name": "Dierks",
+        "ersatz": false
+      }, {
+        "pos": "A5",
+        "name": "Engels",
+        "ersatz": false
+      }, {
+        "pos": "A6",
+        "name": "Wulf",
+        "ersatz": true
+      }],
+    "doppel": [{
+        "pos": "D1",
+        "name": "Hansen / Dierks"
+      }, {
+        "pos": "D2",
+        "name": "Brandt / Claussen"
+      }, {
+        "pos": "D3",
+        "name": "Engels / Wulf"
+      }]
+  },
+  "aufstellungGast": {
+    "einzel": [{
+        "pos": "B1",
+        "name": "Grothe",
+        "ersatz": false
+      }, {
+        "pos": "B2",
+        "name": "Jansen",
+        "ersatz": false
+      }, {
+        "pos": "B3",
+        "name": "Krüger",
+        "ersatz": false
+      }, {
+        "pos": "B4",
+        "name": "Lorenz",
+        "ersatz": false
+      }, {
+        "pos": "B5",
+        "name": "Meyer",
+        "ersatz": false
+      }, {
+        "pos": "B6",
+        "name": "",
+        "ersatz": false
+      }],
+    "doppel": [{
+        "pos": "D1",
+        "name": "Grothe / Jansen"
+      }, {
+        "pos": "D2",
+        "name": "Krüger / Lorenz"
+      }, {
+        "pos": "D3",
+        "name": ""
+      }]
+  },
+  "spiele": [{
+      "nr": 1,
+      "paarung": "D1 – D2",
+      "heim": "Hansen / Dierks",
+      "gast": "Krüger / Lorenz",
+      "saetze": "11:7, 9:11, 11:5, 11:8",
+      "ergebnis": "3:1",
+      "kampflos": false,
+      "sieger": "A",
+      "zustand": "fertig",
+      "tisch": ""
+    }, {
+      "nr": 2,
+      "paarung": "D2 – D1",
+      "heim": "Brandt / Claussen",
+      "gast": "Grothe / Jansen",
+      "saetze": "8:11, 11:9, 6:11, 9:11",
+      "ergebnis": "1:3",
+      "kampflos": false,
+      "sieger": "B",
+      "zustand": "fertig",
+      "tisch": ""
+    }, {
+      "nr": 3,
+      "paarung": "D3 – D3",
+      "heim": "Engels / Wulf",
+      "gast": "",
+      "saetze": "",
+      "ergebnis": "3:0",
+      "kampflos": true,
+      "sieger": "A",
+      "zustand": "fertig",
+      "tisch": ""
+    }, {
+      "nr": 4,
+      "paarung": "A1 – B2",
+      "heim": "Hansen",
+      "gast": "Jansen",
+      "saetze": "11:9, 7:11, 11:6, 8:11, 11:9",
+      "ergebnis": "3:2",
+      "kampflos": false,
+      "sieger": "A",
+      "zustand": "fertig",
+      "tisch": ""
+    }, {
+      "nr": 5,
+      "paarung": "A2 – B1",
+      "heim": "Brandt",
+      "gast": "Grothe",
+      "saetze": "6:11, 9:11, 7:11",
+      "ergebnis": "0:3",
+      "kampflos": false,
+      "sieger": "B",
+      "zustand": "fertig",
+      "tisch": ""
+    }, {
+      "nr": 6,
+      "paarung": "A3 – B4",
+      "heim": "Claussen",
+      "gast": "Lorenz",
+      "saetze": "11:5, 11:13, 11:8, 11:6",
+      "ergebnis": "3:1",
+      "kampflos": false,
+      "sieger": "A",
+      "zustand": "fertig",
+      "tisch": ""
+    }, {
+      "nr": 7,
+      "paarung": "A4 – B3",
+      "heim": "Dierks",
+      "gast": "Krüger",
+      "saetze": "9:11, 11:7, 8:11, 5:11",
+      "ergebnis": "1:3",
+      "kampflos": false,
+      "sieger": "B",
+      "zustand": "fertig",
+      "tisch": ""
+    }, {
+      "nr": 8,
+      "paarung": "A5 – B6",
+      "heim": "Engels",
+      "gast": "",
+      "saetze": "",
+      "ergebnis": "3:0",
+      "kampflos": true,
+      "sieger": "A",
+      "zustand": "fertig",
+      "tisch": ""
+    }, {
+      "nr": 9,
+      "paarung": "A6 – B5",
+      "heim": "Wulf",
+      "gast": "Meyer",
+      "saetze": "11:8, 9:11",
+      "ergebnis": "",
+      "kampflos": false,
+      "sieger": "",
+      "zustand": "live",
+      "punkt": "7:5",
+      "satz": 3,
+      "aufschlag": "A",
+      "tisch": "1"
+    }, {
+      "nr": 10,
+      "paarung": "A1 – B1",
+      "heim": "Hansen",
+      "gast": "Grothe",
+      "saetze": "",
+      "ergebnis": "",
+      "kampflos": false,
+      "sieger": "",
+      "zustand": "läuft",
+      "tisch": "2"
+    }, {
+      "nr": 11,
+      "paarung": "A2 – B2",
+      "heim": "Brandt",
+      "gast": "Jansen",
+      "saetze": "",
+      "ergebnis": "",
+      "kampflos": false,
+      "sieger": "",
+      "zustand": "offen",
+      "tisch": ""
+    }, {
+      "nr": 12,
+      "paarung": "A3 – B3",
+      "heim": "Claussen",
+      "gast": "Krüger",
+      "saetze": "",
+      "ergebnis": "",
+      "kampflos": false,
+      "sieger": "",
+      "zustand": "offen",
+      "tisch": ""
+    }, {
+      "nr": 13,
+      "paarung": "A4 – B4",
+      "heim": "Dierks",
+      "gast": "Lorenz",
+      "saetze": "",
+      "ergebnis": "",
+      "kampflos": false,
+      "sieger": "",
+      "zustand": "offen",
+      "tisch": ""
+    }, {
+      "nr": 14,
+      "paarung": "A5 – B5",
+      "heim": "Engels",
+      "gast": "Meyer",
+      "saetze": "",
+      "ergebnis": "",
+      "kampflos": false,
+      "sieger": "",
+      "zustand": "offen",
+      "tisch": ""
+    }, {
+      "nr": 15,
+      "paarung": "A6 – B6",
+      "heim": "Wulf",
+      "gast": "",
+      "saetze": "",
+      "ergebnis": "3:0",
+      "kampflos": true,
+      "sieger": "A",
+      "zustand": "fertig",
+      "tisch": ""
+    }, {
+      "nr": 16,
+      "paarung": "D1 – D1",
+      "heim": "Hansen / Dierks",
+      "gast": "Grothe / Jansen",
+      "saetze": "",
+      "ergebnis": "",
+      "kampflos": false,
+      "sieger": "",
+      "zustand": "offen",
+      "tisch": ""
+    }]
+}

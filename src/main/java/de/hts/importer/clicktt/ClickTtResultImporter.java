@@ -364,6 +364,7 @@ public final class ClickTtResultImporter {
                     + "Platzierungsspiele) – Spiele nicht übernommen.");
             return null;
         }
+        ergaenzeFehlende(rounds, notes, cname);
         int size = 1 << depth;
         String[] slots = new String[size];
         // vom Finale aus: Gewinner oben, jeweils aus dem Spiel der Vorrunde, in dem er gespielt hat (sonst Freilos)
@@ -374,13 +375,82 @@ public final class ClickTtResultImporter {
         return new KoField(java.util.Arrays.asList(slots), all, !third.isEmpty());
     }
 
+    /** 1.19.0 (#222): Spielnummern ab hier sind ergänzte Spiele, die in der Datei fehlen. */
+    static final int ERGAENZT = 1_000_000;
+
+    /**
+     * 1.19.0 (#222): Fehlt ein KO-Spiel in der Datei (z. B. kampflos, nicht angetreten), hat sein Verlierer die Vorrunde
+     * gewonnen und taucht danach nicht mehr auf, während sein Gegner die Runde scheinbar überspringt. Solche Spiele
+     * werden als kampflos ergänzt (der Weiterkommende gewinnt), damit das KO-Feld stimmt; Zuordnung nach der Nähe
+     * der Spielnummern. Lässt sich nichts eindeutig zuordnen, bleibt es beim bisherigen Verhalten.
+     */
+    private static void ergaenzeFehlende(List<List<XmlMatch>> rounds, List<String> notes, String cname) {
+        int depth = rounds.size();
+        int extra = 0;
+        for (int r = 0; r + 1 < depth; r++) {
+            Set<String> spaeter = new HashSet<>();
+            for (int k = r + 1; k < depth; k++) for (XmlMatch x : rounds.get(k)) {
+                spaeter.add(x.a());
+                spaeter.add(x.b());
+            }
+            // Sieger der Runde r, die später nie mehr spielen: haben ein fehlendes Spiel verloren
+            List<XmlMatch> verwaist = new ArrayList<>();
+            for (XmlMatch x : rounds.get(r)) {
+                String w = x.winner() == 1 ? x.a() : x.winner() == 2 ? x.b() : null;
+                if (w != null && !spaeter.contains(w)) verwaist.add(x);
+            }
+            if (verwaist.isEmpty()) continue;
+            // wer ab Runde r+2 spielt, in Runde r+1 aber kein Spiel hat
+            Set<String> inR1 = new HashSet<>();
+            for (XmlMatch x : rounds.get(r + 1)) {
+                inR1.add(x.a());
+                inR1.add(x.b());
+            }
+            Map<String, Integer> springer = new LinkedHashMap<>();
+            for (int k = r + 2; k < depth; k++) for (XmlMatch x : rounds.get(k)) for (String p : new String[] {x.a(), x.b()}) {
+                if (inR1.contains(p) || springer.containsKey(p)) continue;
+                int nr = -1;
+                for (int q = r; q >= 0 && nr < 0; q--) for (XmlMatch y : rounds.get(q)) if (p.equals(y.a()) || p.equals(y.b())) nr = y.nr();
+                if (nr >= 0) springer.put(p, nr);    // hat vorher gespielt: kein Freilos von Anfang an
+            }
+            String stufe = rounds.get(r + 1).isEmpty() ? null : rounds.get(r + 1).get(0).stage();
+            if (stufe == null || springer.size() < verwaist.size()) continue;
+            for (XmlMatch v : verwaist) {
+                String verlierer = v.winner() == 1 ? v.a() : v.b();
+                String best = null;
+                int abstand = Integer.MAX_VALUE;
+                for (var e : springer.entrySet()) {
+                    int d = Math.abs(e.getValue() - v.nr());
+                    if (d < abstand) {
+                        abstand = d;
+                        best = e.getKey();
+                    }
+                }
+                if (best == null) break;
+                springer.remove(best);
+                rounds.get(r + 1).add(new XmlMatch(ERGAENZT + extra++, v.phase(), stufe, best, verlierer, List.of(), 0, 0, 1, null));
+            }
+        }
+        if (extra > 0) {
+            notes.add("„" + cname + "“: " + extra + " KO-Spiel(e) fehlten in der Datei (z. B. kampflos) – als „kampflos, ohne Spiel“ "
+                    + "ergänzt; sie werden nicht exportiert.");
+        }
+    }
+
     private int applyKo(Tournament t, PlayingClass c, List<XmlMatch> all, Map<String, String> ids, List<String> notes, String cname) {
         int n = 0;
         for (XmlMatch xm : all) {
             String a = ids.get(xm.a()), b = ids.get(xm.b());
             Match m = a == null || b == null ? null : findMatch(t, c, a, b);
             if (m == null) {
-                notes.add("„" + cname + "“: Spiel " + xm.nr() + " (" + xm.stage() + ") passt nicht ins KO-Feld – übersprungen.");
+                notes.add("„" + cname + "“: " + (xm.nr() >= ERGAENZT ? "Ergänztes Spiel" : "Spiel " + xm.nr()) + " (" + xm.stage()
+                        + ") passt nicht ins KO-Feld – übersprungen.");
+                continue;
+            }
+            if (xm.nr() >= ERGAENZT) {
+                boolean swapped = !a.equals(m.getA());
+                t.importWithoutMatch(m, swapped ? 2 : 1);
+                n++;
                 continue;
             }
             if (apply(t, m, xm, ids, notes, cname)) n++;

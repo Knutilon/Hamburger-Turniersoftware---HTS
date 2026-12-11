@@ -6799,6 +6799,21 @@ public final class Tournament {
     }
 
     /**
+     * 1.19.0 (#222) Import: ein in der Datei fehlendes KO-Spiel als „kampflos, ohne Spiel“ werten ({@code winnerSide} 1 = A,
+     * 2 = B); wird nicht exportiert.
+     */
+    public void importWithoutMatch(Match m, int winnerSide) {
+        applyScore(m, List.of(), winnerSide == 1 ? 2 : 1);
+        m.setWithoutMatch(true);
+        m.setStatus(MatchStatus.DONE);
+        m.setTable(null);
+        findClass(m.getClassName()).ifPresent(c -> {
+            if (c.getMode() == TournamentMode.KNOCKOUT) resolveKnockout(c);
+        });
+        markModified();
+    }
+
+    /**
      * 1.16.0 (#212) Import: KO-Folgephase nach der Gruppenphase {@code c} mit genau diesem Feld (Entrant-IDs aus
      * {@code c}, {@code null} = Freilos). {@code exempt}: Freigestellte (ohne Gruppenspiel direkt im KO) – {@code c}
      * wird damit zur „Gruppenphase mit Freistellung“. {@code idMap} erhält die IDs in der Folgephase (Doppel: neue

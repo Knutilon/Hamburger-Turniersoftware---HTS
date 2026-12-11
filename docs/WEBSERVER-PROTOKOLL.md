@@ -79,3 +79,29 @@ URL-kodiert nach UTF-8, höchstens 120 Zeichen, ohne Steuerzeichen); fehlt die K
   (Turnierwelt-Link) – seit 1.8.0.
 - Keine Cookies, nichts im Browser gespeichert (seit 1.8.0 weder Local noch Session Storage), keine Zugriffsprotokolle, Meldungen ohne IP-Adressen; Kopfzeilen `Content-Security-Policy`,
   `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`; `robots.txt` sperrt `/live/` für Suchmaschinen.
+
+## Mannschaftsspieltage aus HSP (1.19.0, #223)
+
+HSP (Hamburger Spieltags-Programm, https://github.com/Knutilon/HSP---Hamburger-Spieltagsprogramm) benutzt dieselbe
+Adresse und dieselben Schlüssel (`Authorization: Bearer <Schlüssel>`, zusätzlich `X-HSP-Version`).
+
+| Anfrage | Inhalt | Zweck |
+| --- | --- | --- |
+| `PUT /api/spieltage/<ID>` | Stand als JSON (`application/json`, höchstens 256 KB, `"format": 1`) | Spieltag anlegen bzw. aktualisieren |
+| `DELETE /api/spieltage/<ID>` | – | Spieltag löschen (404, wenn schon weg – HSP wertet das als erledigt) |
+
+- `<ID>`: 20 bis 64 Zeichen aus Buchstaben, Ziffern und Bindestrich (HSP: zufällige UUID) – kürzere werden mit 400
+  abgelehnt, damit Adressen nicht erraten werden können.
+- Besitzer ist der Schlüssel, der den Spieltag angelegt hat; andere Ausrichter bekommen 403, der Betreiber darf alles.
+- Es gibt **keine** Listen-Abfrage (`GET /api/spieltage` → 404), keine Spieltage auf der Startseite und keine in der
+  Verwaltung.
+- Öffentliche Seite: `GET /spieltag/<ID>` (`noindex`, `X-Robots-Tag`, in `robots.txt` gesperrt); `?teil=1` liefert nur
+  den austauschbaren Inhalt, den die Seite alle 3 Sekunden nachlädt.
+- JSON-Felder: `id`, `ausrichter`, `liga`, `spieltag`, `datum` (JJJJ-MM-TT), `uhrzeit`, `spielort`, `system`, `heim`,
+  `gast`, `punkte`, `saetze`, `baelle` (je `[Heim, Gast]`), `zustand`, `beendet`, `aufstellungHeim`/`aufstellungGast`
+  (`einzel`: `[{"pos":"A1","name":"Hansen","ersatz":false}]`, `doppel`: `[{"pos":"D1","name":"Hansen / Dierks"}]`, leer
+  solange verdeckt) und `spiele` (`nr`, `paarung` wie „A1 – B2“ bzw. „D1 – D2“, `heim`, `gast`, `saetze`, `ergebnis`,
+  `kampflos`, `sieger` „A“/„B“, `zustand` offen/läuft/live/fertig/nicht ausgetragen, bei live `punkt`, `satz`,
+  `aufschlag`; `tisch`). Nur Nachnamen, keine Mannschaftsmeldung.
+- Ablage: `<data>/spieltage/<ID>/stand.json` und `meta.properties` (Besitzer, Zeitpunkt); Aufräumen wie Turniere nach
+  `retention-days`.

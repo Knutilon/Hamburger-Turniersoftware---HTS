@@ -6,7 +6,7 @@
 
 # HTS – Hamburger Turniersoftware: Handbuch
 
-Stand: Programmversion **1.18.0**
+Stand: Programmversion **1.19.0**
 
 ## 1. Überblick
 
@@ -156,7 +156,7 @@ In der Turnierübersicht legt **Neues Turnier** ein Turnier an. Pflicht sind Nam
 - **Turnierdatei übernehmen** holt eine vorhandene `.hts`-Datei herein, z. B. von einem anderen Rechner. Das Turnier behält seine **Turnier-ID** – es bleibt dasselbe Turnier, auch im Internet (es entsteht kein zweiter Eintrag auf der Live-Seite). Gibt es auf diesem Rechner schon ein Turnier mit derselben ID, fragt HTS:
   - **Als dasselbe Turnier fortsetzen** – ersetzt das vorhandene Turnier durch den Stand aus der Datei (z. B. wenn es auf einem anderen Laptop weitergespielt wurde);
   - **Als Kopie mit neuer ID** – legt ein zweites, eigenes Turnier an, das nicht automatisch veröffentlicht wird.
-- **Fertiges Turnier importieren (click-TT)** liest eine click-TT-Ergebnisdatei (aus click-TT, poinTT oder HTS) und legt daraus ein neues, abgeschlossenes Turnier an: je Konkurrenz eine Klasse, alle Spiele mit Sätzen und die Platzierungen. Ein Turnier mit Gruppen- und KO-Runde wird als zwei Phasen übernommen, auch wenn die Datei keine „Phase n“ nennt. Wer im KO spielt, aber keine Gruppenspiele hat, gilt als **freigestellt**. KO-Felder mit vielen Freilosen werden aus den Spielen zurückgebaut, fehlende Gruppenspiele (z. B. nach Aufgabe) gelten als „nicht gespielt“. Zum Schluss vergleicht HTS die Platzierungen der Datei mit dem eigenen Endergebnis und meldet Abweichungen; nicht Angetretene stehen ohne Klasse in der Teilnehmendenliste.
+- **Fertiges Turnier importieren (click-TT)** liest eine click-TT-Ergebnisdatei (aus click-TT, poinTT oder HTS) und legt daraus ein neues, abgeschlossenes Turnier an: je Konkurrenz eine Klasse, alle Spiele mit Sätzen und die Platzierungen. Ein Turnier mit Gruppen- und KO-Runde wird als zwei Phasen übernommen, auch wenn die Datei keine „Phase n“ nennt. Wer im KO spielt, aber keine Gruppenspiele hat, gilt als **freigestellt**. KO-Felder mit vielen Freilosen werden aus den Spielen zurückgebaut, fehlende Gruppenspiele (z. B. nach Aufgabe) gelten als „nicht gespielt“. Fehlt ein KO-Spiel in der Datei (z. B. kampflos), ergänzt HTS es als **„kampflos, ohne Spiel“**: Der Weiterkommende gewinnt, der KO-Baum stimmt, und das ergänzte Spiel wird nicht exportiert; der Importbericht nennt es. Zum Schluss vergleicht HTS die Platzierungen der Datei mit dem eigenen Endergebnis und meldet Abweichungen; nicht Angetretene stehen ohne Klasse in der Teilnehmendenliste.
 - **Vorgabeturnier:** Option beim Anlegen (später nicht umschaltbar); siehe Abschnitt 13.
 - **Testturnier:** Das Häkchen beim Anlegen bzw. Bearbeiten markiert ein Übungsturnier (Karte „Testturnier“). Dort trägt der **Würfel-Knopf** in der Kopfleiste alle offenen Spiele der laufenden Phasen zufällig und regelgerecht ein (Best of 5 bzw. 7, Verlängerung bis höchstens 20:18), samt der Folgerunden im KO- und Schweizer System – ohne Spielzettel zu drucken und ohne Phasen abzuschließen. Angehaltene Phasen werden nicht simuliert. Testturniere werden nicht automatisch im Internet veröffentlicht.
 
@@ -833,6 +833,7 @@ Nach dem Export zeigt HTS einen **Bericht**: Anzahl Konkurrenzen, Spiele und Pla
 | Häkchen „Export“ auf der Seite „Spiele“ entfernt | nein |
 | Spiel, in dem aufgegeben wurde | ja, 0:3 mit Sätzen 0:11 |
 | nach einer Aufgabe kampflos gewertetes Spiel | nein („nein (kampflos)“) |
+| beim Import ergänztes Spiel „kampflos, ohne Spiel“ | nein |
 | Spiel einer deaktivierten Phase | nein („nein (deaktiviert)“) |
 | in die Endgruppe übernommenes Spiel | nur einmal, als Original aus Phase 1 |
 | Klasse noch nicht beendet | nein, die Konkurrenz wird im Bericht genannt |
@@ -890,10 +891,19 @@ HTS löscht hier nichts von selbst, weil sich mehrere Rechner eines Vereins eine
 - **Je Klasse** ein Reiter je Phase („Phase 1 · Gruppen“, „Phase 2 · KO-Runde“ …; die laufende ist vorgewählt) und der Reiter **Ergebnis** (Zwischenstand bzw. Endergebnis).
 - **Vor der Auslosung** zeigt eine Einzelklasse die gemeldeten Teilnehmenden nach QTTR mit Verein, eine Doppelklasse die feststehenden Paarungen mit TTR beider und Durchschnitt. Ohne Klassen steht dort „Klassen werden angelegt“, in einer leeren Klasse „Teilnehmende werden angelegt“.
 - **Gruppen** erscheinen als Kacheln mit Status (läuft, beendet, wartet), Fortschritt („5 von 6 Spielen“) und aktuellem Ersten – Antippen zeigt die Tabelle, **Spiele anzeigen** die Spiele der Gruppe. Bei Gruppenphasen mit Freistellung steht darüber die Karte **Freigestellt**.
-- **KO-Phasen** erscheinen als **KO-Baum** (waagerecht wischbar; Siegerzeile hellgrün, Sätze einzeln; Freilose als Karte mit „weiter“) oder als Liste (Umschalter **Baum | Liste**).
+- **KO-Phasen** erscheinen als **KO-Baum** (waagerecht wischbar; Siegerzeile hellgrün, Sätze einzeln; Freilose als Karte mit „weiter“, ein fehlendes Spiel in einer späteren Runde als Karte „ohne Spiel“) oder als Liste (Umschalter **Baum | Liste**).
 - Laufende Spiele heißen „laufend · Tisch n“ (ohne Zwischenstand), beendete zeigen Ergebnis und Sätze. Jedes Spiel hat eine eigene Seite mit **Link kopieren**.
 - **Meine Spiele:** Über die Suche gelangt man zur persönlichen Seite einer Person mit ihren Klassen, laufenden, kommenden (in der Reihenfolge der Warteschlange) und gespielten Spielen – ideal als Lesezeichen auf dem Handy.
 - Die Seiten aktualisieren sich alle 10 Sekunden von selbst; aufgeklappte Kacheln, der gewählte Reiter und der Suchtext bleiben erhalten.
+
+### Mannschaftsspieltage (HSP)
+
+Der Live-Server zeigt auch Mannschaftsspieltage aus dem **Hamburger Spieltags-Programm (HSP)**, dem Schwesterprogramm von HTS für Mannschaftskämpfe. HSP benutzt dieselbe Adresse und denselben Ausrichter-Schlüssel.
+
+- Jeder Spieltag hat eine eigene Seite, die **nur über ihren Link** erreichbar ist (in HSP: „Link kopieren“). Es gibt keine Übersicht über Spieltage – weder auf der Startseite noch für Ausrichter oder den Betreiber –, und Suchmaschinen nehmen die Seiten nicht auf.
+- Die Seite zeigt Liga, Termin, Spielort, den Spielstand mit Sätzen und Bällen, die Aufstellung (nur Nachnamen; Doppel erst, wenn sie in HSP aufgedeckt sind) und die Spielfolge mit Sätzen. Laufende Spiele heißen „läuft“, bei Punkt-für-Punkt-Erfassung „live“ mit Punktstand. Auf dem Handy gibt es die Reiter **Spiele**, **Aufstellung** und **Bilanz**, am Rechner stehen Aufstellung und Spielfolge untereinander.
+- Die Seite aktualisiert sich alle 3 Sekunden von selbst.
+- Wird ein Spieltag in HSP gelöscht, verschwindet er auch vom Live-Server. Spätestens 90 Tage nach der letzten Änderung löscht der Server ihn von selbst.
 
 Den Live-Server richtet sein Betreiber ein; für Ausrichterinnen und Ausrichter genügt der Schlüssel. Die technische Anleitung für Betreiber liegt dem Server-Paket bei.
 

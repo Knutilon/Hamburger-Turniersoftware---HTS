@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.18.0 (09.12.2026)
+# Zwischenstand HTS 1.19.0 (11.12.2026)
 
 ## Ablauf GitHub (BESTÄTIGT 03.11.2026)
 
@@ -61,7 +61,7 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 - click-TT-Upload der Ergebnisdatei: Praxistest erfolgreich (Nutzer 15.11.2026); Einschränkung unter „Bekannte
   Grenzen“ in der Doku gestrichen (mit 1.1.0 ausgeliefert).
 
-## Feature-Sammlung für 1.19.0 (NICHT kompilieren – bis „… kompilieren“)
+## Feature-Sammlung für 1.20.0 (NICHT kompilieren – bis „… kompilieren“)
 
 (neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.18.x)
 
@@ -70,60 +70,6 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Gerät; Ergebnisse als Bug/Feature melden.
 2. OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
    zu bestätigen) – erst auf Zuruf.
-3. FEHLENDES KO-SPIEL BEIM IMPORT (Issue #222, Bug, Nutzer 09.12.2026): „Fertiges Turnier importieren“ aus einer Datei
-   ohne ein KO-Spiel (kampflos/nicht angetreten) → Sieger überspringt scheinbar eine Runde (Doppel stand AF → HF), und
-   die Live-Seite zeichnet den Baum ohne Linien (Lücke in Runde > 1 → Ersatzansicht). Nachgestellt mit der HEM-Datei
-   ohne VF-Spiel 94. Vorschlag: (1) Import ergänzt fehlende Spiele als „kampflos“ (ohne Sätze, nicht im Export,
-   Hinweis im Importbericht); (2) Live-Seite/KO-Baum zeigen Lücken in späteren Runden als Karte „ohne Spiel“, Linien
-   bleiben. HTS-Auslosungen selbst sind korrekt (1.600 geprüft).
-4. LIVE-SERVER: SEITE „MANNSCHAFTSSPIELTAG“ FÜR HSP (HSP-Repository seit 11.12.2026:
-   https://github.com/Knutilon/HSP---Hamburger-Spieltagsprogramm, dort eigene Feature-Sammlung und Releases; Issue #223, Nutzer 11.12.2026; Design-Canvas
-   https://claude.ai/artifact/Y6NZcjhSrzbAiMFf9Agxtz – vom Nutzer 11.12.2026 gutgeheißen): Seite nur per Direktlink (nicht erratbare
-   Kennung, noindex, nicht auf der Startseite), Liga/Spieltag/Datum, Heim – Gast mit Siegen/Sätzen/Bällen, Spielfolge
-   nach Spielsystem, laufende Spiele, Aufstellungen; Upload mit Ausrichter-Schlüssel (eigene API /api/spieltage/<ID>).
-   Das Programm HSP (Hamburger Spieltags-Programm: Reiter Spieltag, Webserver, Ausrichter, Programm; Spielsysteme
-   6er Paarkreuz, 4er Bundessystem und Werner-Scheffler, 3er Braunschweiger (4 Varianten) und mod. Swaythling-Cup,
-   2er Corbillon-Cup; Aufstellung 2–6 Spieler + Doppel; Live-Erfassung mit Synchronisation) kommt in ein EIGENES
-   Git-Projekt – Anlegen des Repositorys wurde von einer automatischen Sicherheitsprüfung blockiert, wartet auf
-   ausdrückliche Bestätigung des Nutzers (Name: Hamburger-Spieltags-Programm---HSP, öffentlich wie HTS).
-   Ergänzung 11.12.2026: Ergebniserfassung je Spiel wahlweise „Satzergebnis“ (nur Satzstände, Zustand „läuft“) oder
-   „Punkt für Punkt“ (Zähler mit „+1“ je Seite, „Letzten Punkt zurück“, Aufschlaganzeige, Satzende bei 11 mit 2 Punkten
-   Vorsprung automatisch; jeder Punkt geht sofort an die Live-Seite, Zustand „live“ mit rotem Punkt). Live-Seite zeigt
-   „live · 7:5 · Satz 3“ bzw. „läuft · Tisch n“.
-   Ergänzung 2: Ein geöffneter Spieltag hat Unter-Reiter „Spiel“ (Liga, Termin, Mannschaften, Spielsystem),
-   „Aufstellung“ und „Live-Erfassung“ (plus „← Alle Spieltage“); die Aufstellung steht damit im eigenen Unter-Reiter,
-   keine zusätzliche Kurzansicht über der Spielfolge. Punkt für Punkt: „Erster Aufschlag im Satz“ wählbar (mit dem ersten Punkt festgelegt; danach Wechsel
-   alle 2 Punkte, ab 10:10 nach jedem Punkt, Anzeige ●). Auszeit je Spieler/Partei („Auszeit Fiedler“, „Auszeit
-   Meyer“) – jede Seite einmal je Spiel, danach „Auszeit … genommen (Satz n)“.
-   Ergänzung 3: Spielbericht-Export (PDF, A4) nach den Spielformularen des Nutzers (Uploads 11.12.2026; ohne
-   Sponsoren-/Verbandslogos, stattdessen Logo des Ausrichters): (a) HTTV-Spielformular hoch für Sechser-Paarkreuz,
-   Vierer-Paarkreuz (HTTV-Folge D A1:B2, D A2:B1, 8 Einzel, D A2:B2, D A1:B1) und Swaythling-Cup – benutzte Spalte
-   hervorgehoben; (b) Braunschweiger-Formular quer mit vier Spalten 3er-3er (Mod. Schwedisches Liga-System), 4er-3er,
-   3er-4er (Braunschweiger), 4er-4er (Mod. Bundessystem), benutzte Spalte rot; (c) Bundessystem-Formular quer.
-   Spielende laut Formular: Corbillon 3. Punkt, Swaythling 4., Bundessystem 6., Vierer-Paarkreuz 7., Werner-Scheffler
-   8., Sechser-Paarkreuz 9.; Braunschweiger: alle 10 Spiele. Nicht ausgetragene Spiele: „nicht ausgetragen
-   (Spielende nach dem n. Punkt)“.
-   Ergänzung 4: UNENTSCHIEDEN ist möglich (Systeme mit gerader Spielzahl: Sechser-Paarkreuz 8:8, Vierer-Paarkreuz 6:6,
-   Werner-Scheffler 7:7, Bundessystem und Braunschweiger 5:5; nicht bei Swaythling-Cup und Corbillon-Cup). Der Spieltag
-   endet dann nach dem letzten Spiel; Anzeige „unentschieden“ in HSP, auf der Live-Seite und im Spielbericht
-   („Sieger/Unentschieden“ bzw. Kästchen „unentschieden“).
-   Ergänzung 6: LÖSCHEN und KEINE ÜBERSICHT (Nutzer 11.12.2026): Löschen eines Spieltags in HSP löscht ihn auch live
-   (DELETE /api/spieltage/<ID> mit Ausrichter-Schlüssel, nachgeholt, wenn der Server nicht erreichbar war). Es gibt
-   KEINE Liste der Spieltage – weder öffentlich noch für Ausrichter oder Betreiber (kein GET /api/spieltage, keine
-   Spieltage in /admin); ein Spieltag ist nur über seinen direkten Link erreichbar.
-   Ergänzung 5: AUFSTELLUNGSREGELN nach WO (Abschnitte 4 Einzelaufstellung, 5 Doppelaufstellung) beim Eingeben prüfen:
-   Mannschaftsmeldung je Mannschaft (Rang 1.1 …, Ersatzspieler) als Grundlage; Einzel automatisch in Meldungsreihenfolge,
-   Ausfall → Aufrücken, Ersatz an letzter Stelle (nicht bei Corbillon- und Swaythling-Cup); Häkchen „anwesend“ (Begrüßung)
-   je Spieler; Ausfall (nicht mitgewirkt, nicht anwesend) → Hinweis „falsche Aufstellung“ im Bericht. Einzelaufstellung
-   änderbar bis zum ersten Einzel, dann gesperrt; freie letzte Plätze nachbesetzbar, solange kein Spiel dieser Position
-   begonnen hat; Mindeststärke zum Start. Doppel: frei, nur im Sechser-Paarkreuz D2/D3 nach Platzziffer (Summe der Plätze;
-   gleich → Doppel mit dem höchsten Spieler auf 2), automatisch sortiert; nur zwei Doppel → Plätze 1 und 2 (Paarkreuz) bzw.
-   nur ein Doppel → Platz 1 (Bundes-, Werner-Scheffler-System, Braunschweiger 4er-4er); kein Spieler in zwei Doppeln,
-   jedes Doppel in derselben Besetzung (Schlussdoppel = Doppel 1); Doppelaufstellung verdeckt abgeben und gleichzeitig
-   aufdecken; Doppel änderbar bis zum ersten Doppel (bei Systemen, die mit Einzeln beginnen, bis nach dem letzten Einzel
-   davor); Nichtantreten eines bei der Doppelabgabe Anwesenden → Doppel kampflos für den Gegner, sonst Hinweis „falsche
-   Aufstellung“. Regelprüfung als Liste mit ✓/! unter der Aufstellung. Was HSP nicht entscheiden kann (z. B.
-   Spielberechtigung), nur als Hinweis.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
@@ -147,6 +93,22 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 
 
 ## Umgesetzt
+
+1.19.0 (11.12.2026, Commit „HTS 1.19.0“, Closes #222, #223):
+   - #222: ClickTtResultImporter.ergaenzeFehlende – Sieger einer KO-Runde, die später nie mehr spielen, haben ein
+     fehlendes Spiel verloren; Gegner = wer die Folgerunde überspringt (vorher gespielt), Zuordnung nach Nähe der
+     Spielnummer; ergänzt als XmlMatch nr ≥ 1.000.000, Tournament.importWithoutMatch (Aufgabe des Verlierers,
+     Match.withoutMatch, Text „kampflos, ohne Spiel“, nie exportiert, Datei-Attribut without-match). Live-KO-Baum:
+     Lücken in Runde > 1 als Karte „ohne Spiel“ (noMatchCard), Linien bleiben. Geprüft mit der echten HEM-Datei ohne
+     VF-Spiel 94 (lokal). Test Version1190Test (Import).
+   - #223: Server de.hts.web.Spieltage + MiniJson: PUT/DELETE /api/spieltage/<ID> (Kennung 20–64 Zeichen, JSON
+     format 1, ≤ 256 KB, Besitzer = Schlüssel, Betreiber darf alles), KEINE Liste (auch nicht in /admin), Seite
+     /spieltag/<ID> (noindex, X-Robots-Tag, robots.txt), ?teil=1 für die Aktualisierung alle 3 s; Handy: Reiter
+     Spiele/Aufstellung/Bilanz, Desktop: Teamkarten + Tabelle; Bilanz ohne kampflose Spiele; Ablage
+     <data>/spieltage/<ID>/stand.json + meta.properties, Aufräumen nach retention-days. Testdatei
+     src/test/resources/web/hsp-spieltag.json (mit HSP 0.1.0 erzeugt, erfundene Namen). Test Version1190Test (web).
+   - HSP-Programm selbst: eigenes Repository https://github.com/Knutilon/HSP---Hamburger-Spieltagsprogramm (0.1.0).
+   - Tests 351, Stress 1000 Turniere 0 Fehler.
 
 1.18.0 (09.12.2026, Commit „HTS 1.18.0“, Closes #219–#221; Design-Canvas https://claude.ai/artifact/HtyLEBiSWdgC7bcuGc2MKa):
    - #219: Server GET /api/turniere (eigene Turniere, Betreiber alle; JSON id/name/datum/stand/zustand/adresse),

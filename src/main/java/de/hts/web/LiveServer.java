@@ -793,7 +793,7 @@ public final class LiveServer {
         boolean lines = true;
         for (int r = 0; r < n && lines; r++) {
             for (Match m : rs.get(r)) if (m.getKoIndex() < 0 || m.getKoIndex() >= slots[r]) lines = false;
-            if (r > 0 && rs.get(r).size() != slots[r]) lines = false;   // fehlende Spiele nur in der ersten Runde (Freilose)
+            // 1.19.0 (#222): fehlende Spiele in späteren Runden (z. B. Import ohne ein kampfloses Spiel) als Karte „ohne Spiel“
         }
         StringBuilder b = new StringBuilder("<div class=\"ktw\"><div class=\"kt").append(lines ? " kl" : "").append("\">");
         for (int r = 0; r < n; r++) {
@@ -816,7 +816,8 @@ public final class LiveServer {
                     for (int j = k; j < k + (last ? 1 : 2); j++) {
                         Match m = at.get(j);
                         b.append("<div class=\"").append(cls).append("\">")
-                                .append(m != null ? koCard(m, person) : byeCard(next.get(j / 2), j % 2 == 0)).append("</div>");
+                                .append(m != null ? koCard(m, person) : r == 0 ? byeCard(next.get(j / 2), j % 2 == 0)
+                                        : noMatchCard(next.get(j / 2), j % 2 == 0)).append("</div>");
                     }
                     b.append("</div>");
                 }
@@ -838,6 +839,16 @@ public final class LiveServer {
         int first = Integer.MAX_VALUE;
         for (Match x : t.matchesOf(t.findClass(m.getClassName()).orElse(null))) if (x.getKoRound() >= 0) first = Math.min(first, x.getKoRound());
         return m.getKoRound() <= first ? t.originLabel(m, id) : null;
+    }
+
+    /** 1.19.0 (#222): Lücke in einer späteren KO-Runde – wer weiterkam (aus dem Folgespiel), Zeile 2 „ohne Spiel“. */
+    private String noMatchCard(Match next, boolean sideA) {
+        String id = next == null ? null : sideA ? next.getA() : next.getB();
+        String name = id == null ? null : t.entrantName(next, id);
+        return "<div class=\"km bye\"><div class=\"s" + (name == null ? "" : " w") + "\"><span>"
+                + (name == null ? "<span class=\"muted\">offen</span>" : "<b>" + esc(name) + "</b>") + "</span>"
+                + (name == null ? "" : "<span class=\"adv\">weiter</span>") + "</div>"
+                + "<div class=\"s\"><span class=\"fl\">ohne Spiel</span></div></div>";
     }
 
     /**

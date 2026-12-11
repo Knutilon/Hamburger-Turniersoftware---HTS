@@ -25,6 +25,18 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.19.0
+
+- **Fehlendes KO-Spiel beim Import:** Fehlt in einer importierten Ergebnisdatei ein KO-Spiel (z. B. kampflos), ergänzt
+  HTS es als „kampflos, ohne Spiel“ – der KO-Baum stimmt wieder, niemand überspringt eine Runde, und das ergänzte Spiel
+  wird nicht exportiert. Der Importbericht nennt die ergänzten Spiele. Lücken in späteren KO-Runden zeigt die Live-Seite
+  als Karte „ohne Spiel“, die Linien bleiben.
+- **Live-Server: Mannschaftsspieltage aus HSP:** Der Live-Server zeigt Spieltage aus dem neuen Hamburger
+  Spieltags-Programm (HSP) auf einer eigenen Seite – für Handy (Reiter Spiele, Aufstellung, Bilanz) und Desktop
+  (Aufstellung als Karten, Spielfolge als Tabelle), mit laufenden Spielen und Punktstand, alle 3 Sekunden aktualisiert.
+  Jeder Spieltag ist nur über seinen Direktlink erreichbar; es gibt keine Übersicht und keine Suche. Löschen in HSP
+  löscht ihn auch auf dem Server.
+
 ## Neu in 1.18.0
 
 - **Gelöschte Turniere verschwinden auch live:** Wer ein veröffentlichtes Turnier in HTS löscht, entfernt es immer auch

@@ -566,6 +566,7 @@ public final class TournamentFile {
                 if (m.isCarried()) el.setAttribute("carried", "true");
                 if (m.isExportExcluded()) el.setAttribute("export", "false");
                 set(el, "retirement-of", m.getRetirementOf());
+                if (m.isWithoutMatch()) el.setAttribute("without-match", "true");                // 1.19.0 (#222)
                 set(el, "deferred-at", m.getDeferredAt());                                     // 1.17.0 (#213)
                 matchesEl.appendChild(el);
             }
@@ -903,6 +904,7 @@ public final class TournamentFile {
                     de.hts.tournament.Scoring.decode(attr(el, "points")), intOr(el, "retired", 0));
             m.restorePhaseInfo(intOr(el, "placement", 0), "true".equals(attr(el, "carried")));
             m.restoreExport("false".equals(attr(el, "export")), attr(el, "retirement-of"));
+            m.setWithoutMatch("true".equals(attr(el, "without-match")));                         // 1.19.0 (#222)
             if (attr(el, "deferred-at") != null) m.setDeferredAt(dateTime(attr(el, "deferred-at")));
             String la = attr(el, "lineup-a"), lb = attr(el, "lineup-b");
             m.setLineups(la == null || la.isEmpty() ? List.of() : List.of(la.split(",")),

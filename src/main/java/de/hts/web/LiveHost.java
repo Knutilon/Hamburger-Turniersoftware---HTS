@@ -138,12 +138,14 @@ public final class LiveHost {
     final OrganizerKeys keys;                                // 1.12.0 (#189)
     private final KeyRequestLimit requestLimit = new KeyRequestLimit();
     private KeyAdmin admin;
+    final Spieltage spieltage;                               // 1.19.0 (#223): Mannschaftsspieltage aus HSP
 
     LiveHost(Config cfg) throws IOException {
         this.cfg = cfg;
         this.turniere = cfg.data().resolve("turniere");
         Files.createDirectories(turniere);
         this.keys = new OrganizerKeys(cfg.data());
+        this.spieltage = new Spieltage(cfg.data());
         try (DirectoryStream<Path> ds = Files.newDirectoryStream(turniere)) {
             for (Path d : ds) {
                 String id = d.getFileName().toString();
@@ -164,7 +166,7 @@ public final class LiveHost {
         LiveHost h = new LiveHost(Config.load(Path.of(args[0])));
         h.start();
         System.err.println("HTS-Live-Server " + de.hts.HtsApp.VERSION + " läuft auf " + h.cfg.bind() + ":" + h.port()
-                + " (" + h.entries.size() + " Turniere)");
+                + " (" + h.entries.size() + " Turniere, " + h.spieltage.anzahl() + " Mannschaftsspieltage)");
         Runtime.getRuntime().addShutdownHook(new Thread(h::stop));
         Thread.currentThread().join();
     }
@@ -261,10 +263,22 @@ public final class LiveHost {
                     return;
                 }
                 case "/robots.txt" -> {
-                    text(ex, 200, "User-agent: *\nDisallow: /live/\nDisallow: /anmeldung/\n");
+                    text(ex, 200, "User-agent: *\nDisallow: /live/\nDisallow: /anmeldung/\nDisallow: /spieltag/\n");
                     return;
                 }
                 default -> { }
+            }
+            if (path.startsWith("/spieltag/")) {                     // 1.19.0 (#223): Mannschaftsspieltag, nur per Direktlink
+                String id = path.substring("/spieltag/".length());
+                Spieltage.Eintrag e = spieltage.get(id);
+                ex.getResponseHeaders().set("X-Robots-Tag", "noindex, nofollow");
+                if (e == null) {
+                    html(ex, 404, frame("Nicht gefunden", "<p>Diesen Spieltag gibt es hier (nicht mehr).</p>"));
+                    return;
+                }
+                boolean teil = "1".equals(LiveServer.parseQuery(ex.getRequestURI().getRawQuery()).get("teil"));
+                html(ex, 200, teil ? spieltage.inhalt(e) : spieltage.seite(e, cfg.siteTitle()));
+                return;
             }
             if (path.startsWith("/anmeldung/")) {                    // 1.9.0 (#164): Online-Anmeldung
                 checkin(ex, path.substring("/anmeldung/".length()), method);
@@ -335,6 +349,10 @@ public final class LiveHost {
             json(ex, 200, listJson(who));
             return;
         }
+        if (rest.startsWith("spieltage/")) {                    // 1.19.0 (#223): Mannschaftsspieltage aus HSP – keine Liste
+            spieltagApi(ex, method, rest.substring("spieltage/".length()), who);
+            return;
+        }
         if (!rest.startsWith("turniere/")) {
             text(ex, 404, "Unbekannte Anfrage");
             return;
@@ -390,6 +408,18 @@ public final class LiveHost {
             }
             default -> text(ex, 405, "Nicht erlaubt");
         }
+    }
+
+    /** 1.19.0 (#223): Spieltag hochladen bzw. löschen. Nur der Ausrichter, der ihn angelegt hat (oder der Betreiber). */
+    private void spieltagApi(HttpExchange ex, String method, String id, Principal who) throws IOException {
+        Spieltage.Antwort a;
+        switch (method) {
+            case "PUT" -> a = spieltage.put(id, who.owner(), who.operator(), readBody(ex, Spieltage.MAX_BYTES));
+            case "DELETE" -> a = spieltage.delete(id, who.owner(), who.operator());
+            default -> a = new Spieltage.Antwort(405, "Nicht erlaubt");
+        }
+        if (a.code() == 200) json(ex, 200, a.text());
+        else text(ex, a.code(), a.text());
     }
 
     /**
@@ -834,6 +864,7 @@ public final class LiveHost {
                 System.err.println("Aufräumen von " + e.id + " fehlgeschlagen: " + ex.getMessage());
             }
         }
+        spieltage.aufraeumen(limit);                              // 1.19.0 (#223)
         try {
             keys.cleanUp(now);                                // 1.12.0 (#189): abgelehnte Anträge nach 30 Tagen weg
         } catch (IOException ex) {

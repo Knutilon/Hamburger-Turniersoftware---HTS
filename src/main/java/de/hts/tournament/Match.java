@@ -55,6 +55,8 @@ public final class Match {
     private boolean exportExcluded;
     /** Kampflos gewertet, weil diese Partei (Entrant-ID) in einem anderen Spiel aufgegeben hat; nie exportiert. */
     private String retirementOf;
+    /** 1.19.0 (#222): Spiel fehlte in der importierten Datei, als kampflos ergänzt („ohne Spiel“); nie exportiert. */
+    private boolean withoutMatch;
 
     public Match(String id, String className, String stage, int round, int number,
                  int koRound, int koIndex, int groupIndex, String a, String b) {
@@ -97,6 +99,7 @@ public final class Match {
 
     /** z. B. „11:8, 7:11, 11:5, 11:9“ bzw. „Aufgabe B“ */
     public String getSetsText() {
+        if (withoutMatch) return "kampflos, ohne Spiel";
         if (retirementOf != null) return "kampflos (Aufgabe " + (retired == 1 ? "A" : "B") + " in anderem Spiel)";
         if (retired != 0) return "Aufgabe " + (retired == 1 ? "A" : "B");
         if (!lineupA.isEmpty()) return "";        // Team-Begegnung: nur Partien (z. B. 3:2), keine Sätze
@@ -183,6 +186,7 @@ public final class Match {
         lineupA = java.util.List.of();
         lineupB = java.util.List.of();
         retirementOf = null;
+        withoutMatch = false;
         exportExcluded = false;
         points = java.util.List.of();
         retired = 0;
@@ -197,11 +201,13 @@ public final class Match {
     public boolean isExportExcluded() { return exportExcluded; }
     public void setExportExcluded(boolean b) { exportExcluded = b; }
     public String getRetirementOf() { return retirementOf; }
+    public boolean isWithoutMatch() { return withoutMatch; }
+    public void setWithoutMatch(boolean b) { withoutMatch = b; }
     void setRetirementOf(String id) { retirementOf = id; }
 
     /** Gehört das Spiel in die click-TT-Ergebnisdatei? */
     public boolean isExported() {
-        return status == MatchStatus.DONE && !carried && !exportExcluded && retirementOf == null;
+        return status == MatchStatus.DONE && !carried && !exportExcluded && retirementOf == null && !withoutMatch;
     }
 
     /** Nur zum Laden. */

@@ -205,5 +205,6 @@ ls /var/lib/hts-server/turniere    # gespeicherte Turniere
 - Einstellungen: `/etc/hts-server/server.properties` (Prüfwert des Schlüssels als SHA-256, Port 8090 nur auf
   127.0.0.1, Aufbewahrungsfrist, größte Turnierdatei 25 MB).
 - Daten: `/var/lib/hts-server/turniere/<Kennung>/` (letzter Stand `turnier.hts`, Logo des Ausrichters, `meta.properties`).
+- Seit 1.19.0 Mannschaftsspieltage aus HSP: `/var/lib/hts-server/spieltage/<Kennung>/` (`stand.json`, `meta.properties`) – nur über den Direktlink `/spieltag/<Kennung>` erreichbar, ohne Liste, auch nicht in der Verwaltung.
 - Schnittstelle: siehe `docs/WEBSERVER-PROTOKOLL.md`.
 - Keine Cookies, keine Zugriffsprotokolle, keine Inhalte von Drittanbietern; Sicherheits-Kopfzeilen (CSP, HSTS u. a.).
