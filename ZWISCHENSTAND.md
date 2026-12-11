@@ -71,6 +71,12 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 2. OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
    zu bestätigen) – erst auf Zuruf.
 
+3. LIVE-SERVER, MANNSCHAFTSSPIELTAG: SÄTZE ALS SPIELKARTE WIE BEI TURNIEREN (Nutzer 11.12.2026, HSP-Issue #5):
+   In de.hts.web.Spieltage je Spiel eine Karte wie koCard/Spielkarte der Turnierseite (Heim/Gast untereinander, Sieger
+   hellgrün, je Satz eine Spalte, Sätze groß rechts, Fußzeile Spiel/Paarung bzw. läuft · Tisch / ● live · Satz n mit
+   Punktstand als rote Spalte und Aufschlag ●). Handy: Karten untereinander; Desktop: Raster. Liest "satzliste" (HSP
+   ab 0.3.0), sonst den Text "saetze".
+
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
 - (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
