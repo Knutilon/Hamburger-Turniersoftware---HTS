@@ -102,6 +102,10 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Spielende laut Formular: Corbillon 3. Punkt, Swaythling 4., Bundessystem 6., Vierer-Paarkreuz 7., Werner-Scheffler
    8., Sechser-Paarkreuz 9.; Braunschweiger: alle 10 Spiele. Nicht ausgetragene Spiele: „nicht ausgetragen
    (Spielende nach dem n. Punkt)“.
+   Ergänzung 4: UNENTSCHIEDEN ist möglich (Systeme mit gerader Spielzahl: Sechser-Paarkreuz 8:8, Vierer-Paarkreuz 6:6,
+   Werner-Scheffler 7:7, Bundessystem und Braunschweiger 5:5; nicht bei Swaythling-Cup und Corbillon-Cup). Der Spieltag
+   endet dann nach dem letzten Spiel; Anzeige „unentschieden“ in HSP, auf der Live-Seite und im Spielbericht
+   („Sieger/Unentschieden“ bzw. Kästchen „unentschieden“).
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
