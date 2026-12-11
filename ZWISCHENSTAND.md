@@ -107,6 +107,10 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Werner-Scheffler 7:7, Bundessystem und Braunschweiger 5:5; nicht bei Swaythling-Cup und Corbillon-Cup). Der Spieltag
    endet dann nach dem letzten Spiel; Anzeige „unentschieden“ in HSP, auf der Live-Seite und im Spielbericht
    („Sieger/Unentschieden“ bzw. Kästchen „unentschieden“).
+   Ergänzung 6: LÖSCHEN und KEINE ÜBERSICHT (Nutzer 11.12.2026): Löschen eines Spieltags in HSP löscht ihn auch live
+   (DELETE /api/spieltage/<ID> mit Ausrichter-Schlüssel, nachgeholt, wenn der Server nicht erreichbar war). Es gibt
+   KEINE Liste der Spieltage – weder öffentlich noch für Ausrichter oder Betreiber (kein GET /api/spieltage, keine
+   Spieltage in /admin); ein Spieltag ist nur über seinen direkten Link erreichbar.
    Ergänzung 5: AUFSTELLUNGSREGELN nach WO (Abschnitte 4 Einzelaufstellung, 5 Doppelaufstellung) beim Eingeben prüfen:
    Mannschaftsmeldung je Mannschaft (Rang 1.1 …, Ersatzspieler) als Grundlage; Einzel automatisch in Meldungsreihenfolge,
    Ausfall → Aufrücken, Ersatz an letzter Stelle (nicht bei Corbillon- und Swaythling-Cup); Häkchen „anwesend“ (Begrüßung)
