@@ -94,6 +94,14 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    keine zusätzliche Kurzansicht über der Spielfolge. Punkt für Punkt: „Erster Aufschlag im Satz“ wählbar (mit dem ersten Punkt festgelegt; danach Wechsel
    alle 2 Punkte, ab 10:10 nach jedem Punkt, Anzeige ●). Auszeit je Spieler/Partei („Auszeit Fiedler“, „Auszeit
    Meyer“) – jede Seite einmal je Spiel, danach „Auszeit … genommen (Satz n)“.
+   Ergänzung 3: Spielbericht-Export (PDF, A4) nach den Spielformularen des Nutzers (Uploads 11.12.2026; ohne
+   Sponsoren-/Verbandslogos, stattdessen Logo des Ausrichters): (a) HTTV-Spielformular hoch für Sechser-Paarkreuz,
+   Vierer-Paarkreuz (HTTV-Folge D A1:B2, D A2:B1, 8 Einzel, D A2:B2, D A1:B1) und Swaythling-Cup – benutzte Spalte
+   hervorgehoben; (b) Braunschweiger-Formular quer mit vier Spalten 3er-3er (Mod. Schwedisches Liga-System), 4er-3er,
+   3er-4er (Braunschweiger), 4er-4er (Mod. Bundessystem), benutzte Spalte rot; (c) Bundessystem-Formular quer.
+   Spielende laut Formular: Corbillon 3. Punkt, Swaythling 4., Bundessystem 6., Vierer-Paarkreuz 7., Werner-Scheffler
+   8., Sechser-Paarkreuz 9.; Braunschweiger: alle 10 Spiele. Nicht ausgetragene Spiele: „nicht ausgetragen
+   (Spielende nach dem n. Punkt)“.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
