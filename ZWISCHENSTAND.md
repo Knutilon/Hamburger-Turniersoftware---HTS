@@ -76,7 +76,8 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    ohne VF-Spiel 94. Vorschlag: (1) Import ergänzt fehlende Spiele als „kampflos“ (ohne Sätze, nicht im Export,
    Hinweis im Importbericht); (2) Live-Seite/KO-Baum zeigen Lücken in späteren Runden als Karte „ohne Spiel“, Linien
    bleiben. HTS-Auslosungen selbst sind korrekt (1.600 geprüft).
-4. LIVE-SERVER: SEITE „MANNSCHAFTSSPIELTAG“ FÜR HSP (Issue #223, Nutzer 11.12.2026; Design-Canvas
+4. LIVE-SERVER: SEITE „MANNSCHAFTSSPIELTAG“ FÜR HSP (HSP-Repository seit 11.12.2026:
+   https://github.com/Knutilon/HSP---Hamburger-Spieltagsprogramm, dort eigene Feature-Sammlung und Releases; Issue #223, Nutzer 11.12.2026; Design-Canvas
    https://claude.ai/artifact/Y6NZcjhSrzbAiMFf9Agxtz – vom Nutzer 11.12.2026 gutgeheißen): Seite nur per Direktlink (nicht erratbare
    Kennung, noindex, nicht auf der Startseite), Liga/Spieltag/Datum, Heim – Gast mit Siegen/Sätzen/Bällen, Spielfolge
    nach Spielsystem, laufende Spiele, Aufstellungen; Upload mit Ausrichter-Schlüssel (eigene API /api/spieltage/<ID>).
