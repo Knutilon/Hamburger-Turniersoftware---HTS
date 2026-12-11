@@ -106,6 +106,19 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Werner-Scheffler 7:7, Bundessystem und Braunschweiger 5:5; nicht bei Swaythling-Cup und Corbillon-Cup). Der Spieltag
    endet dann nach dem letzten Spiel; Anzeige „unentschieden“ in HSP, auf der Live-Seite und im Spielbericht
    („Sieger/Unentschieden“ bzw. Kästchen „unentschieden“).
+   Ergänzung 5: AUFSTELLUNGSREGELN nach WO (Abschnitte 4 Einzelaufstellung, 5 Doppelaufstellung) beim Eingeben prüfen:
+   Mannschaftsmeldung je Mannschaft (Rang 1.1 …, Ersatzspieler) als Grundlage; Einzel automatisch in Meldungsreihenfolge,
+   Ausfall → Aufrücken, Ersatz an letzter Stelle (nicht bei Corbillon- und Swaythling-Cup); Häkchen „anwesend“ (Begrüßung)
+   je Spieler; Ausfall (nicht mitgewirkt, nicht anwesend) → Hinweis „falsche Aufstellung“ im Bericht. Einzelaufstellung
+   änderbar bis zum ersten Einzel, dann gesperrt; freie letzte Plätze nachbesetzbar, solange kein Spiel dieser Position
+   begonnen hat; Mindeststärke zum Start. Doppel: frei, nur im Sechser-Paarkreuz D2/D3 nach Platzziffer (Summe der Plätze;
+   gleich → Doppel mit dem höchsten Spieler auf 2), automatisch sortiert; nur zwei Doppel → Plätze 1 und 2 (Paarkreuz) bzw.
+   nur ein Doppel → Platz 1 (Bundes-, Werner-Scheffler-System, Braunschweiger 4er-4er); kein Spieler in zwei Doppeln,
+   jedes Doppel in derselben Besetzung (Schlussdoppel = Doppel 1); Doppelaufstellung verdeckt abgeben und gleichzeitig
+   aufdecken; Doppel änderbar bis zum ersten Doppel (bei Systemen, die mit Einzeln beginnen, bis nach dem letzten Einzel
+   davor); Nichtantreten eines bei der Doppelabgabe Anwesenden → Doppel kampflos für den Gegner, sonst Hinweis „falsche
+   Aufstellung“. Regelprüfung als Liste mit ✓/! unter der Aufstellung. Was HSP nicht entscheiden kann (z. B.
+   Spielberechtigung), nur als Hinweis.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
