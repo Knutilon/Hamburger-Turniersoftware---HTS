@@ -77,6 +77,12 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Punktstand als rote Spalte und Aufschlag ●). Handy: Karten untereinander; Desktop: Raster. Liest "satzliste" (HSP
    ab 0.3.0), sonst den Text "saetze".
 
+4. LIVE-SERVER, MANNSCHAFTSSPIELTAG: BEENDET UND LIVE UNTERSCHEIDBAR (Nutzer 12.12.2026, Entwurf „5 · Vorschlag: beendet
+   (Heim/Gast) und live klar unterscheiden“ im HSP-Design-Canvas): Gast-Siege bisher rot wie live. Neu: beendet + Heim
+   gewinnt = grün mit Zeichen „Heim“, beendet + Gast gewinnt = BLAU mit Zeichen „Gast“, Sieger fett / Verlierer grau;
+   live = einzig rot GEFÜLLTE Pille „● LIVE 7:5“, Zeile rot hinterlegt, Satzangabe rot; läuft = nur umrandete Pille.
+   Gilt für Tabelle (Desktop), Handyzeilen und die Spielkarten aus Punkt 3; dunkle Darstellung mit hellem Blau/Grün.
+
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
 - (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
