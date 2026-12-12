@@ -278,11 +278,18 @@ final class Spieltage {
                 + "<link rel=\"icon\" href=\"/favicon.png\"><title>" + esc(titel) + " – " + esc(siteTitle) + "</title><style>" + CSS + "</style></head>"
                 + "<body class=\"t-spiele\"><div id=\"sp\">" + inhalt(e) + "</div>"
                 + "<footer class=\"lg\">" + esc(siteTitle) + " · <a href=\"/impressum\">Impressum</a> <a href=\"/datenschutz\">Datenschutz</a></footer>"
-                + JS + "</body></html>";
+                + JS.replace("@STAND@", STAND) + "</body></html>";
     }
 
     /** Austauschbarer Teil (wird alle paar Sekunden neu geladen). */
+    /** 1.19.3: Kennung der Seitengestaltung; ändert sie sich (Server-Update), lädt eine offene Seite sich ganz neu. */
+    static final String STAND = Integer.toHexString((Spieltage.CSS + "|1.19.3").hashCode());
+
     String inhalt(Eintrag e) {
+        return "<!--v:" + STAND + "-->" + inhaltOhneKennung(e);
+    }
+
+    private String inhaltOhneKennung(Eintrag e) {
         Map<?, ?> d = e.daten;
         String heim = s(d, "heim").isBlank() ? "Heim" : s(d, "heim");
         String gast = s(d, "gast").isBlank() ? "Gast" : s(d, "gast");
@@ -472,6 +479,8 @@ final class Spieltage {
         if (live) zust = "<b class=\"zl\">● LIVE</b><small>Satz " + esc(num(sp.get("satz"))) + (tisch.isEmpty() ? "" : " · " + tisch) + "</small>";
         else if (lauf) zust = "<b class=\"zf\">läuft</b>" + (tisch.isEmpty() ? "" : "<small>" + tisch + "</small>");
         else if (aus) zust = "<small>nicht ausgetragen</small>";
+        else if ("A".equals(w)) zust = "<i class=\"tag th\">Heim</i>";
+        else if ("B".equals(w)) zust = "<i class=\"tag tg\">Gast</i>";
         else zust = "";
         StringBuilder b = new StringBuilder("<tbody class=\"").append(cls).append("\">");
         String[] seiten = {"A", "B"};
@@ -487,11 +496,11 @@ final class Spieltage {
             b.append("<td class=\"nm\">");
             b.append("<span class=\"af\"").append(live && seite.equals(s(sp, "aufschlag")) ? " title=\"Aufschlag\">●" : ">").append("</span>");
             b.append("<b>").append(esc(namen[k])).append("</b>");
-            if (sieger && !kl) b.append(" <i class=\"tag ").append(k == 0 ? "th" : "tg").append("\">").append(k == 0 ? "Heim" : "Gast").append("</i>");
+            if (sieger && !kl) b.append(" <i class=\"tag tn ").append(k == 0 ? "th" : "tg").append("\">").append(k == 0 ? "Heim" : "Gast").append("</i>");
             int rest = auszeitRest(sp, seite, jetzt);
             if (rest > 0) b.append(" <i class=\"to l\">⏱ Auszeit läuft</i>");
             else if (!s(sp, "auszeit" + seite).isEmpty()) b.append(" <i class=\"to\">Auszeit Satz ").append(esc(num(sp.get("auszeit" + seite)))).append("</i>");
-            if (k == 0) b.append("<span class=\"zm\">").append(zust).append("</span>");
+            if (k == 0 && (live || lauf || aus)) b.append("<span class=\"zm\">").append(zust).append("</span>");
             b.append("</td>");
             if (kl) {
                 b.append("<td class=\"kl\" colspan=\"").append(spalten).append("\">").append(sieger ? "kampflos" : "").append("</td>");
@@ -554,7 +563,7 @@ final class Spieltage {
             .spl{padding:0}.sl{width:100%;border-collapse:collapse;font-size:14px}
             .sl tbody{border-top:1px solid #e4e6ea}.sl tbody:first-child{border-top:0}.sl td{border-top:0;padding:5px 6px;vertical-align:middle}
             .sl td.nr{width:46px;padding-left:12px;color:#5f6773;font-size:12px;line-height:1.3}.sl td.nr b{display:block;color:#1f2933;font-size:13px}
-            .sl td.nr small{font-size:11px;white-space:nowrap}.sl td.pa{display:none;font-weight:700;white-space:nowrap;color:#1f2933}
+            .sl td.nr small{font-size:11px;white-space:nowrap}.sl td.pa{display:none;width:72px;font-weight:700;white-space:nowrap;color:#1f2933}
             .sl td.nm{overflow-wrap:anywhere}.sl td.nm b{color:#1f2933;font-weight:600}.sl tr.w td.nm b{font-weight:800}.sl tr.v td.nm b{color:#8a929c;font-weight:500}
             .af{display:inline-block;width:12px;color:#187250;font-size:11px}
             .sl tr.wa td{background:#e9f7f0}.sl tr.wb td{background:#e8eefb}.sl tbody.live td{background:#fdecec}
@@ -570,16 +579,17 @@ final class Spieltage {
             .to{font-style:normal;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;border:1px solid #5f6773;color:#5f6773;white-space:nowrap}
             .to.l{background:#b7791f;border-color:#b7791f;color:#fff;border-radius:999px}
             footer.lg{text-align:center;font-size:12px;color:#5f6773;padding:8px 12px 20px}footer.lg a{margin:0 6px}
-            @media(min-width:860px){.sl td.pa,.sl td.zs{display:table-cell}.sl td.nr{width:34px}.sl td.nr small,.zm{display:none}.tabs{display:none}.p{display:block!important}.bilanz{display:none!important}.teams{display:flex;gap:16px}.teams .team{flex:1;min-width:0}
+            @media(min-width:860px){.sl td.pa,.sl td.zs{display:table-cell}.tn{display:none}.sl td.nr{width:34px}.sl td.nr small,.zm{display:none}.tabs{display:none}.p{display:block!important}.bilanz{display:none!important}.teams{display:flex;gap:16px}.teams .team{flex:1;min-width:0}
             .mp{display:none}.kopf{background:#fff;color:#1f2933;border-bottom:1px solid #e4e6ea}.kopf .k1,.kopf .k3{color:#5f6773;opacity:1}.sc{color:#187250;font-size:52px}
             .stand{justify-content:center;gap:40px}.tn{font-size:24px;text-align:right}.tn.r{text-align:left}}
             """;
 
     static final String JS = """
-            <script>(function(){var t='spiele';try{t=sessionStorage.getItem('hspTab')||t}catch(e){}
+            <script>(function(){var V='@STAND@',t='spiele';try{t=sessionStorage.getItem('hspTab')||t}catch(e){}
             function setz(n){t=n;document.body.className='t-'+n;try{sessionStorage.setItem('hspTab',n)}catch(e){}}
             setz(t);document.addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(b)setz(b.getAttribute('data-t'));});
             setInterval(function(){fetch(location.pathname+'?teil=1',{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(h){
-            if(!h)return;var m=document.getElementById('sp');if(m.innerHTML!==h)m.innerHTML=h;}).catch(function(){});},3000);})();</script>
+            if(!h)return;if(h.indexOf('<!--v:'+V+'-->')!==0){location.reload();return;}
+            var m=document.getElementById('sp');if(m.innerHTML!==h)m.innerHTML=h;}).catch(function(){});},3000);})();</script>
             """;
 }

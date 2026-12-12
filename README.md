@@ -25,6 +25,13 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.19.3 (nur Live-Server)
+
+- **Offene Seiten nach einem Server-Update richtig:** Eine bereits geöffnete Spieltagsseite lädt sich nach einem
+  Update des Live-Servers einmal ganz neu, statt neue Inhalte mit der alten Gestaltung zu mischen.
+- **Mannschaftsspieltag wie im Entwurf:** Am Rechner steht das Zeichen „Heim“/„Gast“ des Siegers in der Spalte ganz
+  rechts (wie „● LIVE“ und „läuft“), nicht mehr am Namen; Paarungsspalte schmaler.
+
 ## Neu in 1.19.2 (nur Live-Server)
 
 - **Mannschaftsspieltage als Liste mit Satzspalten:** Alle Spiele stehen in einer durchgehenden Tabelle, jedes Spiel

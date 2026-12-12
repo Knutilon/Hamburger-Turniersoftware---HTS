@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.19.2 (12.12.2026)
+# Zwischenstand HTS 1.19.3 (12.12.2026)
 
 ## Ablauf GitHub (BESTÄTIGT 03.11.2026)
 
@@ -93,6 +93,11 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 
 
 ## Umgesetzt
+
+1.19.3 (12.12.2026, nur Server-Paket): Nutzer sah nach dem Update auf 1.19.2 eine gemischte Darstellung (offene Seite
+mit altem CSS im Kopf, neues HTML über ?teil=1). Fix: Spieltage.STAND (Hash aus CSS+Version) als Kommentar
+„<!--v:…-->“ am Anfang von inhalt(); JS lädt die Seite neu, wenn die Kennung nicht passt. Sieger-Zeichen am Rechner in
+der Zustandsspalte (.tn am Namen nur Handy), td.pa 72 px. Test offeneSeiteLaedtNachServerUpdateNeu.
 
 1.19.2 (12.12.2026, nur Server-Paket, Commit „HTS 1.19.2“): #224 Mannschaftsspieltag als Liste mit Satzspalten –
 Spieltage.spielZeilen (tbody je Spiel, zwei tr, Nr./Paarung/Zustand rowspan 2), satzSpalten (3–5, über alle Spiele

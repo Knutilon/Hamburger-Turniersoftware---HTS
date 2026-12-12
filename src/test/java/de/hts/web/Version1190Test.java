@@ -217,4 +217,12 @@ class Version1190Test {
         sp.put("saetze", "11:8, 9:11, 11:5");
         assertEquals(3, Spieltage.saetze(sp).size());
     }
+
+    @Test
+    void offeneSeiteLaedtNachServerUpdateNeu() {
+        // 1.19.3: Teil-Antwort beginnt mit der Kennung; das Skript der Seite kennt dieselbe und lädt sonst neu
+        assertTrue(Spieltage.JS.contains("location.reload()"));
+        assertTrue(Spieltage.JS.contains("@STAND@"));
+        assertFalse(Spieltage.STAND.isEmpty());
+    }
 }
