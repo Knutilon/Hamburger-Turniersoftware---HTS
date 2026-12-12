@@ -197,8 +197,9 @@ class Version1190Test {
         sp.put("auszeitSeitA", "2026-12-12T09:50:00Z");
         sp.put("auszeitB", 3L);
         sp.put("auszeitSeitB", "2026-12-12T10:00:00Z");
-        String k = Spieltage.spielKarte(sp, false, jetzt);
-        assertTrue(k.contains("sk live"));
+        String k = Spieltage.spielZeilen(sp, false, jetzt, 5);
+        assertTrue(k.contains("tbody class=\"live\""));
+        assertEquals(10, k.split("class=\"st", -1).length - 1, "5 Satzspalten je Zeile, ausgerichtet");
         assertTrue(k.contains("Auszeit Satz 2"), "Heim-Auszeit vorbei");
         assertTrue(k.contains("Auszeit läuft"), "Gast-Auszeit läuft noch (30 s)");
         assertEquals(1, k.split("title=\"Aufschlag\"", -1).length - 1, "genau ein Aufschlagpunkt");
@@ -208,7 +209,7 @@ class Version1190Test {
         sp.put("zustand", "fertig");
         sp.put("sieger", "B");
         sp.remove("punkt");
-        String f = Spieltage.spielKarte(sp, false, jetzt);
+        String f = Spieltage.spielZeilen(sp, false, jetzt, 5);
         assertTrue(f.contains("w wb") && f.contains("tag tg\">Gast"));
         assertFalse(f.contains("LIVE"));
         // ohne satzliste (ältere HSP-Version): aus dem Text

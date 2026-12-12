@@ -25,6 +25,14 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.19.2 (nur Live-Server)
+
+- **Mannschaftsspieltage als Liste mit Satzspalten:** Alle Spiele stehen in einer durchgehenden Tabelle, jedes Spiel
+  zweizeilig (Heim oben, Gast unten); die Satzspalten stehen bei allen Spielen genau untereinander, rechts die
+  gewonnenen Sätze. Live-Spiele mit rotem Punktstand je Seite, rechts „● LIVE“ bzw. „läuft“ mit Satz und Tisch.
+  Farben wie bisher: Heim-Sieg grün, Gast-Sieg blau, nur live rot. Auf dem Handy steht die Paarung klein unter der
+  Spielnummer, der Zustand unter dem Heim-Namen.
+
 ## Neu in 1.19.1 (nur Live-Server)
 
 - **Mannschaftsspieltage als Spielkarten:** Jedes Spiel erscheint wie auf der Turnierseite als Karte – Heim und Gast

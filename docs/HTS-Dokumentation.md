@@ -6,7 +6,7 @@
 
 # HTS – Hamburger Turniersoftware: Handbuch
 
-Stand: Programmversion **1.19.1**
+Stand: Programmversion **1.19.2**
 
 ## 1. Überblick
 
@@ -901,7 +901,7 @@ HTS löscht hier nichts von selbst, weil sich mehrere Rechner eines Vereins eine
 Der Live-Server zeigt auch Mannschaftsspieltage aus dem **Hamburger Spieltags-Programm (HSP)**, dem Schwesterprogramm von HTS für Mannschaftskämpfe. HSP benutzt dieselbe Adresse und denselben Ausrichter-Schlüssel.
 
 - Jeder Spieltag hat eine eigene Seite, die **nur über ihren Link** erreichbar ist (in HSP: „Link kopieren“). Es gibt keine Übersicht über Spieltage – weder auf der Startseite noch für Ausrichter oder den Betreiber –, und Suchmaschinen nehmen die Seiten nicht auf.
-- Die Seite zeigt Liga, Termin, Spielort, den Spielstand mit Sätzen und Bällen, die Aufstellung (nur Nachnamen; Doppel erst, wenn sie in HSP aufgedeckt sind) und jedes Spiel als **Karte**: Heim und Gast untereinander, je Satz eine Spalte, rechts die gewonnenen Sätze. Gewinnt Heim, ist die Zeile grün mit dem Zeichen „Heim“, gewinnt der Gast, blau mit „Gast“; der Verlierer ist grau. Nur laufende Spiele sind rot: „● LIVE“ mit dem Punktstand des laufenden Satzes als rote Spalte. „läuft“ (am Tisch begonnen) ist grün markiert. Ein grüner Punkt zeigt, wer aufschlägt; „Auszeit Satz n“ steht am Namen, während der Minute „⏱ Auszeit läuft“. Auf dem Handy gibt es die Reiter **Spiele**, **Aufstellung** und **Bilanz**, am Rechner stehen Aufstellung und Spielfolge untereinander.
+- Die Seite zeigt Liga, Termin, Spielort, den Spielstand mit Sätzen und Bällen, die Aufstellung (nur Nachnamen; Doppel erst, wenn sie in HSP aufgedeckt sind) und alle Spiele in einer **Liste**: jedes Spiel in zwei Zeilen (Heim oben, Gast unten), die Sätze in Spalten, die bei allen Spielen genau untereinander stehen, rechts die gewonnenen Sätze und daneben der Zustand („● LIVE“ mit Satz und Tisch bzw. „läuft“). Gewinnt Heim, ist die Zeile grün mit dem Zeichen „Heim“, gewinnt der Gast, blau mit „Gast“; der Verlierer ist grau. Nur laufende Spiele sind rot: „● LIVE“ mit dem Punktstand des laufenden Satzes als rote Spalte. „läuft“ (am Tisch begonnen) ist grün markiert. Ein grüner Punkt zeigt, wer aufschlägt; „Auszeit Satz n“ steht am Namen, während der Minute „⏱ Auszeit läuft“. Auf dem Handy gibt es die Reiter **Spiele**, **Aufstellung** und **Bilanz**, am Rechner stehen Aufstellung und Spielfolge untereinander.
 - Die Seite aktualisiert sich alle 3 Sekunden von selbst.
 - Wird ein Spieltag in HSP gelöscht, verschwindet er auch vom Live-Server. Spätestens 90 Tage nach der letzten Änderung löscht der Server ihn von selbst.
 

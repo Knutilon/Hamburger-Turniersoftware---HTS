@@ -310,12 +310,14 @@ final class Spieltage {
         // Bilanz (nur Handy)
         b.append("<section class=\"p bilanz\">").append(bilanzListe(d, true, heim, bil)).append(bilanzListe(d, false, gast, bil)).append("</section>");
         // Spiele
-        // 1.19.1: Spiele als Karten wie auf der Turnierseite (HSP #5, #10; beendet/live unterscheidbar)
+        // 1.19.2 (#224): Spiele als Liste mit Satzspalten (Liste aus 1.19.0 + Karte aus 1.19.1)
         boolean verdeckt = l(mp(d.get("aufstellungHeim")), "doppel").isEmpty();
-        b.append("<section class=\"p spiele\"><div class=\"karten\">");
+        List<?> spiele = l(d, "spiele");
+        int spalten = satzSpalten(spiele);
+        b.append("<section class=\"p spiele\"><div class=\"card spl\"><table class=\"sl\">");
         long jetzt = System.currentTimeMillis();
-        for (Object o : l(d, "spiele")) b.append(spielKarte(mp(o), verdeckt, jetzt));
-        b.append("</div></section>");
+        for (Object o : spiele) b.append(spielZeilen(mp(o), verdeckt, jetzt, spalten));
+        b.append("</table></div></section>");
         b.append("</main>");
         return b.toString();
     }
@@ -434,11 +436,22 @@ final class Spieltage {
         }
     }
 
-    /** Eine Spielkarte: zwei Zeilen (Heim, Gast) mit Satzspalten, laufendem Satz, Sätzen; Fußzeile mit Zustand. */
-    static String spielKarte(Map<?, ?> sp, boolean verdeckt, long jetzt) {
+    /** Anzahl der Satzspalten: so viele, wie das längste Spiel hat, mindestens 3, höchstens 5. */
+    static int satzSpalten(List<?> spiele) {
+        int n = 3;
+        for (Object o : spiele) n = Math.max(n, saetze(mp(o)).size());
+        return Math.min(n, 5);
+    }
+
+    /**
+     * 1.19.2 (#224): ein Spiel in der Liste – zwei Tabellenzeilen (Heim, Gast) mit über alle Spiele ausgerichteten
+     * Satzspalten, rotem Punktstand bei live, gewonnenen Sätzen; Nr./Paarung und Zustand über beide Zeilen.
+     */
+    static String spielZeilen(Map<?, ?> sp, boolean verdeckt, long jetzt, int spalten) {
         String z = s(sp, "zustand");
         String w = s(sp, "sieger");
         boolean live = "live".equals(z);
+        boolean lauf = "läuft".equals(z);
         boolean aus = "nicht ausgetragen".equals(z);
         boolean kl = Boolean.TRUE.equals(sp.get("kampflos"));
         String leer = verdeckt && s(sp, "paarung").startsWith("D") ? "Doppel noch verdeckt" : "nicht besetzt";
@@ -453,43 +466,57 @@ final class Spieltage {
                 pkt = new int[] {0, 0};
             }
         }
-        String cls = live ? " live" : "läuft".equals(z) ? " lauf" : aus ? " aus" : !w.isEmpty() ? " fertig" : "";
-        StringBuilder b = new StringBuilder("<div class=\"sk").append(cls).append("\">");
+        String cls = live ? "live" : lauf ? "lauf" : aus ? "aus" : !w.isEmpty() ? "fertig" : "offen";
+        String tisch = s(sp, "tisch").isBlank() ? "" : "Tisch " + esc(s(sp, "tisch"));
+        String zust;
+        if (live) zust = "<b class=\"zl\">● LIVE</b><small>Satz " + esc(num(sp.get("satz"))) + (tisch.isEmpty() ? "" : " · " + tisch) + "</small>";
+        else if (lauf) zust = "<b class=\"zf\">läuft</b>" + (tisch.isEmpty() ? "" : "<small>" + tisch + "</small>");
+        else if (aus) zust = "<small>nicht ausgetragen</small>";
+        else zust = "";
+        StringBuilder b = new StringBuilder("<tbody class=\"").append(cls).append("\">");
         String[] seiten = {"A", "B"};
         for (int k = 0; k < 2; k++) {
             String seite = seiten[k];
             boolean sieger = seite.equals(w);
-            b.append("<div class=\"sz").append(sieger ? " w " + (k == 0 ? "wa" : "wb") : !w.isEmpty() ? " v" : "").append("\">");
-            b.append("<span class=\"af\"").append(live && seite.equals(s(sp, "aufschlag")) ? " title=\"Aufschlag\">●" : ">").append("</span>");
-            b.append("<span class=\"nm\"><b>").append(esc(namen[k])).append("</b>");
-            if (sieger && !kl) b.append("<i class=\"tag ").append(k == 0 ? "th" : "tg").append("\">").append(k == 0 ? "Heim" : "Gast").append("</i>");
-            int rest = auszeitRest(sp, seite, jetzt);
-            String satz = s(sp, "auszeit" + seite);
-            if (rest > 0) b.append("<i class=\"to l\">⏱ Auszeit läuft</i>");
-            else if (!satz.isEmpty()) b.append("<i class=\"to\">Auszeit Satz ").append(esc(num(sp.get("auszeit" + seite)))).append("</i>");
-            b.append("</span>");
-            if (kl) {
-                b.append("<span class=\"kl\">").append(sieger ? "kampflos" : "").append("</span>");
-            } else {
-                for (int[] x : st) {
-                    boolean gew = (x[0] > x[1]) == (k == 0);
-                    b.append("<span class=\"st").append(gew ? " g" : "").append("\">").append(k == 0 ? x[0] : x[1]).append("</span>");
-                }
-                if (pkt != null) b.append("<span class=\"lp\">").append(k == 0 ? pkt[0] : pkt[1]).append("</span>");
+            b.append("<tr class=\"").append(sieger ? "w " + (k == 0 ? "wa" : "wb") : !w.isEmpty() ? "v" : "").append("\">");
+            if (k == 0) {
+                b.append("<td class=\"nr\" rowspan=\"2\"><b>").append(esc(num(sp.get("nr")))).append("</b><small class=\"mo\">")
+                        .append(esc(s(sp, "paarung"))).append("</small></td>");
+                b.append("<td class=\"pa\" rowspan=\"2\">").append(esc(s(sp, "paarung"))).append("</td>");
             }
+            b.append("<td class=\"nm\">");
+            b.append("<span class=\"af\"").append(live && seite.equals(s(sp, "aufschlag")) ? " title=\"Aufschlag\">●" : ">").append("</span>");
+            b.append("<b>").append(esc(namen[k])).append("</b>");
+            if (sieger && !kl) b.append(" <i class=\"tag ").append(k == 0 ? "th" : "tg").append("\">").append(k == 0 ? "Heim" : "Gast").append("</i>");
+            int rest = auszeitRest(sp, seite, jetzt);
+            if (rest > 0) b.append(" <i class=\"to l\">⏱ Auszeit läuft</i>");
+            else if (!s(sp, "auszeit" + seite).isEmpty()) b.append(" <i class=\"to\">Auszeit Satz ").append(esc(num(sp.get("auszeit" + seite)))).append("</i>");
+            if (k == 0) b.append("<span class=\"zm\">").append(zust).append("</span>");
+            b.append("</td>");
+            if (kl) {
+                b.append("<td class=\"kl\" colspan=\"").append(spalten).append("\">").append(sieger ? "kampflos" : "").append("</td>");
+            } else {
+                for (int i = 0; i < spalten; i++) {
+                    if (i < st.size()) {
+                        int[] x = st.get(i);
+                        boolean gew = (x[0] > x[1]) == (k == 0);
+                        b.append("<td class=\"st").append(gew ? " g" : "").append("\">").append(k == 0 ? x[0] : x[1]).append("</td>");
+                    } else {
+                        b.append("<td class=\"st\"></td>");
+                    }
+                }
+            }
+            b.append("<td class=\"lc\">");
+            if (pkt != null) b.append("<span class=\"lp\">").append(k == 0 ? pkt[0] : pkt[1]).append("</span>");
+            b.append("</td>");
             int gewonnen = 0;
             for (int[] x : st) if ((x[0] > x[1]) == (k == 0)) gewonnen++;
             String erg = kl ? (sieger ? "3" : "0") : (st.isEmpty() && !live ? "" : String.valueOf(gewonnen));
-            b.append("<span class=\"ss\">").append(erg).append("</span></div>");
+            b.append("<td class=\"ss\">").append(erg).append("</td>");
+            if (k == 0) b.append("<td class=\"zs\" rowspan=\"2\">").append(zust).append("</td>");
+            b.append("</tr>");
         }
-        String tisch = s(sp, "tisch").isBlank() ? "" : " · Tisch " + esc(s(sp, "tisch"));
-        String fuss;
-        if (live) fuss = "<b class=\"lv\">● LIVE</b> Satz " + esc(num(sp.get("satz"))) + tisch + " · ";
-        else if ("läuft".equals(z)) fuss = "<b class=\"lf\">läuft</b>" + tisch + " · ";
-        else if (aus) fuss = "nicht ausgetragen · ";
-        else fuss = "";
-        b.append("<div class=\"sf\">").append(fuss).append("Spiel ").append(esc(num(sp.get("nr")))).append(" · ").append(esc(s(sp, "paarung"))).append("</div></div>");
-        return b.toString();
+        return b.append("</tbody>").toString();
     }
 
     static final String CSS = """
@@ -524,23 +551,26 @@ final class Spieltage {
             .mr .nr{width:20px;color:#5f6773;font-size:12px;flex:none}.mr .mm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
             .mr .mm b{font-size:14px;color:#1f2933}.mr .mm small{font-size:12px;color:#5f6773}.mr .er{font-weight:800;white-space:nowrap}
             .mr.live{background:#fdecec}.mr.lauf{background:#e4f7ef}.mr.aus .mm b{color:#8a929c;font-weight:600}
-            .karten{display:grid;grid-template-columns:1fr;gap:10px}
-            .sk{background:#fff;border-radius:12px;border:1px solid #e4e6ea;box-shadow:0 2px 10px rgba(31,41,51,.06);font-size:14px;overflow:hidden}
-            .sk.live{border-left:4px solid #b42318}.sk.lauf{border-left:4px solid #0f5a3e}.sk.aus{opacity:.6}
-            .sz{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid #eef0f2}
-            .sz .af{width:10px;color:#187250;font-size:12px;flex:none}.sz .nm{flex:1;min-width:0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-            .sz .nm b{color:#1f2933;font-weight:600}.sz.w .nm b{font-weight:800}.sz.v .nm b{color:#8a929c;font-weight:500}
-            .sz.w.wa{background:#e9f7f0}.sz.w.wb{background:#e8eefb}
-            .st{width:24px;text-align:center;color:#8a929c;font-variant-numeric:tabular-nums}.st.g{color:#1f2933;font-weight:800}
-            .lp{min-width:30px;text-align:center;font-weight:800;color:#fff;background:#b42318;border-radius:6px;padding:1px 0}
-            .ss{width:22px;text-align:right;font-size:18px;font-weight:800;color:#1f2933}.sz.wa .ss{color:#0f5a3e}.sz.wb .ss{color:#2457a6}
-            .kl{color:#5f6773;font-size:12px}
-            .tag{font-style:normal;font-size:10px;font-weight:800;border-radius:6px;padding:1px 5px}.tag.th{background:#d6f1e4;color:#0f5a3e}.tag.tg{background:#dbe6fb;color:#2457a6}
+            .spl{padding:0}.sl{width:100%;border-collapse:collapse;font-size:14px}
+            .sl tbody{border-top:1px solid #e4e6ea}.sl tbody:first-child{border-top:0}.sl td{border-top:0;padding:5px 6px;vertical-align:middle}
+            .sl td.nr{width:46px;padding-left:12px;color:#5f6773;font-size:12px;line-height:1.3}.sl td.nr b{display:block;color:#1f2933;font-size:13px}
+            .sl td.nr small{font-size:11px;white-space:nowrap}.sl td.pa{display:none;font-weight:700;white-space:nowrap;color:#1f2933}
+            .sl td.nm{overflow-wrap:anywhere}.sl td.nm b{color:#1f2933;font-weight:600}.sl tr.w td.nm b{font-weight:800}.sl tr.v td.nm b{color:#8a929c;font-weight:500}
+            .af{display:inline-block;width:12px;color:#187250;font-size:11px}
+            .sl tr.wa td{background:#e9f7f0}.sl tr.wb td{background:#e8eefb}.sl tbody.live td{background:#fdecec}
+            .sl tr.wa td.nr,.sl tr.wb td.nr,.sl tr.wa td.pa,.sl tr.wb td.pa,.sl tr.wa td.zs,.sl tr.wb td.zs{background:transparent}
+            .sl tbody.lauf td.nr{box-shadow:inset 4px 0 #0f5a3e}.sl tbody.live td.nr{box-shadow:inset 4px 0 #b42318}.sl tbody.aus td{color:#8a929c;font-style:italic}
+            .sl td.st{width:24px;padding:5px 1px;text-align:center;color:#8a929c;font-variant-numeric:tabular-nums}.sl td.st.g{color:#1f2933;font-weight:800}
+            .sl td.kl{color:#5f6773;font-size:12px}.sl td.lc{width:34px;text-align:center;padding:5px 2px}
+            .lp{display:inline-block;min-width:28px;text-align:center;font-weight:800;color:#fff;background:#b42318;border-radius:6px;padding:1px 0}
+            .sl td.ss{width:28px;padding-right:12px;text-align:right;font-size:18px;font-weight:800;color:#1f2933}.sl tr.wa td.ss{color:#0f5a3e}.sl tr.wb td.ss{color:#2457a6}
+            .sl td.zs{display:none;width:96px;text-align:center;line-height:1.25}.zs small,.zm small{display:block;font-size:11px;color:#5f6773}
+            .zm{display:block;font-size:11px}.zm small{display:inline;margin-left:6px}.zl,.sl td.nm b.zl{color:#b42318;font-weight:800}.zf,.sl td.nm b.zf{color:#0f5a3e;font-weight:800}
+            .tag{font-style:normal;font-size:10px;font-weight:800;border-radius:6px;padding:1px 5px;white-space:nowrap}.tag.th{background:#d6f1e4;color:#0f5a3e}.tag.tg{background:#dbe6fb;color:#2457a6}
             .to{font-style:normal;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;border:1px solid #5f6773;color:#5f6773;white-space:nowrap}
             .to.l{background:#b7791f;border-color:#b7791f;color:#fff;border-radius:999px}
-            .sf{padding:5px 10px 7px;font-size:12px;color:#5f6773}.sf .lv{color:#b42318}.sf .lf{color:#0f5a3e}
             footer.lg{text-align:center;font-size:12px;color:#5f6773;padding:8px 12px 20px}footer.lg a{margin:0 6px}
-            @media(min-width:860px){.karten{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}.tabs{display:none}.p{display:block!important}.bilanz{display:none!important}.teams{display:flex;gap:16px}.teams .team{flex:1;min-width:0}
+            @media(min-width:860px){.sl td.pa,.sl td.zs{display:table-cell}.sl td.nr{width:34px}.sl td.nr small,.zm{display:none}.tabs{display:none}.p{display:block!important}.bilanz{display:none!important}.teams{display:flex;gap:16px}.teams .team{flex:1;min-width:0}
             .mp{display:none}.kopf{background:#fff;color:#1f2933;border-bottom:1px solid #e4e6ea}.kopf .k1,.kopf .k3{color:#5f6773;opacity:1}.sc{color:#187250;font-size:52px}
             .stand{justify-content:center;gap:40px}.tn{font-size:24px;text-align:right}.tn.r{text-align:left}}
             """;

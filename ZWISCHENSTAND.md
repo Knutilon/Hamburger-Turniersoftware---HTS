@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.19.1 (12.12.2026)
+# Zwischenstand HTS 1.19.2 (12.12.2026)
 
 ## Ablauf GitHub (BESTÄTIGT 03.11.2026)
 
@@ -70,13 +70,6 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Gerät; Ergebnisse als Bug/Feature melden.
 2. OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
    zu bestätigen) – erst auf Zuruf.
-3. LIVE-SEITE MANNSCHAFTSSPIELTAG: LISTE MIT SATZSPALTEN (Issue #224, Nutzer 12.12.2026, Vorschlag A im HSP-Canvas):
-   Nur die Seite /spieltag/<ID> (nicht die Turnieransichten). Statt Kachelraster eine durchgehende Tabelle; jedes Spiel
-   zweizeilig (Heim oben, Gast unten), Nr. und Paarung links über beide Zeilen; bis 5 Satzspalten in allen Spielen
-   untereinander ausgerichtet (gewonnene Satzpunkte fett); live: roter Punktstand je Seite in eigener Spalte, Zeile rot
-   hinterlegt, Zeichen „LIVE“/„läuft“ rechts; rechts gewonnene Sätze, Sieger farbig (Heim grün „Heim“, Gast blau „Gast“);
-   kampflos als Text; Aufschlagpunkt und Auszeit-Zeichen am Namen wie bisher. Handy: Paarung klein unter der Nummer,
-   Status-Spalte entfällt, Namen umbrechen statt „…“. Hell und dunkel.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
@@ -100,6 +93,11 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 
 
 ## Umgesetzt
+
+1.19.2 (12.12.2026, nur Server-Paket, Commit „HTS 1.19.2“): #224 Mannschaftsspieltag als Liste mit Satzspalten –
+Spieltage.spielZeilen (tbody je Spiel, zwei tr, Nr./Paarung/Zustand rowspan 2), satzSpalten (3–5, über alle Spiele
+gleich), CSS .sl/.spl (Paarung- und Zustandsspalte ab 860 px, Handy: Paarung unter der Nr., Zustand .zm unter dem
+Heim-Namen); spielKarte und Karten-CSS entfernt. Test Version1190Test angepasst. Desktop-Pakete nicht neu ausgeliefert.
 
 1.19.1 (12.12.2026, nur Server-Paket, Commit „HTS 1.19.1“): Spieltage.spielKarte (Karten statt Tabelle/Handyliste,
 Raster ab 860 px), saetze() aus „satzliste“ oder Text, Farben Heim grün/Gast blau/live rot/läuft grün umrandet,
