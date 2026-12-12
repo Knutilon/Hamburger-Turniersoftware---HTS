@@ -323,7 +323,14 @@ final class Spieltage {
         int spalten = satzSpalten(spiele);
         b.append("<section class=\"p spiele\"><div class=\"card spl\"><table class=\"sl\">");
         long jetzt = System.currentTimeMillis();
-        for (Object o : spiele) b.append(spielZeilen(mp(o), verdeckt, jetzt, spalten));
+        int ph = 0, pg = 0;
+        for (Object o : spiele) {
+            Map<?, ?> sp = mp(o);
+            String w = s(sp, "sieger");
+            if ("A".equals(w)) ph++;
+            if ("B".equals(w)) pg++;
+            b.append(spielZeilen(sp, verdeckt, jetzt, spalten, w.isEmpty() ? null : ph + ":" + pg));
+        }
         b.append("</table></div></section>");
         b.append("</main>");
         return b.toString();
@@ -455,6 +462,11 @@ final class Spieltage {
      * Satzspalten, rotem Punktstand bei live, gewonnenen Sätzen; Nr./Paarung und Zustand über beide Zeilen.
      */
     static String spielZeilen(Map<?, ?> sp, boolean verdeckt, long jetzt, int spalten) {
+        return spielZeilen(sp, verdeckt, jetzt, spalten, null);
+    }
+
+    /** 1.19.4: {@code stand} = Mannschaftsstand nach diesem Spiel (z. B. „2:1“), nur bei entschiedenen Spielen. */
+    static String spielZeilen(Map<?, ?> sp, boolean verdeckt, long jetzt, int spalten, String stand) {
         String z = s(sp, "zustand");
         String w = s(sp, "sieger");
         boolean live = "live".equals(z);
@@ -479,6 +491,8 @@ final class Spieltage {
         if (live) zust = "<b class=\"zl\">● LIVE</b><small>Satz " + esc(num(sp.get("satz"))) + (tisch.isEmpty() ? "" : " · " + tisch) + "</small>";
         else if (lauf) zust = "<b class=\"zf\">läuft</b>" + (tisch.isEmpty() ? "" : "<small>" + tisch + "</small>");
         else if (aus) zust = "<small>nicht ausgetragen</small>";
+        else if (("A".equals(w) || "B".equals(w)) && stand != null)
+            zust = "<b class=\"zw " + ("A".equals(w) ? "th" : "tg") + "\" title=\"Stand nach Spiel " + esc(num(sp.get("nr"))) + "\">" + esc(stand) + "</b>";
         else if ("A".equals(w)) zust = "<i class=\"tag th\">Heim</i>";
         else if ("B".equals(w)) zust = "<i class=\"tag tg\">Gast</i>";
         else zust = "";
@@ -496,11 +510,9 @@ final class Spieltage {
             b.append("<td class=\"nm\">");
             b.append("<span class=\"af\"").append(live && seite.equals(s(sp, "aufschlag")) ? " title=\"Aufschlag\">●" : ">").append("</span>");
             b.append("<b>").append(esc(namen[k])).append("</b>");
-            if (sieger && !kl) b.append(" <i class=\"tag tn ").append(k == 0 ? "th" : "tg").append("\">").append(k == 0 ? "Heim" : "Gast").append("</i>");
             int rest = auszeitRest(sp, seite, jetzt);
             if (rest > 0) b.append(" <i class=\"to l\">⏱ Auszeit läuft</i>");
             else if (!s(sp, "auszeit" + seite).isEmpty()) b.append(" <i class=\"to\">Auszeit Satz ").append(esc(num(sp.get("auszeit" + seite)))).append("</i>");
-            if (k == 0 && (live || lauf || aus)) b.append("<span class=\"zm\">").append(zust).append("</span>");
             b.append("</td>");
             if (kl) {
                 b.append("<td class=\"kl\" colspan=\"").append(spalten).append("\">").append(sieger ? "kampflos" : "").append("</td>");
@@ -561,10 +573,10 @@ final class Spieltage {
             .mr .mm b{font-size:14px;color:#1f2933}.mr .mm small{font-size:12px;color:#5f6773}.mr .er{font-weight:800;white-space:nowrap}
             .mr.live{background:#fdecec}.mr.lauf{background:#e4f7ef}.mr.aus .mm b{color:#8a929c;font-weight:600}
             .spl{padding:0}.sl{width:100%;border-collapse:collapse;font-size:14px}
-            .sl tbody{border-top:1px solid #e4e6ea}.sl tbody:first-child{border-top:0}.sl td{border-top:0;padding:5px 6px;vertical-align:middle}
-            .sl td.nr{width:46px;padding-left:12px;color:#5f6773;font-size:12px;line-height:1.3}.sl td.nr b{display:block;color:#1f2933;font-size:13px}
+            .sl tbody{border-top:3px solid #c9ced6}.sl tbody:first-child{border-top:0}.sl td{border-top:0;padding:5px 6px;vertical-align:middle}
+            .sl td.nr{width:40px;padding-left:10px;color:#5f6773;font-size:12px;line-height:1.3}.sl td.nr b{display:block;color:#1f2933;font-size:13px}
             .sl td.nr small{font-size:11px;white-space:nowrap}.sl td.pa{display:none;width:72px;font-weight:700;white-space:nowrap;color:#1f2933}
-            .sl td.nm{overflow-wrap:anywhere}.sl td.nm b{color:#1f2933;font-weight:600}.sl tr.w td.nm b{font-weight:800}.sl tr.v td.nm b{color:#8a929c;font-weight:500}
+            .sl td.nm{overflow-wrap:break-word;min-width:88px}.sl td.nm b{color:#1f2933;font-weight:600}.sl tr.w td.nm b{font-weight:800}.sl tr.v td.nm b{color:#8a929c;font-weight:500}
             .af{display:inline-block;width:12px;color:#187250;font-size:11px}
             .sl tr.wa td{background:#e9f7f0}.sl tr.wb td{background:#e8eefb}.sl tbody.live td{background:#fdecec}
             .sl tr.wa td.nr,.sl tr.wb td.nr,.sl tr.wa td.pa,.sl tr.wb td.pa,.sl tr.wa td.zs,.sl tr.wb td.zs{background:transparent}
@@ -573,13 +585,13 @@ final class Spieltage {
             .sl td.kl{color:#5f6773;font-size:12px}.sl td.lc{width:34px;text-align:center;padding:5px 2px}
             .lp{display:inline-block;min-width:28px;text-align:center;font-weight:800;color:#fff;background:#b42318;border-radius:6px;padding:1px 0}
             .sl td.ss{width:28px;padding-right:12px;text-align:right;font-size:18px;font-weight:800;color:#1f2933}.sl tr.wa td.ss{color:#0f5a3e}.sl tr.wb td.ss{color:#2457a6}
-            .sl td.zs{display:none;width:96px;text-align:center;line-height:1.25}.zs small,.zm small{display:block;font-size:11px;color:#5f6773}
-            .zm{display:block;font-size:11px}.zm small{display:inline;margin-left:6px}.zl,.sl td.nm b.zl{color:#b42318;font-weight:800}.zf,.sl td.nm b.zf{color:#0f5a3e;font-weight:800}
+            .sl td.zs{width:44px;padding:5px 4px;text-align:center;line-height:1.25;font-size:12px}.sl td.lc:empty{width:0;padding:0}.zs small,.zm small{display:block;font-size:11px;color:#5f6773}
+            .zw{display:inline-block;padding:2px 5px;border-radius:8px;font-weight:800;font-variant-numeric:tabular-nums}.zw.th{background:#e9f7f0;color:#0f5a3e}.zw.tg{background:#e8eefb;color:#2457a6}.zl,.sl td.nm b.zl{color:#b42318;font-weight:800}.zf,.sl td.nm b.zf{color:#0f5a3e;font-weight:800}
             .tag{font-style:normal;font-size:10px;font-weight:800;border-radius:6px;padding:1px 5px;white-space:nowrap}.tag.th{background:#d6f1e4;color:#0f5a3e}.tag.tg{background:#dbe6fb;color:#2457a6}
             .to{font-style:normal;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;border:1px solid #5f6773;color:#5f6773;white-space:nowrap}
             .to.l{background:#b7791f;border-color:#b7791f;color:#fff;border-radius:999px}
             footer.lg{text-align:center;font-size:12px;color:#5f6773;padding:8px 12px 20px}footer.lg a{margin:0 6px}
-            @media(min-width:860px){.sl td.pa,.sl td.zs{display:table-cell}.tn{display:none}.sl td.nr{width:34px}.sl td.nr small,.zm{display:none}.tabs{display:none}.p{display:block!important}.bilanz{display:none!important}.teams{display:flex;gap:16px}.teams .team{flex:1;min-width:0}
+            @media(min-width:860px){.sl td.pa{display:table-cell}.sl td.zs{width:96px;font-size:14px}.zw{min-width:34px;padding:2px 8px}.sl td.nr{width:34px}.sl td.nr small{display:none}.tabs{display:none}.p{display:block!important}.bilanz{display:none!important}.teams{display:flex;gap:16px}.teams .team{flex:1;min-width:0}
             .mp{display:none}.kopf{background:#fff;color:#1f2933;border-bottom:1px solid #e4e6ea}.kopf .k1,.kopf .k3{color:#5f6773;opacity:1}.sc{color:#187250;font-size:52px}
             .stand{justify-content:center;gap:40px}.tn{font-size:24px;text-align:right}.tn.r{text-align:left}}
             """;

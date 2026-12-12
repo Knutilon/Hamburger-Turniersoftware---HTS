@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.19.3 (12.12.2026)
+# Zwischenstand HTS 1.19.4 (12.12.2026)
 
 ## Ablauf GitHub (BESTÄTIGT 03.11.2026)
 
@@ -93,6 +93,12 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 
 
 ## Umgesetzt
+
+1.19.4 (12.12.2026, nur Server-Paket, Nutzer: Vorschlag „Trennlinie und Zwischenstand“ im HSP-Canvas): Trennlinie
+zwischen Spielen 3 px #c9ced6; Zustandsspalte zeigt bei entschiedenen Spielen den laufenden Mannschaftsstand (.zw th/tg,
+Zählung in seite() über „sieger“), auch auf dem Handy (td.zs immer sichtbar, .zm entfernt, Namen-Zeichen .tn entfernt).
+FEHLER in 1.19.3 behoben: „.tn{display:none}“ traf auch die Mannschaftsnamen im Kopf (Klasse .tn) – am Rechner fehlten
+sie. Test zwischenstandStattHeimGast.
 
 1.19.3 (12.12.2026, nur Server-Paket): Nutzer sah nach dem Update auf 1.19.2 eine gemischte Darstellung (offene Seite
 mit altem CSS im Kopf, neues HTML über ?teil=1). Fix: Spieltage.STAND (Hash aus CSS+Version) als Kommentar

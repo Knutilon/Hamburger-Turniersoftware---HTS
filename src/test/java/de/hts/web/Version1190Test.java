@@ -225,4 +225,19 @@ class Version1190Test {
         assertTrue(Spieltage.JS.contains("@STAND@"));
         assertFalse(Spieltage.STAND.isEmpty());
     }
+
+    @Test
+    void zwischenstandStattHeimGast() {
+        // 1.19.4: rechts der Mannschaftsstand nach dem Spiel, eingefärbt nach dem Sieger
+        Map<String, Object> sp = new java.util.LinkedHashMap<>();
+        sp.put("nr", 2);
+        sp.put("paarung", "D2 – D1");
+        sp.put("heim", "A / B");
+        sp.put("gast", "C / D");
+        sp.put("sieger", "A");
+        sp.put("saetze", "11:5, 11:5, 11:5");
+        String z = Spieltage.spielZeilen(sp, false, 0, 5, "1:1");
+        assertTrue(z.contains("zw th") && z.contains(">1:1</b>"), z);
+        assertFalse(z.contains(">Heim</i>"));
+    }
 }

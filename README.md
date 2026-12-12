@@ -25,6 +25,13 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.19.4 (nur Live-Server)
+
+- **Mannschaftsspieltag: Zwischenstand je Spiel:** Rechts neben jedem entschiedenen Spiel steht der Mannschaftsstand
+  nach diesem Spiel (1:0, 1:1, 2:1 …), grün bei einem Heim-, blau bei einem Gast-Punkt – auch auf dem Handy.
+- **Kräftigere Trennlinie** zwischen den Spielen, damit Heim- und Gast-Zeile eines Spiels klar zusammengehören.
+- **Fehler aus 1.19.3 behoben:** Am Rechner fehlten oben die Mannschaftsnamen neben dem Spielstand.
+
 ## Neu in 1.19.3 (nur Live-Server)
 
 - **Offene Seiten nach einem Server-Update richtig:** Eine bereits geöffnete Spieltagsseite lädt sich nach einem
