@@ -83,6 +83,11 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    live = einzig rot GEFÜLLTE Pille „● LIVE 7:5“, Zeile rot hinterlegt, Satzangabe rot; läuft = nur umrandete Pille.
    Gilt für Tabelle (Desktop), Handyzeilen und die Spielkarten aus Punkt 3; dunkle Darstellung mit hellem Blau/Grün.
 
+5. LIVE-SERVER, MANNSCHAFTSSPIELTAG: AUFSCHLAG UND AUSZEITEN (Nutzer 12.12.2026, HSP-Issue #10, Entwurf „5 · Vorschlag:
+   Aufschlag und Auszeiten“ im HSP-Design-Canvas): in den Spielkarten grüner Aufschlagpunkt vor dem Namen; „Auszeit
+   Satz n“ umrandet am Namen; während der ersten 60 s nach auszeitSeit orange „⏱ Auszeit läuft“ (Seite aktualisiert
+   sich ohnehin alle 3 s). Felder aus HSP: aufschlag (vorhanden), auszeitA/auszeitB (Satz), auszeitSeitA/B (ISO-Zeit).
+
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
 - (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
