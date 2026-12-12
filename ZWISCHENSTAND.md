@@ -70,6 +70,13 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Gerät; Ergebnisse als Bug/Feature melden.
 2. OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
    zu bestätigen) – erst auf Zuruf.
+3. LIVE-SEITE MANNSCHAFTSSPIELTAG: LISTE MIT SATZSPALTEN (Issue #224, Nutzer 12.12.2026, Vorschlag A im HSP-Canvas):
+   Nur die Seite /spieltag/<ID> (nicht die Turnieransichten). Statt Kachelraster eine durchgehende Tabelle; jedes Spiel
+   zweizeilig (Heim oben, Gast unten), Nr. und Paarung links über beide Zeilen; bis 5 Satzspalten in allen Spielen
+   untereinander ausgerichtet (gewonnene Satzpunkte fett); live: roter Punktstand je Seite in eigener Spalte, Zeile rot
+   hinterlegt, Zeichen „LIVE“/„läuft“ rechts; rechts gewonnene Sätze, Sieger farbig (Heim grün „Heim“, Gast blau „Gast“);
+   kampflos als Text; Aufschlagpunkt und Auszeit-Zeichen am Namen wie bisher. Handy: Paarung klein unter der Nummer,
+   Status-Spalte entfällt, Namen umbrechen statt „…“. Hell und dunkel.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
