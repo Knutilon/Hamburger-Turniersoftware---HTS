@@ -102,6 +102,8 @@ Adresse und dieselben Schlüssel (`Authorization: Bearer <Schlüssel>`, zusätzl
   (`einzel`: `[{"pos":"A1","name":"Hansen","ersatz":false}]`, `doppel`: `[{"pos":"D1","name":"Hansen / Dierks"}]`, leer
   solange verdeckt) und `spiele` (`nr`, `paarung` wie „A1 – B2“ bzw. „D1 – D2“, `heim`, `gast`, `saetze`, `ergebnis`,
   `kampflos`, `sieger` „A“/„B“, `zustand` offen/läuft/live/fertig/nicht ausgetragen, bei live `punkt`, `satz`,
-  `aufschlag`; `tisch`). Nur Nachnamen, keine Mannschaftsmeldung.
+  `aufschlag`; `tisch`; ab HSP 0.3.0 zusätzlich `satzliste` als `[[11,7],[9,11]]` und je Seite `auszeitA`/`auszeitB` (Satz)
+  mit `auszeitSeitA`/`auszeitSeitB` (ISO-Zeit; die Seite zeigt 60 s lang „Auszeit läuft“)). Nur Nachnamen, keine
+  Mannschaftsmeldung. Ohne `satzliste` liest der Server die Sätze aus dem Text `saetze`.
 - Ablage: `<data>/spieltage/<ID>/stand.json` und `meta.properties` (Besitzer, Zeitpunkt); Aufräumen wie Turniere nach
   `retention-days`.

@@ -310,12 +310,11 @@ final class Spieltage {
         // Bilanz (nur Handy)
         b.append("<section class=\"p bilanz\">").append(bilanzListe(d, true, heim, bil)).append(bilanzListe(d, false, gast, bil)).append("</section>");
         // Spiele
-        b.append("<section class=\"p spiele\"><div class=\"card\"><table><thead><tr><th>Nr.</th><th>Paarung</th><th>").append(esc(heim))
-                .append("</th><th>").append(esc(gast)).append("</th><th>Sätze</th><th>Ergebnis</th></tr></thead><tbody>");
+        // 1.19.1: Spiele als Karten wie auf der Turnierseite (HSP #5, #10; beendet/live unterscheidbar)
         boolean verdeckt = l(mp(d.get("aufstellungHeim")), "doppel").isEmpty();
-        for (Object o : l(d, "spiele")) b.append(spielZeile(mp(o), verdeckt));
-        b.append("</tbody></table></div><div class=\"card ml\">");
-        for (Object o : l(d, "spiele")) b.append(spielHandy(mp(o), verdeckt));
+        b.append("<section class=\"p spiele\"><div class=\"karten\">");
+        long jetzt = System.currentTimeMillis();
+        for (Object o : l(d, "spiele")) b.append(spielKarte(mp(o), verdeckt, jetzt));
         b.append("</div></section>");
         b.append("</main>");
         return b.toString();
@@ -399,60 +398,98 @@ final class Spieltage {
         return b.append("</tbody></table></div>").toString();
     }
 
-    private static String spielZeile(Map<?, ?> sp, boolean verdeckt) {
-        String z = s(sp, "zustand");
-        String w = s(sp, "sieger");
-        String cls = "live".equals(z) ? " class=\"live\"" : "läuft".equals(z) ? " class=\"lauf\"" : "nicht ausgetragen".equals(z) ? " class=\"aus\"" : "";
-        String erg;
-        String saetze = s(sp, "saetze");
-        String tisch = s(sp, "tisch").isBlank() ? "" : "Tisch " + s(sp, "tisch");
-        if ("live".equals(z)) {
-            erg = "<span class=\"lv\">● " + esc(s(sp, "punkt")) + "</span>";
-            saetze = "live" + (tisch.isEmpty() ? "" : " · " + tisch) + " · Satz " + s(sp, "satz") + (saetze.isEmpty() ? "" : " · " + saetze);
-        } else if ("läuft".equals(z)) {
-            erg = "<span class=\"lf\">läuft</span>";
-            saetze = tisch + (saetze.isEmpty() ? "" : (tisch.isEmpty() ? "" : " · ") + saetze);
-        } else if ("nicht ausgetragen".equals(z)) {
-            erg = "";
-            saetze = "nicht ausgetragen";
-        } else {
-            erg = w.isEmpty() ? "" : "<span class=\"" + ("A".equals(w) ? "wa" : "wb") + "\">" + esc(s(sp, "ergebnis")) + "</span>";
-            if (Boolean.TRUE.equals(sp.get("kampflos"))) saetze = "kampflos";
+    /** Sätze als Liste [[a,b],…] – aus „satzliste“ (HSP ab 0.3.0) oder dem Text „11:7, 9:11“. */
+    static List<int[]> saetze(Map<?, ?> sp) {
+        List<int[]> out = new ArrayList<>();
+        Object sl = sp.get("satzliste");
+        if (sl instanceof List<?> li) {
+            for (Object o : li) {
+                if (o instanceof List<?> p && p.size() == 2 && p.get(0) instanceof Number a && p.get(1) instanceof Number b) {
+                    out.add(new int[] {a.intValue(), b.intValue()});
+                }
+            }
+            return out;
         }
-        String leer = verdeckt && s(sp, "paarung").startsWith("D") ? "Doppel noch verdeckt" : "–";
-        String heim = s(sp, "heim").isEmpty() ? leer : s(sp, "heim");
-        String gast = s(sp, "gast").isEmpty() ? leer : s(sp, "gast");
-        return "<tr" + cls + "><td class=\"nr\">" + esc(num(sp.get("nr"))) + "</td><td class=\"pa\">" + esc(s(sp, "paarung")) + "</td><td class=\"nh\">"
-                + esc(heim) + "</td><td class=\"ng\">" + esc(gast) + "</td><td class=\"st\">" + esc(saetze) + "</td><td class=\"er\">" + erg + "</td></tr>";
+        for (String t : s(sp, "saetze").split(",")) {
+            String[] x = t.strip().split(":");
+            if (x.length != 2) continue;
+            try {
+                out.add(new int[] {Integer.parseInt(x[0].strip()), Integer.parseInt(x[1].strip())});
+            } catch (NumberFormatException e) {
+                // kein Satz
+            }
+        }
+        return out;
     }
 
-    /** Spiel als Zeile für das Handy: Namen, darunter Paarung und Sätze, rechts das Ergebnis. */
-    private static String spielHandy(Map<?, ?> sp, boolean verdeckt) {
+    /** Restsekunden einer laufenden Auszeit (60 s ab auszeitSeitA/B), sonst 0. */
+    static int auszeitRest(Map<?, ?> sp, String seite, long jetzt) {
+        String seit = s(sp, "auszeitSeit" + seite);
+        if (seit.isEmpty()) return 0;
+        try {
+            long rest = 60 - (jetzt - java.time.Instant.parse(seit).toEpochMilli()) / 1000;
+            return rest > 0 && rest <= 60 ? (int) rest : 0;
+        } catch (RuntimeException e) {
+            return 0;
+        }
+    }
+
+    /** Eine Spielkarte: zwei Zeilen (Heim, Gast) mit Satzspalten, laufendem Satz, Sätzen; Fußzeile mit Zustand. */
+    static String spielKarte(Map<?, ?> sp, boolean verdeckt, long jetzt) {
         String z = s(sp, "zustand");
         String w = s(sp, "sieger");
-        String cls = "live".equals(z) ? " live" : "läuft".equals(z) ? " lauf" : "nicht ausgetragen".equals(z) ? " aus" : "";
-        String tisch = s(sp, "tisch").isBlank() ? "" : "Tisch " + s(sp, "tisch");
-        String unten = s(sp, "paarung");
-        String erg;
-        if ("live".equals(z)) {
-            erg = "<span class=\"lv\">● " + esc(s(sp, "punkt")) + "</span>";
-            unten += " · live" + (tisch.isEmpty() ? "" : " · " + tisch) + " · Satz " + s(sp, "satz") + (s(sp, "saetze").isEmpty() ? "" : " · Sätze " + s(sp, "saetze"));
-        } else if ("läuft".equals(z)) {
-            erg = "<span class=\"lf\">läuft</span>";
-            unten += (tisch.isEmpty() ? "" : " · " + tisch) + (s(sp, "saetze").isEmpty() ? "" : " · " + s(sp, "saetze"));
-        } else if ("nicht ausgetragen".equals(z)) {
-            erg = "";
-            unten += " · nicht ausgetragen";
-        } else {
-            erg = w.isEmpty() ? "" : "<span class=\"" + ("A".equals(w) ? "wa" : "wb") + "\">" + esc(s(sp, "ergebnis")) + "</span>";
-            String st = Boolean.TRUE.equals(sp.get("kampflos")) ? "kampflos" : s(sp, "saetze");
-            if (!st.isEmpty()) unten += " · " + st;
-        }
+        boolean live = "live".equals(z);
+        boolean aus = "nicht ausgetragen".equals(z);
+        boolean kl = Boolean.TRUE.equals(sp.get("kampflos"));
         String leer = verdeckt && s(sp, "paarung").startsWith("D") ? "Doppel noch verdeckt" : "nicht besetzt";
-        String heim = s(sp, "heim").isEmpty() ? leer : s(sp, "heim");
-        String gast = s(sp, "gast").isEmpty() ? leer : s(sp, "gast");
-        return "<div class=\"mr" + cls + "\"><span class=\"nr\">" + esc(num(sp.get("nr"))) + "</span><span class=\"mm\"><b>" + esc(heim) + " – " + esc(gast)
-                + "</b><small>" + esc(unten) + "</small></span><span class=\"er\">" + erg + "</span></div>";
+        String[] namen = {s(sp, "heim").isEmpty() ? leer : s(sp, "heim"), s(sp, "gast").isEmpty() ? leer : s(sp, "gast")};
+        List<int[]> st = saetze(sp);
+        int[] pkt = null;
+        if (live) {
+            String[] x = s(sp, "punkt").split(":");
+            try {
+                pkt = new int[] {Integer.parseInt(x[0].strip()), Integer.parseInt(x[1].strip())};
+            } catch (RuntimeException e) {
+                pkt = new int[] {0, 0};
+            }
+        }
+        String cls = live ? " live" : "läuft".equals(z) ? " lauf" : aus ? " aus" : !w.isEmpty() ? " fertig" : "";
+        StringBuilder b = new StringBuilder("<div class=\"sk").append(cls).append("\">");
+        String[] seiten = {"A", "B"};
+        for (int k = 0; k < 2; k++) {
+            String seite = seiten[k];
+            boolean sieger = seite.equals(w);
+            b.append("<div class=\"sz").append(sieger ? " w " + (k == 0 ? "wa" : "wb") : !w.isEmpty() ? " v" : "").append("\">");
+            b.append("<span class=\"af\"").append(live && seite.equals(s(sp, "aufschlag")) ? " title=\"Aufschlag\">●" : ">").append("</span>");
+            b.append("<span class=\"nm\"><b>").append(esc(namen[k])).append("</b>");
+            if (sieger && !kl) b.append("<i class=\"tag ").append(k == 0 ? "th" : "tg").append("\">").append(k == 0 ? "Heim" : "Gast").append("</i>");
+            int rest = auszeitRest(sp, seite, jetzt);
+            String satz = s(sp, "auszeit" + seite);
+            if (rest > 0) b.append("<i class=\"to l\">⏱ Auszeit läuft</i>");
+            else if (!satz.isEmpty()) b.append("<i class=\"to\">Auszeit Satz ").append(esc(num(sp.get("auszeit" + seite)))).append("</i>");
+            b.append("</span>");
+            if (kl) {
+                b.append("<span class=\"kl\">").append(sieger ? "kampflos" : "").append("</span>");
+            } else {
+                for (int[] x : st) {
+                    boolean gew = (x[0] > x[1]) == (k == 0);
+                    b.append("<span class=\"st").append(gew ? " g" : "").append("\">").append(k == 0 ? x[0] : x[1]).append("</span>");
+                }
+                if (pkt != null) b.append("<span class=\"lp\">").append(k == 0 ? pkt[0] : pkt[1]).append("</span>");
+            }
+            int gewonnen = 0;
+            for (int[] x : st) if ((x[0] > x[1]) == (k == 0)) gewonnen++;
+            String erg = kl ? (sieger ? "3" : "0") : (st.isEmpty() && !live ? "" : String.valueOf(gewonnen));
+            b.append("<span class=\"ss\">").append(erg).append("</span></div>");
+        }
+        String tisch = s(sp, "tisch").isBlank() ? "" : " · Tisch " + esc(s(sp, "tisch"));
+        String fuss;
+        if (live) fuss = "<b class=\"lv\">● LIVE</b> Satz " + esc(num(sp.get("satz"))) + tisch + " · ";
+        else if ("läuft".equals(z)) fuss = "<b class=\"lf\">läuft</b>" + tisch + " · ";
+        else if (aus) fuss = "nicht ausgetragen · ";
+        else fuss = "";
+        b.append("<div class=\"sf\">").append(fuss).append("Spiel ").append(esc(num(sp.get("nr")))).append(" · ").append(esc(s(sp, "paarung"))).append("</div></div>");
+        return b.toString();
     }
 
     static final String CSS = """
@@ -487,9 +524,23 @@ final class Spieltage {
             .mr .nr{width:20px;color:#5f6773;font-size:12px;flex:none}.mr .mm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
             .mr .mm b{font-size:14px;color:#1f2933}.mr .mm small{font-size:12px;color:#5f6773}.mr .er{font-weight:800;white-space:nowrap}
             .mr.live{background:#fdecec}.mr.lauf{background:#e4f7ef}.mr.aus .mm b{color:#8a929c;font-weight:600}
-            .spiele .card:not(.ml){display:none}
+            .karten{display:grid;grid-template-columns:1fr;gap:10px}
+            .sk{background:#fff;border-radius:12px;border:1px solid #e4e6ea;box-shadow:0 2px 10px rgba(31,41,51,.06);font-size:14px;overflow:hidden}
+            .sk.live{border-left:4px solid #b42318}.sk.lauf{border-left:4px solid #0f5a3e}.sk.aus{opacity:.6}
+            .sz{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid #eef0f2}
+            .sz .af{width:10px;color:#187250;font-size:12px;flex:none}.sz .nm{flex:1;min-width:0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+            .sz .nm b{color:#1f2933;font-weight:600}.sz.w .nm b{font-weight:800}.sz.v .nm b{color:#8a929c;font-weight:500}
+            .sz.w.wa{background:#e9f7f0}.sz.w.wb{background:#e8eefb}
+            .st{width:24px;text-align:center;color:#8a929c;font-variant-numeric:tabular-nums}.st.g{color:#1f2933;font-weight:800}
+            .lp{min-width:30px;text-align:center;font-weight:800;color:#fff;background:#b42318;border-radius:6px;padding:1px 0}
+            .ss{width:22px;text-align:right;font-size:18px;font-weight:800;color:#1f2933}.sz.wa .ss{color:#0f5a3e}.sz.wb .ss{color:#2457a6}
+            .kl{color:#5f6773;font-size:12px}
+            .tag{font-style:normal;font-size:10px;font-weight:800;border-radius:6px;padding:1px 5px}.tag.th{background:#d6f1e4;color:#0f5a3e}.tag.tg{background:#dbe6fb;color:#2457a6}
+            .to{font-style:normal;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px;border:1px solid #5f6773;color:#5f6773;white-space:nowrap}
+            .to.l{background:#b7791f;border-color:#b7791f;color:#fff;border-radius:999px}
+            .sf{padding:5px 10px 7px;font-size:12px;color:#5f6773}.sf .lv{color:#b42318}.sf .lf{color:#0f5a3e}
             footer.lg{text-align:center;font-size:12px;color:#5f6773;padding:8px 12px 20px}footer.lg a{margin:0 6px}
-            @media(min-width:860px){.spiele .card:not(.ml){display:block}.ml{display:none}.tabs{display:none}.p{display:block!important}.bilanz{display:none!important}.teams{display:flex;gap:16px}.teams .team{flex:1;min-width:0}
+            @media(min-width:860px){.karten{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}.tabs{display:none}.p{display:block!important}.bilanz{display:none!important}.teams{display:flex;gap:16px}.teams .team{flex:1;min-width:0}
             .mp{display:none}.kopf{background:#fff;color:#1f2933;border-bottom:1px solid #e4e6ea}.kopf .k1,.kopf .k3{color:#5f6773;opacity:1}.sc{color:#187250;font-size:52px}
             .stand{justify-content:center;gap:40px}.tn{font-size:24px;text-align:right}.tn.r{text-align:left}}
             """;

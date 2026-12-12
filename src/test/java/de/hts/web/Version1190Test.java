@@ -119,7 +119,7 @@ class Version1190Test {
             assertTrue(h.contains("6 : 3"), "Spielstand");
             assertTrue(h.contains("Bezirksliga Herren · 7. Spieltag · So. 13.12.2026, 14:00 Uhr"), h.substring(0, 0));
             assertTrue(h.contains("nicht besetzt"), "B6 frei");
-            assertTrue(h.contains("● 7:5"), "live-Spiel mit Punktstand");
+            assertTrue(h.contains("class=\"lp\">7<") && h.contains("class=\"lp\">5<"), "live-Spiel mit Punktstand");
             assertFalse(h.contains("Ole"), "keine Vornamen");
             // nur der Inhalt für die Aktualisierung
             String teil = get(s.base() + "/spieltag/" + ID + "?teil=1").body();
@@ -178,5 +178,42 @@ class Version1190Test {
         Map<String, int[]> b = Spieltage.bilanz(d);
         assertArrayEquals(new int[] {1, 0, 1, 0}, b.get("A1"), "Hansen: Einzel 1:0, Doppel 1:0");
         assertArrayEquals(new int[] {0, 1, 1, 0}, b.get("B2"), "Jansen: Einzel 0:1, Doppel 1:0");
+    }
+
+    @Test
+    void spielkarteMitSatzlisteAufschlagUndAuszeit() {
+        long jetzt = java.time.Instant.parse("2026-12-12T10:00:30Z").toEpochMilli();
+        Map<String, Object> sp = new java.util.LinkedHashMap<>();
+        sp.put("nr", 5L);
+        sp.put("paarung", "A2 – B1");
+        sp.put("heim", "Brandt");
+        sp.put("gast", "Grothe");
+        sp.put("satzliste", List.of(List.of(11L, 8L), List.of(9L, 11L)));
+        sp.put("zustand", "live");
+        sp.put("punkt", "6:4");
+        sp.put("satz", 3L);
+        sp.put("aufschlag", "B");
+        sp.put("auszeitA", 2L);
+        sp.put("auszeitSeitA", "2026-12-12T09:50:00Z");
+        sp.put("auszeitB", 3L);
+        sp.put("auszeitSeitB", "2026-12-12T10:00:00Z");
+        String k = Spieltage.spielKarte(sp, false, jetzt);
+        assertTrue(k.contains("sk live"));
+        assertTrue(k.contains("Auszeit Satz 2"), "Heim-Auszeit vorbei");
+        assertTrue(k.contains("Auszeit läuft"), "Gast-Auszeit läuft noch (30 s)");
+        assertEquals(1, k.split("title=\"Aufschlag\"", -1).length - 1, "genau ein Aufschlagpunkt");
+        assertTrue(k.indexOf("Grothe") > k.indexOf("Aufschlag"), "Aufschlag beim Gast");
+        assertTrue(k.contains("class=\"lp\">6<") && k.contains("class=\"lp\">4<"));
+        // beendet: Gast gewinnt → blau mit Zeichen „Gast“, nicht rot
+        sp.put("zustand", "fertig");
+        sp.put("sieger", "B");
+        sp.remove("punkt");
+        String f = Spieltage.spielKarte(sp, false, jetzt);
+        assertTrue(f.contains("w wb") && f.contains("tag tg\">Gast"));
+        assertFalse(f.contains("LIVE"));
+        // ohne satzliste (ältere HSP-Version): aus dem Text
+        sp.remove("satzliste");
+        sp.put("saetze", "11:8, 9:11, 11:5");
+        assertEquals(3, Spieltage.saetze(sp).size());
     }
 }

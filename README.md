@@ -25,6 +25,15 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.19.1 (nur Live-Server)
+
+- **Mannschaftsspieltage als Spielkarten:** Jedes Spiel erscheint wie auf der Turnierseite als Karte – Heim und Gast
+  untereinander, je Satz eine Spalte, rechts die gewonnenen Sätze; Handy untereinander, Desktop im Raster.
+- **Beendet und live klar unterscheidbar:** Heim-Sieg grün mit Zeichen „Heim“, Gast-Sieg blau mit Zeichen „Gast“ (nicht
+  mehr rot), Verlierer grau; nur laufende Spiele sind rot („● LIVE“, roter Punktstand); „läuft“ grün umrandet.
+- **Aufschlag und Auszeiten:** grüner Punkt beim Aufschläger, „Auszeit Satz n“ am Namen, während der Minute
+  „⏱ Auszeit läuft“ (mit HSP ab 0.3.0).
+
 ## Neu in 1.19.0
 
 - **Fehlendes KO-Spiel beim Import:** Fehlt in einer importierten Ergebnisdatei ein KO-Spiel (z. B. kampflos), ergänzt
