@@ -92,6 +92,10 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 7. MENÜ „ERGEBNISSE AUSGEBEN“ (Issue #229, Nutzer 16.12.2026): Dropdown „Ergebnisse“ umbenennen.
 8. SCHALTER STATT HÄKCHEN (Issue #230, Nutzer 16.12.2026): alle CheckBoxen (16 Stellen) als Toggle an/aus, einheitlich
    hell/dunkel, Beschriftung rechts, Tastatur bedienbar, Verhalten unverändert; Mehrfachauswahl in Tabellen prüfen.
+   STRENGE GRENZEN (Nutzer 17.12.2026): NUR CheckBox – keine ComboBox/Dropdowns, MenuButton, RadioButton, ToggleButton,
+   CheckMenuItem/RadioMenuItem. Position, Größe, Reihenfolge, Texte aller Knöpfe/Felder unverändert: nur Aussehen per
+   CSS-Klasse auf derselben CheckBox, kein Layout-Umbau. Vorher/Nachher-Screenshots jeder Stelle hell/dunkel bei
+   1093 × 614 und 911 × 512. Bestandsaufnahme (29 Stellen) im Issue #230; Listen-/Tabellen-Häkchen: Entscheidung offen.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
