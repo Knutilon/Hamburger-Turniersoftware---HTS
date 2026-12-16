@@ -81,7 +81,10 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    dritte Wahl „Spielerzettel mit QR-Code“ (Schiedsrichterzettel ohne QR-Variante); wählbar nur, wenn das Turnier unter
    „Live im Internet“ veröffentlicht und dort der Schalter „Ergebniseingabe am Tisch“ an ist. QR-Code → genau eine
    Partie, Link je Turnier zufällig, aber eindeutig. Handy: Sätze eintragen, absenden → Vorschlag an HTS, Turnierleitung
-   bestätigt/korrigiert; danach Link gesperrt. Designvorschlag im Canvas (Entwurf abwarten).
+   bestätigt/korrigiert; danach Link gesperrt. ZETTEL: Variante B (Nutzer 17.12.2026) – QR-Code (ca. 20 mm) im
+   Kopf oben rechts neben Tisch/Spiel-Nr./Zeit, darunter klein „Ergebnis per Handy“; Satztabelle und Ergebnis volle
+   Breite; Fußzeile „Code gilt nur für dieses Spiel · bis die Turnierleitung bestätigt hat“; schwarz-weiß-tauglich,
+   A4 mit vier Zetteln je eigener Code (Canvas https://claude.ai/artifact/RuUbrzZYWgUkXRdj96twJL).
 7. MENÜ „ERGEBNISSE AUSGEBEN“ (Issue #229, Nutzer 16.12.2026): Dropdown „Ergebnisse“ umbenennen.
 8. SCHALTER STATT HÄKCHEN (Issue #230, Nutzer 16.12.2026): alle CheckBoxen (16 Stellen) als Toggle an/aus, einheitlich
    hell/dunkel, Beschriftung rechts, Tastatur bedienbar, Verhalten unverändert; Mehrfachauswahl in Tabellen prüfen.
