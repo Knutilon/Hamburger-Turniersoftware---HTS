@@ -73,6 +73,9 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 3. AUTOMATISCHE SICHERUNG (Issue #225, Nutzer 16.12.2026): alle paar Minuten und vor riskanten Schritten (Auslosung,
    Phase abschließen, Import) eine Kopie der Turnierdatei mit mehreren Ständen; „Sicherung wiederherstellen …“ mit
    Liste (Uhrzeit, Hinweis); vor dem Wiederherstellen aktuellen Stand sichern; alte Stände automatisch aufräumen.
+   FESTGELEGT (Nutzer 17.12.2026): alle 5 Min. (nur bei Änderung), letzte 20 behalten; zusätzlich stündlich; vor
+   Auslosung/Phase abschließen/Import; gzip-komprimiert (ca. 1/8); Aufräumen: nach Turnierende nur die letzte
+   Sicherung, Turniere älter als 30 Tage automatisch löschen. Platz: mittel ca. 0,8 MB, groß ca. 3–6 MB.
 4. LIVE-SEITE DUNKEL (Issue #226, Nutzer 16.12.2026): alle Live-Seiten folgen prefers-color-scheme; Farben wie HTS
    dunkel, Heim/Gast/live unterscheidbar, Kontraste prüfen.
 5. ENGLISCHE OBERFLÄCHE (Issue #227, Nutzer 16.12.2026): Deutsch/Englisch für HTS (Reiter „Programm“) und Live-Seite
