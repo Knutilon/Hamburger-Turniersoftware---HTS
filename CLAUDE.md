@@ -34,6 +34,10 @@ Bei jeder Änderung an der Oberfläche gilt ohne ausdrückliche Anweisung:
 - KO- und Qualifikationskarten so breit wie der längste Name (notfalls scrollt der Baum).
 - Dialoge über `DialogSizing.fit` (scrollen bei kleinem Bildschirm statt abzuschneiden).
 - Prüfen bei 1366 × 768 mit Windows-Skalierung 125 % und 150 % (entspricht ca. 1093 × 614 bzw. 911 × 512 Bildpunkten).
+- Dunkelmodus immer mitdenken (Wunsch des Nutzers, 17.12.2026): Jede neue oder geänderte Oberfläche – in HTS, auf
+  den Live-Seiten (sobald #226 umgesetzt ist), in PDFs nur wo sinnvoll – muss hell UND dunkel funktionieren: Farben
+  über die Theme-Variablen statt fest, Kontraste prüfen, Screenshots immer hell und dunkel; Designvorschläge im Canvas
+  immer mit dunkler Fassung.
 
 ## Weitere Projektregeln
 

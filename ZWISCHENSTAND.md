@@ -87,6 +87,8 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    A4 mit vier Zetteln je eigener Code (Canvas https://claude.ai/artifact/RuUbrzZYWgUkXRdj96twJL).
    NAMEN (Nutzer 17.12.2026): Zettel-Design-Optionen heißen „Spielzettel“ (bisher „Spielerzettel“), „Spielzettel mit
    QR-Code“ und „Schiedsrichterzettel“ – SlipDesign-Labels, Handbuch und Hinweise anpassen.
+   DUNKELMODUS (Nutzer 17.12.2026, Rest des Entwurfs „fein so“): Tischkarten-Hinweis, Schalter und Auswahl in HTS hell
+   und dunkel; Handy-Seite zur Ergebniseingabe folgt der Geräteeinstellung (wie #226).
 7. MENÜ „ERGEBNISSE AUSGEBEN“ (Issue #229, Nutzer 16.12.2026): Dropdown „Ergebnisse“ umbenennen.
 8. SCHALTER STATT HÄKCHEN (Issue #230, Nutzer 16.12.2026): alle CheckBoxen (16 Stellen) als Toggle an/aus, einheitlich
    hell/dunkel, Beschriftung rechts, Tastatur bedienbar, Verhalten unverändert; Mehrfachauswahl in Tabellen prüfen.
