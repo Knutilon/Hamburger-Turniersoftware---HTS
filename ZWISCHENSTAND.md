@@ -85,6 +85,8 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Kopf oben rechts neben Tisch/Spiel-Nr./Zeit, darunter klein „Ergebnis per Handy“; Satztabelle und Ergebnis volle
    Breite; Fußzeile „Code gilt nur für dieses Spiel · bis die Turnierleitung bestätigt hat“; schwarz-weiß-tauglich,
    A4 mit vier Zetteln je eigener Code (Canvas https://claude.ai/artifact/RuUbrzZYWgUkXRdj96twJL).
+   NAMEN (Nutzer 17.12.2026): Zettel-Design-Optionen heißen „Spielzettel“ (bisher „Spielerzettel“), „Spielzettel mit
+   QR-Code“ und „Schiedsrichterzettel“ – SlipDesign-Labels, Handbuch und Hinweise anpassen.
 7. MENÜ „ERGEBNISSE AUSGEBEN“ (Issue #229, Nutzer 16.12.2026): Dropdown „Ergebnisse“ umbenennen.
 8. SCHALTER STATT HÄKCHEN (Issue #230, Nutzer 16.12.2026): alle CheckBoxen (16 Stellen) als Toggle an/aus, einheitlich
    hell/dunkel, Beschriftung rechts, Tastatur bedienbar, Verhalten unverändert; Mehrfachauswahl in Tabellen prüfen.
