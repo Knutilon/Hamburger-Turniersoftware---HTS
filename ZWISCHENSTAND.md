@@ -102,6 +102,11 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    einzelnen Ein/Aus-Einstellungen werden Schalter; Häkchen zur MEHRFACHAUSWAHL in Listen/Tabellen BLEIBEN Häkchen
    (MatchesView, PlayerTableView, CertificatesView-Liste, ClubSettlementDialog-Liste, TableAssignmentDialog,
    DrawView-Liste).
+9. URKUNDEN: FREIER PLATZ OBEN ODER UNTEN (Issue #231, Nutzer 17.12.2026): statt Häkchen „Oben 5 cm frei lassen“
+   einstellbar oben / unten / kein und Abstand in cm (Schritt 0,5; Vorgabe wie bisher oben 5 cm; certLeaveTop aus
+   alten Dateien übernehmen). Vorschau berücksichtigt den Wert sofort. Hinweis, wenn DIN A4 gesprengt würde (Inhalt passt
+   nicht mehr) mit maximal möglichem Abstand; nicht stillschweigend verkleinern/abschneiden. Hell/dunkel. Ersetzt das
+   Häkchen (betrifft #230: diese Stelle wird kein Schalter, sondern die neue Einstellung).
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
