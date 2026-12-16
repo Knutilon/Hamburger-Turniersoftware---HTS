@@ -70,6 +70,21 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Gerät; Ergebnisse als Bug/Feature melden.
 2. OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
    zu bestätigen) – erst auf Zuruf.
+3. AUTOMATISCHE SICHERUNG (Issue #225, Nutzer 16.12.2026): alle paar Minuten und vor riskanten Schritten (Auslosung,
+   Phase abschließen, Import) eine Kopie der Turnierdatei mit mehreren Ständen; „Sicherung wiederherstellen …“ mit
+   Liste (Uhrzeit, Hinweis); vor dem Wiederherstellen aktuellen Stand sichern; alte Stände automatisch aufräumen.
+4. LIVE-SEITE DUNKEL (Issue #226, Nutzer 16.12.2026): alle Live-Seiten folgen prefers-color-scheme; Farben wie HTS
+   dunkel, Heim/Gast/live unterscheidbar, Kontraste prüfen.
+5. ENGLISCHE OBERFLÄCHE (Issue #227, Nutzer 16.12.2026): Deutsch/Englisch für HTS (Reiter „Programm“) und Live-Seite
+   (Sprachwahl, Standard nach Browser); Texte in Sprachdateien; PDFs in der gewählten Sprache; Begriffe nach ITTF.
+6. SPIELERZETTEL MIT QR-CODE – ERGEBNISEINGABE AM TISCH (Issue #228, Nutzer 16.12.2026, nur als Option): Zettel-Design
+   dritte Wahl „Spielerzettel mit QR-Code“ (Schiedsrichterzettel ohne QR-Variante); wählbar nur, wenn das Turnier unter
+   „Live im Internet“ veröffentlicht und dort der Schalter „Ergebniseingabe am Tisch“ an ist. QR-Code → genau eine
+   Partie, Link je Turnier zufällig, aber eindeutig. Handy: Sätze eintragen, absenden → Vorschlag an HTS, Turnierleitung
+   bestätigt/korrigiert; danach Link gesperrt. Designvorschlag im Canvas (Entwurf abwarten).
+7. MENÜ „ERGEBNISSE AUSGEBEN“ (Issue #229, Nutzer 16.12.2026): Dropdown „Ergebnisse“ umbenennen.
+8. SCHALTER STATT HÄKCHEN (Issue #230, Nutzer 16.12.2026): alle CheckBoxen (16 Stellen) als Toggle an/aus, einheitlich
+   hell/dunkel, Beschriftung rechts, Tastatur bedienbar, Verhalten unverändert; Mehrfachauswahl in Tabellen prüfen.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
