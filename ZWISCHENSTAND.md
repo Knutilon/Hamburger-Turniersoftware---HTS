@@ -77,10 +77,12 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    „Austauschdatei importieren“, „Abgemeldete als PDF“. Zeile 2: „Hinzufügen“, „Bearbeiten“, „Löschen“, „Aktion für
    Markierte wählen“. Umbruch innerhalb der Zeile bei Platzmangel; 1093 × 614 / 911 × 512, hell und dunkel prüfen.
 5. ERGEBNISSE AUSGEBEN ALS SYMBOL IM KOPF (Issue #234, Nutzer 17.12.2026): Knopf „Ergebnisse ausgeben“ auf allen Reitern
-   entfällt; stattdessen drittes rundes Mint-Symbol oben rechts VOR Haus und Info, Export-Symbol (Pfeil aus Ablage nach
+   entfällt; stattdessen drittes rundes Mint-Symbol oben rechts VOR Info, Export-Symbol (Pfeil aus Ablage nach
    oben), Tooltip „Ergebnisse ausgeben“. Klick öffnet Fenster „Ergebnisse ausgeben – Was soll ausgegeben werden?“ mit
    Karten „Gesamtergebnis als PDF“ und „click-TT-Ergebnisdatei (XML)“ (Hinweis: nur nach click-TT-Import); Klick startet
-   sofort, ✕ und „Schließen“. Hell und dunkel. Design: https://claude.ai/artifact/94pHtcF5NLYrWjiw2d6GKB
+   sofort, ✕ und „Schließen“. Zusätzlich (Nutzer 17.12.2026): Haus-Symbol „Zur Turnierübersicht“ oben rechts entfällt
+   (Reiter „Turniere“ führt dorthin); oben rechts dann nur Export und Info. Hell und dunkel.
+   Design: https://claude.ai/artifact/94pHtcF5NLYrWjiw2d6GKB
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
