@@ -72,6 +72,10 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    zu bestätigen) – erst auf Zuruf.
 3. ENGLISCHE OBERFLÄCHE (Issue #227, Nutzer 16.12.2026): Deutsch/Englisch für HTS (Reiter „Programm“) und Live-Seite
    (Sprachwahl, Standard nach Browser); Texte in Sprachdateien; PDFs in der gewählten Sprache; Begriffe nach ITTF.
+4. TEILNEHMENDE: KNÖPFE NEU SORTIEREN (Issue #233, Nutzer 17.12.2026): NUR die Reihenfolge ändern – Texte, Symbole,
+   Farben, Verhalten unverändert. Zeile 1: „XML der Teilnehmenden importieren“, „Anmeldungen exportieren“,
+   „Austauschdatei importieren“, „Abgemeldete als PDF“. Zeile 2: „Hinzufügen“, „Bearbeiten“, „Löschen“, „Aktion für
+   Markierte wählen“. Umbruch innerhalb der Zeile bei Platzmangel; 1093 × 614 / 911 × 512, hell und dunkel prüfen.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
