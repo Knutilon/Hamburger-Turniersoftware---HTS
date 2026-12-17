@@ -370,6 +370,28 @@ public final class LiveServer {
             .km .s.w .sc b{color:#187250;font-weight:800}
             .km .meta{font-size:11px;color:#6b7280;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:3px 6px 0}
             .km .adv{color:#187250;font-size:12px;font-weight:700}.km .fl{color:#6b7280}.km.run{border-color:#5fd3a8}.km.mine{background:#fff;border-color:#187250;box-shadow:0 0 0 1px #187250}
+            """ + LiveServer.DARK_CSS;
+
+    /**
+     * 1.20.0 (#226): dunkle Ansicht – folgt der Einstellung des Geräts (prefers-color-scheme). Gilt für alle Seiten, die
+     * {@link #CSS} einbinden (Turnierübersicht, Turnier- und Klassenseiten, Anmeldung, Rechtstexte).
+     */
+    static final String DARK_CSS = """
+            @media(prefers-color-scheme:dark){:root{color-scheme:dark}
+            body{background:#15191e;color:#e3e8ec}a{color:#5fd3a8}
+            header{background:#1f252c;border-bottom-color:#2f9a72}header .brand{color:#e3e8ec}header .brand small,header .sub{color:#a3adb8}header .org span{color:#a3adb8}
+            .sbox input,input[type=search],select{background:#262d35;border-color:#46505b;color:#e3e8ec}
+            nav.chips a{background:#1f252c;border-color:#46505b;color:#e3e8ec}nav.chips a.on{background:#187250;border-color:#187250;color:#fff}
+            h3{color:#a3adb8}.tabs{background:#1f252c;border-bottom-color:#3a424c}.tabs a{color:#a3adb8}.tabs a small{color:#8a95a1}.tabs a.on{color:#f3f5f7}
+            .card,.tile,.km,.pp{background:#1f252c;border-color:#3a424c}.bar{background:#2a3139}
+            .muted,th,.km .meta,.km .fl,.km .s small,.km .sc i,.pre td small,.pp small,.pp .pn,footer.src,footer.src a{color:#a3adb8}
+            .chip,.done{background:#2a3139;color:#d3d9df}.run{background:#173d30;color:#9fe5c7}.wait,.queue{background:#3d2e12;color:#f3c97a}.res{background:#262d35;color:#e3e8ec}
+            .m,th,td,.pp hr,.exempt .row{border-color:#2f363e}.me{border-left-color:#5fd3a8}.mine,.km .s.w{background:#173d30}
+            .card.empty p,.pp .tt{color:#c3cbd3}.card.empty .ei{background:#173d30}.pp .pa{border-left-color:#3a424c}.pp .pa b,.ok,.km .adv,.km .s.w .sc b{color:#5fd3a8}
+            .gm,.btn.light,button.light,.homebtn{background:#262d35;color:#e3e8ec;border-color:#46505b}.vt{border-color:#46505b}.vt a{color:#e3e8ec}
+            .note{background:#173d30;border-color:#2f6b55}.warn{color:#f5a97a}label.pl{border-bottom-color:#2f363e}
+            .km .sc i.g{color:#f3f5f7}.km .sc b{color:#c3cbd3;border-left-color:#46505b}.km.mine{background:#1f252c;border-color:#5fd3a8;box-shadow:0 0 0 1px #5fd3a8}
+            .kl .kp.j::after,.kl .kx.o::after,.kl .kx.i::before{border-color:#5a6470}}
             """;
 
     /**
@@ -1323,5 +1345,133 @@ public final class LiveServer {
                 </script>
                 """;
         return page("Anmeldung am Turniertag", body, false);
+    }
+
+    // --- 1.20.0 (#228): Ergebniseingabe am Tisch per QR-Code ------------------------------------------------------
+
+    /** Ein am Tisch eingegebenes, noch nicht bestätigtes Ergebnis (Sätze „11-7,9-11,…“). */
+    record Proposal(long seq, String matchId, String sets, long at) { }
+
+    interface ProposalSink {
+        void propose(String matchId, String sets);
+    }
+
+    private volatile Map<String, String> resultTokens;
+
+    /** Spiel-Kennung zum Link-Schlüssel – nur bei eingeschalteter Ergebniseingabe. */
+    String matchIdForResultToken(String token) throws Exception {
+        if (token == null || token.length() != 24) return null;
+        return call(() -> {
+            if (!t.isResultEntry() || !t.hasResultToken()) return null;
+            Map<String, String> m = resultTokens;
+            if (m == null) {
+                m = new java.util.HashMap<>();
+                for (Match x : t.getMatches()) {
+                    if (x.getId() != null && !t.isTeamMatch(x)) m.put(Tournament.resultLinkToken(t.getResultToken(), x.getId()), x.getId());
+                }
+                resultTokens = m;
+            }
+            String id = null;
+            for (Map.Entry<String, String> e : m.entrySet()) {
+                if (java.security.MessageDigest.isEqual(e.getKey().getBytes(StandardCharsets.UTF_8), token.getBytes(StandardCharsets.UTF_8))) id = e.getValue();
+            }
+            return id;
+        });
+    }
+
+    /** Läuft das Spiel noch ohne Ergebnis an einem Tisch? (für den Server beim Aufräumen) */
+    boolean acceptsResult(String matchId) throws Exception {
+        return call(() -> {
+            Match m = t.findMatch(matchId);
+            return m != null && m.getTable() != null && m.getStatus() != de.hts.tournament.MatchStatus.DONE && m.getA() != null && m.getB() != null;
+        });
+    }
+
+    void serveResult(HttpExchange ex, String matchId, String method, Proposal pending, ProposalSink sink) throws Exception {
+        if ("POST".equals(method)) {
+            byte[] body;
+            try (InputStream in = ex.getRequestBody()) {
+                body = in.readNBytes(8 * 1024);
+            }
+            Map<String, String> form = parseQuery(new String(body, StandardCharsets.UTF_8));
+            send(ex, 200, "text/html", call(() -> resultPost(matchId, form, sink)));
+        } else {
+            send(ex, 200, "text/html", call(() -> resultPage(matchId, pending, null, null)));
+        }
+    }
+
+    private String resultPost(String matchId, Map<String, String> form, ProposalSink sink) {
+        Match m = t.findMatch(matchId);
+        if (m == null || m.getTable() == null || m.getStatus() == de.hts.tournament.MatchStatus.DONE) return resultPage(matchId, null, null, null);
+        int max = 2 * t.winningSets(m) - 1;
+        List<int[]> sets = new ArrayList<>();
+        String[][] raw = new String[max][2];
+        for (int i = 1; i <= max; i++) {
+            String a = form.getOrDefault("a" + i, "").strip(), b = form.getOrDefault("b" + i, "").strip();
+            raw[i - 1][0] = a;
+            raw[i - 1][1] = b;
+            if (a.isEmpty() && b.isEmpty()) continue;
+            if (!a.matches("\\d{1,2}") || !b.matches("\\d{1,2}")) {
+                return resultPage(matchId, null, raw, i + ". Satz: bitte beide Zahlen eintragen.");
+            }
+            sets.add(new int[] {Integer.parseInt(a), Integer.parseInt(b)});
+        }
+        de.hts.tournament.Scoring.Evaluation ev = de.hts.tournament.Scoring.evaluate(sets, t.winningSets(m));
+        if (!ev.isComplete()) return resultPage(matchId, null, raw, ev.message() == null ? "Das Ergebnis ist noch nicht vollständig." : ev.message());
+        String enc = de.hts.tournament.Scoring.encode(sets);
+        sink.propose(matchId, enc);
+        return resultPage(matchId, new Proposal(0, matchId, enc, System.currentTimeMillis()), null, null);
+    }
+
+    private String resultPage(String matchId, Proposal pending, String[][] raw, String error) {
+        Match m = t.findMatch(matchId);
+        if (m == null) return page("Ergebnis eintragen", "<div class=\"card\">Dieses Spiel gibt es nicht (mehr).</div>", false);
+        String head = "<div class=\"muted\">Spiel " + m.getNumber() + (m.getTable() != null ? " · " + esc(t.tableName(m.getTable())) : "") + " · "
+                + esc(m.getClassName()) + "</div>";
+        String nameA = t.entrantName(m, m.getA()), nameB = t.entrantName(m, m.getB());
+        String who = "<div class=\"vs\"><div class=\"nm\"><b>" + esc(nameA) + "</b></div><div class=\"muted\">gegen</div><div class=\"nm\"><b>"
+                + esc(nameB) + "</b></div></div>";
+        if (m.getStatus() == de.hts.tournament.MatchStatus.DONE) {
+            return page("Ergebnis eintragen", "<h2>Ergebnis eintragen</h2><div class=\"card\">" + head + who
+                    + "<p class=\"ok\"><b>Das Ergebnis ist eingetragen: " + esc(m.getResultText()) + " (" + esc(m.getSetsText()) + ").</b></p>"
+                    + "<p class=\"muted\">Dieser Code gilt nicht mehr.</p></div>", false);
+        }
+        if (m.getTable() == null) {
+            return page("Ergebnis eintragen", "<h2>Ergebnis eintragen</h2><div class=\"card\">" + head + who
+                    + "<p>Dieses Spiel läuft gerade an keinem Tisch. Bitte an die Turnierleitung wenden.</p></div>", false);
+        }
+        int max = 2 * t.winningSets(m) - 1;
+        List<int[]> pre = pending == null ? List.of() : de.hts.tournament.Scoring.decode(pending.sets());
+        StringBuilder rows = new StringBuilder();
+        for (int i = 1; i <= max; i++) {
+            String a = raw != null ? raw[i - 1][0] : i <= pre.size() ? String.valueOf(pre.get(i - 1)[0]) : "";
+            String b = raw != null ? raw[i - 1][1] : i <= pre.size() ? String.valueOf(pre.get(i - 1)[1]) : "";
+            rows.append("<div class=\"er\"><span>").append(i).append(". Satz</span><input name=\"a").append(i)
+                    .append("\" inputmode=\"numeric\" pattern=\"[0-9]*\" maxlength=\"2\" aria-label=\"").append(i).append(". Satz ").append(esc(nameA))
+                    .append("\" value=\"").append(esc(a)).append("\"><b>:</b><input name=\"b").append(i)
+                    .append("\" inputmode=\"numeric\" pattern=\"[0-9]*\" maxlength=\"2\" aria-label=\"").append(i).append(". Satz ").append(esc(nameB))
+                    .append("\" value=\"").append(esc(b)).append("\"></div>");
+        }
+        String note = "";
+        if (error != null) note = "<div class=\"card warn\">" + esc(error) + "</div>";
+        else if (pending != null) {
+            de.hts.tournament.Scoring.Evaluation ev = de.hts.tournament.Scoring.evaluate(pre, t.winningSets(m));
+            note = "<div class=\"note\"><b>Danke! Ergebnis gesendet: " + ev.setsA() + " : " + ev.setsB() + "</b><br>Die Turnierleitung prüft es, "
+                    + "bevor es zählt. Bis dahin lässt es sich hier noch ändern.</div>";
+        }
+        String body = "<h2>Ergebnis eintragen</h2>" + note + "<form class=\"card ef\" method=\"post\">" + head + who
+                + "<div class=\"eh\"><span></span><span>" + esc(shortName(nameA)) + "</span><span></span><span>" + esc(shortName(nameB)) + "</span></div>"
+                + rows + "<button type=\"submit\">" + (pending != null ? "Geändertes Ergebnis senden" : "Ergebnis absenden") + "</button>"
+                + "<p class=\"muted\">Die Turnierleitung prüft das Ergebnis, bevor es zählt.</p></form>"
+                + "<style>.ef .vs{margin:8px 0 10px}.ef .nm{font-size:17px}.er,.eh{display:grid;grid-template-columns:70px 64px 16px 64px;gap:6px;align-items:center;margin:6px 0}"
+                + ".eh span{font-size:12px;color:#6b7280;text-align:center;overflow-wrap:anywhere}.er span{font-size:13px;color:#6b7280}.er b{text-align:center}"
+                + ".er input{width:64px;height:44px;font-size:18px;font-weight:700;text-align:center;border:1.5px solid #c9ced6;border-radius:10px;background:#fff;color:#1f2933}"
+                + ".ef button{width:100%;min-height:48px;font-size:16px;font-weight:700;margin:12px 0 4px}"
+                + "@media(prefers-color-scheme:dark){.er input{background:#262d35;border-color:#46505b;color:#e3e8ec}.eh span,.er span{color:#a3adb8}}</style>";
+        return page("Ergebnis eintragen", body, false);
+    }
+
+    private static String shortName(String n) {
+        return n == null ? "" : n;
     }
 }

@@ -39,14 +39,14 @@ public final class ClassDialog extends Dialog<Boolean> {
     private final javafx.scene.control.ComboBox<String> sex = new javafx.scene.control.ComboBox<>();
     private static final String AGE_ADULTS = "Erwachsene (jedes Alter – auch unter 21)", AGE_YOUTH = "Jugend (unter 21)";
     private static final String SEX_ALL = "weiblich und männlich", SEX_FEMALE = "nur weiblich";
-    private final javafx.scene.control.CheckBox womanRequired = new javafx.scene.control.CheckBox("mindestens 1 Dame je Team (optional)");
+    private final javafx.scene.control.CheckBox womanRequired = Ui.schalter(new javafx.scene.control.CheckBox("mindestens 1 Dame je Team (optional)"));
     private final Label typeLabel = new Label();
     private final TextField yearFrom = yearField();
     private final TextField yearTo = yearField();
     private final TextField maxField = yearField();
     private final Label maxLabel = new Label("Max. Teilnehmende:");
     private final TextField feeField = euroField();                 // 1.0 (#82)
-    private final javafx.scene.control.CheckBox scheduleBox = new javafx.scene.control.CheckBox("mit Zeitplan");   // 1.0 (#77)
+    private final javafx.scene.control.CheckBox scheduleBox = Ui.schalter(new javafx.scene.control.CheckBox("mit Zeitplan"));   // 1.0 (#77)
     private final TextField scheduleField = yearField();
     private final TextField scheduleStartField = new TextField();                                                    // 1.1 (#88)
     private final Label preview = new Label();

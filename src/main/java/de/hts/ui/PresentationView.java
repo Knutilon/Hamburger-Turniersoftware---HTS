@@ -208,7 +208,7 @@ public final class PresentationView {
     }
 
     private CheckBox check(Station s) {
-        CheckBox cb = new CheckBox(label(s));
+        CheckBox cb = Ui.schalter(new CheckBox(label(s)));
         cb.setSelected(PresentationPlan.isOn(tournament, s));
         cb.setOnAction(e -> tournament.setPresentationOn(s.key(), cb.isSelected()));
         if (s.upcoming()) cb.setTooltip(new Tooltip("Noch nicht gestartet – standardmäßig nicht in der Rotation; eingeschaltet erscheint "

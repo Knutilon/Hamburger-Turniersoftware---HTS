@@ -139,11 +139,22 @@ public final class PdfReports {
 
     public static PDDocument slip(Tournament t, Match m) {
         if (t.isTeamMatch(m)) return teamSlip(t, m);
-        return t.getSlipDesign() == SlipDesign.REFEREE ? refereeSlip(t, m) : playerSlip(t, m);
+        if (t.getSlipDesign() == SlipDesign.REFEREE) return refereeSlip(t, m);
+        return playerSlip(t, m, qrUrl(t, m));
+    }
+
+    /**
+     * 1.20.0 (#228): Adresse für den QR-Code auf dem Spielzettel – nur bei „Spielzettel mit QR-Code“, veröffentlichtem
+     * Turnier mit eingeschalteter Ergebniseingabe und eingetragenem Webserver; sonst {@code null} (normaler Zettel).
+     */
+    public static String qrUrl(Tournament t, Match m) {
+        if (t.getSlipDesign() != SlipDesign.PLAYER_QR || !t.isQrSlipPossible() || t.isTeamMatch(m)) return null;
+        if (!de.hts.web.WebSettings.configured()) return null;
+        return de.hts.web.Publisher.normalize(de.hts.web.WebSettings.server()) + "/ergebnis/" + t.resultLinkToken(m);
     }
 
     /** Spielerzettel (A6): schlicht, mit Satztabelle, Ergebnis in Boxen und „Gewinner/in“ (seit 1.4.0 ohne „Wahl“ und Unterschrift). */
-    private static PDDocument playerSlip(Tournament t, Match m) {
+    private static PDDocument playerSlip(Tournament t, Match m, String qr) {
         PDDocument doc = newDoc("Spielzettel Spiel " + m.getNumber());
         PdfCanvas c = new PdfCanvas(doc, A6, 16);
         c.newPage();
@@ -152,12 +163,24 @@ public final class PdfReports {
 
         float top = c.y;
         String tn = m.getTable() == null ? "Tisch ____" : t.tableName(m.getTable());
-        c.text(x, top, tn, BOLD, tn.length() > 12 ? (tn.length() > 20 ? 10 : 13) : 18, w * 0.6f);
-        c.text(x, top, "Spiel-Nr. " + m.getNumber(), BOLD, 9, w, PdfCanvas.Align.RIGHT, 0);
         String time = m.getStartedAt() != null ? m.getStartedAt().format(HM) : LocalDateTime.now().format(HM);
-        c.text(x, top + 12, "Zeit: " + time, REGULAR, 9, w, PdfCanvas.Align.RIGHT, 0);
-        c.y = top + 26;
-        c.paragraph("Konkurrenz: " + competition(t, m), REGULAR, 8.5f, w);
+        if (qr != null) {
+            // 1.20.0 (#228), Variante B: QR-Code oben rechts im Kopf, links Tisch, Spiel-Nr., Zeit und Konkurrenz
+            float q = 54f, tw = w - q - 8;
+            qrCode(c, x + w - q, top, q, qr);
+            c.text(x + w - q - 4, top + q + 1, "Ergebnis per Handy", BOLD, 6.5f, q + 8, PdfCanvas.Align.CENTER, 0f);
+            c.text(x, top, tn, BOLD, tn.length() > 12 ? (tn.length() > 20 ? 10 : 13) : 18, tw);
+            c.text(x, top + 22, "Spiel-Nr. " + m.getNumber() + " · Zeit: " + time, BOLD, 9, tw);
+            c.y = top + 36;
+            c.paragraph("Konkurrenz: " + competition(t, m), REGULAR, 8.5f, tw);
+            c.y = Math.max(c.y, top + q + 9);
+        } else {
+            c.text(x, top, tn, BOLD, tn.length() > 12 ? (tn.length() > 20 ? 10 : 13) : 18, w * 0.6f);
+            c.text(x, top, "Spiel-Nr. " + m.getNumber(), BOLD, 9, w, PdfCanvas.Align.RIGHT, 0);
+            c.text(x, top + 12, "Zeit: " + time, REGULAR, 9, w, PdfCanvas.Align.RIGHT, 0);
+            c.y = top + 26;
+            c.paragraph("Konkurrenz: " + competition(t, m), REGULAR, 8.5f, w);
+        }
         c.y += 3;
         c.line(x, c.y, x + w, c.y, 0.8f);
         c.y += 5;
@@ -204,8 +227,24 @@ public final class PdfReports {
         }
         c.y += 6;
         signature(c, "Gewinner/in:");
+        if (qr != null) {
+            c.text(x, c.bottom() - 4, "Code gilt nur für dieses Spiel · bis die Turnierleitung bestätigt hat", REGULAR, 6.5f, w,
+                    PdfCanvas.Align.CENTER, 0f);
+        }
         c.finish();
         return doc;
+    }
+
+    /** 1.20.0 (#228): QR-Code als schwarze Quadrate (oben links bei x, top; Kantenlänge size, mit Ruhezone). */
+    private static void qrCode(PdfCanvas c, float x, float top, float size, String text) {
+        de.hts.web.QrCode code = de.hts.web.QrCode.encode(text);
+        int n = code.size(), quiet = 2;
+        float mod = size / (n + 2 * quiet);
+        for (int yy = 0; yy < n; yy++) {
+            for (int xx = 0; xx < n; xx++) {
+                if (code.get(xx, yy)) c.fill(x + (xx + quiet) * mod, top + (yy + quiet) * mod, mod + 0.05f, mod + 0.05f, 0f);
+            }
+        }
     }
 
     // --- Schiedsrichterzettel (A6, 1.4.0 #108) ------------------------------------

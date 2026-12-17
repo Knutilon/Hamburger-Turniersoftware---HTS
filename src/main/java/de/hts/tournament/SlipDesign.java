@@ -14,7 +14,13 @@ package de.hts.tournament;
  */
 public enum SlipDesign {
     /** Bisheriges schlichtes Design (Standard), mit Ergebnis-Boxen und „Gewinner/in“. */
-    PLAYER("Spielerzettel", "Standard: schlichter Zettel mit Satztabelle, Ergebnis und Gewinner/in"),
+    PLAYER("Spielzettel", "Standard: schlichter Zettel mit Satztabelle, Ergebnis und Gewinner/in"),
+    /**
+     * 1.20.0 (#228): wie der Spielzettel, dazu ein QR-Code im Kopf für die Ergebniseingabe am Tisch per Handy. Nur
+     * wählbar, wenn das Turnier im Internet veröffentlicht ist und „Ergebniseingabe am Tisch“ eingeschaltet ist.
+     */
+    PLAYER_QR("Spielzettel mit QR-Code", "Wie der Spielzettel, dazu ein QR-Code: Ergebnis am Tisch per Handy eintragen, "
+            + "die Turnierleitung bestätigt es"),
     /** Design nach dem DTTB-Schiedsrichterzettel (Karten, Auszeit, Aufschlag je Satz). */
     REFEREE("Schiedsrichterzettel", "Wie der DTTB-Schiedsrichterzettel: mit Karten, Auszeit und Aufschlag je Satz");
 
@@ -39,7 +45,7 @@ public enum SlipDesign {
         return label;
     }
 
-    /** Aus dem gespeicherten Namen; unbekannt oder leer = Spielerzettel. */
+    /** Aus dem gespeicherten Namen; unbekannt oder leer = Spielzettel. */
     public static SlipDesign fromName(String name) {
         if (name == null) return PLAYER;
         try {

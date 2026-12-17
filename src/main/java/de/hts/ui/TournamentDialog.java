@@ -190,10 +190,12 @@ public final class TournamentDialog extends Dialog<TournamentDialog.Result> {
         grid.addRow(2, new Label("Spieltische:"), tablesField);
         grid.addRow(3, new Label("Turnierdatei:"), whereBox);
         javafx.scene.control.CheckBox testBox = new javafx.scene.control.CheckBox("Testturnier (im Kopfbereich: „Alle Spiele simulieren“)");
+        Ui.schalter(testBox);   // 1.20.0 (#230)
         testBox.setSelected(test);
         grid.add(testBox, 1, 4);
         // Vorgabeturnier: nur beim Anlegen wählbar, danach fest
         javafx.scene.control.CheckBox handicapBox = new javafx.scene.control.CheckBox("Vorgabeturnier (Punktevorsprung nach TTR – nur beim Anlegen wählbar)");
+        Ui.schalter(handicapBox);   // 1.20.0 (#230)
         handicapBox.setSelected(handicap);
         handicapBox.setDisable(!isNew);
         handicapBox.setTooltip(new javafx.scene.control.Tooltip("TTR-Unterschiede werden durch einen Punktevorsprung je Satz ausgeglichen. "

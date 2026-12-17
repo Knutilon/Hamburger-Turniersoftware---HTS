@@ -94,8 +94,52 @@ public final class CertificateReport {
         c.text(0, cyPx * PX - 0.45f * size, s, f, size, PAGE_W, PdfCanvas.Align.CENTER, 0f);
     }
 
+    /** Bildpunkte (96 dpi) je Zentimeter. */
+    public static final float PX_PER_CM = 96f / 2.54f;
+
+    /**
+     * 1.20.0 (#231): Lage des Inhalts bei freiem Platz oben oder unten. {@code up}: so weit rückt der obere Block
+     * (Überschrift bis „überreicht“) gegenüber der Lage „oben 5 cm“ nach oben; {@code shift}: so weit wandert der untere
+     * Block (Ort/Datum, Unterschrift, Ausrichter) nach unten (positiv) bzw. oben (negativ). {@code fits}: passt auf A4;
+     * {@code maxCm}: größter Abstand, der für diese Lage (oben bzw. unten) noch passt.
+     */
+    public record Lage(float up, float shift, boolean fits, double maxCm) { }
+
+    private static final float UPPER_END = 832 + 18, LOWER_TOP = 929 - 14, LOWER_END = 1013 + 15, PAGE_H = 1123,
+            MIN_BOTTOM = 30, MIN_GAP = 40;
+
+    public static Lage lage(Tournament.CertSpace space, double cm) {
+        return lage(space, cm, true);
+    }
+
+    private static Lage lage(Tournament.CertSpace space, double cm, boolean withMax) {
+        float z = (float) (cm * PX_PER_CM);
+        float up, shift;
+        boolean fits;
+        switch (space == null ? Tournament.CertSpace.TOP : space) {
+            case NONE -> { up = 150; shift = 0; fits = true; }
+            case BOTTOM -> {
+                up = 150;
+                shift = Math.min(0, (PAGE_H - z - 10) - LOWER_END);
+                fits = LOWER_TOP + shift >= UPPER_END - up + MIN_GAP;
+            }
+            default -> {
+                float down = Math.max(0, z - (5 * PX_PER_CM - 150));   // bei 5 cm genau die bisherige Lage
+                up = 150 - down;
+                shift = Math.max(0, -up);
+                fits = LOWER_END + shift <= PAGE_H - MIN_BOTTOM;
+            }
+        }
+        double max = 0;
+        if (withMax && space != Tournament.CertSpace.NONE) {
+            for (double c = 0.5; c <= 20; c += 0.5) if (lage(space, c, false).fits()) max = c; else break;
+        }
+        return new Lage(up, shift, fits, max);
+    }
+
     private static void page(PdfCanvas c, Tournament t, Tournament.CertEntry e, PDFont comic) {
-        float up = t.isCertLeaveTop() ? 0 : 150;          // ohne vorgedrucktes Briefpapier rückt der Text nach oben
+        Lage lage = lage(t.getCertSpace(), t.getCertSpaceCm(), false);
+        float up = lage.up();                              // 1.20.0 (#231): freier Platz oben/unten/kein
         PDFont arial = PdfCanvas.REGULAR, arialBold = PdfCanvas.BOLD;
         centered(c, t.getCertTitle(), arial, 50, 284 - up, TEXT_W);
         centered(c, e.name(), comic, 22, 411 - up, TEXT_W);
@@ -113,7 +157,7 @@ public final class CertificateReport {
         String date = dateText(t.getDate());
         String place = t.getCertPlace();
         String when = (place.isBlank() ? "" : place + (date.isEmpty() ? "" : ", ")) + (date.isEmpty() ? "" : "den " + date);
-        float lineCy = 929 * PX;
+        float lineCy = (929 + lage.shift()) * PX;
         float pt = 14;
         if (!when.isBlank()) {
             c.text(106 * PX, lineCy - 0.45f * pt, when, arial, pt, (538 - 106 - 12) * PX, PdfCanvas.Align.LEFT, 0f);
@@ -121,7 +165,7 @@ public final class CertificateReport {
         if (!t.getCertSigner().isBlank()) {
             c.text(538 * PX, lineCy - 0.45f * pt, t.getCertSigner(), arial, pt, (794 - 94.5f - 538) * PX, PdfCanvas.Align.LEFT, 0f);
         }
-        centered(c, t.getCertHost(), arialBold, 20, 1013, TEXT_W);
+        centered(c, t.getCertHost(), arialBold, 20, 1013 + lage.shift(), TEXT_W);
     }
 
     /** Bricht {@code s} in höchstens {@code maxLines} Zeilen um; passt es nicht, wird die Schrift nie gekürzt, sondern die Zeile länger gesetzt (und dann verkleinert). */

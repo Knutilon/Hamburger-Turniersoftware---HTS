@@ -68,6 +68,13 @@ public final class TablesView {
     private final Spinner<Integer> tableCount = new Spinner<>(1, 200, 1);
     private boolean updating;
 
+    /** 1.20.0 (#228): Ergebnis vom Tisch erledigt – der Server soll es löschen. */
+    private Consumer<String> resultSettler = id -> { };
+
+    public void setResultSettler(Consumer<String> c) {
+        resultSettler = c == null ? id -> { } : c;
+    }
+
     public TablesView(Tournament tournament, Consumer<String> status, Runnable onChanged) {
         this.tournament = tournament;
         this.status = status;
@@ -86,6 +93,7 @@ public final class TablesView {
         });
         javafx.scene.control.CheckBox autoPrint = new javafx.scene.control.CheckBox(
                 "Spielzettel automatisch drucken, sobald ein Spiel an einen Tisch geht (A6, Drucker wählbar unter Turnierübersicht → Programm)");
+        Ui.schalter(autoPrint);   // 1.20.0 (#230)
         autoPrint.setSelected(Reports.isAutoPrintSlips());
         autoPrint.selectedProperty().addListener((o, a, b) -> {
             Reports.setAutoPrintSlips(b);
@@ -596,6 +604,8 @@ public final class TablesView {
         }
         Label time = new Label(since);
         time.getStyleClass().add("hint");
+        time.setWrapText(true);                                  // 1.20.0: umbrechen statt „…“
+        time.setMinHeight(Region.USE_PREF_SIZE);
         Button result = new Button("Ergebnis");
         result.getStyleClass().addAll("navy-pill", "small-pill");
         result.setTooltip(new Tooltip("Ergebnis eintragen"));
@@ -653,7 +663,65 @@ public final class TablesView {
         actions.setAlignment(Pos.TOP_RIGHT);
         HBox body = new HBox(10, info, actions);
         card.getChildren().add(body);
+        Tournament.ResultProposal prop = tournament.proposalFor(m);              // 1.20.0 (#228)
+        if (prop != null && m.getStatus() != de.hts.tournament.MatchStatus.PAUSED) card.getChildren().add(proposalBox(m, prop));
         return card;
+    }
+
+    /** 1.20.0 (#228): „Ergebnis vom Tisch eingegangen“ mit Bestätigen / Korrigieren / Verwerfen. */
+    private Node proposalBox(Match m, Tournament.ResultProposal prop) {
+        de.hts.tournament.Scoring.Evaluation ev = de.hts.tournament.Scoring.evaluate(prop.sets(), tournament.winningSets(m));
+        Label head = new Label("Ergebnis vom Tisch eingegangen");
+        head.getStyleClass().add("proposal-head");
+        StringBuilder sets = new StringBuilder();
+        for (int[] x : prop.sets()) sets.append(sets.isEmpty() ? "" : ", ").append(de.hts.tournament.Scoring.format(x));
+        String when = java.time.Instant.ofEpochMilli(prop.at()).atZone(java.time.ZoneId.systemDefault()).toLocalTime().format(TIME);
+        Label res = new Label(ev.setsA() + " : " + ev.setsB() + "  (" + sets + ")  · " + when + " Uhr");
+        res.getStyleClass().add("proposal-result");
+        res.setWrapText(true);
+        res.setMinHeight(Region.USE_PREF_SIZE);
+        Button ok = new Button("Bestätigen");
+        ok.getStyleClass().addAll("navy-pill", "small-pill");
+        ok.setDisable(!ev.isComplete());
+        ok.setOnAction(e -> {
+            try {
+                tournament.recordResult(m, prop.sets(), 0);
+            } catch (IllegalArgumentException | IllegalStateException ex) {
+                status.accept("Ergebnis vom Tisch nicht übernommen: " + ex.getMessage());
+                return;
+            }
+            tournament.removeProposal(m);
+            resultSettler.accept(m.getId());
+            status.accept("Spiel " + m.getNumber() + ": Ergebnis vom Tisch bestätigt – " + m.getResultText() + " (" + m.getSetsText() + ").");
+            ResultEntry.askDeferred(window(), tournament, m, status);
+            ResultEntry.askQualification(window(), tournament, m, status);
+            changed();
+        });
+        Button fix = new Button("Korrigieren");
+        fix.getStyleClass().addAll("pill", "small-pill");
+        fix.setOnAction(e -> {
+            if (ResultEntry.open(window(), tournament, m, status, prop.sets())) {
+                tournament.removeProposal(m);
+                resultSettler.accept(m.getId());
+                changed();
+            }
+        });
+        Button drop = new Button("Verwerfen");
+        drop.getStyleClass().addAll("pill", "small-pill");
+        drop.setOnAction(e -> {
+            tournament.removeProposal(m);
+            resultSettler.accept(m.getId());
+            status.accept("Spiel " + m.getNumber() + ": Ergebnis vom Tisch verworfen.");
+            changed();
+        });
+        javafx.scene.layout.FlowPane buttons = new javafx.scene.layout.FlowPane(6, 6, ok, fix, drop);
+        Label note = new Label("Der Tisch wird erst nach dem Bestätigen frei.");
+        note.getStyleClass().add("hint");
+        note.setWrapText(true);
+        note.setMinHeight(Region.USE_PREF_SIZE);
+        VBox box = new VBox(6, head, res, buttons, note);
+        box.getStyleClass().add("proposal-box");
+        return box;
     }
 
     /** Tisch umbenennen (Klick auf den Namen); leer = Standardname „Tisch n“. */

@@ -108,6 +108,7 @@ public final class WorkspaceView {
         participants.setOnlineInfo(tournament::isOnlineMarked, tournament::clearOnlineMark);   // 1.9.0 (#164)
         this.classes = new ClassesView(tournament, this::setStatus, participants::refresh, this::onRunningChanged);
         this.tablesView = new TablesView(tournament, this::setStatus, this::onRunningChanged);
+        tablesView.setResultSettler(this::settleResult);                       // 1.20.0 (#228)
         this.matchesView = new MatchesView(tournament, this::setStatus, this::onRunningChanged);
         this.presentationView = new PresentationView(tournament, this::setStatus);
         this.certificatesView = new CertificatesView(tournament, this::setStatus);
@@ -160,6 +161,19 @@ public final class WorkspaceView {
         scheduleTimer.setCycleCount(javafx.animation.Animation.INDEFINITE);
         scheduleTimer.play();
 
+        // 1.20.0 (#225): automatische Sicherung – jede Minute prüfen (gesichert wird höchstens alle 5 Minuten, nur bei
+        // Änderung) und vor riskanten Schritten; im Hintergrund, damit die Oberfläche nicht hängt
+        tournament.setBeforeRiskyStep(reason -> {
+            try {
+                de.hts.persistence.Backups.before(tournament, reason, java.time.LocalDateTime.now());
+            } catch (IOException ex) {
+                de.hts.Log.error("Sicherung vor " + reason + " fehlgeschlagen", ex);
+            }
+        });
+        backupTimer = new javafx.animation.Timeline(new javafx.animation.KeyFrame(javafx.util.Duration.minutes(1), e -> backupTick()));
+        backupTimer.setCycleCount(javafx.animation.Animation.INDEFINITE);
+        backupTimer.play();
+
         root.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
             if (new KeyCodeCombination(KeyCode.S, KeyCombination.SHORTCUT_DOWN).match(e)) {
                 save();
@@ -183,6 +197,8 @@ public final class WorkspaceView {
         if (currentPage == Page.HANDICAP && !handicapView.confirmLeave()) return false;
         presentationView.stop();
         scheduleTimer.stop();
+        backupTimer.stop();
+        tournament.setBeforeRiskyStep(null);
         if (publisher != null) {                         // letzter Stand: nach dem Speichern noch einmal (gedrosselt) – hier beenden
             publisher.close();
             publisher = null;
@@ -305,7 +321,7 @@ public final class WorkspaceView {
         List<String> open = tournament.rootClasses().stream().filter(c -> !c.isFinished()).map(PlayingClass::getName).toList();
         String why = done ? null : !tournament.isStarted() ? "Erst möglich, wenn das Turnier gespielt ist (noch nicht gestartet)."
                 : "Erst möglich, wenn alle Klassen beendet sind (noch offen: " + String.join(", ", open) + ").";
-        javafx.scene.control.MenuButton results = new javafx.scene.control.MenuButton("Ergebnisse");
+        javafx.scene.control.MenuButton results = new javafx.scene.control.MenuButton("Ergebnisse ausgeben");
         results.getStyleClass().add("action-menu");
         results.setMinWidth(Region.USE_PREF_SIZE);
         javafx.scene.control.MenuItem pdf = new javafx.scene.control.MenuItem("Gesamtergebnis als PDF");
@@ -429,6 +445,7 @@ public final class WorkspaceView {
             publisher.setTransform(de.hts.persistence.TournamentFile::abbreviateFirstNames);     // 1.8.0 (#156): immer abgekürzt
             publisher.setOrganizer(() -> de.hts.persistence.Organizer.get().getName());          // 1.8.0 (#150)
             publisher.setCheckinPoll(this::checkinPollActive, this::applyOnlineReports);         // 1.9.0 (#164)
+            publisher.setResultPoll(tournament::isResultEntry, this::applyResultReports);        // 1.20.0 (#228)
             de.hts.web.PendingDeletes.retryLater();                                              // 1.8.0 (#154)
             if (publishTimer == null) {
                 publishTimer = new javafx.animation.Timeline(new javafx.animation.KeyFrame(javafx.util.Duration.seconds(1), e -> showPublishState()));
@@ -441,6 +458,34 @@ public final class WorkspaceView {
             if (publishTimer != null) publishTimer.stop();
         }
         showPublishState();
+    }
+
+    /** 1.20.0 (#228): Ergebnisse vom Tisch übernehmen (nur anzeigen – zählen erst nach dem Bestätigen). */
+    private void applyResultReports(List<de.hts.web.Publisher.ResultReport> list) {
+        java.util.List<Tournament.ResultProposal> props = new java.util.ArrayList<>();
+        for (de.hts.web.Publisher.ResultReport r : list) {
+            try {
+                props.add(new Tournament.ResultProposal(r.matchId(), de.hts.tournament.Scoring.decode(r.sets()), r.at()));
+            } catch (RuntimeException ignored) {
+                // unlesbar: auslassen
+            }
+        }
+        java.util.Set<String> before = new java.util.HashSet<>();
+        for (Tournament.ResultProposal p : tournament.getResultProposals()) before.add(p.matchId() + "|" + de.hts.tournament.Scoring.encode(p.sets()));
+        tournament.setResultProposals(props);
+        java.util.Set<String> after = new java.util.HashSet<>();
+        for (Tournament.ResultProposal p : tournament.getResultProposals()) after.add(p.matchId() + "|" + de.hts.tournament.Scoring.encode(p.sets()));
+        if (!before.equals(after)) {
+            long neu = after.stream().filter(x -> !before.contains(x)).count();
+            if (neu > 0) setStatus(neu == 1 ? "Ein Ergebnis vom Tisch ist eingegangen – bitte auf der Seite „Tische“ bestätigen."
+                    : neu + " Ergebnisse vom Tisch sind eingegangen – bitte auf der Seite „Tische“ bestätigen.");
+            tablesView.refresh();
+        }
+    }
+
+    /** 1.20.0 (#228): Ergebnis vom Tisch erledigt (bestätigt oder verworfen) – Server löscht es. */
+    private void settleResult(String matchId) {
+        if (publisher != null) publisher.settleResult(matchId);
     }
 
     /** 1.9.0 (#164): Meldungen abholen – Schalter an, Turniertag, bis 30 Minuten nach „Online-Anmeldung bis“. */
@@ -503,7 +548,8 @@ public final class WorkspaceView {
         box.setPadding(new Insets(18, 20, 18, 20));
         box.setMaxWidth(820);
         Label intro = new Label("Zuschauer und Spieler sehen Tische, Gruppen, KO-Baum und Ergebnisse dieses Turniers im Internet. HTS lädt "
-                + "nach jeder Änderung den Stand hoch (komprimiert, höchstens alle 30 Sekunden) – vom Server kommt nichts zurück.");
+                + "nach jeder Änderung den Stand hoch (komprimiert, höchstens alle 30 Sekunden). Vom Server zurück kommen nur Online-Anmeldungen "
+                + "und – wenn eingeschaltet – Ergebnisse vom Tisch.");
         intro.setWrapText(true);
         intro.setMinHeight(Region.USE_PREF_SIZE);
         if (!de.hts.web.WebSettings.configured()) {
@@ -515,7 +561,7 @@ public final class WorkspaceView {
         } else {
             box.getChildren().add(intro);
         }
-        javafx.scene.control.CheckBox on = new javafx.scene.control.CheckBox();
+        javafx.scene.control.CheckBox on = Ui.schalter(new javafx.scene.control.CheckBox());
         on.setSelected(tournament.isPublish());
         on.setDisable(!de.hts.web.WebSettings.configured());
         Label onText = new Label("Dieses Turnier veröffentlichen");
@@ -565,6 +611,7 @@ public final class WorkspaceView {
             box.getChildren().add(urlRow);
         }
         box.getChildren().add(onlineCheckinBox());                         // 1.9.0 (#164)
+        box.getChildren().add(resultEntryBox());                           // 1.20.0 (#228)
         Label privHead = new Label("Datenschutz");
         privHead.getStyleClass().add("class-name");
         Button del = new Button("Live-Daten löschen");
@@ -592,6 +639,32 @@ public final class WorkspaceView {
         return sp;
     }
 
+    /** 1.20.0 (#228): Bereich „Ergebniseingabe am Tisch“ auf der Seite „Live im Internet“. */
+    private Node resultEntryBox() {
+        Label head = new Label("Ergebniseingabe am Tisch");
+        head.getStyleClass().add("class-name");
+        javafx.scene.control.CheckBox on = Ui.schalter(new javafx.scene.control.CheckBox("Ergebniseingabe am Tisch (QR-Code auf dem Spielzettel)"));
+        on.setWrapText(true);
+        on.setSelected(tournament.isResultEntry());
+        on.setDisable(!de.hts.web.WebSettings.configured());
+        Label hint = new Label("Mit dem Zettel-Design „Spielzettel mit QR-Code“ (Seite „Tische“) trägt man das Ergebnis am Tisch per Handy ein. "
+                + "Jede Partie bekommt einen eigenen, zufälligen Link. Eingaben kommen als Vorschlag auf der Tischkarte an und zählen erst, "
+                + "wenn die Turnierleitung sie bestätigt. Funktioniert nur, solange das Turnier veröffentlicht ist.");
+        hint.getStyleClass().add("hint");
+        hint.setWrapText(true);
+        hint.setMinHeight(Region.USE_PREF_SIZE);
+        on.selectedProperty().addListener((o, a, b) -> {
+            tournament.setResultEntry(b);
+            if (!b) tournament.setResultProposals(java.util.List.of());
+            if (publisher != null) publisher.changed();
+            setStatus(b ? "Ergebniseingabe am Tisch eingeschaltet – auf der Seite „Tische“ das Zettel-Design „Spielzettel mit QR-Code“ wählen."
+                    : "Ergebniseingabe am Tisch ausgeschaltet – vorhandene QR-Codes führen ins Leere.");
+        });
+        VBox v = new VBox(6, head, on, hint);
+        v.setPadding(new Insets(8, 0, 0, 0));
+        return v;
+    }
+
     /**
      * 1.9.0 (#164): Bereich „Online-Anmeldung zum Turnier“ auf der Seite „Live im Internet“ – Schalter, Uhrzeit, Link,
      * QR-Code-Aushang und neuer Link.
@@ -599,7 +672,7 @@ public final class WorkspaceView {
     private Node onlineCheckinBox() {
         Label head = new Label("Online-Anmeldung zum Turnier");
         head.getStyleClass().add("class-name");
-        javafx.scene.control.CheckBox on = new javafx.scene.control.CheckBox("Online-Anmeldung einschalten");
+        javafx.scene.control.CheckBox on = Ui.schalter(new javafx.scene.control.CheckBox("Online-Anmeldung einschalten"));
         on.setSelected(tournament.isOnlineCheckin());
         javafx.scene.control.TextField until = new javafx.scene.control.TextField(tournament.getCheckinUntil() == null ? "" : tournament.getCheckinUntil().toString());
         until.setPromptText("z. B. 10:30");
@@ -887,7 +960,11 @@ public final class WorkspaceView {
                 }
                 Label name = new Label(d.getLabel());
                 name.setStyle("-fx-font-weight: bold;");
-                Label desc = new Label(d.getDescription());
+                // 1.20.0 (#228): QR-Wahl nur, wenn veröffentlicht und „Ergebniseingabe am Tisch“ an
+                boolean locked = d == de.hts.tournament.SlipDesign.PLAYER_QR && !(tournament.isQrSlipPossible() && de.hts.web.WebSettings.configured());
+                setDisable(locked);
+                Label desc = new Label(locked ? d.getDescription() + " – erst wählbar, wenn das Turnier unter „Live im Internet“ "
+                        + "veröffentlicht und „Ergebniseingabe am Tisch“ eingeschaltet ist." : d.getDescription());
                 desc.getStyleClass().add("hint");
                 desc.setWrapText(true);
                 desc.setMaxWidth(320);
@@ -904,6 +981,11 @@ public final class WorkspaceView {
             }
         });
         box.valueProperty().addListener((o, a, b) -> {
+            if (b == de.hts.tournament.SlipDesign.PLAYER_QR && !(tournament.isQrSlipPossible() && de.hts.web.WebSettings.configured())) {
+                javafx.application.Platform.runLater(() -> box.setValue(a));
+                setStatus("„Spielzettel mit QR-Code“ erst unter „Live im Internet“ einschalten (veröffentlichen und „Ergebniseingabe am Tisch“).");
+                return;
+            }
             if (b != null && b != tournament.getSlipDesign()) {
                 tournament.setSlipDesign(b);
                 setStatus("Spielzettel: " + b.getLabel() + " (gilt für alle Spielzettel dieses Turniers).");
@@ -1102,6 +1184,16 @@ public final class WorkspaceView {
     }
 
     private final javafx.animation.Timeline scheduleTimer;
+    private final javafx.animation.Timeline backupTimer;
+
+    /** 1.20.0 (#225): Sicherung im Programm-Thread anlegen (Turnierdaten werden dort geändert). */
+    private void backupTick() {
+        try {
+            de.hts.persistence.Backups.tick(tournament, java.time.LocalDateTime.now());
+        } catch (IOException | RuntimeException ex) {
+            de.hts.Log.error("Automatische Sicherung fehlgeschlagen", ex);
+        }
+    }
     private boolean scheduleAsking;
     private int scheduleTicks;
 

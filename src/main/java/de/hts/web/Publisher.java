@@ -206,6 +206,66 @@ public final class Publisher implements AutoCloseable {
         }
     }
 
+    // --- 1.20.0 (#228): Ergebnisse vom Tisch abholen ------------------------------------------------------------
+
+    /** Ein am Tisch per Handy eingegebenes Ergebnis (noch nicht bestätigt). */
+    public record ResultReport(String matchId, String sets, long at) { }
+
+    public static final long RESULT_POLL_MS = 8_000;
+    private volatile java.util.function.BooleanSupplier resultActive = () -> false;
+    private volatile Consumer<java.util.List<ResultReport>> resultSink;
+    private volatile long lastResultPoll;
+    private volatile boolean resultPolling;
+
+    /** Ergebnisse vom Tisch abholen, solange {@code active} gilt; {@code sink} bekommt jedes Mal die ganze Liste (Programm-Thread). */
+    public void setResultPoll(java.util.function.BooleanSupplier active, Consumer<java.util.List<ResultReport>> sink) {
+        resultActive = active == null ? () -> false : active;
+        resultSink = sink;
+    }
+
+    private void pollResults() {
+        resultPolling = true;
+        lastResultPoll = System.currentTimeMillis();
+        try {
+            HttpRequest r = HttpRequest.newBuilder(URI.create(base + "/api/turniere/" + id + "/ergebnisse")).timeout(Duration.ofSeconds(15))
+                    .header("Authorization", "Bearer " + key).header("X-HTS-Version", de.hts.HtsApp.VERSION).GET().build();
+            HttpResponse<String> resp = http.send(r, HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() / 100 == 2) {
+                java.util.List<ResultReport> list = parseResults(resp.body());
+                Consumer<java.util.List<ResultReport>> sink = resultSink;
+                if (sink != null) uiThread.accept(() -> sink.accept(list));
+            }
+        } catch (IOException | InterruptedException e) {
+            if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+        } finally {
+            resultPolling = false;
+        }
+    }
+
+    private static final java.util.regex.Pattern RESULT = java.util.regex.Pattern.compile(
+            "\\{\"n\":\\d+,\"m\":\"([A-Za-z0-9_.:|-]{1,120})\",\"s\":\"([0-9,-]{3,80})\",\"t\":(\\d+)\\}");
+
+    static java.util.List<ResultReport> parseResults(String json) {
+        java.util.List<ResultReport> out = new java.util.ArrayList<>();
+        if (json == null) return out;
+        java.util.regex.Matcher m = RESULT.matcher(json);
+        while (m.find()) out.add(new ResultReport(m.group(1), m.group(2), Long.parseLong(m.group(3))));
+        return out;
+    }
+
+    /** Bestätigt oder verworfen: Server löscht das Ergebnis vom Tisch (im Hintergrund). */
+    public void settleResult(String matchId) {
+        timer.execute(() -> {
+            try {
+                request("POST", "/ergebnisse", ("erledigt=" + java.net.URLEncoder.encode(matchId, java.nio.charset.StandardCharsets.UTF_8))
+                        .getBytes(java.nio.charset.StandardCharsets.UTF_8), "application/x-www-form-urlencoded");
+            } catch (IOException | InterruptedException e) {
+                if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+                // der Server räumt es spätestens beim nächsten Hochladen selbst weg (Spiel hat dann ein Ergebnis)
+            }
+        });
+    }
+
     private static final java.util.regex.Pattern REPORT = java.util.regex.Pattern.compile(
             "\\{\"n\":(\\d+),\"id\":\"([A-Za-z0-9_-]{1,64})\",\"a\":([01])");
 
@@ -230,6 +290,9 @@ public final class Publisher implements AutoCloseable {
         long now = System.currentTimeMillis();
         if (checkinSink != null && !polling && now - lastPoll >= pollInterval && checkinActive.getAsBoolean()) {
             pollCheckins();
+        }
+        if (resultSink != null && !resultPolling && now - lastResultPoll >= RESULT_POLL_MS && resultActive.getAsBoolean()) {
+            pollResults();
         }
         if (pending != null) {                                // Funkloch: nachholen
             if (now - lastAttempt >= retry) send(pending);

@@ -80,7 +80,7 @@ public final class DrawView {
     private final VBox root = new VBox(12);
     private final Label warning = new Label();
     private final ComboBox<TournamentMode> mode = new ComboBox<>();
-    private final CheckBox seeded = new CheckBox("nach Setzung (TTR)");
+    private final CheckBox seeded = Ui.schalter(new CheckBox("nach Setzung (TTR)"));
     private final Button drawBtn = new Button("Neu auslosen");
     private final Button discardBtn = new Button("Auslosung verwerfen", Icons.of(Icons.BACK, 14));
     /** 0.33: Hülle, damit der Hinweis auch am gesperrten Knopf erscheint. */

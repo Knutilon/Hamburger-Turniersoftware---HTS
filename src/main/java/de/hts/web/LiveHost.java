@@ -116,6 +116,12 @@ public final class LiveHost {
         long reportSeq;
         final AtomicInteger checkinPosts = new AtomicInteger();
         volatile long checkinWindow;
+        // 1.20.0 (#228): Ergebniseingabe am Tisch – noch nicht bestätigte Ergebnisse (unter lock)
+        volatile boolean resultEntry;
+        final List<LiveServer.Proposal> proposals = new ArrayList<>();
+        long proposalSeq;
+        final AtomicInteger resultPosts = new AtomicInteger();
+        volatile long resultWindow;
         volatile LiveServer view;                            // geladen bei Bedarf
         volatile long lastAccess;
 
@@ -153,6 +159,7 @@ public final class LiveHost {
                 Entry e = new Entry(id);
                 readMeta(e, d);
                 readReports(e, d);
+                readProposals(e, d);
                 entries.put(id, e);
             }
         }
@@ -217,7 +224,8 @@ public final class LiveHost {
                 }
                 return;
             }
-            if (!"GET".equals(method) && !"HEAD".equals(method) && !("POST".equals(method) && (path.startsWith("/anmeldung/") || path.equals("/schluessel")))) {
+            if (!"GET".equals(method) && !"HEAD".equals(method) && !("POST".equals(method) && (path.startsWith("/anmeldung/") || path.startsWith("/ergebnis/")
+                    || path.equals("/schluessel")))) {
                 text(ex, 405, "Nicht erlaubt");
                 return;
             }
@@ -263,7 +271,7 @@ public final class LiveHost {
                     return;
                 }
                 case "/robots.txt" -> {
-                    text(ex, 200, "User-agent: *\nDisallow: /live/\nDisallow: /anmeldung/\nDisallow: /spieltag/\n");
+                    text(ex, 200, "User-agent: *\nDisallow: /live/\nDisallow: /anmeldung/\nDisallow: /spieltag/\nDisallow: /ergebnis/\n");
                     return;
                 }
                 default -> { }
@@ -278,6 +286,11 @@ public final class LiveHost {
                 }
                 boolean teil = "1".equals(LiveServer.parseQuery(ex.getRequestURI().getRawQuery()).get("teil"));
                 html(ex, 200, teil ? spieltage.inhalt(e) : spieltage.seite(e, cfg.siteTitle()));
+                return;
+            }
+            if (path.startsWith("/ergebnis/")) {                     // 1.20.0 (#228): Ergebniseingabe am Tisch per QR-Code
+                ex.getResponseHeaders().set("X-Robots-Tag", "noindex, nofollow");
+                result(ex, path.substring("/ergebnis/".length()), method);
                 return;
             }
             if (path.startsWith("/anmeldung/")) {                    // 1.9.0 (#164): Online-Anmeldung
@@ -381,6 +394,13 @@ public final class LiveHost {
                 json(ex, 200, "{\"ok\":true}");
             }
             case "GET anmeldungen" -> json(ex, 200, reportsJson(id));          // 1.9.0 (#164): HTS holt Meldungen ab
+            case "GET ergebnisse" -> json(ex, 200, proposalsJson(id));         // 1.20.0 (#228): HTS holt Ergebnisse vom Tisch ab
+            case "POST ergebnisse" -> {                                         // „erledigt=<Spiel>“: bestätigt oder verworfen
+                byte[] b = readBody(ex, 1024);
+                Map<String, String> f = LiveServer.parseQuery(b == null ? "" : new String(b, StandardCharsets.UTF_8));
+                settleProposal(id, f.getOrDefault("erledigt", ""));
+                json(ex, 200, "{\"ok\":true}");
+            }
             case "POST anmeldungen" -> {                                        // Quittung: „bis=<Nr>“ – Server löscht sie
                 byte[] b = readBody(ex, 1024);
                 Map<String, String> f = LiveServer.parseQuery(b == null ? "" : new String(b, StandardCharsets.UTF_8));
@@ -546,6 +566,7 @@ public final class LiveHost {
             e.checkinToken = t.getCheckinToken();
             e.onlineCheckin = t.isOnlineCheckin();
             e.checkinUntil = t.getCheckinUntil();
+            e.resultEntry = t.isResultEntry() && t.hasResultToken();           // 1.20.0 (#228)
             e.organizer = who.operator() ? organizerOf(ex) : who.key().org;     // 1.12.0 (#189): Ausrichter aus dem Schlüssel
             String w = Tournament.validWorldUrl(t.getWorldUrl());
             e.world = w == null ? "" : w;
@@ -555,6 +576,7 @@ public final class LiveHost {
             e.view = makeView(e, t);
             e.lastAccess = e.updated;
             writeMeta(e);
+            dropSettledProposals(e, t);                                         // 1.20.0 (#228)
         }
         for (Entry o : entries.values()) if (o != e && o.slug.equals(e.slug)) o.view = null;   // gleiche Adresse: Verweise neu berechnen
         json(ex, 200, "{\"ok\":true}");
@@ -588,6 +610,117 @@ public final class LiveHost {
         Entry e = entries.get(id);
         if (e != null) e.view = null;                         // neues Logo sofort zeigen
         json(ex, 200, "{\"ok\":true}");
+    }
+
+    // --- 1.20.0 (#228): Ergebniseingabe am Tisch per QR-Code ---------------------------------------------------
+
+    private void result(HttpExchange ex, String token, String method) throws Exception {
+        Entry e = null;
+        String matchId = null;
+        if (token != null && token.length() == 24 && ID.matcher(token).matches()) {
+            for (Entry x : entries.values()) {
+                if (!x.resultEntry || x.finalOnly) continue;
+                LiveServer v = view(x);
+                String id = v == null ? null : v.matchIdForResultToken(token);
+                if (id != null) {
+                    e = x;
+                    matchId = id;
+                    break;
+                }
+            }
+        }
+        if (e == null) {
+            drain(ex, 16 * 1024);
+            html(ex, 404, frame("Ergebnis eintragen", "<p>Diesen Ergebnis-Link gibt es nicht (mehr). Bitte das Ergebnis bei der Turnierleitung abgeben.</p>"));
+            return;
+        }
+        if ("POST".equals(method)) {
+            long now = System.currentTimeMillis();
+            if (now - e.resultWindow > 60_000) {
+                e.resultWindow = now;
+                e.resultPosts.set(0);
+            }
+            if (e.resultPosts.incrementAndGet() > 120) {                       // Ratenbremse je Turnier
+                drain(ex, 16 * 1024);
+                html(ex, 429, frame("Ergebnis eintragen", "<p>Gerade zu viele Eingaben – bitte kurz warten und noch einmal senden.</p>"));
+                return;
+            }
+        }
+        LiveServer.Proposal pending;
+        synchronized (e.lock) {
+            String mid = matchId;
+            pending = e.proposals.stream().filter(p -> p.matchId().equals(mid)).findFirst().orElse(null);
+        }
+        Entry fe = e;
+        view(e).serveResult(ex, matchId, method, pending, (mid, sets) -> addProposal(fe, mid, sets));
+    }
+
+    private void addProposal(Entry e, String matchId, String sets) {
+        synchronized (e.lock) {
+            e.proposals.removeIf(p -> p.matchId().equals(matchId));
+            e.proposals.add(new LiveServer.Proposal(++e.proposalSeq, matchId, sets, System.currentTimeMillis()));
+            writeProposals(e);
+        }
+    }
+
+    private String proposalsJson(String id) {
+        Entry e = entries.get(id);
+        if (e == null) return "{\"vorschlaege\":[]}";
+        synchronized (e.lock) {
+            StringBuilder b = new StringBuilder("{\"vorschlaege\":[");
+            int i = 0;
+            for (LiveServer.Proposal p : e.proposals) {
+                b.append(i++ > 0 ? "," : "").append("{\"n\":").append(p.seq()).append(",\"m\":").append(LiveServer.json(p.matchId()))
+                        .append(",\"s\":").append(LiveServer.json(p.sets())).append(",\"t\":").append(p.at()).append('}');
+            }
+            return b.append("]}").toString();
+        }
+    }
+
+    private void settleProposal(String id, String matchId) {
+        Entry e = entries.get(id);
+        if (e == null || matchId.isBlank()) return;
+        synchronized (e.lock) {
+            if (e.proposals.removeIf(p -> p.matchId().equals(matchId))) writeProposals(e);
+        }
+    }
+
+    /** Nach einem neuen Stand: Ergebnisse zu Spielen entfernen, die nicht mehr laufen (eingetragen oder vom Tisch). */
+    private void dropSettledProposals(Entry e, Tournament t) {
+        if (e.proposals.isEmpty()) return;
+        boolean changed = e.proposals.removeIf(p -> {
+            de.hts.tournament.Match m = t.findMatch(p.matchId());
+            return m == null || m.getTable() == null || m.getStatus() == de.hts.tournament.MatchStatus.DONE;
+        });
+        if (!e.resultEntry) changed |= !e.proposals.isEmpty() && e.proposals.removeIf(p -> true);
+        if (changed) writeProposals(e);
+    }
+
+    private void writeProposals(Entry e) {
+        StringBuilder b = new StringBuilder();
+        b.append(e.proposalSeq).append('\n');
+        for (LiveServer.Proposal p : e.proposals) b.append(p.seq()).append(';').append(p.matchId()).append(';').append(p.sets()).append(';').append(p.at()).append('\n');
+        try {
+            writeAtomic(turniere.resolve(e.id).resolve("ergebnisse.txt"), b.toString().getBytes(StandardCharsets.UTF_8));
+        } catch (IOException ex) {
+            System.err.println("Ergebnisse vom Tisch von " + e.id + " nicht gespeichert: " + ex.getMessage());
+        }
+    }
+
+    private void readProposals(Entry e, Path dir) {
+        Path f = dir.resolve("ergebnisse.txt");
+        if (!Files.isRegularFile(f)) return;
+        try {
+            List<String> lines = Files.readAllLines(f, StandardCharsets.UTF_8);
+            if (lines.isEmpty()) return;
+            e.proposalSeq = Long.parseLong(lines.get(0).strip());
+            for (String l : lines.subList(1, lines.size())) {
+                String[] x = l.split(";");
+                if (x.length == 4 && x[2].matches("[0-9,-]{3,80}")) e.proposals.add(new LiveServer.Proposal(Long.parseLong(x[0]), x[1], x[2], Long.parseLong(x[3])));
+            }
+        } catch (IOException | RuntimeException ex) {
+            System.err.println("Ergebnisse vom Tisch von " + e.id + " unlesbar: " + ex.getMessage());
+        }
     }
 
     // --- 1.9.0 (#164): Online-Anmeldung --------------------------------------------------------------
@@ -812,6 +945,7 @@ public final class LiveHost {
             e.owner = p.getProperty("owner", "");
             e.checkinToken = p.getProperty("checkin-token", "");
             e.onlineCheckin = Boolean.parseBoolean(p.getProperty("online-checkin", "false"));
+            e.resultEntry = Boolean.parseBoolean(p.getProperty("result-entry", "false"));
             String cu = p.getProperty("checkin-until", "");
             e.checkinUntil = cu.isEmpty() ? null : java.time.LocalTime.parse(cu);
         } catch (IOException | RuntimeException ex) {
@@ -832,6 +966,7 @@ public final class LiveHost {
         if (!e.owner.isEmpty()) p.setProperty("owner", e.owner);
         if (!e.checkinToken.isEmpty()) p.setProperty("checkin-token", e.checkinToken);
         p.setProperty("online-checkin", String.valueOf(e.onlineCheckin));
+        p.setProperty("result-entry", String.valueOf(e.resultEntry));
         if (e.checkinUntil != null) p.setProperty("checkin-until", e.checkinUntil.toString());
         java.io.StringWriter w = new java.io.StringWriter();
         p.store(w, "HTS-Live-Server");
@@ -914,7 +1049,12 @@ public final class LiveHost {
             + "@media(min-width:700px){.fsum{display:none}}"
             + "@media(max-width:699px){.fbar{flex-direction:column;align-items:stretch}.fsel{width:100%}.fdates>div{flex:1}.finp{width:100%}.flt[open] .fsum{margin-bottom:8px}}"
             + "@media(max-width:699px){.dlh{flex-direction:column;align-items:flex-start;gap:14px;padding:18px 16px}.dlh img{width:64px;height:64px}"
-            + ".dlt h1{font-size:21px}.dlg{grid-template-columns:repeat(1,minmax(0,1fr))}}";
+            + ".dlt h1{font-size:21px}.dlg{grid-template-columns:repeat(1,minmax(0,1fr))}}"
+            // 1.20.0 (#226): dunkle Ansicht
+            + "@media(prefers-color-scheme:dark){footer.legal a{color:#5fd3a8}.tcard{background:#1f252c;border-color:#3a424c}.tcard .org{color:#a3adb8}"
+            + ".chip.final{background:#2a3139;color:#d3d9df}.dlt p,.dlo span{color:#c3cbd3}.dls{background:#262d35;color:#e3e8ec!important;border-color:#46505b}"
+            + ".dlo code{background:#262d35}.fsum,.fsel,.finp,.fpill{background:#262d35;border-color:#46505b;color:#e3e8ec!important}.fl{color:#a3adb8}"
+            + ".flt[data-act] .fsum,.fpill.on{background:#187250;border-color:#187250;color:#fff!important}}";
 
     private static String footer() {
         // 1.10.0: Leerzeichen zwischen den Verweisen, damit die Zeile auf dem Handy umbricht
@@ -1196,7 +1336,7 @@ public final class LiveHost {
 
     // --- 1.12.0 (#189): Ausrichter-Schlüssel beantragen (Design vom 26.11.2026) ---------------------------
 
-    static final String KEY_CSS = ".kreq{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-top:6px}"
+    static final String KEY_CSS = ".ksteps{color:#4a5560}" + ".kreq{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-top:6px}"
             + ".kform{padding:24px 26px;display:flex;flex-direction:column;gap:16px;flex:999 1 460px;min-width:0;margin:0}"
             + ".kform h1{margin:0 0 6px;font-size:24px}.kform p{margin:0;color:#4a5560;line-height:1.5;font-size:14px}"
             + ".kl{display:block;font-size:13px;color:#1f2933;margin-bottom:5px;font-weight:600}"
@@ -1215,7 +1355,11 @@ public final class LiveHost {
             + ".kkey code{font-size:18px;font-weight:600;letter-spacing:.5px;overflow-wrap:anywhere;flex:1 1 260px;color:#1f2933}"
             + ".kwarn{background:#fff7e6;border:1px solid #f1d9a6;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5}"
             + ".kstate{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.chip.pend{background:#fff1d6;color:#7a4b00}"
-            + "@media(max-width:699px){.kform{padding:18px 16px}.kform h1{font-size:21px}.kkey code{font-size:15px}}";
+            + "@media(max-width:699px){.kform{padding:18px 16px}.kform h1{font-size:21px}.kkey code{font-size:15px}}"
+            // 1.20.0 (#226): dunkle Ansicht
+            + "@media(prefers-color-scheme:dark){.kform p,.kside ol,.ksteps{color:#c3cbd3}.kl,.kkey code{color:#e3e8ec}.khint,.kside span{color:#a3adb8}"
+            + ".kinp,.kbtn.l{background:#262d35;border-color:#46505b;color:#e3e8ec}.kkey{background:#262d35;border-color:#3a424c}"
+            + ".kerr{background:#3b1c1c;border-color:#6b2f2f;color:#f5b5b5}.kwarn{background:#3d2e12;border-color:#6b5320}.chip.pend{background:#3d2e12;color:#f3c97a}}";
 
     private void keyRequest(HttpExchange ex, String method) throws IOException {
         if (!"POST".equals(method)) {
@@ -1311,7 +1455,7 @@ public final class LiveHost {
                 + "<button type=\"button\" class=\"kbtn l\" id=\"copy\">Kopieren</button></div>"
                 + "<div class=\"kwarn\"><b>Nur jetzt sichtbar:</b> Bitte den Schlüssel sofort kopieren oder notieren. Er wird nicht gespeichert "
                 + "und lässt sich nicht noch einmal anzeigen – geht er verloren, einfach neu beantragen.</div>"
-                + "<div><b>In HTS eintragen</b><ol style=\"margin:6px 0 0;padding-left:20px;line-height:1.6;color:#4a5560;font-size:14px\">"
+                + "<div><b>In HTS eintragen</b><ol class=\"ksteps\" style=\"margin:6px 0 0;padding-left:20px;line-height:1.6;font-size:14px\">"
                 + "<li>Turnierübersicht → Reiter „Webserver“</li><li>Adresse: " + LiveServer.esc(base) + " · Schlüssel: wie oben</li>"
                 + "<li>„Verbindung testen“ – bis zur Freigabe steht dort „Schlüssel wartet auf Freigabe“</li></ol></div></section>"
                 + "<script>document.getElementById('copy').onclick=function(){var t=document.getElementById('key').textContent,b=this;"

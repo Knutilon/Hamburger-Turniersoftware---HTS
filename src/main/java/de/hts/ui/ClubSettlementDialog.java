@@ -75,7 +75,7 @@ final class ClubSettlementDialog extends Dialog<ClubSettlementDialog.Result> {
         howLabel.getStyleClass().add("class-name");
         HBox howRow = new HBox(14, howLabel, cash, transfer);
         howRow.setAlignment(Pos.CENTER_LEFT);
-        CheckBox receipt = new CheckBox("Quittung als PDF anzeigen");
+        CheckBox receipt = Ui.schalter(new CheckBox("Quittung als PDF anzeigen"));
         receipt.setSelected(true);
         total.getStyleClass().add("class-name");
 

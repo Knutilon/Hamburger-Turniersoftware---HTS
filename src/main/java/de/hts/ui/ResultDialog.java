@@ -62,6 +62,11 @@ public final class ResultDialog extends Dialog<ResultDialog.Result> {
     private TextField lastField;
 
     public ResultDialog(Window owner, Tournament t, Match m) {
+        this(owner, t, m, null);
+    }
+
+    /** 1.20.0 (#228): {@code prefill} = Sätze, die vorausgefüllt werden (Ergebnis vom Tisch); {@code null} = wie bisher. */
+    public ResultDialog(Window owner, Tournament t, Match m, List<int[]> prefill) {
         initOwner(owner);
         boolean correction = m.getStatus() == de.hts.tournament.MatchStatus.DONE;
         winningSets = t.winningSets(m);
@@ -164,7 +169,7 @@ public final class ResultDialog extends Dialog<ResultDialog.Result> {
         if (m.getRetired() != 0) {
             (m.getRetired() == 1 ? retireA : retireB).setSelected(true);
         } else {
-            List<int[]> pts = m.getPoints();
+            List<int[]> pts = prefill != null ? prefill : m.getPoints();
             for (int i = 0; i < pts.size() && i < fields.size(); i++) fields.get(i).setText(Scoring.format(pts.get(i)));
         }
 

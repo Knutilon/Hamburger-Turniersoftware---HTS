@@ -31,10 +31,15 @@ final class ResultEntry {
 
     /** @return {@code true}, wenn gespeichert wurde */
     static boolean open(Window owner, Tournament t, Match m, Consumer<String> status) {
+        return open(owner, t, m, status, null);
+    }
+
+    /** 1.20.0 (#228): mit vorgegebenen Sätzen (Ergebnis vom Tisch zum Korrigieren). */
+    static boolean open(Window owner, Tournament t, Match m, Consumer<String> status, java.util.List<int[]> prefill) {
         if (!isEditable(m)) return false;
         boolean correction = m.getStatus() == MatchStatus.DONE;
         if (t.isTeamMatch(m)) return openTeam(owner, t, m, status, correction);
-        var result = new ResultDialog(owner, t, m).showAndWait();
+        var result = new ResultDialog(owner, t, m, prefill).showAndWait();
         if (result.isEmpty()) return false;
         Integer table = m.getTable();
         try {
@@ -187,7 +192,7 @@ final class ResultEntry {
         free.getStyleClass().add("hint");
         javafx.scene.layout.VBox box = new javafx.scene.layout.VBox(6, top, who, free);
         box.getStyleClass().addAll("queue-row", "queue-deferred");
-        javafx.scene.control.CheckBox pause = new javafx.scene.control.CheckBox("Nicht mehr fragen für die nächsten");
+        javafx.scene.control.CheckBox pause = Ui.schalter(new javafx.scene.control.CheckBox("Nicht mehr fragen für die nächsten"));
         javafx.scene.control.Spinner<Integer> count = new javafx.scene.control.Spinner<>(1, 50, 3);
         count.setEditable(true);
         count.setPrefWidth(80);

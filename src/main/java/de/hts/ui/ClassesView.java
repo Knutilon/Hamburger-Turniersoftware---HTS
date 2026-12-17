@@ -119,9 +119,9 @@ public final class ClassesView {
     private final TextField search = new TextField();
     private final ComboBox<PlayingClass> singlesFilter = new ComboBox<>();
     /** 1.16.0 (#211): „alle anzeigen“ (vorher „nur passende“ mit umgekehrter Logik); Vorgabe aus = nur Passende. */
-    private final CheckBox showAll = new CheckBox("alle anzeigen");
+    private final CheckBox showAll = Ui.schalter(new CheckBox("alle anzeigen"));
     /** 1.16.0 (#211, ersetzt #202): bei Doppelklassen alle für die Klasse Gemeldeten, auch wenn heute nicht angemeldet. */
-    private final CheckBox showRegistered = new CheckBox("Alle Gemeldeten anzeigen");
+    private final CheckBox showRegistered = Ui.schalter(new CheckBox("Alle Gemeldeten anzeigen"));
     private final Label classTitle = new Label();
     private final Label classCriteria = new Label();
     private final Label availableTitle = new Label();

@@ -118,7 +118,7 @@ class Version140Test {
                 assertTrue(text.contains("Muster"), text);
                 assertTrue(text.contains("Gewinner/in"), text);
                 assertFalse(text.contains("Wahl:"), "„Wahl“ entfällt in beiden Designs");
-                if (d == SlipDesign.PLAYER) {
+                if (d == SlipDesign.PLAYER || d == SlipDesign.PLAYER_QR) {   // 1.20.0: QR-Zettel ohne Freigabe = Spielzettel
                     assertTrue(text.contains("gewonnene Sätze"), text);
                     assertFalse(text.contains("Unterschrift Schiedsrichter"), text);
                 } else {

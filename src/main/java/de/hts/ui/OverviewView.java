@@ -159,6 +159,12 @@ public final class OverviewView {
         root.setBottom(footer);
         root.getStyleClass().addAll("content", "overview");
         showArchive(false);
+        // 1.20.0 (#225): alte Sicherungen aufräumen (im Hintergrund)
+        java.util.Map<String, LocalDate> dates = new java.util.HashMap<>();
+        if (allTournaments != null) for (TournamentStore.Summary t : allTournaments) if (t.id() != null) dates.put(t.id(), t.date());
+        Thread clean = new Thread(() -> de.hts.persistence.Backups.cleanUp(id -> dates.get(id), java.time.LocalDateTime.now()), "Sicherungen-aufräumen");
+        clean.setDaemon(true);
+        clean.start();
     }
 
     public Node getRoot() {
@@ -299,7 +305,7 @@ public final class OverviewView {
         // Dunkelmodus
         Label darkHead = new Label("Darstellung");
         darkHead.getStyleClass().add("class-name");
-        javafx.scene.control.CheckBox dark = new javafx.scene.control.CheckBox("Dunkelmodus aktivieren");
+        javafx.scene.control.CheckBox dark = Ui.schalter(new javafx.scene.control.CheckBox("Dunkelmodus aktivieren"));
         dark.setSelected(DarkMode.isOn());
         dark.selectedProperty().addListener((o, a, b) -> DarkMode.set(b));
         Label darkHint = wrapHint("Dunkler Hintergrund mit heller Schrift für die ganze Oberfläche. Ausdrucke und PDF-Dateien bleiben hell.");
@@ -308,7 +314,7 @@ public final class OverviewView {
         // 1.10.0 (#177): Bedienung (vorher im Info-Dialog; 1.5.0 #124)
         Label useHead = new Label("Bedienung");
         useHead.getStyleClass().add("class-name");
-        javafx.scene.control.CheckBox tablet = new javafx.scene.control.CheckBox();
+        javafx.scene.control.CheckBox tablet = Ui.schalter(new javafx.scene.control.CheckBox());
         tablet.setSelected(TouchSupport.isTabletMode());
         tablet.selectedProperty().addListener((o, a, b) -> TouchSupport.setTabletMode(b));
         Label tabletText = new Label("Tablet-Modus: große Bedienelemente und Zahlenfeld bei der Ergebniseingabe – immer, nicht erst "
@@ -912,6 +918,67 @@ public final class OverviewView {
         });
     }
 
+    /** 1.20.0 (#225): einen gesicherten Stand auswählen und wiederherstellen. */
+    private void restoreBackup(TournamentStore.Summary s) {
+        List<de.hts.persistence.Backups.Entry> entries;
+        try {
+            entries = de.hts.persistence.Backups.list(s.id());
+        } catch (IOException e) {
+            error("Sicherungen nicht lesbar", e.getMessage());
+            return;
+        }
+        Alert a = new Alert(Alert.AlertType.CONFIRMATION);
+        a.initOwner(stage);
+        a.setTitle("Sicherung wiederherstellen");
+        a.setHeaderText("„" + s.name() + "“: gesicherten Stand wählen");
+        if (entries.isEmpty()) {
+            a.setAlertType(Alert.AlertType.INFORMATION);
+            a.setContentText("Für dieses Turnier gibt es noch keine Sicherung. HTS sichert ein geöffnetes Turnier alle 5 Minuten "
+                    + "(wenn sich etwas geändert hat), jede Stunde und vor Auslosung, nächster Phase und Import.");
+            DialogSizing.fit(a);
+            a.showAndWait();
+            return;
+        }
+        java.time.format.DateTimeFormatter fmt = java.time.format.DateTimeFormatter.ofPattern("EE dd.MM.yyyy, HH:mm:ss 'Uhr'", java.util.Locale.GERMANY);
+        javafx.scene.control.ListView<de.hts.persistence.Backups.Entry> lv = new javafx.scene.control.ListView<>();
+        lv.getItems().setAll(entries);
+        lv.setCellFactory(x -> new javafx.scene.control.ListCell<>() {
+            @Override protected void updateItem(de.hts.persistence.Backups.Entry e, boolean empty) {
+                super.updateItem(e, empty);
+                setText(empty || e == null ? null : fmt.format(e.time()) + " – " + e.label());
+                setWrapText(true);
+            }
+        });
+        lv.getSelectionModel().select(0);
+        lv.setPrefHeight(320);
+        Label hint = new Label("Der aktuelle Stand wird vorher selbst gesichert – das Wiederherstellen lässt sich also rückgängig machen.");
+        hint.getStyleClass().add("hint");
+        hint.setWrapText(true);
+        hint.setMinHeight(Region.USE_PREF_SIZE);
+        VBox box = new VBox(10, lv, hint);
+        box.setPrefWidth(560);
+        a.getDialogPane().setContent(box);
+        ButtonType ok = new ButtonType("Wiederherstellen", javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
+        a.getButtonTypes().setAll(ok, ButtonType.CANCEL);
+        DialogSizing.fit(a);
+        if (a.showAndWait().orElse(ButtonType.CANCEL) != ok || lv.getSelectionModel().getSelectedItem() == null) return;
+        de.hts.persistence.Backups.Entry chosen = lv.getSelectionModel().getSelectedItem();
+        try {
+            Tournament current = store.load(s);
+            de.hts.persistence.Backups.restore(store, current, chosen, java.time.LocalDateTime.now());
+            refresh();
+            Alert done = new Alert(Alert.AlertType.INFORMATION);
+            done.initOwner(stage);
+            done.setTitle("Sicherung wiederherstellen");
+            done.setHeaderText("Stand von " + fmt.format(chosen.time()) + " wiederhergestellt");
+            done.setContentText("Der vorherige Stand liegt als Sicherung „Stand vor dem Wiederherstellen“ bereit.");
+            DialogSizing.fit(done);
+            done.showAndWait();
+        } catch (IOException | RuntimeException e) {
+            error("Wiederherstellen fehlgeschlagen", e.getMessage());
+        }
+    }
+
     private void delete(TournamentStore.Summary s) {
         if (!confirm("Turnier löschen", "Turnier „" + s.name() + "“ mit " + s.participants() + " Teilnehmenden und "
                 + s.classes() + " Klassen endgültig löschen?" + (wasPublished(s) ? "\nEs wird auch von der Live-Seite im Internet entfernt." : ""))) return;
@@ -1079,7 +1146,12 @@ public final class OverviewView {
             del.getStyleClass().add("round-small");
             del.setOnAction(e -> delete(s));
             del.setTooltip(new javafx.scene.control.Tooltip("Turnier löschen"));
-            actions.getChildren().addAll(open, edit, del);
+            Button restore = new Button("", Icons.of(Icons.CLOCK, 14));           // 1.20.0 (#225)
+            restore.getStyleClass().add("round-small");
+            restore.setOnAction(e -> restoreBackup(s));
+            restore.setTooltip(new javafx.scene.control.Tooltip("Sicherung wiederherstellen …"));
+            restore.setAccessibleText("Sicherung wiederherstellen");
+            actions.getChildren().addAll(open, edit, restore, del);
 
             StackPane icon = new StackPane(Icons.of(Icons.ARROW_RIGHT, 16));
             icon.getStyleClass().add("arrow-circle");

@@ -149,7 +149,9 @@ final class PhaseCloseDialog extends Dialog<PhaseCloseDialog.Choice> {
         javafx.scene.control.TextField consField = new javafx.scene.control.TextField(maxGroupOf(c) >= 4 ? "3,4" : "3");
         consField.setPrefColumnCount(10);
         CheckBox thirdMain = new CheckBox("Spiel um Platz 3");
+        Ui.schalter(thirdMain);   // 1.20.0 (#230)
         CheckBox thirdCons = new CheckBox("Spiel um Platz 3");
+        Ui.schalter(thirdCons);   // 1.20.0 (#230)
         thirdMain.setSelected(true);
         Label mainLabel = new Label("Gruppenplätze Hauptrunde:");
         Label consLabel = new Label("Gruppenplätze Trostrunde:");

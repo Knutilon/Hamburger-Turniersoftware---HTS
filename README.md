@@ -25,6 +25,26 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.20.0
+
+- **Automatische Sicherung:** Ein geöffnetes Turnier wird alle 5 Minuten gesichert (nur bei Änderungen, die letzten 20
+  Stände bleiben), dazu stündlich und vor Auslosung, nächster Phase und Import – komprimiert, meist nur wenige Megabyte
+  je Turnier. Nach dem Turniertag bleibt die letzte Sicherung, nach 30 Tagen räumt HTS auf. In der Turnierübersicht
+  stellt das Uhr-Symbol „Sicherung wiederherstellen …“ einen Stand wieder her (der aktuelle wird vorher gesichert).
+- **Ergebniseingabe am Tisch per QR-Code (Option):** Unter „Live im Internet“ den Schalter „Ergebniseingabe am Tisch“
+  einschalten und als Zettel-Design „Spielzettel mit QR-Code“ wählen. Der Code führt genau zu einem Spiel (Link je
+  Turnier zufällig); das am Handy eingetragene Ergebnis erscheint auf der Tischkarte und zählt erst nach
+  „Bestätigen“ („Korrigieren“ und „Verwerfen“ gehen auch). Der Schiedsrichterzettel bleibt ohne QR-Code.
+- **Live-Seiten dunkel:** Alle Seiten im Internet folgen der Einstellung des Handys bzw. Rechners (hell oder dunkel).
+- **Urkunden:** Statt fest „oben 5 cm“ lässt sich der freie Platz für vorgedrucktes Briefpapier oben oder unten mit
+  beliebigem Abstand einstellen; die Vorschau zeigt ihn schraffiert, und passt die Urkunde nicht mehr auf DIN A4,
+  nennt HTS den größten möglichen Abstand.
+- **Schalter statt Häkchen** bei allen einzelnen Ein/Aus-Einstellungen (z. B. „Dunkelmodus aktivieren“, „mit
+  Zeitplan“, „Spielzettel automatisch drucken“); Häkchen zur Auswahl in Listen und Tabellen bleiben.
+- Das Zettel-Design „Spielerzettel“ heißt jetzt **„Spielzettel“**, das Menü „Ergebnisse“ heißt **„Ergebnisse ausgeben“**.
+- Im Dunkelmodus sind die runden Auswahlpunkte wieder rund. Auf den Tischkarten bricht „seit … Uhr (… min)“ um statt
+  abgekürzt zu werden.
+
 ## Neu in 1.19.4 (nur Live-Server)
 
 - **Mannschaftsspieltag: Zwischenstand je Spiel:** Rechts neben jedem entschiedenen Spiel steht der Mannschaftsstand

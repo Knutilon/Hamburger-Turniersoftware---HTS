@@ -162,6 +162,9 @@
 .tab-pane > .tab-header-area > .tab-header-background { -fx-background-color: -hts-card; }
 .tab .tab-label { -fx-text-fill: -hts-text; }
 .check-box .box, .radio-button .radio { -fx-background-color: #262d35; -fx-border-color: #5a6470; }
+/* 1.20.0 (#232): runde Auswahlpunkte bleiben rund (die gemeinsame Regel oben nahm ihnen den Radius) */
+.radio-button .radio { -fx-background-radius: 1em; -fx-border-radius: 1em; }
+.radio-button:selected .dot { -fx-background-radius: 1em; }
 .check-box:selected .mark, .radio-button:selected .dot { -fx-background-color: #5fd3a8; }
 .pair-card.pair-unconfirmed { -fx-background-color: #4a3a12; -fx-border-color: transparent; }     /* 1.15.0 (#203) */
 .pair-card.pair-withdrawn { -fx-background-color: #552222; -fx-border-color: transparent; }
@@ -273,3 +276,13 @@
 .search-choice > .search-choice-arrow > .arrow { -fx-background-color: #a3adb8; }   /* 1.18.0 (#221) */
 .segmented { -fx-background-color: #2a3139; }                                               /* 1.18.0 (#221) */
 .toggle-button.segment:selected { -fx-background-color: #3a434d; -fx-text-fill: #f3f5f7; }
+
+/* 1.20.0 (#230): Schalter im Dunkelmodus */
+.check-box.schalter > .box { -fx-background-color: #4a5361; -fx-border-color: transparent; }
+.check-box.schalter:selected > .box { -fx-background-color: #2f9a72; }
+.check-box.schalter > .box > .mark, .check-box.schalter:selected > .box > .mark { -fx-background-color: #f3f5f7; }
+.check-box.schalter:focused > .box { -fx-border-color: #5fd3a8; }
+/* 1.20.0 (#228): Ergebnis vom Tisch auf der Tischkarte */
+.proposal-box { -fx-background-color: #3d2e12; -fx-border-color: #d69e2e transparent transparent transparent; }
+.proposal-head { -fx-text-fill: #f3c97a; }
+.proposal-result { -fx-text-fill: #f3f5f7; }

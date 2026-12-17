@@ -153,6 +153,7 @@ public final class HandicapView {
         serve.setDisable(locked);
         serve.valueProperty().addListener((o, a, b) -> working.setServe(b));
         CheckBox halve = new CheckBox("Halbierung im Doppel (Doppel und Mixed: beide Vorgaben verrechnen, dann halbieren und abrunden)");
+        Ui.schalter(halve);   // 1.20.0 (#230)
         halve.setSelected(working.isHalve());
         halve.setDisable(locked);
         halve.setOnAction(e -> working.setHalve(halve.isSelected()));

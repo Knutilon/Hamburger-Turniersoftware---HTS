@@ -594,6 +594,22 @@ final class Spieltage {
             @media(min-width:860px){.sl td.pa{display:table-cell}.sl td.zs{width:96px;font-size:14px}.zw{min-width:34px;padding:2px 8px}.sl td.nr{width:34px}.sl td.nr small{display:none}.tabs{display:none}.p{display:block!important}.bilanz{display:none!important}.teams{display:flex;gap:16px}.teams .team{flex:1;min-width:0}
             .mp{display:none}.kopf{background:#fff;color:#1f2933;border-bottom:1px solid #e4e6ea}.kopf .k1,.kopf .k3{color:#5f6773;opacity:1}.sc{color:#187250;font-size:52px}
             .stand{justify-content:center;gap:40px}.tn{font-size:24px;text-align:right}.tn.r{text-align:left}}
+            @media(prefers-color-scheme:dark){:root{color-scheme:dark}
+            body{background:#15191e;color:#e3e8ec}a{color:#5fd3a8}.kopf{background:#125c40}
+            .tabs{background:#1f252c;border-bottom-color:#3a424c}.tabs button{background:#262d35;border-color:#46505b;color:#e3e8ec}
+            body.t-spiele .tabs [data-t=spiele],body.t-aufst .tabs [data-t=aufst],body.t-bilanz .tabs [data-t=bilanz]{background:#187250;border-color:#187250;color:#fff}
+            .card{background:#1f252c;box-shadow:none;border:1px solid #3a424c}h2,th,.mr .mm b,.sl td.nr b,.sl td.pa,.sl td.nm b,.sl td.st.g,.sl td.ss{color:#f3f5f7}
+            h2 small,.muted,td.nr,td.st,.tile small,.mpt,.mpr .n small,.mr .nr,.mr .mm small,.sl td.nr,.sl td.kl,.zs small,footer.lg,.tile.leer{color:#a3adb8}
+            td,.mpr,.mpr .c.r,.mr{border-color:#2f363e}.tile,.dt{background:#262d35}.tile.leer{border-color:#46505b;background:none}
+            .bd{background:#173d30;color:#9fe5c7}.bd.g,.team.g .bd,.chip{background:#2a3139;color:#d3d9df}.team.g{border-top-color:#a3adb8}
+            .wa,.lf,.zf,.sl td.nm b.zf,.af,.mph .h{color:#5fd3a8}.wb,.lv,.zl,.sl td.nm b.zl{color:#ff8a80}
+            tr.live td,.mr.live,.sl tbody.live td{background:#3b1c1c}tr.lauf td,.mr.lauf{background:#173d30}
+            .sl tbody{border-top-color:#4a5361}.sl tr.wa td{background:#173d30}.sl tr.wb td{background:#1f2c44}
+            .sl tr.wa td.nr,.sl tr.wb td.nr,.sl tr.wa td.pa,.sl tr.wb td.pa,.sl tr.wa td.zs,.sl tr.wb td.zs{background:transparent}
+            .sl tr.v td.nm b,.sl td.st,.sl tbody.aus td,tr.aus td,.mr.aus .mm b{color:#8a95a1}
+            .sl tr.wa td.ss{color:#5fd3a8}.sl tr.wb td.ss{color:#8fb4ff}.zw.th,.tag.th{background:#173d30;color:#9fe5c7}.zw.tg,.tag.tg{background:#1f2c44;color:#8fb4ff}
+            .sl tbody.lauf td.nr{box-shadow:inset 4px 0 #5fd3a8}.lp{background:#d0342c}.to{border-color:#a3adb8;color:#a3adb8}}
+            @media(prefers-color-scheme:dark) and (min-width:860px){.kopf{background:#1f252c;color:#e3e8ec;border-bottom-color:#3a424c}.kopf .k1,.kopf .k3{color:#a3adb8}.sc{color:#5fd3a8}}
             """;
 
     static final String JS = """

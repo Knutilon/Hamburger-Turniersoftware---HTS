@@ -1220,3 +1220,21 @@
 .touch .toggle-button.segment { -fx-min-height: 38px; }
 /* 1.18.0 (#221): Navigation bei 1366 × 768 mit 125 % in einer Zeile */
 .button.menu-item { -fx-font-size: 14px; -fx-padding: 10 10 12 10; }
+
+/* 1.20.0 (#230): einzelne Ein/Aus-Einstellungen als Schalter – nur Aussehen, gleiche CheckBox, gleiche Position. */
+.check-box.schalter > .box {
+    -fx-background-color: #c3c9d0; -fx-background-insets: 0; -fx-background-radius: 1em;
+    -fx-border-color: transparent; -fx-border-radius: 1em; -fx-padding: 0.15em 0.85em 0.15em 0.15em;
+}
+.check-box.schalter:selected > .box { -fx-background-color: -hts-primary; -fx-padding: 0.15em 0.15em 0.15em 0.85em; }
+.check-box.schalter > .box > .mark, .check-box.schalter:selected > .box > .mark {
+    -fx-shape: "M0,5 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0"; -fx-scale-shape: true;
+    -fx-background-color: white; -fx-background-insets: 0; -fx-padding: 0.45em;
+}
+.check-box.schalter:focused > .box { -fx-border-color: -hts-turquoise; -fx-border-width: 1.5; }
+.check-box.schalter:disabled > .box { -fx-opacity: 0.5; }
+/* 1.20.0 (#228): Ergebnis vom Tisch auf der Tischkarte */
+.proposal-box { -fx-background-color: #fdf3dc; -fx-background-radius: 10; -fx-border-color: #b7791f transparent transparent transparent;
+    -fx-border-width: 3 0 0 0; -fx-padding: 8 10 10 10; }
+.proposal-head { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #7a4a06; }
+.proposal-result { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: -hts-navy; }

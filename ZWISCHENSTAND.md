@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.19.4 (12.12.2026)
+# Zwischenstand HTS 1.20.0 (17.12.2026)
 
 ## Ablauf GitHub (BESTÄTIGT 03.11.2026)
 
@@ -61,7 +61,7 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 - click-TT-Upload der Ergebnisdatei: Praxistest erfolgreich (Nutzer 15.11.2026); Einschränkung unter „Bekannte
   Grenzen“ in der Doku gestrichen (mit 1.1.0 ausgeliefert).
 
-## Feature-Sammlung für 1.20.0 (NICHT kompilieren – bis „… kompilieren“)
+## Feature-Sammlung für 1.21.0 (NICHT kompilieren – bis „… kompilieren“)
 
 (neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.18.x)
 
@@ -70,6 +70,45 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Gerät; Ergebnisse als Bug/Feature melden.
 2. OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
    zu bestätigen) – erst auf Zuruf.
+3. ENGLISCHE OBERFLÄCHE (Issue #227, Nutzer 16.12.2026): Deutsch/Englisch für HTS (Reiter „Programm“) und Live-Seite
+   (Sprachwahl, Standard nach Browser); Texte in Sprachdateien; PDFs in der gewählten Sprache; Begriffe nach ITTF.
+
+## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
+
+- (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
+
+## Entfallen (Nutzer 18.11.2026: Ansatz über gemieteten Hetzner-Server CX23 statt dessen)
+
+1. WIEDER ZURÜCKGESTELLT (15.11.2026: statt dessen Punkt 5 – Reiter „Mobile Einstellungen“ ausblenden; NICHT in
+   1.0.0 umsetzen, erst wenn die Handy-Funktionen später ausgebaut werden): WLAN-QR-CODE AUF DEM
+   AUSHANG (Issue #34): In HTS einmal WLAN-Name und Passwort eintragen; der Aushang
+   „QR-Codes drucken“ bekommt einen dritten QR-Code „1. WLAN verbinden“ (Format WIFI:T:WPA;S:…;P:…;;), darunter
+   „2. Live-Anzeige“ und „3. Anmeldung am Turniertag“. So bleibt das WLAN geschützt, die Teilnehmenden tippen nichts
+   ab. Vorschlag (Rückfrage gestellt): Eingabe in einem kleinen Dialog beim Klick auf „QR-Codes drucken“, gespeichert
+   als Programmeinstellung auf dem Laptop (gleicher Router für alle Turniere), nicht in der Turnierdatei; Name und
+   Passwort zusätzlich als Text unter dem QR-Code; Verschlüsselung WPA/WPA2 (Standard); Feld leer = kein WLAN-QR-Code
+   (wie bisher Felder zum Ausfüllen).
+- (#92) HTS ALS ANDROID-APP (Nutzer 15.11.2026, Issue #92): „Als echte App anstreben, aber als GitHub-APK-Datei“ – Android
+   zuerst, Bau über GitHub Actions (GluonFX/GraalVM + Android-SDK), APK als Datei im Release, kein Play Store; iPad
+   zurückgestellt (Apple-Konto, Mac). Vor der Umsetzung klären: Umfang der App (ganzes HTS oder Teil), Bedienung auf
+   Tablet/Handy, Dateien (.hts/XML/PDF) auf dem Gerät, Drucken. NICHT kompilieren bis „… kompilieren“.
+
+
+## Umgesetzt
+
+1.20.0 (17.12.2026, Commit „HTS 1.20.0“, Nutzer: „kompilieren“ ohne Englisch #227): #225 Backups (de.hts.persistence.Backups:
+tick alle 5 Min. aus WorkspaceView.backupTimer, Hash-Vergleich, „stunde“ je Stunde, „vor“ über Tournament.setBeforeRiskyStep
+in drawKnockout/drawGroups/createNextPhase/mergeImportedEntries, gzip unter Programmordner/Sicherungen/<ID>, prune 20 auto /
+30 vor, cleanUp beim Start der Übersicht, restore über Uhr-Symbol der Turnierkarte); #226 DARK_CSS in LiveServer, LiveHost
+HOST_CSS/KEY_CSS, KeyAdmin, Spieltage; #228 Tournament.resultEntry/resultToken (HMAC-Link je Spiel, 24 Zeichen),
+SlipDesign.PLAYER_QR, PdfReports.qrUrl + QR im Kopf (Variante B), LiveHost /ergebnis/<Schlüssel> + /api/…/ergebnisse,
+ergebnisse.txt, Publisher.setResultPoll/settleResult, Tischkarte proposalBox (Bestätigen/Korrigieren/Verwerfen),
+ResultDialog prefill, Schalter auf „Live im Internet“; #229 Menütext; #230 Ui.schalter (CSS .check-box.schalter, 21
+Stellen, Mehrfachauswahl bleibt); #231 Tournament.CertSpace + certSpaceCm (cert-space/cert-space-cm), CertificateReport.lage,
+Vorschau schraffiert, Hinweis mit maxCm; #232 Radius der RadioButtons im Dunkelmodus; Tischkarte „seit …“ umbrechend.
+Tests 360, Stress 0 FEHLER. Feature-Sammlung jetzt 1.21.0 (#133, Nutzungsbedingungen, #227 Englisch).
+
+Erledigt aus der Feature-Sammlung 1.20.0 (Text zum Nachlesen):
 3. AUTOMATISCHE SICHERUNG (Issue #225, Nutzer 16.12.2026): alle paar Minuten und vor riskanten Schritten (Auslosung,
    Phase abschließen, Import) eine Kopie der Turnierdatei mit mehreren Ständen; „Sicherung wiederherstellen …“ mit
    Liste (Uhrzeit, Hinweis); vor dem Wiederherstellen aktuellen Stand sichern; alte Stände automatisch aufräumen.
@@ -78,8 +117,6 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    Sicherung, Turniere älter als 30 Tage automatisch löschen. Platz: mittel ca. 0,8 MB, groß ca. 3–6 MB.
 4. LIVE-SEITE DUNKEL (Issue #226, Nutzer 16.12.2026): alle Live-Seiten folgen prefers-color-scheme; Farben wie HTS
    dunkel, Heim/Gast/live unterscheidbar, Kontraste prüfen.
-5. ENGLISCHE OBERFLÄCHE (Issue #227, Nutzer 16.12.2026): Deutsch/Englisch für HTS (Reiter „Programm“) und Live-Seite
-   (Sprachwahl, Standard nach Browser); Texte in Sprachdateien; PDFs in der gewählten Sprache; Begriffe nach ITTF.
 6. SPIELERZETTEL MIT QR-CODE – ERGEBNISEINGABE AM TISCH (Issue #228, Nutzer 16.12.2026, nur als Option): Zettel-Design
    dritte Wahl „Spielerzettel mit QR-Code“ (Schiedsrichterzettel ohne QR-Variante); wählbar nur, wenn das Turnier unter
    „Live im Internet“ veröffentlicht und dort der Schalter „Ergebniseingabe am Tisch“ an ist. QR-Code → genau eine
@@ -111,29 +148,6 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    hts-dunkel.css Z. 164 setzt für .check-box .box und .radio-button .radio Farbe/Rand ohne Radius → RadioButtons
    eckig. Lösung: .radio-button .radio mit -fx-background-radius/-fx-border-radius 1em; alle 30 RadioButtons dunkel
    prüfen; Position/Größe unverändert.
-
-## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
-
-- (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
-
-## Entfallen (Nutzer 18.11.2026: Ansatz über gemieteten Hetzner-Server CX23 statt dessen)
-
-1. WIEDER ZURÜCKGESTELLT (15.11.2026: statt dessen Punkt 5 – Reiter „Mobile Einstellungen“ ausblenden; NICHT in
-   1.0.0 umsetzen, erst wenn die Handy-Funktionen später ausgebaut werden): WLAN-QR-CODE AUF DEM
-   AUSHANG (Issue #34): In HTS einmal WLAN-Name und Passwort eintragen; der Aushang
-   „QR-Codes drucken“ bekommt einen dritten QR-Code „1. WLAN verbinden“ (Format WIFI:T:WPA;S:…;P:…;;), darunter
-   „2. Live-Anzeige“ und „3. Anmeldung am Turniertag“. So bleibt das WLAN geschützt, die Teilnehmenden tippen nichts
-   ab. Vorschlag (Rückfrage gestellt): Eingabe in einem kleinen Dialog beim Klick auf „QR-Codes drucken“, gespeichert
-   als Programmeinstellung auf dem Laptop (gleicher Router für alle Turniere), nicht in der Turnierdatei; Name und
-   Passwort zusätzlich als Text unter dem QR-Code; Verschlüsselung WPA/WPA2 (Standard); Feld leer = kein WLAN-QR-Code
-   (wie bisher Felder zum Ausfüllen).
-- (#92) HTS ALS ANDROID-APP (Nutzer 15.11.2026, Issue #92): „Als echte App anstreben, aber als GitHub-APK-Datei“ – Android
-   zuerst, Bau über GitHub Actions (GluonFX/GraalVM + Android-SDK), APK als Datei im Release, kein Play Store; iPad
-   zurückgestellt (Apple-Konto, Mac). Vor der Umsetzung klären: Umfang der App (ganzes HTS oder Teil), Bedienung auf
-   Tablet/Handy, Dateien (.hts/XML/PDF) auf dem Gerät, Drucken. NICHT kompilieren bis „… kompilieren“.
-
-
-## Umgesetzt
 
 1.19.4 (12.12.2026, nur Server-Paket, Nutzer: Vorschlag „Trennlinie und Zwischenstand“ im HSP-Canvas): Trennlinie
 zwischen Spielen 3 px #c9ced6; Zustandsspalte zeigt bei entschiedenen Spielen den laufenden Mannschaftsstand (.zw th/tg,

@@ -213,7 +213,12 @@ final class KeyAdmin {
             + ".tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:9px 8px;text-align:left;border-bottom:1px solid #eef0f2;vertical-align:middle}"
             + "th{color:#6b7280;font-size:11px;font-weight:600;white-space:nowrap}td{white-space:nowrap}.acts{display:flex;gap:6px;flex-wrap:wrap}.acts form{margin:0}"
             + ".muted{font-size:12px;color:#6b7280}.foot{font-size:12px;color:#6b7280;margin:8px 0 6px;line-height:1.5}"
-            + ".ok{background:#e4f7ef;border:1px solid #b9e8d6;border-radius:10px;padding:8px 12px;font-size:14px}";
+            + ".ok{background:#e4f7ef;border:1px solid #b9e8d6;border-radius:10px;padding:8px 12px;font-size:14px}"
+            // 1.20.0 (#226): dunkle Ansicht
+            + "@media(prefers-color-scheme:dark){:root{color-scheme:dark}body{background:#15191e;color:#e3e8ec}a{color:#5fd3a8}header{background:#1f252c;border-bottom-color:#2f9a72}"
+            + ".hb small,th,.muted,.foot{color:#a3adb8}.pill{background:#2a3139;color:#d3d9df}.card{background:#1f252c;border-color:#3a424c}"
+            + ".btn.l,.inp{background:#262d35;color:#e3e8ec;border-color:#46505b}th,td{border-bottom-color:#2f363e}"
+            + ".c-open{background:#3d2e12;color:#f3c97a}.c-on{background:#173d30;color:#9fe5c7}.c-off{background:#3b1c1c;color:#f5b5b5}.c-no{background:#2a3139;color:#d3d9df}}";
 
     String page(Map<String, String> q) {
         long now = System.currentTimeMillis();

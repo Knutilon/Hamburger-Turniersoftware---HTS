@@ -66,7 +66,7 @@ URL-kodiert nach UTF-8, höchstens 120 Zeichen, ohne Steuerzeichen); fehlt die K
   `…/ich?id=`, `…/logo.png` und seit 1.8.0 `…/<Klasse>/spiel<Nr>` bzw. `…/<Klasse>/phase<n>/spiel<Nr>` (Klassenname mit
   „_“ statt Leerzeichen); `/impressum`, `/datenschutz` und `/spenden` aus `impressum.html`, `datenschutz.html` bzw.
   `spenden.html` im Konfigurationsordner (Spenden ohne Datei: Vorgabetext); seit 1.9.0 `/anmeldung/<Schlüssel>`. Logo und Seitensymbol mit `?v=<Version>`
-  (7 Tage zwischengespeichert, ohne Version 1 Stunde). Keine Anmeldung und keine Ergebniseingabe über das Internet.
+  (7 Tage zwischengespeichert, ohne Version 1 Stunde). Seit 1.20.0 `/ergebnis/<Schlüssel>` (Ergebniseingabe am Tisch, siehe unten).
 - Seit 1.12.0 **Ausrichter-Schlüssel:** Neben dem Betreiber-Schlüssel (`key-sha256`) nimmt der Server freigegebene
   Ausrichter-Schlüssel an (Datei `ausrichter-schluessel.tsv` im Datenordner, nur SHA-256-Prüfwerte). Antworten: unbekannt
   `401` „Schlüssel abgelehnt“; beantragt, aber nicht freigegeben `403` „Schlüssel wartet auf Freigabe“; gesperrt `403`
@@ -79,6 +79,30 @@ URL-kodiert nach UTF-8, höchstens 120 Zeichen, ohne Steuerzeichen); fehlt die K
   (Turnierwelt-Link) – seit 1.8.0.
 - Keine Cookies, nichts im Browser gespeichert (seit 1.8.0 weder Local noch Session Storage), keine Zugriffsprotokolle, Meldungen ohne IP-Adressen; Kopfzeilen `Content-Security-Policy`,
   `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`; `robots.txt` sperrt `/live/` für Suchmaschinen.
+
+## Ergebniseingabe am Tisch per QR-Code (1.20.0, #228)
+
+- Nur wenn die Turnierdatei `result-entry="true"` und einen Turnierschlüssel `result-token` (26 Zeichen, zufällig je
+  Turnier) trägt. Link je Partie: `/ergebnis/<Schlüssel>` mit 24 Zeichen = HMAC-SHA256(`result-token`,
+  `"ergebnis|" + Spiel-ID`), abgebildet auf `abcdefghjkmnpqrstuvwxyz23456789` – eindeutig, nicht erratbar, nicht
+  fortlaufend. Unbekannt, Ergebniseingabe aus oder „Nur Endergebnis“ → `404`.
+- `GET /ergebnis/<Schlüssel>`: Formular mit den Sätzen (2 × Gewinnsätze − 1); hat das Spiel schon ein Ergebnis, nur
+  die Anzeige „Das Ergebnis ist eingetragen“. `noindex`, `robots.txt` sperrt `/ergebnis/`.
+- `POST /ergebnis/<Schlüssel>` (Formular `a1`,`b1` … `a<n>`,`b<n>`, höchstens 8 KB): geprüft wie in HTS
+  (`Scoring.evaluate`); gültig → Vorschlag je Spiel (ein neuer ersetzt den alten), gespeichert als `ergebnisse.txt` im
+  Turnierordner (`<Folgenummer>;<Spiel-ID>;<Sätze 11-7,…>;<ms>`). Höchstens 120 Eingaben je Turnier und Minute (`429`).
+- `GET /api/turniere/<ID>/ergebnisse` (Schlüssel wie beim Hochladen): `{"vorschlaege":[{"n":…,"m":"<Spiel-ID>",
+  "s":"11-7,9-11,…","t":<ms>}]}` – HTS holt alle 8 Sekunden ab, solange die Ergebniseingabe an ist.
+- `POST /api/turniere/<ID>/ergebnisse` mit `erledigt=<Spiel-ID>`: HTS hat bestätigt oder verworfen, der Server löscht
+  den Vorschlag. Nach jedem neuen Stand (`PUT`) entfernt der Server Vorschläge zu Spielen, die nicht mehr an einem Tisch
+  laufen oder ein Ergebnis haben; ist die Ergebniseingabe aus, alle.
+- Nichts zählt ohne Bestätigung in HTS: der Vorschlag erscheint nur auf der Tischkarte.
+
+## Dunkle Ansicht (1.20.0, #226)
+
+Alle Seiten des Live-Servers (Turnierübersicht, Turnier-, Spieltags-, Anmelde- und Ergebnisseiten, Antrag auf
+Ausrichter-Schlüssel, Verwaltung) bringen eine `@media (prefers-color-scheme: dark)`-Fassung mit; sie folgen der
+Einstellung des Geräts. Kein Schalter, nichts im Browser gespeichert.
 
 ## Mannschaftsspieltage aus HSP (1.19.0, #223)
 

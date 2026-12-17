@@ -169,7 +169,7 @@ final class ModeDialog extends Dialog<Boolean> {
             }
         });
 
-        CheckBox clubs = new CheckBox();          // Beschriftung steht links in der Beschriftungsspalte
+        CheckBox clubs = Ui.schalter(new CheckBox());          // Beschriftung steht links in der Beschriftungsspalte
         clubs.setTooltip(new javafx.scene.control.Tooltip("Vereinsgleichheit bei der Auslosung beachten"));
         clubs.setSelected(c.isAvoidSameClub());
         Label clubsHint = new Label();
@@ -228,7 +228,7 @@ final class ModeDialog extends Dialog<Boolean> {
         lateFixed.setManaged(lateFixed.isVisible());
         // 1.13.0 (#191): Spätkommende außerhalb der Top 4 nach TTR – nur mit bewusster Bestätigung
         java.util.LinkedHashMap<de.hts.player.Player, Integer> outside = lateImpossible ? new java.util.LinkedHashMap<>() : t.laterOutsideTop(c);
-        CheckBox lateConfirm = new CheckBox("Ich möchte die Klasse bewusst trotzdem so auslosen");
+        CheckBox lateConfirm = Ui.schalter(new CheckBox("Ich möchte die Klasse bewusst trotzdem so auslosen"));
         lateConfirm.setWrapText(true);
         Label lateWarnText = new Label();
         lateWarnText.setWrapText(true);

@@ -107,7 +107,7 @@ public final class TournamentFile {
             if (root.hasAttribute(k)) m.put(k, root.getAttribute(k));
         }
         for (String k : List.of("cert-top", "cert-tab", "cert-asked", "cert-printed", "publish", "publish-abbrev",
-                "published-once", "turnierwelt", "flat")) {
+                "published-once", "turnierwelt", "flat", "cert-space", "cert-space-cm", "result-entry", "result-token")) {
             if (root.hasAttribute(k)) m.put(k, root.getAttribute(k));
         }
         if (!m.containsKey("model")) m.put("legacy", "true");         // Datei vor 0.35 → beim Laden umstellen
@@ -185,6 +185,8 @@ public final class TournamentFile {
             m.put("model", "35");                       // 0.35: Anwesenheit / „In der Klasse“ erst nach Übernahme
             m.put("checkin-token", t.getCheckinToken());
             if (t.isOnlineCheckin()) m.put("online-checkin", "true");                     // 1.9.0 (#164)
+            if (t.isResultEntry()) m.put("result-entry", "true");                         // 1.20.0 (#228)
+            if (t.hasResultToken()) m.put("result-token", t.getResultToken());
             if (t.getCheckinUntil() != null) m.put("checkin-until", t.getCheckinUntil().toString());
             if (!t.getOnlineMarks().isEmpty()) {
                 m.put("online-marks", String.join("|", t.getOnlineMarks().entrySet().stream()
@@ -204,7 +206,11 @@ public final class TournamentFile {
             if (!t.getCertPlace().equals(Tournament.CERT_PLACE_DEFAULT)) m.put("cert-place", t.getCertPlace());
             if (!t.getCertSigner().equals(Tournament.CERT_SIGNER_DEFAULT)) m.put("cert-signer", t.getCertSigner());
             if (!t.getCertHost().equals(Tournament.CERT_HOST_DEFAULT)) m.put("cert-host", t.getCertHost());
-            if (!t.isCertLeaveTop()) m.put("cert-top", "false");
+            if (!t.isCertLeaveTop()) m.put("cert-top", "false");                                      // bis 1.19 lesbar
+            if (t.getCertSpace() != Tournament.CertSpace.TOP || t.getCertSpaceCm() != Tournament.CERT_SPACE_CM_DEFAULT) {
+                m.put("cert-space", t.getCertSpace().name().toLowerCase(java.util.Locale.ROOT));        // 1.20.0 (#231)
+                m.put("cert-space-cm", String.valueOf(t.getCertSpaceCm()));
+            }
             if (t.isCertTabShown()) m.put("cert-tab", "true");
             if (t.isPublish()) m.put("publish", "true");                                                 // 1.5.0 (#135)
             if (t.isPublishAbbrev()) m.put("publish-abbrev", "true");
@@ -263,6 +269,7 @@ public final class TournamentFile {
                     // ungültige Uhrzeit: keine Online-Anmeldung
                 }
                 t.restoreCheckin("true".equals(folders.get("online-checkin")), until, folders.get("checkin-token"));
+                t.restoreResultEntry("true".equals(folders.get("result-entry")), folders.get("result-token"));   // 1.20.0 (#228)
                 if (folders.get("online-marks") != null) {
                     for (String mk : folders.get("online-marks").split("\\|")) {
                         int c = mk.lastIndexOf(':');
@@ -291,6 +298,16 @@ public final class TournamentFile {
                     t.setCertTexts(folders.get("cert-title"), folders.get("cert-place"), folders.get("cert-signer"), folders.get("cert-host"));
                 }
                 t.setCertLeaveTop(!"false".equals(folders.get("cert-top")));
+                if (folders.containsKey("cert-space")) {                                                 // 1.20.0 (#231)
+                    Tournament.CertSpace sp = switch (folders.get("cert-space")) {
+                        case "none" -> Tournament.CertSpace.NONE;
+                        case "bottom" -> Tournament.CertSpace.BOTTOM;
+                        default -> Tournament.CertSpace.TOP;
+                    };
+                    double cm = Tournament.CERT_SPACE_CM_DEFAULT;
+                    try { cm = Double.parseDouble(folders.getOrDefault("cert-space-cm", "5")); } catch (NumberFormatException ignored) { }
+                    t.setCertSpace(sp, cm);
+                }
                 t.setCertTabShown("true".equals(folders.get("cert-tab")));
                 t.setPublish("true".equals(folders.get("publish")));
                 t.setPublishAbbrev(true);                       // 1.8.0 (#156): Vornamen auf dem Webserver immer abgekürzt

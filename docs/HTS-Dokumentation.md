@@ -6,7 +6,7 @@
 
 # HTS – Hamburger Turniersoftware: Handbuch
 
-Stand: Programmversion **1.19.4**
+Stand: Programmversion **1.20.0**
 
 ## 1. Überblick
 
@@ -158,7 +158,7 @@ In der Turnierübersicht legt **Neues Turnier** ein Turnier an. Pflicht sind Nam
   - **Als Kopie mit neuer ID** – legt ein zweites, eigenes Turnier an, das nicht automatisch veröffentlicht wird.
 - **Fertiges Turnier importieren (click-TT)** liest eine click-TT-Ergebnisdatei (aus click-TT, poinTT oder HTS) und legt daraus ein neues, abgeschlossenes Turnier an: je Konkurrenz eine Klasse, alle Spiele mit Sätzen und die Platzierungen. Ein Turnier mit Gruppen- und KO-Runde wird als zwei Phasen übernommen, auch wenn die Datei keine „Phase n“ nennt. Wer im KO spielt, aber keine Gruppenspiele hat, gilt als **freigestellt**. KO-Felder mit vielen Freilosen werden aus den Spielen zurückgebaut, fehlende Gruppenspiele (z. B. nach Aufgabe) gelten als „nicht gespielt“. Fehlt ein KO-Spiel in der Datei (z. B. kampflos), ergänzt HTS es als **„kampflos, ohne Spiel“**: Der Weiterkommende gewinnt, der KO-Baum stimmt, und das ergänzte Spiel wird nicht exportiert; der Importbericht nennt es. Zum Schluss vergleicht HTS die Platzierungen der Datei mit dem eigenen Endergebnis und meldet Abweichungen; nicht Angetretene stehen ohne Klasse in der Teilnehmendenliste.
 - **Vorgabeturnier:** Option beim Anlegen (später nicht umschaltbar); siehe Abschnitt 13.
-- **Testturnier:** Das Häkchen beim Anlegen bzw. Bearbeiten markiert ein Übungsturnier (Karte „Testturnier“). Dort trägt der **Würfel-Knopf** in der Kopfleiste alle offenen Spiele der laufenden Phasen zufällig und regelgerecht ein (Best of 5 bzw. 7, Verlängerung bis höchstens 20:18), samt der Folgerunden im KO- und Schweizer System – ohne Spielzettel zu drucken und ohne Phasen abzuschließen. Angehaltene Phasen werden nicht simuliert. Testturniere werden nicht automatisch im Internet veröffentlicht.
+- **Testturnier:** Der Schalter beim Anlegen bzw. Bearbeiten markiert ein Übungsturnier (Karte „Testturnier“). Dort trägt der **Würfel-Knopf** in der Kopfleiste alle offenen Spiele der laufenden Phasen zufällig und regelgerecht ein (Best of 5 bzw. 7, Verlängerung bis höchstens 20:18), samt der Folgerunden im KO- und Schweizer System – ohne Spielzettel zu drucken und ohne Phasen abzuschließen. Angehaltene Phasen werden nicht simuliert. Testturniere werden nicht automatisch im Internet veröffentlicht.
 
 ### Teilnehmende aus click-TT importieren
 
@@ -372,7 +372,7 @@ Nur im Einzel und ab 10 Teilnehmenden. Die Setzplätze **S1–S4** spielen keine
 - **Gruppen:** Gruppengröße oder Anzahl Gruppen wie gewohnt (ohne die Freigestellten), dazu **Weiter je Gruppe:** Plätze 1–2 oder Plätze 1–3.
 - **Kein Freilos:** 4 + Gruppen × Weiterkommende muss ein volles KO-Feld ergeben (8, 16, 32, 64 oder 128). Sonst zeigt der Dialog die Rechnung mit Vorschlägen, z. B. „4 Freigestellte + 5 Gruppen × 2 Weiterkommende = 14 – das ist kein KO-Feld ohne Freilose … Möglich: 6 Gruppen (à 4) × Plätze 1–2 = 12 + 4 = 16er-Feld“, und **Auslosen** bleibt gesperrt.
 - **Ansicht:** Über den Gruppen steht die Leiste **„Freigestellt für das Achtelfinale“** (bzw. Viertel-/Sechzehntelfinale) mit S1–S4, Verein und TTR. Vor dem Start lässt sich eine freigestellte Person per Drag & Drop mit einem Gruppenmitglied tauschen.
-- **Spätkommende:** Kommt in der Klasse jemand später, ist im Modus-Dialog nur die Gruppenphase mit Freistellung wählbar; die Spätkommenden stehen fest auf Setzplätzen, die übrigen Plätze nach TTR. Gehört eine spätkommende Person nach TTR nicht zu den besten 4, nennt ein Hinweis Rang und wer dafür in eine Gruppe rutscht – „Auslosen“ geht dann erst nach dem Häkchen **„Ich möchte die Klasse bewusst trotzdem so auslosen“**. Nach der Gruppenphase wird die KO-Runde angelegt, **startet aber erst, wenn alle Freigestellten angemeldet sind**: Über dem KO-Baum stehen S1–S4 mit Status, bei Spätkommenden **Ist da – anmelden** (ist der Letzte da, startet die KO-Runde) und **Abmelden** bzw. **Nachrücker oder Freilos**. Als Nachrücker wählt die Turnierleitung jemanden, der in Phase 1 nicht weitergekommen ist (sortiert nach Gruppenplatz und Verhältnissen; im Baum z. B. „C4 für S2“), oder ein Freilos – dann kommt der Gegner kampflos weiter.
+- **Spätkommende:** Kommt in der Klasse jemand später, ist im Modus-Dialog nur die Gruppenphase mit Freistellung wählbar; die Spätkommenden stehen fest auf Setzplätzen, die übrigen Plätze nach TTR. Gehört eine spätkommende Person nach TTR nicht zu den besten 4, nennt ein Hinweis Rang und wer dafür in eine Gruppe rutscht – „Auslosen“ geht dann erst nach dem Schalter **„Ich möchte die Klasse bewusst trotzdem so auslosen“**. Nach der Gruppenphase wird die KO-Runde angelegt, **startet aber erst, wenn alle Freigestellten angemeldet sind**: Über dem KO-Baum stehen S1–S4 mit Status, bei Spätkommenden **Ist da – anmelden** (ist der Letzte da, startet die KO-Runde) und **Abmelden** bzw. **Nachrücker oder Freilos**. Als Nachrücker wählt die Turnierleitung jemanden, der in Phase 1 nicht weitergekommen ist (sortiert nach Gruppenplatz und Verhältnissen; im Baum z. B. „C4 für S2“), oder ein Freilos – dann kommt der Gegner kampflos weiter.
 - **Phase 2** ist immer ein KO-System ohne Freilose. Bei 4 Gruppen × Plätze 1–3 gelten feste Paarungen von oben nach unten: S1–D3, B1–D2, A1–C2, S4–C3, S3–A3, C1–B2, D1–A2, S2–B3. Bei 6 Gruppen × Plätze 1–2 wird je Baumhälfte gelost: oben S1 und S4, unten S2 und S3; Erster und Zweiter einer Gruppe treffen frühestens im Finale aufeinander, und jeder Gruppenbuchstabe kommt je Hälfte nur einmal vor. In allen anderen Fällen gilt die Setzliste S1–S4, dann die Gruppenersten, dann die Zweiten (ggf. Dritten), jeweils nach Spiel-, Satz- und Punkteverhältnis; Setzplatz 1 spielt gegen den letzten, 2 gegen den vorletzten usw. Zwei aus derselben Gruppe treffen in Runde 1 nicht aufeinander. Vor dem Start lässt sich wie gewohnt tauschen.
 - **Endergebnis:** KO-Platzierungen, dahinter die übrigen nach Gruppenplatz.
 
@@ -537,7 +537,7 @@ Auf der Karte eines freien Tisches schaltet **Tisch deaktivieren** ihn ab: Er be
 Die Seite **Präsentationsansicht** zeigt das Turnier auf einem zweiten Bildschirm (Beamer, Fernseher) – randlos, mit großer Schrift und ohne Bedienelemente. **Auf zweitem Bildschirm starten** startet die Anzeige; **Vorschau im Fenster** zeigt dieselbe Anzeige zum Ausprobieren. **Esc** oder **Anzeige beenden** schließt sie. Die Anzeige aktualisiert sich bei jedem neuen Ergebnis.
 
 - **Wechselzeit:** Sekunden je Seite (5–600, Standard 20); ein Balken zeigt den Ablauf.
-- **Ansichten:** ein Block „Tische und Warteschlange“, **Die nächsten Spiele (alle Klassen)** mit einstellbarer Anzahl (4–48, Standard 16) und **je Klasse** alle Phasen, die Warteschlange dieser Klasse und – bei beendeten Klassen – das Endergebnis. Jede Ansicht hat ein Häkchen; laufende und beendete Klassen sind zunächst eingeschaltet. Die Auswahl wird mit dem Turnier gespeichert.
+- **Ansichten:** ein Block „Tische und Warteschlange“, **Die nächsten Spiele (alle Klassen)** mit einstellbarer Anzahl (4–48, Standard 16) und **je Klasse** alle Phasen, die Warteschlange dieser Klasse und – bei beendeten Klassen – das Endergebnis. Jede Ansicht hat einen Schalter; laufende und beendete Klassen sind zunächst eingeschaltet. Die Auswahl wird mit dem Turnier gespeichert.
 - **Reihenfolge:** laufende Phasen, Tische und die nächsten Spiele, beendete Phasen, Endergebnisse, zuletzt eingeschaltete, noch nicht gestartete Klassen.
 - Bei Klassen mit Zeitplan stehen die Startzeiten der Runden dabei; zurückgestellte Spiele sind als „zurückgestellt“ markiert.
 
@@ -753,7 +753,7 @@ Alle Ausdrucke entstehen als PDF und öffnen sich im eingebauten PDF-Viewer. Nur
 
 | Dokument | Wo | Format | Inhalt |
 | --- | --- | --- | --- |
-| Spielzettel | automatisch beim Aufruf an einen Tisch; Tischkarte → Drucken; Seite „Spiele“ → Sammeldruck | A6, oder vier auf A4 | je nach Zettel-Design Spielerzettel oder Schiedsrichterzettel (siehe unten) |
+| Spielzettel | automatisch beim Aufruf an einen Tisch; Tischkarte → Drucken; Seite „Spiele“ → Sammeldruck | A6, oder vier auf A4 | je nach Zettel-Design Spielzettel, Spielzettel mit QR-Code oder Schiedsrichterzettel (siehe unten) |
 | Spielzettel 2er-/3er-Turnier | wie Spielzettel | A4 | Schema der Partien, Felder für die Aufstellung, Teams mit TTR, ggf. Vorgabe |
 | Urkunden | Seite „Urkunden drucken“ | A4 hoch | je Urkunde eine Seite (siehe unten) |
 | Phase (Gruppen) | Phasen-Reiter → PDF / Drucken ▾ (alle Gruppen oder eine); einzelne Gruppe auch über „Drucken“ auf der Gruppenkarte | A4 quer | je Gruppe eine Seite: Tabelle mit Zwischenstand und Spielplan je Runde mit Ergebnissen |
@@ -761,7 +761,7 @@ Alle Ausdrucke entstehen als PDF und öffnen sich im eingebauten PDF-Viewer. Nur
 | Phase (Platzierungsplan) | Phasen-Reiter → PDF / Drucken | A4 quer | je Abschnitt die Spiele mit Paarung, Ergebnis und Weg von Sieger und Verlierer |
 | Qualifikation | Phasen-Reiter → PDF / Drucken ▾ | A4 | Listen der Qualifizierten und Nachrücker, Spielplan der Runden |
 | Endergebnis | Reiter Endergebnis → Als PDF anzeigen / drucken | A4 hoch | alle Platzierungen der Klasse |
-| Gesamtergebnis | Menü **Ergebnisse** (oben rechts) → Gesamtergebnis als PDF | A4 hoch | Endergebnis aller Klassen, jede Klasse auf neuer Seite |
+| Gesamtergebnis | Menü **Ergebnisse ausgeben** (oben rechts) → Gesamtergebnis als PDF | A4 hoch | Endergebnis aller Klassen, jede Klasse auf neuer Seite |
 | Kassenübersicht, Quittung | Teilnehmende → Startgebühren ▾ | A4 | Einnahmen nach bar, Überweisung, erlassen und offen; Quittung je Verein |
 | Abgemeldete | Teilnehmende → Abgemeldete als PDF | A4 hoch | endgültig Abgemeldete je Klasse |
 | QR-Code-Aushang Live-Seite | Live im Internet → QR-Code-Aushang drucken | A4 | großer QR-Code zur Live-Seite, Turniername, Datum, Adresse, Logo |
@@ -773,7 +773,8 @@ Alle Ausdrucke entstehen als PDF und öffnen sich im eingebauten PDF-Viewer. Nur
 
 | Design | Inhalt |
 | --- | --- |
-| Spielerzettel (Standard) | Tisch, Spiel-Nr., Zeit, Konkurrenz, beide Parteien mit Verein (Doppel je Person eine Zeile), Satztabelle, **Ergebnis (gewonnene Sätze)** in zwei Boxen und **Gewinner/in** mit Strich für den Namen |
+| Spielzettel (Standard) | Tisch, Spiel-Nr., Zeit, Konkurrenz, beide Parteien mit Verein (Doppel je Person eine Zeile), Satztabelle, **Ergebnis (gewonnene Sätze)** in zwei Boxen und **Gewinner/in** mit Strich für den Namen |
+| Spielzettel mit QR-Code | wie der Spielzettel, dazu oben rechts ein **QR-Code** mit „Ergebnis per Handy“ und unten der Hinweis „Code gilt nur für dieses Spiel · bis die Turnierleitung bestätigt hat“. Nur wählbar, wenn das Turnier im Internet veröffentlicht und **Ergebniseingabe am Tisch** eingeschaltet ist (Abschnitt 11) |
 | Schiedsrichterzettel | nach dem DTTB-Schiedsrichterzettel, schwarz-weiß-tauglich, oben rechts das Logo des Ausrichters: Kopf mit Spiel-Nr., Zeit, Tisch und Konkurrenz; Einzel A gegen X, Doppel A/B gegen X/Y; je Person Auf/Rück und die Karten (gelb, gelb-rot), je Seite Auszeit „T“; Satztabelle mit **1. Aufschlag** je Satz; Felder Gewinner/in und Schiedsrichter/in |
 
 **Druckformat** (Seite „Spiele“, oben rechts):
@@ -781,7 +782,7 @@ Alle Ausdrucke entstehen als PDF und öffnen sich im eingebauten PDF-Viewer. Nur
 - **A6 – ein Zettel je Blatt:** jeder Spielzettel einzeln, sobald das Spiel an einen Tisch geht.
 - **A4 – 4 Zettel je Blatt:** HTS setzt je vier Spielzettel im gewählten Zettel-Design unverändert auf ein A4-Blatt (2 × 2) mit gestrichelten Schnittlinien – ein A6-Zettel ist genau ein Viertel von A4. Der automatische Druck sammelt dann, bis 4 Spiele an Tischen sind, und druckt ein volles Blatt. Die Statuszeile sagt, wie viele Zettel gerade warten (z. B. „2 von 4“). Wartende Zettel merkt sich HTS, solange das Programm offen ist; **Sammeldruck** druckt sie sofort.
 
-**Automatischer Spielzettel:** Ist auf der Seite „Tische“ das Häkchen **„Spielzettel automatisch drucken“** gesetzt (gilt je Rechner), druckt HTS ohne Rückfrage auf dem Spielzettel-Drucker (Reiter „Programm“), sobald ein Spiel an einen Tisch geht – auch bei „an Tisch“, nicht aber bei „wechseln“. Kennt der Drucker das Papierformat nicht, wird in der richtigen Größe auf das Standardpapier gedruckt. In Testturnieren werden beim Simulieren keine Spielzettel gedruckt.
+**Automatischer Spielzettel:** Ist auf der Seite „Tische“ der Schalter **„Spielzettel automatisch drucken“** an (gilt je Rechner), druckt HTS ohne Rückfrage auf dem Spielzettel-Drucker (Reiter „Programm“), sobald ein Spiel an einen Tisch geht – auch bei „an Tisch“, nicht aber bei „wechseln“. Kennt der Drucker das Papierformat nicht, wird in der richtigen Größe auf das Standardpapier gedruckt. In Testturnieren werden beim Simulieren keine Spielzettel gedruckt.
 
 **Sammeldruck (n Spiele)** (Seite „Spiele“) druckt die Zettel aller eingereihten Spiele, deren Gegner feststehen, auf einmal im eingestellten Druckformat.
 
@@ -795,7 +796,8 @@ Sobald eine Phase abgeschlossen ist und dadurch Plätze feststehen, fragt HTS ei
 - **Auswahl:** Klasse („Alle Klassen“ oder eine), dann **Plätze 1 bis 3**, **Alle Plätze**, **Noch nicht gedruckte** oder **Eigene Auswahl** (Platz von … bis …). Je Urkunde steht ein Häkchen mit Klasse, Platz, Name und Verein; der Zähler zeigt z. B. „8 von 16 Urkunden ausgewählt“. Ein geteilter Platz (z. B. 5.–8.) erscheint als „den 5. Platz“.
 - **Vorschau** mit Blättern („Urkunde 1 von 8“), **Als PDF speichern** und **Drucken**.
 - **Name und Verein nur für den Druck ändern:** Doppelklick (am Tablet Antippen) in die Zelle, z. B. für einen ausgeschriebenen Vereinsnamen. Geänderte Zeilen tragen „nur für Druck geändert“; ein Klick darauf stellt die Originalwerte wieder her. Die Änderung wirkt nur auf die Urkunde.
-- **Urkundentexte** (je Turnier): Überschrift (Vorgabe „Ehrenurkunde“), Ort, Unterschrift rechts, Ausrichter unten. Ein leeres Feld bleibt auf der Urkunde frei. Das Häkchen **Oben 5 cm frei lassen (für vorgedrucktes Briefpapier)** ist voreingestellt.
+- **Urkundentexte** (je Turnier): Überschrift (Vorgabe „Ehrenurkunde“), Ort, Unterschrift rechts, Ausrichter unten. Ein leeres Feld bleibt auf der Urkunde frei.
+- **Freier Platz für vorgedrucktes Briefpapier:** **Kein**, **Oben** oder **Unten** und der **Abstand** in Zentimetern (in Schritten von 0,5 cm; voreingestellt: oben 5 cm). Die Vorschau zeigt den freien Bereich schraffiert (nur in der Vorschau, nicht auf dem Ausdruck). Passt der Inhalt bei diesem Abstand nicht mehr auf DIN A4, erscheint ein Hinweis mit dem größten möglichen Abstand; HTS verkleinert dann nichts von selbst.
 
 Die Urkunde enthält Überschrift, Name (Doppel: beide Personen, Mannschaft: Teamname), Verein, Turniername, „in der Altersklasse …“, „den n. Platz“, „Als Anerkennung wird diese Urkunde überreicht“ sowie unten Ort und Datum, Unterschrift und Ausrichter. Zu lange Namen werden kleiner gesetzt, nie gekürzt.
 
@@ -878,7 +880,19 @@ HTS löscht hier nichts von selbst, weil sich mehrere Rechner eines Vereins eine
 - Wird ein veröffentlichtes Turnier in der Turnierübersicht gelöscht, verschwindet es auch aus dem Internet (bei fehlender Verbindung holt HTS das nach).
 - Spätestens 90 Tage nach der letzten Änderung löscht der Server ein Turnier von selbst.
 - Die Live-Seiten setzen keine Cookies, speichern nichts im Browser, laden keine Inhalte von Drittanbietern, und Suchmaschinen werden von den Turnierseiten ferngehalten.
+- Die Live-Seiten erscheinen hell oder dunkel – je nachdem, was am Handy bzw. Rechner eingestellt ist.
 - Bitte in der Ausschreibung auf die Veröffentlichung im Internet hinweisen.
+
+### Ergebniseingabe am Tisch (QR-Code)
+
+Wer möchte, lässt die Spielerinnen und Spieler das Ergebnis direkt am Tisch per Handy eintragen. Das ist eine Option – ohne sie bleibt alles wie gewohnt.
+
+1. Im Turnier → **Live im Internet**: Das Turnier muss veröffentlicht sein. Dann den Schalter **Ergebniseingabe am Tisch (QR-Code auf dem Spielzettel)** einschalten.
+2. Auf der Seite **Tische** oben rechts als **Zettel-Design** „Spielzettel mit QR-Code“ wählen. Jeder Spielzettel trägt dann oben rechts einen QR-Code, der genau zu diesem einen Spiel führt. Der Link ist je Turnier zufällig und lässt sich nicht erraten.
+3. Am Tisch: QR-Code scannen, die Sätze eintragen, **Ergebnis absenden**. Bis die Turnierleitung bestätigt, lässt sich das Ergebnis dort noch ändern.
+4. In HTS erscheint auf der **Tischkarte** der Kasten **Ergebnis vom Tisch eingegangen** mit den Sätzen und der Uhrzeit. **Bestätigen** übernimmt das Ergebnis (der Tisch wird frei), **Korrigieren** öffnet die Ergebniseingabe mit den gemeldeten Sätzen, **Verwerfen** löscht die Meldung. Nichts zählt, bevor die Turnierleitung bestätigt hat.
+
+Ist das Ergebnis eingetragen, zeigt der Link nur noch das Ergebnis. Wird die Ergebniseingabe ausgeschaltet oder das Turnier nicht mehr veröffentlicht, führen die Codes ins Leere. Der Schiedsrichterzettel hat keinen QR-Code.
 
 ### Was Zuschauerinnen und Zuschauer sehen
 
@@ -982,7 +996,7 @@ Ist die Datei verloren, hebt **„Sperre aufheben“** (statt „Auslagern“) d
 | Teilnehmende importieren | Teilnehmende → „XML der Teilnehmenden importieren“ | click-TT-XML | Meldeliste aus click-TT (Abschnitt 3) |
 | Teilnehmende importieren (Vorgabeturnier) | Teilnehmende → „CSV der Teilnehmenden importieren“ | CSV | Vorname, Nachname, TTR, Klasse (Abschnitt 13) |
 | Fertiges Turnier importieren | Turnierübersicht | click-TT-Ergebnis-XML | abgeschlossenes Turnier nachträglich übernehmen |
-| Ergebnisse exportieren | Menü „Ergebnisse“ → „click-TT-Ergebnisdatei (XML)“ | click-TT-XML | Upload nach click-TT (Abschnitt 10) |
+| Ergebnisse exportieren | Menü „Ergebnisse ausgeben“ → „click-TT-Ergebnisdatei (XML)“ | click-TT-XML | Upload nach click-TT (Abschnitt 10) |
 | Anmeldungen exportieren / importieren | Teilnehmende → „Anmeldungen exportieren“ / „Austauschdatei importieren“ | HTS-Austauschdatei | Anmelde-Laptops (dieser Abschnitt) |
 | Klasse auslagern / zurückholen | Klassen → Klassenkopf „Auslagern“ / „Austauschdatei importieren“ | HTS-Austauschdatei | Nebenhalle (dieser Abschnitt) |
 | Turnierdatei | Turnierübersicht (Kopie, Sicherung) | .hts | ganzes Turnier sichern bzw. weitergeben |
@@ -1001,6 +1015,8 @@ Ist die Datei verloren, hebt **„Sperre aufheben“** (statt „Auslagern“) d
 | `Anmeldungen …xml`, `Klasse …xml` | Export-Ordner bzw. selbst gewählt | HTS-Austauschdatei (Abschnitt 14) |
 | PDF-Dateien | Export-Ordner (Name beginnt mit Turniername und Datum) | aus dem PDF-Viewer gespeichert |
 | Ausrichter, Programmeinstellungen, Ordner „Protokoll“ | Programmordner (dort, wo „HTS starten“ liegt) | Name und Logo des Ausrichters, Dunkelmodus, Drucker, Speicherorte, Protokolle |
+
+**Automatische Sicherung:** Solange ein Turnier geöffnet ist, sichert HTS es alle 5 Minuten (nur wenn sich etwas geändert hat; die letzten 20 Stände bleiben), zusätzlich einmal je Stunde und jeweils vor Auslosung, nächster Phase und Import. Die Sicherungen liegen komprimiert im Programmordner unter `Sicherungen` und brauchen je Turnier meist nur wenige Megabyte. Nach dem Turniertag bleibt nur die letzte Sicherung, nach 30 Tagen räumt HTS sie ganz weg. **Wiederherstellen:** In der Turnierübersicht auf der Karte des Turniers das Uhr-Symbol (**Sicherung wiederherstellen …**) – Stand auswählen, **Wiederherstellen**. Der aktuelle Stand wird vorher selbst gesichert, das Wiederherstellen lässt sich also rückgängig machen.
 
 **Sichern und weitergeben:** Eine Turnierdatei enthält das ganze Turnier – zum Sichern einfach die `.hts`-Datei kopieren, auf einem anderen Rechner mit **Turnierdatei übernehmen** öffnen (die Turnier-ID bleibt, siehe Abschnitt 3). Neuere HTS-Versionen öffnen Turnierdateien älterer Versionen; eine Datei aus einer neueren Version lehnt eine ältere HTS-Version mit Hinweis ab.
 

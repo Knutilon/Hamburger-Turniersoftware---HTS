@@ -525,6 +525,7 @@ public final class Tournament {
 
     /** Lost die Klasse im KO-System aus (zufällig oder nach Setzung), speichert das Ergebnis und legt die Spiele an. */
     public List<Entrant> drawKnockout(PlayingClass c, boolean seeded, java.util.Random random) {
+        riskyStep("Auslosung");                                   // 1.20.0 (#225)
         requireNoLater(c);                                       // 1.13.0 (#191)
         requireNotStarted(c);
         c.setExempt(List.of());
@@ -560,6 +561,7 @@ public final class Tournament {
 
     /** Lost die Gruppenphase aus (Schlangensystem, zufällig oder nach Setzung), speichert sie und legt die Spiele an. */
     public List<List<Entrant>> drawGroups(PlayingClass c, boolean seeded, java.util.Random random) {
+        riskyStep("Auslosung");                                   // 1.20.0 (#225)
         requireNoLater(c);                                       // 1.13.0 (#191)
         requireNotStarted(c);
         c.setExempt(List.of());
@@ -2526,6 +2528,7 @@ public final class Tournament {
      */
     /** 0.38 (#61): KO-Folgephase mit bestimmten Gruppenplätzen (z. B. 2, 3, 4) statt der Besten je Gruppe. */
     public PlayingClass createNextPhase(PlayingClass c, List<Integer> places, java.util.Random random) {
+        riskyStep("naechster Phase");                                   // 1.20.0 (#225)
         de.hts.Log.info("Folgephase anlegen: " + c.getName());
         return withRecipe("places|" + (places == null ? "" : String.join(",", places.stream().map(String::valueOf).toList())), random,
                 r -> createNextPhase0(c, places, r));
@@ -2585,6 +2588,7 @@ public final class Tournament {
 
     public PlayingClass createNextPhase(PlayingClass c, TournamentMode kind, int qualifiers, int groupSize,
                                         java.util.Random random) {
+        riskyStep("naechster Phase");                            // 1.20.0 (#225)
         de.hts.Log.info("Folgephase anlegen: " + c.getName() + " (" + kind + ")");
         return withRecipe("kind|" + (kind == null ? "NONE" : kind.name()) + "|" + qualifiers + "|" + groupSize, random,
                 r -> createNextPhase0(c, kind, qualifiers, groupSize, r));
@@ -2642,6 +2646,7 @@ public final class Tournament {
     }
 
     public PlayingClass createNextPhase(PlayingClass c, java.util.Random random) {
+        riskyStep("naechster Phase");                                   // 1.20.0 (#225)
         de.hts.Log.info("Folgephase anlegen: " + c.getName());
         return withRecipe("next", random, r -> createNextPhase(c, r, false));
     }
@@ -5711,6 +5716,94 @@ public final class Tournament {
                 && now.toLocalTime().isBefore(checkinUntil) && !isCompletelyFinished();
     }
 
+    // --- 1.20.0 (#228): Ergebniseingabe am Tisch per QR-Code ----------------------------------------------------
+
+    private boolean resultEntry;
+    private String resultToken;
+    /** Ergebnisse vom Tisch, die der Server gemeldet hat und die noch bestätigt werden müssen (nicht gespeichert). */
+    private final transient Map<String, ResultProposal> proposals = new java.util.LinkedHashMap<>();
+
+    /** Ein am Tisch eingegebenes Ergebnis: Spiel, Sätze, Zeitpunkt (ms). */
+    public record ResultProposal(String matchId, List<int[]> sets, long at) { }
+
+    public boolean isResultEntry() { return resultEntry; }
+
+    public void setResultEntry(boolean b) {
+        if (b == resultEntry) return;
+        resultEntry = b;
+        if (b) getResultToken();
+        markModified();
+    }
+
+    public boolean hasResultToken() { return resultToken != null && resultToken.length() >= 20; }
+
+    /** Geheimer Zufallsschlüssel dieses Turniers für die Links der QR-Codes (je Turnier zufällig, ≈ 130 Bit). */
+    public String getResultToken() {
+        if (!hasResultToken()) resultToken = randomToken();
+        return resultToken;
+    }
+
+    /** Nur für das Laden. */
+    public void restoreResultEntry(boolean on, String token) {
+        resultEntry = on;
+        resultToken = token == null || token.isBlank() ? null : token;
+    }
+
+    /** Spielzettel mit QR-Code möglich? Turnier veröffentlicht und Ergebniseingabe am Tisch eingeschaltet. */
+    public boolean isQrSlipPossible() {
+        return publish && resultEntry;
+    }
+
+    /**
+     * Schlüssel im Link genau einer Partie: aus dem Turnierschlüssel und der Spiel-Kennung abgeleitet (HMAC-SHA256),
+     * 24 Zeichen – eindeutig, nicht erratbar, nicht fortlaufend.
+     */
+    public static String resultLinkToken(String tournamentToken, String matchId) {
+        try {
+            javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+            mac.init(new javax.crypto.spec.SecretKeySpec(tournamentToken.getBytes(java.nio.charset.StandardCharsets.UTF_8), "HmacSHA256"));
+            byte[] h = mac.doFinal(("ergebnis|" + matchId).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            String abc = "abcdefghjkmnpqrstuvwxyz23456789";
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < 24; i++) sb.append(abc.charAt((h[i] & 0xff) % abc.length()));
+            return sb.toString();
+        } catch (java.security.GeneralSecurityException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    public String resultLinkToken(Match m) {
+        return resultLinkToken(getResultToken(), m.getId());
+    }
+
+    /** Vom Server gemeldete Ergebnisse übernehmen (ersetzt die bisherige Liste); nur für Spiele, die noch laufen. */
+    public void setResultProposals(java.util.Collection<ResultProposal> list) {
+        proposals.clear();
+        for (ResultProposal p : list) {
+            Match m = findMatch(p.matchId());
+            if (m != null && m.getTable() != null && m.getStatus() != MatchStatus.DONE) proposals.put(p.matchId(), p);
+        }
+    }
+
+    /** 1.20.0 (#228): Spiel zur Kennung (oder {@code null}). */
+    public Match findMatch(String id) {
+        if (id == null) return null;
+        for (Match m : getMatches()) if (id.equals(m.getId())) return m;
+        return null;
+    }
+
+    public ResultProposal proposalFor(Match m) {
+        return m == null ? null : proposals.get(m.getId());
+    }
+
+    public void removeProposal(Match m) {
+        if (m != null) proposals.remove(m.getId());
+    }
+
+    public java.util.Collection<ResultProposal> getResultProposals() {
+        return java.util.Collections.unmodifiableCollection(proposals.values());
+    }
+
     /** Zufälliger Schlüssel in der Adresse der Anmeldeseite (26 Zeichen ≈ 130 Bit; steht im ausgedruckten QR-Code). */
     public String getCheckinToken() {
         if (checkinToken == null || checkinToken.length() < 20) checkinToken = randomToken();
@@ -6058,6 +6151,7 @@ public final class Tournament {
      * die Doppelpartner laut Meldeliste werden gemerkt (für die Übernahme).
      */
     public MergeResult mergeImportedEntries(List<Player> imported, List<String[]> pairs) {
+        riskyStep("Import");                                   // 1.20.0 (#225)
         for (Player p : imported) p.entriesToRegistrations();
         adoptManualPersons(imported);
         Map<String, Player> importedByKey = new java.util.HashMap<>();
@@ -6459,6 +6553,19 @@ public final class Tournament {
      * 1.8.0 (#152): neue Ablage – Turnierdatei direkt im HTS-Ordner (Standard „Dokumente\HTS“), Exporte gemeinsam in
      * „Export files“ (bzw. den im Reiter „Programm“ gewählten Ordnern); ältere Turniere behalten ihren Turnierordner.
      */
+    /** 1.20.0 (#225): wird vor riskanten Schritten aufgerufen (Sicherung); nicht gespeichert. */
+    private transient java.util.function.Consumer<String> beforeRiskyStep;
+    public void setBeforeRiskyStep(java.util.function.Consumer<String> c) { beforeRiskyStep = c; }
+    private void riskyStep(String reason) {
+        java.util.function.Consumer<String> c = beforeRiskyStep;
+        if (c == null) return;
+        try {
+            c.accept(reason);
+        } catch (RuntimeException ex) {
+            de.hts.Log.error("Sicherung vor " + reason + " fehlgeschlagen", ex);
+        }
+    }
+
     public boolean isFlatLayout() { return flatLayout; }
 
     public void setFlatLayout(boolean b) {
@@ -6495,7 +6602,11 @@ public final class Tournament {
 
     private String certTitle = CERT_TITLE_DEFAULT, certPlace = CERT_PLACE_DEFAULT, certSigner = CERT_SIGNER_DEFAULT,
             certHost = CERT_HOST_DEFAULT;
-    private boolean certLeaveTop = true;
+    /** 1.20.0 (#231): freier Platz für vorgedrucktes Briefpapier – kein, oben oder unten, mit Abstand in cm. */
+    public enum CertSpace { NONE, TOP, BOTTOM }
+    public static final double CERT_SPACE_CM_DEFAULT = 5.0;
+    private CertSpace certSpace = CertSpace.TOP;
+    private double certSpaceCm = CERT_SPACE_CM_DEFAULT;
     private boolean certTabShown;
 
     /** Druckanpassungen (nur für die Urkunde): Schlüssel {@code Klasse + '\u0001' + Partei-ID} → {Name, Verein}. */
@@ -6505,7 +6616,10 @@ public final class Tournament {
     public String getCertPlace() { return certPlace; }
     public String getCertSigner() { return certSigner; }
     public String getCertHost() { return certHost; }
-    public boolean isCertLeaveTop() { return certLeaveTop; }
+    /** Bis 1.19: „Oben 5 cm frei lassen“; heißt jetzt: freier Platz oben (beliebiger Abstand). */
+    public boolean isCertLeaveTop() { return certSpace == CertSpace.TOP; }
+    public CertSpace getCertSpace() { return certSpace; }
+    public double getCertSpaceCm() { return certSpaceCm; }
 
     /** Ein leerer Text bleibt leer (die Stelle auf der Urkunde bleibt frei); {@code null} = Vorgabe. */
     public void setCertTexts(String title, String place, String signer, String host) {
@@ -6519,9 +6633,18 @@ public final class Tournament {
         markModified();
     }
 
+    /** Kompatibel zu bis 1.19: {@code true} = oben 5 cm, {@code false} = kein freier Platz. */
     public void setCertLeaveTop(boolean b) {
-        if (b == certLeaveTop) return;
-        certLeaveTop = b;
+        setCertSpace(b ? CertSpace.TOP : CertSpace.NONE, b ? CERT_SPACE_CM_DEFAULT : certSpaceCm);
+    }
+
+    /** 1.20.0 (#231): Abstand auf 0,5 cm gerundet, zwischen 0,5 und 20 cm. */
+    public void setCertSpace(CertSpace space, double cm) {
+        CertSpace sp = space == null ? CertSpace.TOP : space;
+        double c = Math.max(0.5, Math.min(20, Math.round(cm * 2) / 2.0));
+        if (sp == certSpace && c == certSpaceCm) return;
+        certSpace = sp;
+        certSpaceCm = c;
         markModified();
     }
 

@@ -18,6 +18,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.Spinner;
+import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleGroup;
@@ -268,23 +269,85 @@ final class CertificatesView {
         hint.setPrefWidth(1);
         hint.setMaxWidth(Double.MAX_VALUE);
         hint.setMinHeight(Region.USE_PREF_SIZE);
-        CheckBox top = new CheckBox("Oben 5 cm frei lassen (für vorgedrucktes Briefpapier)");
-        top.setSelected(tournament.isCertLeaveTop());
-        top.selectedProperty().addListener((o, x, y) -> {
-            tournament.setCertLeaveTop(y);
-            showPreview(previewIndex);
+        // 1.20.0 (#231): freier Platz für vorgedrucktes Briefpapier – kein, oben oder unten, Abstand in cm
+        Label spaceHead = new Label("Freier Platz für vorgedrucktes Briefpapier");
+        spaceHead.getStyleClass().add("class-name");
+        spaceHead.setWrapText(true);
+        spaceHead.setMinHeight(Region.USE_PREF_SIZE);
+        javafx.scene.control.ToggleGroup spaceGroup = new javafx.scene.control.ToggleGroup();
+        HBox spaceSeg = new HBox(4);
+        spaceSeg.getStyleClass().add("segmented");
+        spaceSeg.setMaxWidth(Region.USE_PREF_SIZE);
+        for (Object[] o : new Object[][] {{"Kein", Tournament.CertSpace.NONE}, {"Oben", Tournament.CertSpace.TOP}, {"Unten", Tournament.CertSpace.BOTTOM}}) {
+            javafx.scene.control.ToggleButton tb = new javafx.scene.control.ToggleButton((String) o[0]);
+            tb.setUserData(o[1]);
+            tb.setToggleGroup(spaceGroup);
+            tb.getStyleClass().add("segment");
+            if (o[1] == tournament.getCertSpace()) tb.setSelected(true);
+            spaceSeg.getChildren().add(tb);
+        }
+        Spinner<Double> cm = new Spinner<>(new SpinnerValueFactory.DoubleSpinnerValueFactory(0.5, 20, tournament.getCertSpaceCm(), 0.5));
+        cm.setEditable(true);
+        cm.setPrefWidth(96);
+        cm.getValueFactory().setConverter(new javafx.util.StringConverter<>() {
+            @Override public String toString(Double d) {
+                return d == null ? "" : String.format(java.util.Locale.GERMANY, "%.1f", d);
+            }
+            @Override public Double fromString(String s) {
+                try {
+                    return Double.parseDouble(s.strip().replace(',', '.'));
+                } catch (NumberFormatException ex) {
+                    return tournament.getCertSpaceCm();
+                }
+            }
         });
-        // Häkchen ohne eigenen Text + umbrechendes Label daneben (CheckBox-Text würde sonst mit „…“ gekürzt)
-        top.setText(null);
-        Label topText = new Label("Oben 5 cm frei lassen (für vorgedrucktes Briefpapier)");
-        topText.setWrapText(true);
-        topText.setPrefWidth(10);
-        topText.setMaxWidth(Double.MAX_VALUE);
-        topText.setMinHeight(Region.USE_PREF_SIZE);
-        topText.setOnMouseClicked(e -> top.setSelected(!top.isSelected()));
-        HBox.setHgrow(topText, Priority.ALWAYS);
-        HBox topRow = new HBox(6, top, topText);
-        topRow.setAlignment(Pos.TOP_LEFT);
+        Label cmLabel = new Label("cm");
+        Label abstandLabel = new Label("Abstand");
+        HBox cmRow = new HBox(8, abstandLabel, cm, cmLabel);
+        cmRow.setAlignment(Pos.CENTER_LEFT);
+        Label spaceWarn = new Label();
+        spaceWarn.getStyleClass().add("warning");
+        spaceWarn.setWrapText(true);
+        spaceWarn.setMinHeight(Region.USE_PREF_SIZE);
+        spaceWarn.setMaxWidth(Double.MAX_VALUE);
+        Label spaceHint = new Label("Die Vorschau zeigt den freien Bereich schraffiert.");
+        spaceHint.getStyleClass().add("hint");
+        spaceHint.setWrapText(true);
+        spaceHint.setPrefWidth(10);
+        spaceHint.setMaxWidth(Double.MAX_VALUE);
+        spaceHint.setMinHeight(Region.USE_PREF_SIZE);
+        Runnable applySpace = () -> {
+            Tournament.CertSpace sp = spaceGroup.getSelectedToggle() == null ? Tournament.CertSpace.TOP
+                    : (Tournament.CertSpace) spaceGroup.getSelectedToggle().getUserData();
+            Double v = cm.getValue();
+            tournament.setCertSpace(sp, v == null ? tournament.getCertSpaceCm() : v);
+            cmRow.setDisable(sp == Tournament.CertSpace.NONE);
+            CertificateReport.Lage lage = CertificateReport.lage(sp, tournament.getCertSpaceCm());
+            boolean warn = sp != Tournament.CertSpace.NONE && !lage.fits();
+            spaceWarn.setText(warn ? "Passt nicht auf DIN A4: Bei " + cmText(tournament.getCertSpaceCm()) + " cm "
+                    + (sp == Tournament.CertSpace.TOP ? "oben rutschen Ort, Unterschrift und Ausrichter über den unteren Seitenrand."
+                            : "unten rücken Ort, Unterschrift und Ausrichter in den oberen Text.")
+                    + " Höchstens " + cmText(lage.maxCm()) + " cm sind möglich." : "");
+            spaceWarn.setVisible(warn);
+            spaceWarn.setManaged(warn);
+            showPreview(previewIndex);
+        };
+        spaceGroup.selectedToggleProperty().addListener((o, x, y) -> {
+            if (y == null) x.setSelected(true);                          // immer eine Wahl
+            else applySpace.run();
+        });
+        cm.valueProperty().addListener((o, x, y) -> applySpace.run());
+        cm.focusedProperty().addListener((o, x, y) -> {                  // getippten Wert übernehmen
+            if (!y) cm.increment(0);
+        });
+        cmRow.setDisable(tournament.getCertSpace() == Tournament.CertSpace.NONE);
+        CertificateReport.Lage startLage = CertificateReport.lage(tournament.getCertSpace(), tournament.getCertSpaceCm());
+        boolean startWarn = tournament.getCertSpace() != Tournament.CertSpace.NONE && !startLage.fits();
+        spaceWarn.setVisible(startWarn);
+        spaceWarn.setManaged(startWarn);
+        if (startWarn) spaceWarn.setText("Passt nicht auf DIN A4. Höchstens " + cmText(startLage.maxCm()) + " cm sind möglich.");
+        VBox topRow = new VBox(8, spaceHead, spaceSeg, cmRow, spaceWarn, spaceHint);
+        topRow.getStyleClass().add("cert-space");
         hint.setPrefWidth(10);
         VBox box = new VBox(10, head, g, hint, topRow);
         box.setMinWidth(0);
@@ -292,6 +355,10 @@ final class CertificatesView {
         box.setMaxHeight(Region.USE_PREF_SIZE);
         box.getStyleClass().add("card");
         return box;
+    }
+
+    private static String cmText(double cm) {
+        return String.format(java.util.Locale.GERMANY, "%.1f", cm);
     }
 
     private static TextField field(String v) {
@@ -556,6 +623,7 @@ final class CertificatesView {
         previewHint.setVisible(false);
         try (PDDocument doc = CertificateReport.certificates(tournament, List.of(sel.get(previewIndex)))) {
             BufferedImage img = new PDFRenderer(doc).renderImageWithDPI(0, 100f, ImageType.RGB);
+            markSpace(img);                                              // 1.20.0 (#231): nur in der Vorschau
             preview.setImage(toFx(img));
         } catch (IOException ex) {
             status.accept("Vorschau nicht möglich: " + ex.getMessage());
@@ -563,6 +631,31 @@ final class CertificatesView {
         previewNr.setText("Urkunde " + (previewIndex + 1) + " von " + sel.size());
         prev.setDisable(previewIndex == 0);
         next.setDisable(previewIndex >= sel.size() - 1);
+    }
+
+    /** 1.20.0 (#231): freien Bereich für Briefpapier in der Vorschau schraffieren (nicht im PDF). */
+    private void markSpace(BufferedImage img) {
+        Tournament.CertSpace sp = tournament.getCertSpace();
+        if (sp == Tournament.CertSpace.NONE) return;
+        int h = (int) Math.round(tournament.getCertSpaceCm() / 2.54 * 100);
+        int w = img.getWidth(), y0 = sp == Tournament.CertSpace.TOP ? 0 : img.getHeight() - h;
+        java.awt.Graphics2D g = img.createGraphics();
+        g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setClip(0, y0, w, h);
+        g.setColor(new java.awt.Color(238, 241, 244));
+        g.fillRect(0, y0, w, h);
+        g.setColor(new java.awt.Color(205, 211, 218));
+        g.setStroke(new java.awt.BasicStroke(3f));
+        for (int x = -h; x < w; x += 14) g.drawLine(x, y0 + h, x + h, y0);
+        g.setColor(new java.awt.Color(95, 103, 115));
+        g.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.PLAIN, 16));
+        String txt = "frei für Briefpapier · " + cmText(tournament.getCertSpaceCm()) + " cm";
+        int tw = g.getFontMetrics().stringWidth(txt);
+        g.setColor(new java.awt.Color(238, 241, 244));
+        g.fillRect((w - tw) / 2 - 8, y0 + h / 2 - 14, tw + 16, 24);
+        g.setColor(new java.awt.Color(95, 103, 115));
+        g.drawString(txt, (w - tw) / 2, y0 + h / 2 + 4);
+        g.dispose();
     }
 
     private static WritableImage toFx(BufferedImage img) {

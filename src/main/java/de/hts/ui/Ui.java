@@ -42,6 +42,16 @@ public final class Ui {
      * Spalten so breit wie ihr Inhalt (Titel fett, Zellen normal) – keine „…“; ist die Tabelle breiter als das Fenster,
      * erscheint eine waagerechte Scrollleiste. Restplatz bekommt die letzte sichtbare Spalte.
      */
+    /**
+     * 1.20.0 (#230): zeigt eine einzelne Ein/Aus-Einstellung als Schalter statt als Häkchen. Nur das Aussehen ändert
+     * sich (CSS-Klasse „schalter“); Steuerelement, Verhalten, Position und Text bleiben gleich. Nicht für Häkchen zur
+     * Mehrfachauswahl in Listen und Tabellen.
+     */
+    public static <T extends javafx.scene.control.CheckBox> T schalter(T cb) {
+        if (!cb.getStyleClass().contains("schalter")) cb.getStyleClass().add("schalter");
+        return cb;
+    }
+
     public static <S> void fitColumns(javafx.scene.control.TableView<S> table) {
         table.setColumnResizePolicy(javafx.scene.control.TableView.UNCONSTRAINED_RESIZE_POLICY);
         java.util.List<javafx.scene.control.TableColumn<S, ?>> cols = new java.util.ArrayList<>();

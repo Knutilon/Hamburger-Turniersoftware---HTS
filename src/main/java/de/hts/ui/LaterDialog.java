@@ -80,7 +80,7 @@ public final class LaterDialog extends Dialog<LaterDialog.Choice> {
         time.setPromptText("z. B. 12:30");
         time.setPrefColumnCount(6);
         time.setMaxWidth(120);
-        CheckBox remind = new CheckBox("Erinnern, wenn die Uhrzeit erreicht ist");
+        CheckBox remind = Ui.schalter(new CheckBox("Erinnern, wenn die Uhrzeit erreicht ist"));
         remind.setSelected(p.getLaterAt() == null || p.isLaterRemind());
         remind.disableProperty().bind(time.textProperty().isEmpty());
         Label err = new Label();
