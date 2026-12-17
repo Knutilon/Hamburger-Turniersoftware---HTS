@@ -107,6 +107,10 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
    alten Dateien übernehmen). Vorschau berücksichtigt den Wert sofort. Hinweis, wenn DIN A4 gesprengt würde (Inhalt passt
    nicht mehr) mit maximal möglichem Abstand; nicht stillschweigend verkleinern/abschneiden. Hell/dunkel. Ersetzt das
    Häkchen (betrifft #230: diese Stelle wird kein Schalter, sondern die neue Einstellung).
+10. FEHLER: DUNKELMODUS – RUNDE AUSWAHLPUNKTE ECKIG (Issue #232, gefunden 17.12.2026 auf „Urkunden drucken“):
+   hts-dunkel.css Z. 164 setzt für .check-box .box und .radio-button .radio Farbe/Rand ohne Radius → RadioButtons
+   eckig. Lösung: .radio-button .radio mit -fx-background-radius/-fx-border-radius 1em; alle 30 RadioButtons dunkel
+   prüfen; Position/Größe unverändert.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
 
