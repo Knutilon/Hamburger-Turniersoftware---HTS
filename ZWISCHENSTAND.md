@@ -78,6 +78,13 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    sofort, ✕ und „Schließen“. Zusätzlich (Nutzer 17.12.2026): Haus-Symbol „Zur Turnierübersicht“ oben rechts entfällt
    (Reiter „Turniere“ führt dorthin); oben rechts dann nur Export und Info. Hell und dunkel.
    Design: https://claude.ai/artifact/94pHtcF5NLYrWjiw2d6GKB
+3. PRÄSENTATIONSANSICHT: KLASSEN ÜBER LISTE UND EINSTELLUNGEN (Issue #235, Nutzer 19.12.2026, Variante A): kein inneres
+   Scrollfeld mehr; Kopf kompakt (Titel + Bildschirmhinweis, darunter Knöpfe und Wechselzeit, umbrechend); Erklärtext
+   zur Reihenfolge als Tooltip/Info. Karte zweigeteilt: links Liste „Allgemein“ (Tische und die nächsten Spiele) und
+   „Klassen“ mit Stand-Chip und „x von y Ansichten an“ (nur diese Liste scrollt), rechts die Ansichten des gewählten
+   Eintrags als Schalter-Zeilen mit Erklärzeile, nicht verfügbare ausgegraut, „Alle an“/„Alle aus“; bei „Allgemein“
+   die zwei Schalter und die Anzahl der Spiele. Verhalten/Einstellungen unverändert. Hell und dunkel.
+   Design: https://claude.ai/artifact/Sd3Dx34UAyAVPsTFfuHRnG
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
