@@ -10,7 +10,8 @@ PFLICHT BEI JEDEM „KOMPILIEREN“ (Nutzer 18.11.2026):
   ALLEN Quelldateien prüfen bzw. ergänzen: .java (main und test), hts.css, Startdateien (HTS starten.bat,
   dist/HTS starten.sh, dist/HTS starten.command). Prüfbefehl: für jede Datei „SPDX-License-Identifier“ in den ersten
   Zeilen.
-- Was im Abschnitt „Backlog“ steht, NICHT einbauen.
+- „kompilieren“ setzt GENAU die Feature-Sammlung um (Nutzer 19.12.2026); was im Abschnitt „Backlog“ steht, NICHT
+  einbauen (Backlog-Punkte nur nach ausdrücklichem Zuruf in die Feature-Sammlung holen).
 - HANDBUCH (Nutzer 18.11.2026, 21:53: „kompilieren inklusive Handbuch“): bei jedem „kompilieren“ das Handbuch
   mitziehen – Claude-Dokument „HTS-Dokumentation“ (Docs-Artifact 5b0b78d4-…, volle Ids mit Präfix mc3yk00qn9b) UND
   docs/HTS-Dokumentation.md (kommt in alle drei Pakete). Stand 23.11.2026: beide auf 1.5.1 (Docs-Dokument
@@ -61,31 +62,32 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 - click-TT-Upload der Ergebnisdatei: Praxistest erfolgreich (Nutzer 15.11.2026); Einschränkung unter „Bekannte
   Grenzen“ in der Doku gestrichen (mit 1.1.0 ausgeliefert).
 
-## Feature-Sammlung für 1.21.0 (NICHT kompilieren – bis „… kompilieren“)
+## Feature-Sammlung für 1.21.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
 
-(neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.18.x)
+(Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
+Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.18.x)
 
-1. TABLET: TEST AUF ECHTEM GERÄT (Issue #133, offen aus 1.5.0): Die Tablet-Funktionen von 1.5.0 auf einem echten
-   Windows-Tablet prüfen (Bildschirmtastatur/TabTip, Antippen, Zoom, Hochformat) – kann nur der Nutzer bzw. jemand mit
-   Gerät; Ergebnisse als Bug/Feature melden.
-2. OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
-   zu bestätigen) – erst auf Zuruf.
-3. ENGLISCHE OBERFLÄCHE (Issue #227, Nutzer 16.12.2026): Deutsch/Englisch für HTS (Reiter „Programm“) und Live-Seite
-   (Sprachwahl, Standard nach Browser); Texte in Sprachdateien; PDFs in der gewählten Sprache; Begriffe nach ITTF.
-4. TEILNEHMENDE: KNÖPFE NEU SORTIEREN (Issue #233, Nutzer 17.12.2026): NUR die Reihenfolge ändern – Texte, Symbole,
+1. TEILNEHMENDE: KNÖPFE NEU SORTIEREN (Issue #233, Nutzer 17.12.2026): NUR die Reihenfolge ändern – Texte, Symbole,
    Farben, Verhalten unverändert. Zeile 1: „XML der Teilnehmenden importieren“, „Anmeldungen exportieren“,
    „Austauschdatei importieren“, „Abgemeldete als PDF“. Zeile 2: „Hinzufügen“, „Bearbeiten“, „Löschen“, „Aktion für
    Markierte wählen“. Umbruch innerhalb der Zeile bei Platzmangel; 1093 × 614 / 911 × 512, hell und dunkel prüfen.
-5. ERGEBNISSE AUSGEBEN ALS SYMBOL IM KOPF (Issue #234, Nutzer 17.12.2026): Knopf „Ergebnisse ausgeben“ auf allen Reitern
-   entfällt; stattdessen drittes rundes Mint-Symbol oben rechts VOR Info, Export-Symbol (Pfeil aus Ablage nach
+2. ERGEBNISSE AUSGEBEN ALS SYMBOL IM KOPF (Issue #234, Nutzer 17.12.2026): Knopf „Ergebnisse ausgeben“ auf allen Reitern
+   entfällt; stattdessen rundes Mint-Symbol oben rechts VOR Info, Export-Symbol (Pfeil aus Ablage nach
    oben), Tooltip „Ergebnisse ausgeben“. Klick öffnet Fenster „Ergebnisse ausgeben – Was soll ausgegeben werden?“ mit
    Karten „Gesamtergebnis als PDF“ und „click-TT-Ergebnisdatei (XML)“ (Hinweis: nur nach click-TT-Import); Klick startet
    sofort, ✕ und „Schließen“. Zusätzlich (Nutzer 17.12.2026): Haus-Symbol „Zur Turnierübersicht“ oben rechts entfällt
    (Reiter „Turniere“ führt dorthin); oben rechts dann nur Export und Info. Hell und dunkel.
    Design: https://claude.ai/artifact/94pHtcF5NLYrWjiw2d6GKB
 
-## Backlog – NICHT kompilieren (Nutzer 18.11.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ausdrücklich etwas anderes gesagt wird)
+## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
+- TABLET: TEST AUF ECHTEM GERÄT (Issue #133, offen aus 1.5.0): Die Tablet-Funktionen von 1.5.0 auf einem echten
+  Windows-Tablet prüfen (Bildschirmtastatur/TabTip, Antippen, Zoom, Hochformat) – kann nur der Nutzer bzw. jemand mit
+  Gerät; Ergebnisse als Bug/Feature melden.
+- OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
+  zu bestätigen) – erst auf Zuruf.
+- ENGLISCHE OBERFLÄCHE (Issue #227, Nutzer 16.12.2026): Deutsch/Englisch für HTS (Reiter „Programm“) und Live-Seite
+  (Sprachwahl, Standard nach Browser); Texte in Sprachdateien; PDFs in der gewählten Sprache; Begriffe nach ITTF.
 - (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
 
 ## Entfallen (Nutzer 18.11.2026: Ansatz über gemieteten Hetzner-Server CX23 statt dessen)
