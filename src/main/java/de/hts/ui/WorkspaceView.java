@@ -84,7 +84,10 @@ public final class WorkspaceView {
     private Page currentPage = Page.PARTICIPANTS;
 
     private final Label pageTitle = new Label();
-    private final javafx.scene.layout.FlowPane pageActions = new javafx.scene.layout.FlowPane(8, 6);
+    // 1.21.0 (#233): Knopfleiste „Teilnehmende“ in zwei festen Zeilen (Dateien oben, Bearbeiten unten), jede bricht bei Platzmangel um
+    private final VBox pageActions = new VBox(6);
+    private final javafx.scene.layout.FlowPane pageActionsFiles = new javafx.scene.layout.FlowPane(8, 6);
+    private final javafx.scene.layout.FlowPane pageActionsEdit = new javafx.scene.layout.FlowPane(8, 6);
     private final StackPane pageContent = new StackPane();
     private final StackPane participantsCard = new StackPane();
     private final Label statusLabel = new Label("Bereit.");
@@ -235,7 +238,8 @@ public final class WorkspaceView {
                 () -> "Turnier: " + (tournament.getName() == null ? "" : tournament.getName())
                         + (tournament.getDate() == null ? "" : "  ·  " + tournament.getDate().format(TournamentDialog.DATE)),
                 tournament.nameProperty(), tournament.dateProperty()));
-        header.addTool(Icons.HOME, "Zurück zur Turnierübersicht", this::goBack);
+        // 1.21.0 (#234): Export-Symbol statt Haus (zur Übersicht führt der Reiter „Turniere“)
+        header.addTool(Icons.EXPORT, "Ergebnisse ausgeben", this::showResultsDialog).setAccessibleText("Ergebnisse ausgeben");
         if (tournament.isTest()) {
             // Testturnier: alle offenen Spiele zufällig eintragen (nur Symbol)
             header.addTool(Icons.DICE, "Testturnier: alle offenen Spiele der laufenden Phasen zufällig eintragen", this::simulateAll);
@@ -308,43 +312,86 @@ public final class WorkspaceView {
                 startBox.getChildren().add(start);
             }
         }
-        addExportButtons();
     }
 
     /**
-     * 1.0 (#79): „Gesamtergebnis als PDF“ und „click-TT-Ergebnisdatei (XML)“ als zwei Knöpfe – immer sichtbar, aber erst
-     * aktiv, wenn das Turnier gespielt ist (alle Klassen beendet). Vorgabeturnier: kein click-TT-Export.
+     * 1.21.0 (#234): „Ergebnisse ausgeben“ als rundes Export-Symbol oben rechts im Kopf (statt Menü-Knopf auf jedem Reiter).
+     * Ein Klick öffnet dieses Fenster mit großen Auswahlkarten; ein Klick auf eine Karte startet die Ausgabe sofort.
+     * Erst möglich, wenn das Turnier gespielt ist (alle Klassen beendet) – sonst Karten gesperrt mit Hinweis.
+     * Vorgabeturnier: keine click-TT-Ergebnisdatei.
      */
-    private void addExportButtons() {
-        // 1.18.0 (#221): beide Exporte in einem Menü „Ergebnisse“ – spart auf jedem Reiter eine Knopfreihe
+    void showResultsDialog() {
         boolean done = tournament.isStarted() && tournament.isCompletelyFinished();
         List<String> open = tournament.rootClasses().stream().filter(c -> !c.isFinished()).map(PlayingClass::getName).toList();
         String why = done ? null : !tournament.isStarted() ? "Erst möglich, wenn das Turnier gespielt ist (noch nicht gestartet)."
                 : "Erst möglich, wenn alle Klassen beendet sind (noch offen: " + String.join(", ", open) + ").";
-        javafx.scene.control.MenuButton results = new javafx.scene.control.MenuButton("Ergebnisse ausgeben");
-        results.getStyleClass().add("action-menu");
-        results.setMinWidth(Region.USE_PREF_SIZE);
-        javafx.scene.control.MenuItem pdf = new javafx.scene.control.MenuItem("Gesamtergebnis als PDF");
-        pdf.setOnAction(e -> Reports.showTournamentResults(stage, tournament, this::setStatus));
-        pdf.setDisable(why != null);
-        results.getItems().add(pdf);
-        if (!tournament.isHandicap()) {
-            javafx.scene.control.MenuItem ctt = new javafx.scene.control.MenuItem("click-TT-Ergebnisdatei (XML)");
-            ctt.setOnAction(e -> exportClickTt());
-            ctt.setDisable(why != null);
-            results.getItems().add(ctt);
-        }
+        javafx.scene.control.Dialog<Void> d = new javafx.scene.control.Dialog<>();
+        d.initOwner(stage);
+        d.setTitle("Ergebnisse ausgeben");
+        d.setHeaderText("Was soll ausgegeben werden?");
+        VBox box = new VBox(10);
+        box.setPrefWidth(524);
+        box.setMaxWidth(524);
+        box.setPadding(new javafx.geometry.Insets(4, 12, 4, 12));
         if (why != null) {
             Label w = new Label(why);
             w.setWrapText(true);
-            w.setMaxWidth(340);
+            w.setMinHeight(Region.USE_PREF_SIZE);
             w.getStyleClass().add("hint");
-            javafx.scene.control.CustomMenuItem info = new javafx.scene.control.CustomMenuItem(w, false);
-            info.getStyleClass().add("menu-note");
-            results.getItems().addAll(new javafx.scene.control.SeparatorMenuItem(), info);
-            results.setTooltip(new Tooltip(why));
+            w.setMaxWidth(500);
+            box.getChildren().add(w);
         }
-        startBox.getChildren().add(0, results);
+        box.getChildren().add(choiceCard(d, Icons.FILE_PDF, "Gesamtergebnis als PDF",
+                "Endergebnis aller Klassen, jede Klasse auf einer neuen Seite – öffnet den PDF-Viewer zum Speichern oder Drucken.",
+                null, why != null, () -> Reports.showTournamentResults(stage, tournament, this::setStatus)));
+        if (!tournament.isHandicap()) {
+            box.getChildren().add(choiceCard(d, Icons.FILE_XML, "click-TT-Ergebnisdatei (XML)",
+                    "Zum Hochladen in click-TT – wird im Export-Ordner gespeichert.",
+                    "Grundlage ist die importierte click-TT-Turnierdatei; fehlt sie, fragt HTS danach.",
+                    why != null, this::exportClickTt));
+        }
+        d.getDialogPane().setContent(box);
+        d.getDialogPane().getButtonTypes().add(new ButtonType("Schließen", javafx.scene.control.ButtonBar.ButtonData.CANCEL_CLOSE));
+        DialogSizing.fit(d);
+        d.showAndWait();
+    }
+
+    /** Große Auswahlkarte (Symbol, Titel, Beschreibung, Pfeil) – schließt das Fenster und startet die Ausgabe. */
+    private static Node choiceCard(javafx.scene.control.Dialog<?> d, String icon, String title, String text, String note,
+                                   boolean disabled, Runnable action) {
+        StackPane ic = new StackPane(Icons.of(icon, 22));
+        ic.getStyleClass().add("choice-icon");
+        ic.setMinSize(40, 40);
+        ic.setMaxSize(40, 40);
+        Label t = new Label(title);
+        t.getStyleClass().add("choice-title");
+        t.setWrapText(true);
+        t.setMinHeight(Region.USE_PREF_SIZE);
+        Label x = new Label(text);
+        x.getStyleClass().add("choice-text");
+        x.setWrapText(true);
+        x.setMinHeight(Region.USE_PREF_SIZE);
+        VBox texts = new VBox(3, t, x);
+        if (note != null) {
+            Label n = new Label(note);
+            n.getStyleClass().add("hint");
+            n.setWrapText(true);
+            n.setMinHeight(Region.USE_PREF_SIZE);
+            texts.getChildren().add(n);
+        }
+        texts.setMinWidth(0);
+        HBox.setHgrow(texts, Priority.ALWAYS);
+        Node chev = Icons.of(Icons.CHEVRON, 18);
+        HBox card = new HBox(14, ic, texts, chev);
+        card.setAlignment(Pos.CENTER_LEFT);
+        card.getStyleClass().add("choice-card");
+        card.setMaxWidth(Double.MAX_VALUE);
+        card.setMinHeight(Region.USE_PREF_SIZE);
+        card.setDisable(disabled);
+        return Ui.clickable(card, title, () -> {
+            d.close();
+            javafx.application.Platform.runLater(action);
+        });
     }
 
     /** Deaktivierter Knopf mit Hinweis beim Darüberfahren (Tooltip über einen Rahmen, da deaktivierte Knöpfe keinen zeigen). */
@@ -400,6 +447,10 @@ public final class WorkspaceView {
 
         pageActions.setAlignment(Pos.CENTER_LEFT);
         pageActions.getStyleClass().add("page-actions");
+        for (javafx.scene.layout.FlowPane row : List.of(pageActionsFiles, pageActionsEdit)) {
+            row.setAlignment(Pos.CENTER_LEFT);
+            row.setRowValignment(javafx.geometry.VPos.CENTER);
+        }
         pageActions.managedProperty().bind(pageActions.visibleProperty());
 
         Region sbSpacer = new Region();
@@ -1012,6 +1063,8 @@ public final class WorkspaceView {
             participants.refresh();
         }
         pageActions.getChildren().clear();
+        pageActionsFiles.getChildren().clear();
+        pageActionsEdit.getChildren().clear();
         topActions.getChildren().clear();
         pageActions.setVisible(page == Page.PARTICIPANTS);   // eigene Knopfzeile nur noch bei „Teilnehmende“
         if (page == Page.PARTICIPANTS) {
@@ -1027,7 +1080,7 @@ public final class WorkspaceView {
                 if (drawn) {
                     Label why = new Label("CSV-Import nicht mehr möglich: Es ist bereits eine Klasse ausgelost.");
                     why.getStyleClass().add("hint");
-                    pageActions.getChildren().add(why);
+                    pageActionsFiles.getChildren().add(why);
                 }
             } else {
                 importBtn = new Button("XML der Teilnehmenden importieren", Icons.of(Icons.UPLOAD, 16));
@@ -1043,14 +1096,13 @@ public final class WorkspaceView {
             delete.setOnAction(e -> deleteParticipants());
             delete.disableProperty().bind(participants.getTable().getSelectionModel().selectedItemProperty().isNull());
             for (Button b : List.of(add, edit, delete)) b.getStyleClass().add("pill");
-            pageActions.getChildren().addAll(0, List.of(importBtn, add, edit, delete));
+            Button template = null;
             if (tournament.isHandicap()) {
-                Button template = new Button("CSV-Vorlage speichern", Icons.of(Icons.SAVE, 16));
+                template = new Button("CSV-Vorlage speichern", Icons.of(Icons.SAVE, 16));
                 template.getStyleClass().add("pill");
                 template.setOnAction(e -> saveCsvTemplate());
-                pageActions.getChildren().add(4, template);
             }
-            pageActions.getChildren().addAll(attendanceMenu());          // 1.13.0 (#192): direkt in die Leiste
+            List<javafx.scene.Node> att = attendanceMenu();                // 1.13.0 (#192): marked, fees, pdf
             // 1.17.0 (#217): Anmelde-Laptops – Anmeldungen per HTS-Austauschdatei übertragen
             Button exp = new Button("Anmeldungen exportieren", Icons.of(Icons.SAVE, 16));
             exp.getStyleClass().add("pill");
@@ -1062,7 +1114,16 @@ public final class WorkspaceView {
             imp.setOnAction(e -> {
                 if (ExchangeUi.importFile(stage, tournament, this::setStatus)) participants.refresh();
             });
-            pageActions.getChildren().addAll(exp, imp);
+            // 1.21.0 (#233): Zeile 1 = Import, Export, Austauschdatei, Abgemeldete als PDF; Zeile 2 = Hinzufügen, Bearbeiten,
+            // Löschen, Aktion für Markierte (dahinter ggf. „Startgebühren“). Texte und Verhalten unverändert.
+            pageActionsFiles.getChildren().add(0, importBtn);
+            if (template != null) pageActionsFiles.getChildren().add(1, template);
+            pageActionsFiles.getChildren().addAll(exp, imp, att.get(2));
+            pageActionsEdit.getChildren().addAll(add, edit, delete, att.get(0), att.get(1));
+            List<javafx.scene.Node> notes = pageActionsFiles.getChildren().stream().filter(n -> n instanceof Label).toList();
+            pageActionsFiles.getChildren().removeAll(notes);              // Hinweis (Vorgabeturnier) ans Ende der Zeile
+            pageActionsFiles.getChildren().addAll(notes);
+            pageActions.getChildren().setAll(pageActionsFiles, pageActionsEdit);
             pageContent.getChildren().setAll(participantsCard);
             participants.refresh();
         } else if (page == Page.HANDICAP) {

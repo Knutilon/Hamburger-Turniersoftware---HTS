@@ -1238,3 +1238,28 @@
     -fx-border-width: 3 0 0 0; -fx-padding: 8 10 10 10; }
 .proposal-head { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #7a4a06; }
 .proposal-result { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: -hts-navy; }
+/* 1.21.0 (#234): Fenster „Ergebnisse ausgeben“ – große Auswahlkarten */
+.choice-card { -fx-background-color: white; -fx-border-color: -hts-line; -fx-border-radius: 14; -fx-background-radius: 14;
+    -fx-padding: 12 16 12 16; -fx-alignment: center-left; -fx-cursor: hand; }
+.choice-card:hover, .choice-card:focused { -fx-border-color: -hts-turquoise; -fx-background-color: -hts-turquoise-light; }
+.choice-card:disabled { -fx-opacity: 0.7; }
+.choice-icon { -fx-background-color: -hts-turquoise-light; -fx-background-radius: 10; }
+.choice-icon .icon { -fx-stroke: #0f5a3e; }
+.choice-title { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: -hts-navy; }
+.choice-text { -fx-font-size: 13px; -fx-text-fill: -hts-muted; }
+/* 1.21.0 (#235): Präsentationsansicht – Liste links, Einstellungen rechts */
+.pres-split { -fx-background-color: white; -fx-background-radius: 14; -fx-effect: dropshadow(gaussian, rgba(31, 41, 51, 0.08), 14, 0, 0, 2); }
+.pres-list { -fx-border-color: transparent -hts-line transparent transparent; -fx-border-width: 0 1 0 0; }
+.pres-list, .pres-list > .viewport, .pres-detail, .pres-detail > .viewport { -fx-background-color: transparent; -fx-background: white; }
+.pres-group { -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: -hts-muted; -fx-padding: 6 10 2 10; }
+.pres-item { -fx-background-color: transparent; -fx-background-radius: 10; -fx-padding: 7 10 7 10;
+    -fx-cursor: hand; }
+.pres-item:focused { -fx-border-color: -hts-turquoise; -fx-border-radius: 10; }
+.pres-item:hover { -fx-background-color: -hts-row; }
+.pres-item.selected { -fx-background-color: #5fd3a8, -hts-turquoise-light; -fx-background-insets: 0, 2; }
+.pres-item-name { -fx-font-size: 13.5px; -fx-font-weight: bold; -fx-text-fill: -hts-navy; }
+.pres-item-count { -fx-font-size: 12px; -fx-text-fill: -hts-muted; }
+.pres-row { -fx-background-color: white; -fx-border-color: -hts-line; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 10 14 10 14; }
+.pres-row-sub { -fx-font-size: 12px; -fx-text-fill: -hts-muted; }
+.pres-row-off .check-box { -fx-opacity: 0.5; }
+.pres-detail-title { -fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: -hts-navy; }

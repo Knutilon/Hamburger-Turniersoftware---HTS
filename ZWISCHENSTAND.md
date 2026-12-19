@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.20.0 (17.12.2026)
+# Zwischenstand HTS 1.21.0 (19.12.2026)
 
 ## Ablauf GitHub (BESTÄTIGT 03.11.2026)
 
@@ -62,29 +62,12 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 - click-TT-Upload der Ergebnisdatei: Praxistest erfolgreich (Nutzer 15.11.2026); Einschränkung unter „Bekannte
   Grenzen“ in der Doku gestrichen (mit 1.1.0 ausgeliefert).
 
-## Feature-Sammlung für 1.21.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
+## Feature-Sammlung für 1.22.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
 
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
-Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.18.x)
+Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.21.x)
 
-1. TEILNEHMENDE: KNÖPFE NEU SORTIEREN (Issue #233, Nutzer 17.12.2026): NUR die Reihenfolge ändern – Texte, Symbole,
-   Farben, Verhalten unverändert. Zeile 1: „XML der Teilnehmenden importieren“, „Anmeldungen exportieren“,
-   „Austauschdatei importieren“, „Abgemeldete als PDF“. Zeile 2: „Hinzufügen“, „Bearbeiten“, „Löschen“, „Aktion für
-   Markierte wählen“. Umbruch innerhalb der Zeile bei Platzmangel; 1093 × 614 / 911 × 512, hell und dunkel prüfen.
-2. ERGEBNISSE AUSGEBEN ALS SYMBOL IM KOPF (Issue #234, Nutzer 17.12.2026): Knopf „Ergebnisse ausgeben“ auf allen Reitern
-   entfällt; stattdessen rundes Mint-Symbol oben rechts VOR Info, Export-Symbol (Pfeil aus Ablage nach
-   oben), Tooltip „Ergebnisse ausgeben“. Klick öffnet Fenster „Ergebnisse ausgeben – Was soll ausgegeben werden?“ mit
-   Karten „Gesamtergebnis als PDF“ und „click-TT-Ergebnisdatei (XML)“ (Hinweis: nur nach click-TT-Import); Klick startet
-   sofort, ✕ und „Schließen“. Zusätzlich (Nutzer 17.12.2026): Haus-Symbol „Zur Turnierübersicht“ oben rechts entfällt
-   (Reiter „Turniere“ führt dorthin); oben rechts dann nur Export und Info. Hell und dunkel.
-   Design: https://claude.ai/artifact/94pHtcF5NLYrWjiw2d6GKB
-3. PRÄSENTATIONSANSICHT: KLASSEN ÜBER LISTE UND EINSTELLUNGEN (Issue #235, Nutzer 19.12.2026, Variante A): kein inneres
-   Scrollfeld mehr; Kopf kompakt (Titel + Bildschirmhinweis, darunter Knöpfe und Wechselzeit, umbrechend); Erklärtext
-   zur Reihenfolge als Tooltip/Info. Karte zweigeteilt: links Liste „Allgemein“ (Tische und die nächsten Spiele) und
-   „Klassen“ mit Stand-Chip und „x von y Ansichten an“ (nur diese Liste scrollt), rechts die Ansichten des gewählten
-   Eintrags als Schalter-Zeilen mit Erklärzeile, nicht verfügbare ausgegraut, „Alle an“/„Alle aus“; bei „Allgemein“
-   die zwei Schalter und die Anzahl der Spiele. Verhalten/Einstellungen unverändert. Hell und dunkel.
-   Design: https://claude.ai/artifact/Sd3Dx34UAyAVPsTFfuHRnG
+(derzeit leer)
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
@@ -115,6 +98,35 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 
 
 ## Umgesetzt
+
+1.21.0 (19.12.2026, Commit „HTS 1.21.0“, Nutzer: „kompilieren“): #233 WorkspaceView.pageActions jetzt VBox mit zwei
+FlowPanes (pageActionsFiles: Import, ggf. CSV-Vorlage, Export, Austauschdatei, Abgemeldete als PDF, Hinweis; pageActionsEdit:
+Hinzufügen, Bearbeiten, Löschen, Aktion für Markierte, Startgebühren); #234 Haus-Knopf entfernt, header.addTool(Icons.EXPORT,
+„Ergebnisse ausgeben“) → WorkspaceView.showResultsDialog (Dialog mit choiceCard über Ui.clickable, gesperrt mit Grund, solange
+nicht alle Klassen beendet; Vorgabeturnier ohne XML), addExportButtons entfällt; #235 PresentationView neu: Liste links
+(Ui.clickable-Einträge .pres-item/.selected mit Stand-Chip und Zähler), rechts showDetail mit Schalter-Zeilen (.pres-row),
+offRow für nicht verfügbare Warteschlange/Endergebnis, „Alle an“/„Alle aus“, Reihenfolge als Tooltip; kein inneres
+Scrollfeld unter Erklärtext mehr. CSS hell+dunkel (.choice-card, .pres-*). Tests 362, Stress 0 FEHLER.
+
+Erledigt aus der Feature-Sammlung 1.21.0 (Text zum Nachlesen):
+1. TEILNEHMENDE: KNÖPFE NEU SORTIEREN (Issue #233, Nutzer 17.12.2026): NUR die Reihenfolge ändern – Texte, Symbole,
+   Farben, Verhalten unverändert. Zeile 1: „XML der Teilnehmenden importieren“, „Anmeldungen exportieren“,
+   „Austauschdatei importieren“, „Abgemeldete als PDF“. Zeile 2: „Hinzufügen“, „Bearbeiten“, „Löschen“, „Aktion für
+   Markierte wählen“. Umbruch innerhalb der Zeile bei Platzmangel; 1093 × 614 / 911 × 512, hell und dunkel prüfen.
+2. ERGEBNISSE AUSGEBEN ALS SYMBOL IM KOPF (Issue #234, Nutzer 17.12.2026): Knopf „Ergebnisse ausgeben“ auf allen Reitern
+   entfällt; stattdessen rundes Mint-Symbol oben rechts VOR Info, Export-Symbol (Pfeil aus Ablage nach
+   oben), Tooltip „Ergebnisse ausgeben“. Klick öffnet Fenster „Ergebnisse ausgeben – Was soll ausgegeben werden?“ mit
+   Karten „Gesamtergebnis als PDF“ und „click-TT-Ergebnisdatei (XML)“ (Hinweis: nur nach click-TT-Import); Klick startet
+   sofort, ✕ und „Schließen“. Zusätzlich (Nutzer 17.12.2026): Haus-Symbol „Zur Turnierübersicht“ oben rechts entfällt
+   (Reiter „Turniere“ führt dorthin); oben rechts dann nur Export und Info. Hell und dunkel.
+   Design: https://claude.ai/artifact/94pHtcF5NLYrWjiw2d6GKB
+3. PRÄSENTATIONSANSICHT: KLASSEN ÜBER LISTE UND EINSTELLUNGEN (Issue #235, Nutzer 19.12.2026, Variante A): kein inneres
+   Scrollfeld mehr; Kopf kompakt (Titel + Bildschirmhinweis, darunter Knöpfe und Wechselzeit, umbrechend); Erklärtext
+   zur Reihenfolge als Tooltip/Info. Karte zweigeteilt: links Liste „Allgemein“ (Tische und die nächsten Spiele) und
+   „Klassen“ mit Stand-Chip und „x von y Ansichten an“ (nur diese Liste scrollt), rechts die Ansichten des gewählten
+   Eintrags als Schalter-Zeilen mit Erklärzeile, nicht verfügbare ausgegraut, „Alle an“/„Alle aus“; bei „Allgemein“
+   die zwei Schalter und die Anzahl der Spiele. Verhalten/Einstellungen unverändert. Hell und dunkel.
+   Design: https://claude.ai/artifact/Sd3Dx34UAyAVPsTFfuHRnG
 
 1.20.0 (17.12.2026, Commit „HTS 1.20.0“, Nutzer: „kompilieren“ ohne Englisch #227): #225 Backups (de.hts.persistence.Backups:
 tick alle 5 Min. aus WorkspaceView.backupTimer, Hash-Vergleich, „stunde“ je Stunde, „vor“ über Tournament.setBeforeRiskyStep

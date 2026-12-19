@@ -221,4 +221,27 @@ public final class Ui {
         });
         p.play();
     }
+
+    /**
+     * 1.21.0 (#234, #235): Fläche (Karte, Listeneintrag) wie ein Knopf bedienbar – Klick, Leertaste/Eingabe, Tastaturfokus,
+     * Bildschirmleser. Statt Button mit Grafik, weil umbrechende Texte in einer Knopf-Grafik die Höhe falsch berechnen.
+     */
+    static <R extends javafx.scene.layout.Region> R clickable(R r, String accessibleText, Runnable action) {
+        r.setFocusTraversable(true);
+        r.setAccessibleRole(javafx.scene.AccessibleRole.BUTTON);
+        r.setAccessibleText(accessibleText);
+        r.setOnMouseClicked(e -> {
+            if (!r.isDisabled() && e.getButton() == javafx.scene.input.MouseButton.PRIMARY) {
+                r.requestFocus();
+                action.run();
+            }
+        });
+        r.setOnKeyPressed(e -> {
+            if (!r.isDisabled() && (e.getCode() == javafx.scene.input.KeyCode.ENTER || e.getCode() == javafx.scene.input.KeyCode.SPACE)) {
+                action.run();
+                e.consume();
+            }
+        });
+        return r;
+    }
 }

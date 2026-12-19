@@ -46,6 +46,11 @@ public final class Icons {
     public static final String LOCK = "M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4";                           // 1.7.0 (#141)
     public static final String EYE = "M2 12s3.5-7 10-7s10 7 10 7s-3.5 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z";
     public static final String REFRESH = "M21 12a9 9 0 1 1-2.64-6.36 M21 3v6h-6";                             // 1.18.0 (#219)
+    /** 1.21.0 (#234): Export (Pfeil aus einer Ablage), Dokument mit Pfeil (PDF) und Dokument mit Klammern (XML) */
+    public static final String EXPORT = "M12 15V3 M7 8l5-5 5 5 M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5";
+    public static final String FILE_PDF = "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M12 18v-6 M9 15l3 3 3-3";
+    public static final String FILE_XML = "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M10 13l-2 2 2 2 M14 13l2 2-2 2";
+    public static final String CHEVRON = "M9 6l6 6-6 6";
     public static final String CLOCK = "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z M12 6v6l4 2";
 
     private Icons() {

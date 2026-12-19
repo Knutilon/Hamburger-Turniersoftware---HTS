@@ -25,6 +25,18 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.21.0
+
+- **Ergebnisse ausgeben als Symbol oben rechts:** Statt des Menüs „Ergebnisse ausgeben“ auf jedem Reiter steht oben
+  rechts ein rundes Export-Symbol. Es öffnet ein Fenster mit zwei großen Karten – „Gesamtergebnis als PDF“ und
+  „click-TT-Ergebnisdatei (XML)“; ein Klick startet die Ausgabe. Das Haus-Symbol entfällt – zurück zur
+  Turnierübersicht geht es wie bisher über „← Turniere“.
+- **Präsentationsansicht übersichtlicher:** Links eine Liste mit „Tische und die nächsten Spiele“ und allen Klassen
+  (Stand und „2 von 3 Ansichten an“), rechts die Ansichten des gewählten Eintrags als Schalter mit kurzer Erklärung,
+  dazu „Alle an“ und „Alle aus“. Das kleine innere Scrollfeld ist weg; nur die Liste scrollt bei vielen Klassen.
+- **Teilnehmende: Knöpfe neu sortiert:** oben XML-Import, Anmeldungen exportieren, Austauschdatei importieren,
+  Abgemeldete als PDF; darunter Hinzufügen, Bearbeiten, Löschen und „Aktion für Markierte wählen“.
+
 ## Neu in 1.20.0
 
 - **Automatische Sicherung:** Ein geöffnetes Turnier wird alle 5 Minuten gesichert (nur bei Änderungen, die letzten 20

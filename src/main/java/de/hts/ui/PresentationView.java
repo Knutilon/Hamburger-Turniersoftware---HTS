@@ -46,7 +46,14 @@ public final class PresentationView {
     private final Button previewBtn = new Button("Vorschau im Fenster");
     private final Button stopBtn = new Button("Anzeige beenden");
     private final Spinner<Integer> seconds = new Spinner<>(5, 600, 20, 5);
-    private final VBox stations = new VBox(6);
+    private final VBox list = new VBox(2);
+    private final VBox detail = new VBox(10);
+    private final java.util.Map<Object, VBox> items = new java.util.LinkedHashMap<>();
+    /** gewählter Eintrag links: {@link #GENERAL} oder die Klasse (Hauptklasse) */
+    private Object selected = GENERAL;
+    private static final Object GENERAL = new Object();
+    /** Zähler „x von y Ansichten an“ je Eintrag – nach jedem Schalten neu */
+    private final List<Runnable> counters = new ArrayList<>();
     private PresentationShow show;
 
     public PresentationView(Tournament tournament, Consumer<String> status) {
@@ -54,6 +61,8 @@ public final class PresentationView {
         this.status = status;
 
         screenInfo.getStyleClass().add("criteria");
+        screenInfo.setWrapText(true);
+        screenInfo.setMinHeight(Region.USE_PREF_SIZE);
         startBtn.getStyleClass().add("navy-pill");
         previewBtn.getStyleClass().add("pill");
         stopBtn.getStyleClass().add("pill");
@@ -64,8 +73,6 @@ public final class PresentationView {
         stopBtn.setOnAction(e -> {
             if (show != null) show.close();
         });
-        HBox actions = new HBox(10, startBtn, previewBtn, stopBtn);
-        actions.setAlignment(Pos.CENTER_LEFT);
 
         Label secLabel = new Label("Wechselzeit:");
         secLabel.getStyleClass().add("class-name");
@@ -78,24 +85,50 @@ public final class PresentationView {
         secUnit.getStyleClass().add("hint");
         HBox secRow = new HBox(10, secLabel, seconds, secUnit);
         secRow.setAlignment(Pos.CENTER_LEFT);
+        secRow.setMinWidth(Region.USE_PREF_SIZE);
+        Region gap = new Region();
+        gap.setMinWidth(4);
+        // 1.21.0 (#235): Knöpfe und Wechselzeit in einer umbrechenden Zeile
+        javafx.scene.layout.FlowPane actions = new javafx.scene.layout.FlowPane(10, 8, startBtn, previewBtn, stopBtn, gap, secRow);
+        actions.setAlignment(Pos.CENTER_LEFT);
+        actions.setRowValignment(javafx.geometry.VPos.CENTER);
 
-        Label listHead = new Label("Ansichten in der Rotation");
-        listHead.getStyleClass().add("card-heading");
-        Label listHint = new Label("Reihenfolge der Rotation: laufende Phasen (auf Wunsch mit ihrer Warteschlange), Tische und die nächsten Spiele, beendete Phasen, "
-                + "Endergebnisse, zuletzt ausgeloste, noch nicht gestartete Klassen – je Block in der Reihenfolge der Klassenliste. "
-                + "Häkchen entfernen nimmt eine Ansicht aus der Rotation; noch nicht gestartete Klassen sind zunächst ausgeschaltet.");
+        // 1.21.0 (#235): der lange Erklärtext zur Reihenfolge steht im Tooltip des Hinweises
+        Label listHint = new Label("Reihenfolge", Icons.of(Icons.INFO, 14));
         listHint.getStyleClass().add("hint");
         listHint.setWrapText(true);
         listHint.setMinHeight(Region.USE_PREF_SIZE);          // nie mit „…“ abkürzen
-        ScrollPane sp = new ScrollPane(stations);
-        sp.setFitToWidth(true);
-        sp.getStyleClass().add("bracket-scroll");
-        VBox.setVgrow(sp, Priority.ALWAYS);
+        Tooltip order = new Tooltip("Reihenfolge der Rotation: laufende Phasen (auf Wunsch mit ihrer Warteschlange), Tische und die nächsten "
+                + "Spiele, beendete Phasen, Endergebnisse, zuletzt ausgeloste, noch nicht gestartete Klassen – je Block in der Reihenfolge "
+                + "der Klassenliste. Noch nicht gestartete Klassen sind zunächst ausgeschaltet.");
+        order.setWrapText(true);
+        order.setMaxWidth(460);
+        order.setShowDuration(javafx.util.Duration.seconds(30));
+        listHint.setTooltip(order);
+        listHint.setAccessibleText(order.getText());
+        actions.getChildren().add(listHint);
 
-        VBox card = new VBox(12, screenInfo, actions, secRow, listHead, listHint, sp);
-        card.getStyleClass().add("card");
-        VBox.setVgrow(card, Priority.ALWAYS);
-        root.getChildren().add(card);
+        // Liste links (scrollt allein bei vielen Klassen), Einstellungen rechts
+        list.setPadding(new Insets(10, 8, 10, 8));
+        ScrollPane listScroll = new ScrollPane(list);
+        listScroll.setFitToWidth(true);
+        listScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        listScroll.getStyleClass().add("pres-list");
+        listScroll.setPrefWidth(300);
+        listScroll.setMinWidth(230);
+        detail.setPadding(new Insets(14, 20, 14, 20));
+        detail.setFillWidth(true);
+        ScrollPane detailScroll = new ScrollPane(detail);
+        detailScroll.setFitToWidth(true);
+        detailScroll.getStyleClass().add("pres-detail");
+        HBox.setHgrow(detailScroll, Priority.ALWAYS);
+        HBox split = new HBox(listScroll, detailScroll);
+        split.getStyleClass().add("pres-split");
+        split.setMinHeight(220);
+        VBox.setVgrow(split, Priority.ALWAYS);
+
+        root.getChildren().addAll(screenInfo, actions, split);
+        root.setSpacing(10);
         root.setPadding(new Insets(0, 40, 16, 40));
 
         Screen.getScreens().addListener((ListChangeListener<Screen>) c -> updateButtons());
@@ -107,70 +140,193 @@ public final class PresentationView {
 
     public void refresh() {
         seconds.getValueFactory().setValue(tournament.getPresentationSeconds());
-        stations.getChildren().clear();
+        list.getChildren().clear();
+        items.clear();
+        counters.clear();
         List<Station> all = PresentationPlan.all(tournament);
-
-        // eigener Block: Tische und Warteschlange
-        stations.getChildren().add(blockTitle("Tische und Warteschlange", true));
-        for (Station s : all) {
-            if (s.kind() == PresentationPlan.Kind.TABLES) stations.getChildren().add(check(s));
-            if (s.kind() == PresentationPlan.Kind.NEXT) stations.getChildren().add(nextRow(s));
-        }
-
-        // je Klasse: Zustand, alle Phasen und (beendet) das Endergebnis
         List<PlayingClass> roots = tournament.getClasses().stream().filter(c -> !c.isPhase()).toList();
-        if (!roots.isEmpty()) stations.getChildren().add(blockTitle("Klassen", false));
-        for (PlayingClass root : roots) {
-            PresentationPlan.ClassState st = PresentationPlan.stateOf(tournament, root);
-            Label name = new Label(root.getName());
-            name.getStyleClass().add("class-name");
-            Label chip = new Label(st.getLabel());
-            chip.getStyleClass().addAll("chip", switch (st) {
-                case NOT_DRAWN -> "chip-planned";
-                case DRAWN -> "chip-ready";
-                case RUNNING -> "chip-started";
-                case PAUSED -> "chip-paused";
-                case FINISHED -> "chip-finished";
-            });
-            chip.setMinWidth(Region.USE_PREF_SIZE);
-            HBox head = new HBox(10, name, chip);
-            head.setAlignment(Pos.CENTER_LEFT);
-            head.setPadding(new Insets(6, 0, 0, 0));
-            stations.getChildren().add(head);
-            List<Station> mine = new ArrayList<>();
-            for (Station s : all) {
-                if (s.phase() == null) continue;
-                PlayingClass r = s.kind() == PresentationPlan.Kind.RESULT ? s.phase() : tournament.rootOf(s.phase());
-                if (r == root) mine.add(s);
-            }
-            // Phasen in ihrer Reihenfolge, das Endergebnis zuletzt
-            mine.sort(java.util.Comparator.comparingInt((Station s) -> s.kind() == PresentationPlan.Kind.RESULT ? 999
-                    : 2 * tournament.phaseNumber(s.phase()) + (s.kind() == PresentationPlan.Kind.QUEUE ? 1 : 0)));
-            if (mine.isEmpty()) {
-                Label l = new Label("Erscheint hier, sobald die Klasse ausgelost ist.");
-                l.getStyleClass().add("hint");
-                l.setPadding(new Insets(0, 0, 0, 22));
-                stations.getChildren().add(l);
-            }
-            for (Station s : mine) {
-                CheckBox cb = check(s);
-                cb.setPadding(new Insets(0, 0, 0, 22));
-                stations.getChildren().add(cb);
-            }
-            if (!mine.isEmpty() && mine.stream().noneMatch(s -> s.kind() == PresentationPlan.Kind.QUEUE)) {
-                Label l = new Label("Warteschlange nur bei laufender Klasse");
-                l.getStyleClass().add("hint");
-                l.setPadding(new Insets(0, 0, 0, 22));
-                stations.getChildren().add(l);
-            }
-        }
+        if (selected != GENERAL && !roots.contains(selected)) selected = GENERAL;
+
+        list.getChildren().add(group("ALLGEMEIN"));
+        List<Station> general = all.stream().filter(s -> s.kind() == PresentationPlan.Kind.TABLES || s.kind() == PresentationPlan.Kind.NEXT).toList();
+        list.getChildren().add(item(GENERAL, "Tische und die nächsten Spiele", null, general));
+        if (!roots.isEmpty()) list.getChildren().add(group("KLASSEN"));
+        for (PlayingClass root : roots) list.getChildren().add(item(root, root.getName(), PresentationPlan.stateOf(tournament, root), stationsOf(all, root)));
+        showDetail(all);
         updateButtons();
+    }
+
+    /** Stationen einer Hauptklasse: Phasen in ihrer Reihenfolge (je mit Warteschlange), das Endergebnis zuletzt. */
+    private List<Station> stationsOf(List<Station> all, PlayingClass root) {
+        List<Station> mine = new ArrayList<>();
+        for (Station s : all) {
+            if (s.phase() == null) continue;
+            PlayingClass r = s.kind() == PresentationPlan.Kind.RESULT ? s.phase() : tournament.rootOf(s.phase());
+            if (r == root) mine.add(s);
+        }
+        mine.sort(java.util.Comparator.comparingInt((Station s) -> s.kind() == PresentationPlan.Kind.RESULT ? 999
+                : 2 * tournament.phaseNumber(s.phase()) + (s.kind() == PresentationPlan.Kind.QUEUE ? 1 : 0)));
+        return mine;
+    }
+
+    private Label group(String text) {
+        Label l = new Label(text);
+        l.getStyleClass().add("pres-group");
+        return l;
+    }
+
+    /** Eintrag der Liste links: Name, Stand-Chip und „x von y Ansichten an“. */
+    private Node item(Object key, String name, PresentationPlan.ClassState st, List<Station> mine) {
+        Label n = new Label(name);
+        n.getStyleClass().add("pres-item-name");
+        n.setWrapText(true);
+        n.setMinHeight(Region.USE_PREF_SIZE);
+        n.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(n, Priority.ALWAYS);
+        HBox head = new HBox(8, n);
+        head.setAlignment(Pos.CENTER_LEFT);
+        if (st != null) head.getChildren().add(chip(st));
+        Label count = new Label();
+        count.getStyleClass().add("pres-item-count");
+        count.setWrapText(true);
+        count.setMinHeight(Region.USE_PREF_SIZE);
+        Runnable upd = () -> {
+            long on = mine.stream().filter(s -> PresentationPlan.isOn(tournament, s)).count();
+            count.setText(mine.isEmpty() ? "noch keine Ansichten" : on + " von " + mine.size() + (mine.size() == 1 ? " Ansicht an" : " Ansichten an"));
+        };
+        upd.run();
+        counters.add(upd);
+        VBox box = new VBox(2, head, count);
+        box.getStyleClass().add("pres-item");
+        box.setMinHeight(Region.USE_PREF_SIZE);
+        if (key == selected) box.getStyleClass().add("selected");
+        items.put(key, box);
+        return Ui.clickable(box, name + (st == null ? "" : ", " + st.getLabel()), () -> {
+            selected = key;
+            items.forEach((k, v) -> {
+                v.getStyleClass().remove("selected");
+                if (k == key) v.getStyleClass().add("selected");
+            });
+            showDetail(PresentationPlan.all(tournament));
+        });
+    }
+
+    private static Label chip(PresentationPlan.ClassState st) {
+        Label chip = new Label(st.getLabel());
+        chip.getStyleClass().addAll("chip", switch (st) {
+            case NOT_DRAWN -> "chip-planned";
+            case DRAWN -> "chip-ready";
+            case RUNNING -> "chip-started";
+            case PAUSED -> "chip-paused";
+            case FINISHED -> "chip-finished";
+        });
+        chip.setMinWidth(Region.USE_PREF_SIZE);
+        return chip;
+    }
+
+    /** Rechte Seite: die Ansichten des gewählten Eintrags als Schalter-Zeilen. */
+    private void showDetail(List<Station> all) {
+        detail.getChildren().clear();
+        List<Station> mine;
+        String title;
+        PresentationPlan.ClassState st = null;
+        if (selected == GENERAL) {
+            title = "Tische und die nächsten Spiele";
+            mine = all.stream().filter(s -> s.kind() == PresentationPlan.Kind.TABLES || s.kind() == PresentationPlan.Kind.NEXT).toList();
+        } else {
+            PlayingClass root = (PlayingClass) selected;
+            title = root.getName();
+            st = PresentationPlan.stateOf(tournament, root);
+            mine = stationsOf(all, root);
+        }
+        Label t = new Label(title);
+        t.getStyleClass().add("pres-detail-title");
+        t.setWrapText(true);
+        t.setMinHeight(Region.USE_PREF_SIZE);
+        HBox left = new HBox(10, t);
+        left.setAlignment(Pos.CENTER_LEFT);
+        if (st != null) left.getChildren().add(chip(st));
+        Button allOn = new Button("Alle an");
+        Button allOff = new Button("Alle aus");
+        for (Button b : List.of(allOn, allOff)) {
+            b.getStyleClass().add("pill");
+            b.setMinWidth(Region.USE_PREF_SIZE);
+            b.setDisable(mine.isEmpty());
+        }
+        allOn.setOnAction(e -> setAll(mine, true));
+        allOff.setOnAction(e -> setAll(mine, false));
+        Region sp = new Region();
+        HBox.setHgrow(sp, Priority.ALWAYS);
+        HBox headRow = new HBox(10, left, sp, allOn, allOff);
+        headRow.setAlignment(Pos.CENTER_LEFT);
+        left.setMinWidth(0);
+        HBox.setHgrow(left, Priority.SOMETIMES);
+        detail.getChildren().add(headRow);
+        if (mine.isEmpty()) {
+            Label l = new Label("Erscheint hier, sobald die Klasse ausgelost ist.");
+            l.getStyleClass().add("hint");
+            l.setWrapText(true);
+            l.setMinHeight(Region.USE_PREF_SIZE);
+            detail.getChildren().add(l);
+            return;
+        }
+        for (Station s : mine) detail.getChildren().add(s.kind() == PresentationPlan.Kind.NEXT ? nextRow(s) : row(s));
+        if (selected != GENERAL) {
+            if (mine.stream().noneMatch(s -> s.kind() == PresentationPlan.Kind.QUEUE))
+                detail.getChildren().add(offRow("Warteschlange dieser Klasse", "nur bei laufender Klasse"));
+            if (mine.stream().noneMatch(s -> s.kind() == PresentationPlan.Kind.RESULT))
+                detail.getChildren().add(offRow("Endergebnis", "erscheint, sobald die Klasse beendet ist"));
+        }
+    }
+
+    private void setAll(List<Station> mine, boolean on) {
+        for (Station s : mine) tournament.setPresentationOn(s.key(), on);
+        counters.forEach(Runnable::run);
+        showDetail(PresentationPlan.all(tournament));
+    }
+
+    /** Schalter-Zeile mit Erklärzeile darunter. */
+    private Node row(Station s) {
+        CheckBox cb = check(s);
+        Label sub = new Label(subText(s));
+        sub.getStyleClass().add("pres-row-sub");
+        sub.setWrapText(true);
+        sub.setMinHeight(Region.USE_PREF_SIZE);
+        VBox.setMargin(sub, new Insets(0, 0, 0, 46));
+        VBox box = new VBox(3, cb, sub);
+        box.getStyleClass().add("pres-row");
+        return box;
+    }
+
+    /** Nicht verfügbare Ansicht: ausgegrauter Schalter mit Grund. */
+    private Node offRow(String text, String why) {
+        CheckBox cb = Ui.schalter(new CheckBox(text));
+        cb.setDisable(true);
+        Label sub = new Label(why);
+        sub.getStyleClass().add("pres-row-sub");
+        sub.setWrapText(true);
+        sub.setMinHeight(Region.USE_PREF_SIZE);
+        VBox.setMargin(sub, new Insets(0, 0, 0, 46));
+        VBox box = new VBox(3, cb, sub);
+        box.getStyleClass().addAll("pres-row", "pres-row-off");
+        return box;
+    }
+
+    private String subText(Station s) {
+        return switch (s.kind()) {
+            case PHASE -> s.upcoming() ? "Noch nicht gestartet – standardmäßig aus; eingeschaltet erscheint die Auslosung am Ende der Rotation."
+                    : "Übersicht der Phase, bei Bedarf auf mehreren Seiten.";
+            case QUEUE -> "Die nächsten Spiele nur dieser Klasse.";
+            case RESULT -> "Platzierungen der Klasse.";
+            case TABLES -> "Alle Tische mit ihren Partien.";
+            case NEXT -> "";
+        };
     }
 
     /**
      * 1.0 (#81): „Die nächsten Spiele (alle Klassen)“ mit einstellbarer Anzahl.
-     * 1.4.0 (#111): Die Anzahl steht in einer eigenen, eingerückten Zeile unter dem Häkchen (statt in einer Pille daneben);
-     * ist das Häkchen aus, ist die Zeile ausgegraut und das Feld gesperrt.
+     * 1.4.0 (#111): Die Anzahl steht in einer eigenen, eingerückten Zeile unter dem Schalter;
+     * ist er aus, ist die Zeile ausgegraut und das Feld gesperrt.
      */
     private Node nextRow(Station s) {
         CheckBox cb = check(s);
@@ -187,30 +343,27 @@ public final class PresentationView {
         javafx.scene.layout.FlowPane line = new javafx.scene.layout.FlowPane(10, 4, lbl, count, unit);
         line.setAlignment(Pos.CENTER_LEFT);
         Label hint = new Label("Gilt für die klassenübergreifende Warteschlange. Bei mehr als 16 Spielen verteilt HTS sie auf mehrere Seiten.");
-        hint.getStyleClass().add("hint");
+        hint.getStyleClass().add("pres-row-sub");
         hint.setWrapText(true);
         hint.setMinHeight(Region.USE_PREF_SIZE);
-        hint.setMaxWidth(620);
         VBox box = new VBox(6, line, hint);
-        box.getStyleClass().add("count-box");
-        box.setMaxWidth(Region.USE_PREF_SIZE);
         box.disableProperty().bind(cb.selectedProperty().not());
+        VBox.setMargin(box, new Insets(0, 0, 0, 46));
         VBox wrap = new VBox(6, cb, box);
-        VBox.setMargin(box, new Insets(0, 0, 0, 22));
+        wrap.getStyleClass().add("pres-row");
         return wrap;
-    }
-
-    private Label blockTitle(String text, boolean first) {
-        Label h = new Label(text);
-        h.getStyleClass().add("round-title");
-        h.setPadding(new Insets(first ? 0 : 10, 0, 0, 0));
-        return h;
     }
 
     private CheckBox check(Station s) {
         CheckBox cb = Ui.schalter(new CheckBox(label(s)));
+        cb.setWrapText(true);
+        cb.setMaxWidth(Double.MAX_VALUE);
+        cb.setMinHeight(Region.USE_PREF_SIZE);
         cb.setSelected(PresentationPlan.isOn(tournament, s));
-        cb.setOnAction(e -> tournament.setPresentationOn(s.key(), cb.isSelected()));
+        cb.setOnAction(e -> {
+            tournament.setPresentationOn(s.key(), cb.isSelected());
+            counters.forEach(Runnable::run);
+        });
         if (s.upcoming()) cb.setTooltip(new Tooltip("Noch nicht gestartet – standardmäßig nicht in der Rotation; eingeschaltet erscheint "
                 + "die Auslosung am Ende der Rotation."));
         return cb;

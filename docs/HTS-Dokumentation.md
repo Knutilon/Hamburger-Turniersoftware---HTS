@@ -6,7 +6,7 @@
 
 # HTS – Hamburger Turniersoftware: Handbuch
 
-Stand: Programmversion **1.20.0**
+Stand: Programmversion **1.21.0**
 
 ## 1. Überblick
 
@@ -103,7 +103,7 @@ Die Turnierübersicht hat diese Reiter:
 
 ### Kopfleiste eines Turniers
 
-Die weiße Kopfleiste zeigt links das HTS-Logo und daneben das geöffnete Turnier („Turnier: Name · Datum“, bei Testturnieren „TESTTURNIER: …“). Darunter liegt das Menü. Rechts oben führt der runde Knopf zurück zur Turnierübersicht; bei Testturnieren steht daneben der Würfel-Knopf (Abschnitt 3). Ganz rechts steht immer der **Info-Knopf (i)** mit Version, Lizenz, Links zur Feature- und Fehlersammlung auf GitHub, „Danke an:“, den Lizenzen der mitgelieferten Bibliotheken sowie **Protokollordner öffnen** und **Fehlerbericht erstellen**.
+Die weiße Kopfleiste zeigt links das HTS-Logo und daneben das geöffnete Turnier („Turnier: Name · Datum“, bei Testturnieren „TESTTURNIER: …“). Darunter liegt das Menü. Rechts oben öffnet der runde Knopf mit dem Export-Symbol (Pfeil aus einer Ablage) das Fenster **Ergebnisse ausgeben** (Abschnitt 10); zurück zur Turnierübersicht führt der Menüpunkt **← Turniere**. Bei Testturnieren steht daneben der Würfel-Knopf (Abschnitt 3). Ganz rechts steht immer der **Info-Knopf (i)** mit Version, Lizenz, Links zur Feature- und Fehlersammlung auf GitHub, „Danke an:“, den Lizenzen der mitgelieferten Bibliotheken sowie **Protokollordner öffnen** und **Fehlerbericht erstellen**.
 
 | Menüpunkt | Zweck |
 | --- | --- |
@@ -119,7 +119,7 @@ Die weiße Kopfleiste zeigt links das HTS-Logo und daneben das geöffnete Turnie
 
 „Spiele“ ist ausgegraut, bis das Turnier oder eine Klasse gestartet ist. Wird das Fenster schmal, bricht das Menü in eine zweite Zeile um.
 
-**Kopfbereich einer Seite:** Unter dem Seitentitel stehen Turniername, Datum und – sobald gestartet – „● Gestartet hh:mm Uhr“. Rechts oben stehen die Knöpfe der Seite, z. B. „Turnier starten“, „Klasse anlegen“, „Prioritäten der Klassen“, „Letztes Ergebnis zurücknehmen“ und das Menü **Ergebnisse** mit „Gesamtergebnis als PDF“ und „click-TT-Ergebnisdatei (XML)“ (aktiv, sobald alle Klassen beendet sind; sonst nennt das Menü den Grund). Reicht der Platz nicht, brechen die Knöpfe in eine zweite Reihe um. Alle Knöpfe, Menüs, Auswahl- und Suchfelder sind gleich hoch.
+**Kopfbereich einer Seite:** Unter dem Seitentitel stehen Turniername, Datum und – sobald gestartet – „● Gestartet hh:mm Uhr“. Rechts oben stehen die Knöpfe der Seite, z. B. „Turnier starten“, „Klasse anlegen“, „Prioritäten der Klassen“, „Letztes Ergebnis zurücknehmen“. Die Ergebnisse gibt der runde Export-Knopf oben rechts in der Kopfleiste aus (Abschnitt 10). Reicht der Platz nicht, brechen die Knöpfe in eine zweite Reihe um. Alle Knöpfe, Menüs, Auswahl- und Suchfelder sind gleich hoch.
 
 ### Bedienregeln
 
@@ -195,7 +195,12 @@ Die Spalte **„Angemeldet“** bedeutet: am Turniertag anwesend. Man hakt sie p
 | kommt später | „◷ später“ bzw. „◷ später · ab 12:30“ | zählt unter „Verfügbar“ und für Phase 1 wie angemeldet; muss vor dem Start der KO-Runde da sein (siehe „Gruppenphase mit Freistellung“) |
 | endgültig abgemeldet | Zeile gelb, „abgemeldet“ | spielt nicht; nur die Turnierleitung kann das zurücknehmen |
 
-Über der Liste stehen:
+Über der Liste stehen die Knöpfe in zwei Zeilen (bei wenig Platz bricht eine Zeile um):
+
+- **Erste Zeile (Dateien):** **XML der Teilnehmenden importieren**, **Anmeldungen exportieren**, **Austauschdatei importieren**, **Abgemeldete als PDF**.
+- **Zweite Zeile (Bearbeiten):** **Hinzufügen**, **Bearbeiten**, **Löschen**, **Aktion für Markierte wählen ▾** (bei Startgebühren dahinter **Startgebühren ▾**).
+
+Im Einzelnen:
 
 - **Aktion für Markierte wählen ▾:** angemeldet, kommt später (nur für eine Person), endgültig abmelden, Abmeldung zurücknehmen, Online-Meldung zurücknehmen, Zahlungsaktionen – jeweils für die markierten Zeilen.
 - **Abgemeldete als PDF:** Liste der endgültig Abgemeldeten je Klasse.
@@ -537,8 +542,8 @@ Auf der Karte eines freien Tisches schaltet **Tisch deaktivieren** ihn ab: Er be
 Die Seite **Präsentationsansicht** zeigt das Turnier auf einem zweiten Bildschirm (Beamer, Fernseher) – randlos, mit großer Schrift und ohne Bedienelemente. **Auf zweitem Bildschirm starten** startet die Anzeige; **Vorschau im Fenster** zeigt dieselbe Anzeige zum Ausprobieren. **Esc** oder **Anzeige beenden** schließt sie. Die Anzeige aktualisiert sich bei jedem neuen Ergebnis.
 
 - **Wechselzeit:** Sekunden je Seite (5–600, Standard 20); ein Balken zeigt den Ablauf.
-- **Ansichten:** ein Block „Tische und Warteschlange“, **Die nächsten Spiele (alle Klassen)** mit einstellbarer Anzahl (4–48, Standard 16) und **je Klasse** alle Phasen, die Warteschlange dieser Klasse und – bei beendeten Klassen – das Endergebnis. Jede Ansicht hat einen Schalter; laufende und beendete Klassen sind zunächst eingeschaltet. Die Auswahl wird mit dem Turnier gespeichert.
-- **Reihenfolge:** laufende Phasen, Tische und die nächsten Spiele, beendete Phasen, Endergebnisse, zuletzt eingeschaltete, noch nicht gestartete Klassen.
+- **Ansichten einstellen:** Links steht eine Liste mit **Tische und die nächsten Spiele** und allen Klassen – jeweils mit Stand (läuft, ausgelost, beendet …) und z. B. „2 von 3 Ansichten an“. Ein Klick auf einen Eintrag zeigt rechts dessen Ansichten als Schalter mit kurzer Erklärung: bei „Tische und die nächsten Spiele“ die Tische und **Die nächsten Spiele (alle Klassen)** mit einstellbarer Anzahl (4–48, Standard 16), bei einer Klasse alle Phasen, die Warteschlange dieser Klasse und das Endergebnis. Was noch nicht geht, ist ausgegraut und nennt den Grund (z. B. „erscheint, sobald die Klasse beendet ist“). **Alle an** und **Alle aus** schalten alle Ansichten des Eintrags um. Laufende und beendete Klassen sind zunächst eingeschaltet. Bei vielen Klassen scrollt nur die Liste. Die Auswahl wird mit dem Turnier gespeichert.
+- **Reihenfolge** (auch im Hinweis „Reihenfolge“ neben der Wechselzeit): laufende Phasen, Tische und die nächsten Spiele, beendete Phasen, Endergebnisse, zuletzt eingeschaltete, noch nicht gestartete Klassen.
 - Bei Klassen mit Zeitplan stehen die Startzeiten der Runden dabei; zurückgestellte Spiele sind als „zurückgestellt“ markiert.
 
 Die Seiten richten sich nach der Auflösung des zweiten Bildschirms; nie wird eine Karte zwischen zwei Seiten zerschnitten („Seite x / y“).
@@ -761,7 +766,7 @@ Alle Ausdrucke entstehen als PDF und öffnen sich im eingebauten PDF-Viewer. Nur
 | Phase (Platzierungsplan) | Phasen-Reiter → PDF / Drucken | A4 quer | je Abschnitt die Spiele mit Paarung, Ergebnis und Weg von Sieger und Verlierer |
 | Qualifikation | Phasen-Reiter → PDF / Drucken ▾ | A4 | Listen der Qualifizierten und Nachrücker, Spielplan der Runden |
 | Endergebnis | Reiter Endergebnis → Als PDF anzeigen / drucken | A4 hoch | alle Platzierungen der Klasse |
-| Gesamtergebnis | Menü **Ergebnisse ausgeben** (oben rechts) → Gesamtergebnis als PDF | A4 hoch | Endergebnis aller Klassen, jede Klasse auf neuer Seite |
+| Gesamtergebnis | Export-Knopf oben rechts (**Ergebnisse ausgeben**) → Gesamtergebnis als PDF | A4 hoch | Endergebnis aller Klassen, jede Klasse auf neuer Seite |
 | Kassenübersicht, Quittung | Teilnehmende → Startgebühren ▾ | A4 | Einnahmen nach bar, Überweisung, erlassen und offen; Quittung je Verein |
 | Abgemeldete | Teilnehmende → Abgemeldete als PDF | A4 hoch | endgültig Abgemeldete je Klasse |
 | QR-Code-Aushang Live-Seite | Live im Internet → QR-Code-Aushang drucken | A4 | großer QR-Code zur Live-Seite, Turniername, Datum, Adresse, Logo |
@@ -812,7 +817,7 @@ Namen mit Zeichen, die die PDF-Schrift nicht kennt (z. B. Ł), werden in ihrer G
 
 ## 10. Ergebnisse exportieren (click-TT)
 
-Oben rechts im Menü **Ergebnisse** stehen **Gesamtergebnis als PDF** und **click-TT-Ergebnisdatei (XML)** – aktiv, sobald alle ausgelosten Klassen beendet sind; bis dahin nennt das Menü die noch offenen Klassen. Die Ergebnisdatei lädt man in click-TT beim Turnier hoch.
+Der runde Export-Knopf oben rechts in der Kopfleiste öffnet das Fenster **Ergebnisse ausgeben** mit zwei großen Karten: **Gesamtergebnis als PDF** und **click-TT-Ergebnisdatei (XML)**. Ein Klick auf eine Karte startet die Ausgabe sofort. Die Karten sind aktiv, sobald alle ausgelosten Klassen beendet sind; bis dahin nennt das Fenster die noch offenen Klassen. Die Ergebnisdatei lädt man in click-TT beim Turnier hoch.
 
 ### So entsteht die Datei
 
@@ -996,7 +1001,7 @@ Ist die Datei verloren, hebt **„Sperre aufheben“** (statt „Auslagern“) d
 | Teilnehmende importieren | Teilnehmende → „XML der Teilnehmenden importieren“ | click-TT-XML | Meldeliste aus click-TT (Abschnitt 3) |
 | Teilnehmende importieren (Vorgabeturnier) | Teilnehmende → „CSV der Teilnehmenden importieren“ | CSV | Vorname, Nachname, TTR, Klasse (Abschnitt 13) |
 | Fertiges Turnier importieren | Turnierübersicht | click-TT-Ergebnis-XML | abgeschlossenes Turnier nachträglich übernehmen |
-| Ergebnisse exportieren | Menü „Ergebnisse ausgeben“ → „click-TT-Ergebnisdatei (XML)“ | click-TT-XML | Upload nach click-TT (Abschnitt 10) |
+| Ergebnisse exportieren | Export-Knopf oben rechts → „click-TT-Ergebnisdatei (XML)“ | click-TT-XML | Upload nach click-TT (Abschnitt 10) |
 | Anmeldungen exportieren / importieren | Teilnehmende → „Anmeldungen exportieren“ / „Austauschdatei importieren“ | HTS-Austauschdatei | Anmelde-Laptops (dieser Abschnitt) |
 | Klasse auslagern / zurückholen | Klassen → Klassenkopf „Auslagern“ / „Austauschdatei importieren“ | HTS-Austauschdatei | Nebenhalle (dieser Abschnitt) |
 | Turnierdatei | Turnierübersicht (Kopie, Sicherung) | .hts | ganzes Turnier sichern bzw. weitergeben |

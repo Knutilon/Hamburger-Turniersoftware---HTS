@@ -286,3 +286,14 @@
 .proposal-box { -fx-background-color: #3d2e12; -fx-border-color: #d69e2e transparent transparent transparent; }
 .proposal-head { -fx-text-fill: #f3c97a; }
 .proposal-result { -fx-text-fill: #f3f5f7; }
+/* 1.21.0 (#234): Fenster „Ergebnisse ausgeben“ */
+.choice-card { -fx-background-color: #1f252c; -fx-border-color: #46505b; }
+.choice-card:hover, .choice-card:focused { -fx-background-color: #1f3d33; -fx-border-color: #3f9b74; }
+.choice-icon { -fx-background-color: #1f3d33; }
+.choice-icon .icon { -fx-stroke: #8fe3c2; }
+/* 1.21.0 (#235): Präsentationsansicht */
+.pres-list, .pres-list > .viewport, .pres-detail, .pres-detail > .viewport { -fx-background: #1f252c; }
+.pres-split { -fx-background-color: #1f252c; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 14, 0, 0, 2); }
+.pres-item:hover { -fx-background-color: #2a3139; }
+.pres-item.selected { -fx-background-color: #3f9b74, #1f3d33; }
+.pres-row { -fx-background-color: #1f252c; -fx-border-color: #3a424c; }
