@@ -89,6 +89,8 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    Turnierwelt-Link, Nachmeldegebühr, Testturnier, „Online-Anmeldung bis“ (Entwurf A2); später weiter über „Bearbeiten“.
    Reicht die Höhe nicht, scrollt nur der mittlere Teil, die Knöpfe bleiben sichtbar.
    Knöpfe unten (Nutzer 24.12.2026): „Abbrechen“ ganz links, „Anlegen und importieren“ bzw. „Anlegen“ ganz rechts.
+   Pflichtfelder in beiden Reitern (Nutzer 24.12.2026): Name, Datum, Spieltische, mit * gekennzeichnet; der grüne Knopf ist
+   erst aktiv, wenn alle drei gültig sind; fehlt eine Angabe in der XML, bleibt das Feld leer und ist zu ergänzen.
 4. **Knöpfe in allen Fenstern einheitlich** (Nutzer 24.12.2026, GitHub #244): Bestätigende Aktionen ganz rechts, abbrechende
    ganz links („Abbrechen“ außen, bei Ja/Nein „Nein“ links), weitere Aktionen dazwischen; nur ein Knopf: rechts. Gleich auf
    Windows, Linux und macOS. Zentral festlegen (für alle Dialoge und Rückfragen, eigene Reihenfolge in CertificatesDialog
