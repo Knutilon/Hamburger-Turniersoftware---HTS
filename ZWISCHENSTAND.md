@@ -90,6 +90,13 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 4. FEHLER „AUSLOSUNG VERWERFEN“ (Issue #239, bug, von Claude gefunden 24.12.2026): im Reiter „Teilnehmende der Klasse“ auch
    bei gestarteter/beendeter Klasse anklickbar, clearDraw wirft dann eine nicht abgefangene Ausnahme. Wie in
    DrawView.discard lösen (stepBackProblem prüfen, stepBack nach dem Start), mit Test; zusammen mit K5.
+5. DOPPEL BEI DER ANMELDUNG MELDEN (Issue #240, Nutzer 24.12.2026, D4–D6; baut auf #237 auf): D4 zwei markieren, „Als Doppel
+   melden“, mehrere Doppelklassen auf einmal ankreuzen (fehlende Meldung wird ergänzt, Paarung sofort in der Klasse, auch
+   wenn noch nicht angemeldet; Partnerwechsel mit Hinweis, Unmögliches gesperrt mit Grund). D5 Spalte „Klassen“ nur mit
+   Namen: KEIN Partner, KEINE Anzeige/kein Filter „Doppelpartner offen“ (Nutzer). D6 „Teilnehmende bearbeiten“ rechts neu:
+   Einzel und Doppel mit Partner, wählen/ändern/entfernen, „Für weitere Klasse melden“; ausgeloste Klassen gesperrt.
+   Dazu Schalter „Mixed (weiblich und männlich)“ an der Doppelklasse (Vorschlag Claude; Import: „Mixed“ im Namen), gilt
+   auch beim Zulosen. Hell und dunkel. Design: https://claude.ai/artifact/7vFDesRPcryhgi82agrwxb
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
