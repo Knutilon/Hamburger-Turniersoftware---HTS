@@ -80,8 +80,8 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    wie „gestartet …“). Zeitpunkt beim Import festhalten und in der Turnierdatei speichern (bisher nur „imported“ = true);
    früher importierte Turniere ohne Zeitpunkt: Chip wie bisher. Kopien gelten weiterhin nicht als importiert.
 3. **Neues Turnier aus click-TT-Datei (XML) oder von Hand** (Nutzer 24.12.2026, GitHub #243): Dialog „Neues Turnier anlegen“
-   mit beiden Wegen. VARIANTE NOCH OFFEN – vor der Umsetzung den Nutzer fragen: A zwei Reiter, B eine Maske, C erst wählen
-   (Design-Canvas https://claude.ai/artifact/Gv9A9y1Q4XvGQNxGSMDeax). Für alle: Name, Datum, Spieltische aus der Datei
+   mit beiden Wegen. ENTSCHIEDEN (Nutzer 24.12.2026): Variante A, zwei Reiter „Aus click-TT-Datei (XML)“ und „Von Hand“
+   (Entwürfe A1–A3 im Design-Canvas https://claude.ai/artifact/Gv9A9y1Q4XvGQNxGSMDeax). Name, Datum, Spieltische aus der Datei
    vorbelegen (änderbar), Klassen mit Beginn und Meldungen abwählbar, Teilnehmende gleich übernehmen (vorhandenen
    ClickTtXmlImporter nutzen); „Kopie von“ und „Vorgabeturnier“ nur ohne XML; selten Gebrauchtes unter „Weitere
    Einstellungen“; Auswahl „Übernehmen“ nicht mehr mit „...“ abkürzen.
