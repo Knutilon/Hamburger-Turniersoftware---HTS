@@ -85,6 +85,9 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    vorbelegen (änderbar), Klassen mit Beginn und Meldungen abwählbar, Teilnehmende gleich übernehmen (vorhandenen
    ClickTtXmlImporter nutzen); „Kopie von“ und „Vorgabeturnier“ nur ohne XML; selten Gebrauchtes unter „Weitere
    Einstellungen“; Auswahl „Übernehmen“ nicht mehr mit „...“ abkürzen.
+   Ergänzung (Nutzer 24.12.2026): Nach dem Einlesen der XML direkt sichtbar und änderbar: Turniername, Datum, Spieltische,
+   Turnierwelt-Link, Nachmeldegebühr, Testturnier, „Online-Anmeldung bis“ (Entwurf A2); später weiter über „Bearbeiten“.
+   Reicht die Höhe nicht, scrollt nur der mittlere Teil, die Knöpfe bleiben sichtbar.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
