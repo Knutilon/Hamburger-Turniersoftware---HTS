@@ -98,6 +98,14 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    Dazu Schalter „Mixed (weiblich und männlich)“ an der Doppelklasse (Vorschlag Claude; Import: „Mixed“ im Namen), gilt
    auch beim Zulosen. Hell und dunkel. Design: https://claude.ai/artifact/7vFDesRPcryhgi82agrwxb
 
+## Feature-Sammlung für 1.23.0 (für „kompilieren“ verfügbar)
+
+1. **SBOM für alle Pakete** (Nutzer 24.12.2026, GitHub #241): Beim Packen entsteht je Paket (Windows, Linux, macOS,
+   Live-Server) automatisch eine Stückliste im Format CycloneDX (JSON); Versionen aus den tatsächlich gepackten Dateien,
+   dazu Lizenz, Herkunft (purl) und SHA-256. Datei liegt im Paket und lässt sich beim Release hochladen. Dabei in
+   `docs/ABHAENGIGKEITEN.md` den Abschnitt „Geprüfte Angriffsflächen“ berichtigen (Handy-Zugang seit 1.9.0 entfallen,
+   „Live im Internet“ fehlt).
+
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
 - TABLET: TEST AUF ECHTEM GERÄT (Issue #133, offen aus 1.5.0): Die Tablet-Funktionen von 1.5.0 auf einem echten
