@@ -79,6 +79,17 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    Klassen als Marken; Aktionsleiste unten nur bei Markierung. Nachrücker, Setzplatz, Lizenz-Nr., Geburtsdatum, Gebühr und
    Bezahlt als zuschaltbare Spalten (Vorschlag Claude). Ersetzt die Knopfzeilen aus #233, Funktionen bleiben alle.
    Hell und dunkel. Design: https://claude.ai/artifact/FWXDfDJw3afEU7YNfnkWad
+3. KLASSEN AUFGERÄUMT UND MODERNER (Issue #238, Nutzer 24.12.2026, K1–K5): Stil wie #237. K1 vor der Auslosung zwei Listen
+   ohne waagerechte Scrollleiste (Verein unter dem Namen), + und − in der Zeile statt runder Pfeile, Fußzeile mit offenen
+   Gemeldeten und „Teilnehmende fertig – Modus festlegen“; K2 Fußzeile bei Markierung („In die Klasse“, „Markierung
+   aufheben“, ggf. „Bezahlt – bar und in die Klasse“); K3 Doppel (zwei markieren, „Doppel bilden“; ohne Partner/in rechts
+   getrennt mit „Partner zulosen (n)“); K4 nach der Auslosung nur eine Liste in voller Breite, Zeile mit Schloss; K5 Menü ⋮
+   (Auslagern, Auslosung verwerfen, Löschen; Gesperrtes nennt den Grund). Geschlecht, Einzelklasse, „Alle anzeigen“ und
+   „Teilnehmende neu erfassen“ im Menü „Anzeigen“ (Vorschlag Claude). Drag & Drop, Doppelklick, Entf bleiben. Hell und
+   dunkel. Design: https://claude.ai/artifact/Wmm5H6jv8riWXyRhJxSiBc
+4. FEHLER „AUSLOSUNG VERWERFEN“ (Issue #239, bug, von Claude gefunden 24.12.2026): im Reiter „Teilnehmende der Klasse“ auch
+   bei gestarteter/beendeter Klasse anklickbar, clearDraw wirft dann eine nicht abgefangene Ausnahme. Wie in
+   DrawView.discard lösen (stepBackProblem prüfen, stepBack nach dem Start), mit Test; zusammen mit K5.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
