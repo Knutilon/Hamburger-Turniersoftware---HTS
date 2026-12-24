@@ -38,7 +38,7 @@ final class DialogSizing {
         // 0.36: Mindestgröße klein halten – der Inhalt scrollt (siehe unten), wenn der Bildschirm zu klein ist
         pane.setMinHeight(220);
         pane.setMinWidth(320);
-        final boolean[] state = {false, false};   // [0] = Größe gerade vom Programm gesetzt, [1] = vom Nutzer mit der Maus geändert
+        final boolean[] state = {false, false, false};   // [2] = Inhalt änderte sich währenddessen, [0] = Größe gerade vom Programm gesetzt, [1] = vom Nutzer mit der Maus geändert
         Node content = pane.getContent();
         if (content != null && !(content instanceof javafx.scene.control.ScrollPane)) {
             // 0.36: Passt der Inhalt nicht auf den Bildschirm (kleine Auflösung), wird gescrollt statt abgeschnitten
@@ -69,22 +69,42 @@ final class DialogSizing {
         if (n instanceof Parent p) for (Node c : p.getChildrenUnmodifiable()) growLabels(c);
     }
 
+    private static Rectangle2D screenOf(Window w) {
+        return Screen.getScreensForRectangle(w.getX(), w.getY(), Math.max(1, w.getWidth()), Math.max(1, w.getHeight()))
+                .stream().findFirst().orElse(Screen.getPrimary()).getVisualBounds();
+    }
+
+    /** Fenster nie größer als der Bildschirm und nie darüber hinaus – die Knöpfe unten bleiben sichtbar. */
+    private static void keepOnScreen(Window w) {
+        Rectangle2D screen = screenOf(w);
+        if (w.getHeight() > screen.getHeight()) w.setHeight(screen.getHeight());
+        if (w.getWidth() > screen.getWidth()) w.setWidth(screen.getWidth());
+        if (w.getX() + w.getWidth() > screen.getMaxX()) w.setX(Math.max(screen.getMinX(), screen.getMaxX() - w.getWidth()));
+        if (w.getY() + w.getHeight() > screen.getMaxY()) w.setY(Math.max(screen.getMinY(), screen.getMaxY() - w.getHeight()));
+    }
+
     private static void resize(DialogPane pane, boolean[] state) {
         Platform.runLater(() -> {
             if (pane.getScene() == null) return;
             Window w = pane.getScene().getWindow();
             if (w == null || !w.isShowing()) return;
-            if (state[0]) return;                    // Größenänderung vom Programm läuft noch
+            if (state[0]) {                          // Größenänderung vom Programm läuft noch: danach noch einmal
+                state[2] = true;
+                return;
+            }
             if (!(w.getProperties().containsKey("hts.sizeWatch"))) {
                 w.getProperties().put("hts.sizeWatch", Boolean.TRUE);
                 javafx.beans.value.ChangeListener<Number> watch = (o, a, b) -> { if (!state[0]) state[1] = true; };
                 w.widthProperty().addListener(watch);
                 w.heightProperty().addListener(watch);
+                // 1.23.0: Manche Systeme melden die neue Größe erst später – dann nachziehen
+                w.heightProperty().addListener((o, a, b) -> {
+                    if (b.doubleValue() > screenOf(w).getHeight() + 1) Platform.runLater(() -> keepOnScreen(w));
+                });
             }
             state[0] = true;
             try {
-                Rectangle2D screen = Screen.getScreensForRectangle(w.getX(), w.getY(), Math.max(1, w.getWidth()), Math.max(1, w.getHeight()))
-                        .stream().findFirst().orElse(Screen.getPrimary()).getVisualBounds();
+                Rectangle2D screen = screenOf(w);
                 if (state[1]) {
                     // Nutzer hat die Größe selbst gewählt: nicht zurücksetzen, nur bei zu wenig Höhe mitwachsen
                     double need = pane.prefHeight(pane.getWidth()) + (w.getHeight() - pane.getHeight());
@@ -94,12 +114,18 @@ final class DialogSizing {
                 w.sizeToScene();
                 // 0.38: nie seitlich verschoben öffnen (Inhalt war links abgeschnitten)
                 if (pane.getContent() instanceof javafx.scene.control.ScrollPane sp) sp.setHvalue(sp.getHmin());
-                if (w.getHeight() > screen.getHeight()) w.setHeight(screen.getHeight());
-                if (w.getWidth() > screen.getWidth()) w.setWidth(screen.getWidth());
-                if (w.getX() + w.getWidth() > screen.getMaxX()) w.setX(Math.max(screen.getMinX(), screen.getMaxX() - w.getWidth()));
-                if (w.getY() + w.getHeight() > screen.getMaxY()) w.setY(Math.max(screen.getMinY(), screen.getMaxY() - w.getHeight()));
+                keepOnScreen(w);
             } finally {
-                Platform.runLater(() -> state[0] = false);   // verspätete Größenmeldungen des Fensters zählen noch als „vom Programm“
+                Platform.runLater(() -> {                    // verspätete Größenmeldungen des Fensters zählen noch als „vom Programm“
+                    keepOnScreen(w);                         // 1.23.0: erst jetzt steht die neue Größe wirklich fest
+                    Platform.runLater(() -> {
+                        state[0] = false;
+                        if (state[2]) {
+                            state[2] = false;
+                            resize(pane, state);
+                        }
+                    });
+                });
             }
         });
     }

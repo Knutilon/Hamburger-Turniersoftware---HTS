@@ -33,11 +33,11 @@ public final class TournamentStore {
     /** Kurzinfo eines Turniers für die Übersicht (ohne alle Teilnehmenden laden zu müssen). */
     public record Summary(String id, String name, LocalDate date, LocalDateTime startedAt,
                           int participants, int classes, Path file, int tables, boolean test, boolean handicap,
-                          boolean imported) {
+                          boolean imported, LocalDateTime importedAt) {
 
         public Summary(String id, String name, LocalDate date, LocalDateTime startedAt,
                        int participants, int classes, Path file, int tables, boolean test, boolean handicap) {
-            this(id, name, date, startedAt, participants, classes, file, tables, test, handicap, false);
+            this(id, name, date, startedAt, participants, classes, file, tables, test, handicap, false, null);
         }
 
         public Summary(String id, String name, LocalDate date, LocalDateTime startedAt,
@@ -177,7 +177,8 @@ public final class TournamentStore {
                         c.players().size(), (int) c.classes().stream().filter(x -> !x.isPhase()).count(), f, c.tables(),
                         c.folders() != null && "true".equals(c.folders().get("test")),
                         c.folders() != null && "true".equals(c.folders().get("handicap")),
-                        c.folders() != null && "true".equals(c.folders().get("imported"))));
+                        c.folders() != null && "true".equals(c.folders().get("imported")),
+                        c.folders() == null ? null : TournamentFile.Content.time(c.folders().get("imported-at"))));
             } catch (IOException e) {
                 problems.add(new Problem(f, e.getMessage()));
             }
@@ -397,9 +398,32 @@ public final class TournamentStore {
         return t;
     }
 
+    // --- 1.23.0 (#243): Kopie der importierten click-TT-Datei (Grundlage des Ergebnisexports, liegt neben der Turnierdatei)
+
+    /** Ort der Kopie; gibt es nur eine aus der alten Ablage, deren Ort. */
+    public Path clickTtCopy(Tournament t) {
+        Path now = fileOf(t).resolveSibling(StorageLocations.safeName(t.getName()) + ".clicktt.xml");
+        Path old = getDirectory().resolve((t.getId() == null ? "turnier" : t.getId()) + ".clicktt.xml");
+        return !Files.exists(now) && Files.isRegularFile(old) ? old : now;
+    }
+
+    public void rememberClickTt(Tournament t, Path original) throws IOException {
+        Path copy = clickTtCopy(t);
+        Files.createDirectories(copy.getParent());
+        Files.copy(original, copy, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    /** Nach dem Umbenennen oder Verschieben: die Kopie mitnehmen, sonst fände sie der Ergebnisexport nicht mehr. */
+    public void moveClickTt(Path before, Tournament t) throws IOException {
+        Path now = clickTtCopy(t);
+        if (before == null || before.equals(now) || !Files.isRegularFile(before) || Files.exists(now)) return;
+        Files.move(before, now);
+    }
+
     /** Fertiges (importiertes) Turnier in die Ablage übernehmen: neue ID, eigener Turnierordner. */
     public Tournament importFinished(Tournament t) throws IOException {
         t.setImportedFinished(true);
+        t.setImportedAt(LocalDateTime.now().withNano(0));            // 1.23.0 (#242)
         t.setId(newId(t.getDate()));
         if (!placeFlat(t, null)) t.setFolder(uniqueFolder(t.getName()).toString());
         save(t);
@@ -420,6 +444,16 @@ public final class TournamentStore {
 
         public String getLabel() {
             return label;
+        }
+
+        /** 1.23.0 (#243): „Ohne Auslosung“ – der Teil vor dem Gedankenstrich. */
+        public String getShortLabel() {
+            return label.substring(0, label.indexOf(" – "));
+        }
+
+        /** Was dabei mitkommt – der Teil nach dem Gedankenstrich. */
+        public String getDetails() {
+            return label.substring(label.indexOf(" – ") + 3);
         }
     }
 

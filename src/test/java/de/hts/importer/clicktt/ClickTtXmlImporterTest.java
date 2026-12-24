@@ -113,9 +113,9 @@ class ClickTtXmlImporterTest {
     void zaehltMeldungenJeKonkurrenzDoppelAlsEineMeldung() throws Exception {
         var r = importSample();
         assertEquals(3, r.competitions().size());
-        assertEquals(new ClickTtXmlImporter.CompetitionInfo("Herren Einzel", 4, 1, Sex.MALE, false, 800), r.competitions().get(0));
-        assertEquals(new ClickTtXmlImporter.CompetitionInfo("Damen Einzel (TTR bis 1500)", 3, 1, Sex.FEMALE, false), r.competitions().get(1));
-        assertEquals(new ClickTtXmlImporter.CompetitionInfo("Herren Doppel", 2, 0, Sex.UNKNOWN, true), r.competitions().get(2));
+        assertEquals(new ClickTtXmlImporter.CompetitionInfo("Herren Einzel", 4, 1, Sex.MALE, false, 800, java.time.LocalDateTime.of(2026, 11, 14, 10, 0)), r.competitions().get(0));
+        assertEquals(new ClickTtXmlImporter.CompetitionInfo("Damen Einzel (TTR bis 1500)", 3, 1, Sex.FEMALE, false, null, java.time.LocalDateTime.of(2026, 11, 14, 10, 0)), r.competitions().get(1));
+        assertEquals(new ClickTtXmlImporter.CompetitionInfo("Herren Doppel", 2, 0, Sex.UNKNOWN, true, null, java.time.LocalDateTime.of(2026, 11, 15, 10, 0)), r.competitions().get(2));
     }
 
     @Test

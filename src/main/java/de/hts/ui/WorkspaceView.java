@@ -1501,17 +1501,12 @@ public final class WorkspaceView {
 
     /** Kopie der importierten click-TT-Datei – Grundlage des Ergebnisexports (wie in poinTT). */
     private Path clickTtCopy() {
-        Path now = store.fileOf(tournament).resolveSibling(
-                de.hts.persistence.StorageLocations.safeName(tournament.getName()) + ".clicktt.xml");
-        Path old = store.getDirectory().resolve((tournament.getId() == null ? "turnier" : tournament.getId()) + ".clicktt.xml");
-        return !java.nio.file.Files.exists(now) && java.nio.file.Files.isRegularFile(old) ? old : now;
+        return store.clickTtCopy(tournament);
     }
 
     private void rememberClickTtFile(Path original) {
         try {
-            Path copy = clickTtCopy();
-            java.nio.file.Files.createDirectories(copy.getParent());
-            java.nio.file.Files.copy(original, copy, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            store.rememberClickTt(tournament, original);
         } catch (java.io.IOException | RuntimeException e) {
             setStatus("Hinweis: Kopie der click-TT-Datei konnte nicht abgelegt werden (" + e.getMessage() + ").");
         }
@@ -1734,57 +1729,12 @@ public final class WorkspaceView {
             return;
         }
         rememberClickTtFile(file.toPath());
-        // 0.36: abgewählte Klassen nicht übernehmen
-        java.util.Set<String> selected = dialog.getSelectedCompetitions();
-        java.util.Set<String> dropped = new java.util.HashSet<>();
-        result.competitions().forEach(ci -> {
-            if (!selected.contains(ci.name())) dropped.add(ci.name());
-        });
-        if (!dropped.isEmpty()) {
-            List<Player> kept = new ArrayList<>();
-            for (Player p : result.players()) {
-                if (!ImportPreviewDialog.keeps(p, selected)) continue;
-                dropped.forEach(p::forgetClass);
-                kept.add(p);
-            }
-            result = new ClickTtXmlImporter.ImportResult(result.tournamentName(), kept,
-                    result.competitions().stream().filter(ci -> selected.contains(ci.name())).toList(),
-                    result.pairs().stream().filter(pr -> selected.contains(pr.competition())).toList(), result.warnings());
-        }
-        int newClasses = 0;
-        for (ClickTtXmlImporter.CompetitionInfo ci : result.competitions()) {
-            Discipline d = ci.doubles() ? Discipline.DOUBLES : Discipline.SINGLES;
-            var existing = tournament.findClass(ci.name());
-            if (existing.isEmpty()) {
-                PlayingClass nc = tournament.addClass(new PlayingClass(ci.name(), d, ClassType.guess(ci.name(), ci.sex()), null, null));
-                nc.setImportedFromXml(true);
-                if (ci.doubles() && ci.name().toLowerCase(java.util.Locale.ROOT).contains("mixed")) nc.setMixed(true);     // 1.22.0 (#240)
-                nc.setFeeCents(ci.feeCents());                              // 1.0 (#82): Startgebühr aus click-TT
-                newClasses++;
-            } else {
-                if (ci.doubles() && !existing.get().isDoubles()) tournament.changeDiscipline(existing.get(), Discipline.DOUBLES);
-                if (existing.get().getFeeCents() == null) existing.get().setFeeCents(ci.feeCents());
-            }
-        }
-        // 0.35: Gemeldete stehen nicht mehr direkt „In der Klasse“, sondern als Meldung unter „Verfügbar“ – übernommen
-        // werden sie erst, wenn sie am Turniertag angemeldet (anwesend) sind; Doppelpartner werden gemerkt
-        List<String[]> partnerLinks = new ArrayList<>();
-        for (ClickTtXmlImporter.ImportedPair ip : result.pairs()) {
-            if (!ip.waitingList()) partnerLinks.add(new String[]{ip.competition(), ip.firstKey(), ip.secondKey()});
-        }
-        Tournament.MergeResult merge = tournament.mergeImportedEntries(result.players(), partnerLinks);
-        // 1.17.0 (#217): Stand nach dem click-TT-Import als gemeinsamer Ausgangspunkt für Anmelde-Laptops merken
-        for (Player p : tournament.getPlayers()) {
-            if (p.getSyncBase() == null && p.getAttendance() == de.hts.player.Attendance.UNKNOWN) {
-                p.setSyncBase(de.hts.persistence.ExchangeFile.fingerprint(p));
-            }
-        }
-        int newPairs = partnerLinks.size();
+        var done = de.hts.importer.clicktt.ClickTtEntries.apply(tournament, result, dialog.getSelectedCompetitions());
         participants.refresh();
         classes.refresh();
-        setStatus("Import aus " + file.getName() + ": " + merge.added() + " neu, " + merge.updated() + " aktualisiert"
-                + (newClasses > 0 ? ", " + newClasses + " Klassen angelegt" : "")
-                + (newPairs > 0 ? ", " + newPairs + " Doppelpaarungen gemerkt" : "")
+        setStatus("Import aus " + file.getName() + ": " + done.added() + " neu, " + done.updated() + " aktualisiert"
+                + (done.newClasses() > 0 ? ", " + done.newClasses() + " Klassen angelegt" : "")
+                + (done.pairs() > 0 ? ", " + done.pairs() + " Doppelpaarungen gemerkt" : "")
                 + ". Gemeldete kommen erst nach der Anmeldung am Turniertag in die Klasse.");
     }
 

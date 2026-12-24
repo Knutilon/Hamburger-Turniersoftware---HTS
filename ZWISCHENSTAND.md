@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.22.0 (24.12.2026)
+# Zwischenstand HTS 1.23.0 (24.12.2026)
 
 NEUE SITZUNG: Werkzeuge liegen seit 24.12.2026 im Ordner `werkzeuge/` (Anleitung und Checkliste: `werkzeuge/LIESMICH.md`,
 Einrichten: `werkzeuge/einrichten.sh`). Ältere Pfade weiter unten ($S/…, /home/claude/work/shot…) sind nur noch Verlauf.
@@ -65,36 +65,12 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 - click-TT-Upload der Ergebnisdatei: Praxistest erfolgreich (Nutzer 15.11.2026); Einschränkung unter „Bekannte
   Grenzen“ in der Doku gestrichen (mit 1.1.0 ausgeliefert).
 
-## Feature-Sammlung für 1.23.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
+## Feature-Sammlung für 1.24.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
 
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
-Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.22.x)
+Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.23.x)
 
-1. **SBOM für alle Pakete** (Nutzer 24.12.2026, GitHub #241): Beim Packen entsteht je Paket (Windows, Linux, macOS,
-   Live-Server) automatisch eine Stückliste im Format CycloneDX (JSON); Versionen aus den tatsächlich gepackten Dateien,
-   dazu Lizenz, Herkunft (purl) und SHA-256. Datei liegt im Paket und lässt sich beim Release hochladen. Dabei in
-   `docs/ABHAENGIGKEITEN.md` den Abschnitt „Geprüfte Angriffsflächen“ berichtigen (Handy-Zugang seit 1.9.0 entfallen,
-   „Live im Internet“ fehlt).
-2. **Zeitpunkt des Imports anzeigen** (Nutzer 24.12.2026, GitHub #242): Der Chip „Fertiges Turnier per XML importiert“
-   in der Turnierübersicht zeigt zusätzlich Datum und Uhrzeit des Imports („… importiert am 24.12.2026, 15:19 Uhr“, Format
-   wie „gestartet …“). Zeitpunkt beim Import festhalten und in der Turnierdatei speichern (bisher nur „imported“ = true);
-   früher importierte Turniere ohne Zeitpunkt: Chip wie bisher. Kopien gelten weiterhin nicht als importiert.
-3. **Neues Turnier aus click-TT-Datei (XML) oder von Hand** (Nutzer 24.12.2026, GitHub #243): Dialog „Neues Turnier anlegen“
-   mit beiden Wegen. ENTSCHIEDEN (Nutzer 24.12.2026): Variante A, zwei Reiter „Aus click-TT-Datei (XML)“ und „Von Hand“
-   (Entwürfe A1–A3 im Design-Canvas https://claude.ai/artifact/Gv9A9y1Q4XvGQNxGSMDeax). Name, Datum, Spieltische aus der Datei
-   vorbelegen (änderbar), Klassen mit Beginn und Meldungen abwählbar, Teilnehmende gleich übernehmen (vorhandenen
-   ClickTtXmlImporter nutzen); „Kopie von“ und „Vorgabeturnier“ nur ohne XML; selten Gebrauchtes unter „Weitere
-   Einstellungen“; Auswahl „Übernehmen“ nicht mehr mit „...“ abkürzen.
-   Ergänzung (Nutzer 24.12.2026): Nach dem Einlesen der XML direkt sichtbar und änderbar: Turniername, Datum, Spieltische,
-   Turnierwelt-Link, Nachmeldegebühr, Testturnier, „Online-Anmeldung bis“ (Entwurf A2); später weiter über „Bearbeiten“.
-   Reicht die Höhe nicht, scrollt nur der mittlere Teil, die Knöpfe bleiben sichtbar.
-   Knöpfe unten (Nutzer 24.12.2026): „Abbrechen“ ganz links, „Anlegen und importieren“ bzw. „Anlegen“ ganz rechts.
-   Pflichtfelder in beiden Reitern (Nutzer 24.12.2026): Name, Datum, Spieltische, mit * gekennzeichnet; der grüne Knopf ist
-   erst aktiv, wenn alle drei gültig sind; fehlt eine Angabe in der XML, bleibt das Feld leer und ist zu ergänzen.
-4. **Knöpfe in allen Fenstern einheitlich** (Nutzer 24.12.2026, GitHub #244): Bestätigende Aktionen ganz rechts, abbrechende
-   ganz links („Abbrechen“ außen, bei Ja/Nein „Nein“ links), weitere Aktionen dazwischen; nur ein Knopf: rechts. Gleich auf
-   Windows, Linux und macOS. Zentral festlegen (für alle Dialoge und Rückfragen, eigene Reihenfolge in CertificatesDialog
-   entfällt); Eingabe- und Esc-Taste unverändert; hell, dunkel und Tablet-Modus prüfen; Handbuch anpassen.
+(derzeit leer)
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
@@ -125,6 +101,44 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 
 
 ## Umgesetzt
+
+1.23.0 (24.12.2026, Commit „HTS 1.23.0“): #242 Tournament.importedAt („imported-at“ in der Turnierdatei, gesetzt in
+TournamentStore.importFinished, Summary.importedAt), Chip in eigener Zeile (OverviewView.importText). #243 NewTournamentPane
+(zwei Reiter, Inhalt des TournamentDialog beim Anlegen; Bearbeiten behält das alte Raster), Übernahme aus WorkspaceView
+herausgelöst nach ClickTtEntries.apply; ImportResult mit date/tables/played/only, CompetitionInfo.start; Kopie der
+click-TT-Datei jetzt über TournamentStore.clickTtCopy/rememberClickTt/moveClickTt (Umbenennen/Verschieben nimmt sie mit –
+vorher ging sie verloren). #244 ButtonOrder (global über Window.getWindows, aus Ui.installButtonSizing), Reihenfolge
+„CN+LHEUBXARIYO“, ein Knopf rechts; zwei „Abbrechen“ von LEFT auf CANCEL_CLOSE. #241 werkzeuge/sbom.py, aufgerufen von
+pack.sh. DialogSizing: Fenster wächst mit, bleibt aber immer im Bildschirm. Prüfungen: Tests 376, Stress 1000 Turniere 0
+FEHLER, Rundgang 70/0, zufällige Bedienung 2 × 1500 Schritte 0 Fehlerarten, Bilder Shot1230 in vier Fassungen FEHLER 0, SBOM
+gegen das CycloneDX-Schema 1.5 gültig. Live-Server: nur Paketinhalt (SBOM) neu, kein Update nötig.
+
+Erledigt aus der Feature-Sammlung 1.23.0 (Text zum Nachlesen):
+1. **SBOM für alle Pakete** (Nutzer 24.12.2026, GitHub #241): Beim Packen entsteht je Paket (Windows, Linux, macOS,
+   Live-Server) automatisch eine Stückliste im Format CycloneDX (JSON); Versionen aus den tatsächlich gepackten Dateien,
+   dazu Lizenz, Herkunft (purl) und SHA-256. Datei liegt im Paket und lässt sich beim Release hochladen. Dabei in
+   `docs/ABHAENGIGKEITEN.md` den Abschnitt „Geprüfte Angriffsflächen“ berichtigen (Handy-Zugang seit 1.9.0 entfallen,
+   „Live im Internet“ fehlt).
+2. **Zeitpunkt des Imports anzeigen** (Nutzer 24.12.2026, GitHub #242): Der Chip „Fertiges Turnier per XML importiert“
+   in der Turnierübersicht zeigt zusätzlich Datum und Uhrzeit des Imports („… importiert am 24.12.2026, 15:19 Uhr“, Format
+   wie „gestartet …“). Zeitpunkt beim Import festhalten und in der Turnierdatei speichern (bisher nur „imported“ = true);
+   früher importierte Turniere ohne Zeitpunkt: Chip wie bisher. Kopien gelten weiterhin nicht als importiert.
+3. **Neues Turnier aus click-TT-Datei (XML) oder von Hand** (Nutzer 24.12.2026, GitHub #243): Dialog „Neues Turnier anlegen“
+   mit beiden Wegen. ENTSCHIEDEN (Nutzer 24.12.2026): Variante A, zwei Reiter „Aus click-TT-Datei (XML)“ und „Von Hand“
+   (Entwürfe A1–A3 im Design-Canvas https://claude.ai/artifact/Gv9A9y1Q4XvGQNxGSMDeax). Name, Datum, Spieltische aus der Datei
+   vorbelegen (änderbar), Klassen mit Beginn und Meldungen abwählbar, Teilnehmende gleich übernehmen (vorhandenen
+   ClickTtXmlImporter nutzen); „Kopie von“ und „Vorgabeturnier“ nur ohne XML; selten Gebrauchtes unter „Weitere
+   Einstellungen“; Auswahl „Übernehmen“ nicht mehr mit „...“ abkürzen.
+   Ergänzung (Nutzer 24.12.2026): Nach dem Einlesen der XML direkt sichtbar und änderbar: Turniername, Datum, Spieltische,
+   Turnierwelt-Link, Nachmeldegebühr, Testturnier, „Online-Anmeldung bis“ (Entwurf A2); später weiter über „Bearbeiten“.
+   Reicht die Höhe nicht, scrollt nur der mittlere Teil, die Knöpfe bleiben sichtbar.
+   Knöpfe unten (Nutzer 24.12.2026): „Abbrechen“ ganz links, „Anlegen und importieren“ bzw. „Anlegen“ ganz rechts.
+   Pflichtfelder in beiden Reitern (Nutzer 24.12.2026): Name, Datum, Spieltische, mit * gekennzeichnet; der grüne Knopf ist
+   erst aktiv, wenn alle drei gültig sind; fehlt eine Angabe in der XML, bleibt das Feld leer und ist zu ergänzen.
+4. **Knöpfe in allen Fenstern einheitlich** (Nutzer 24.12.2026, GitHub #244): Bestätigende Aktionen ganz rechts, abbrechende
+   ganz links („Abbrechen“ außen, bei Ja/Nein „Nein“ links), weitere Aktionen dazwischen; nur ein Knopf: rechts. Gleich auf
+   Windows, Linux und macOS. Zentral festlegen (für alle Dialoge und Rückfragen, eigene Reihenfolge in CertificatesDialog
+   entfällt); Eingabe- und Esc-Taste unverändert; hell, dunkel und Tablet-Modus prüfen; Handbuch anpassen.
 
 1.22.0 (24.12.2026, Commit „HTS 1.22.0“, Nutzer: „teste beim nächsten kompilieren dabei auch performance und auf bugs –
 kompilieren“): #237 AppHeader jetzt HBox (Logo, FlowPane-Menü, Knöpfe), Turnier nur noch unter dem Seitentitel;

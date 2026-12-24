@@ -107,7 +107,7 @@ public final class TournamentFile {
             if (root.hasAttribute(k)) m.put(k, root.getAttribute(k));
         }
         for (String k : List.of("cert-top", "cert-tab", "cert-asked", "cert-printed", "publish", "publish-abbrev",
-                "published-once", "turnierwelt", "flat", "cert-space", "cert-space-cm", "result-entry", "result-token", "cert-name")) {
+                "published-once", "turnierwelt", "flat", "cert-space", "cert-space-cm", "result-entry", "result-token", "cert-name", "imported-at")) {
             if (root.hasAttribute(k)) m.put(k, root.getAttribute(k));
         }
         if (!m.containsKey("model")) m.put("legacy", "true");         // Datei vor 0.35 → beim Laden umstellen
@@ -175,6 +175,15 @@ public final class TournamentFile {
             return java.net.URLDecoder.decode(x, java.nio.charset.StandardCharsets.UTF_8);
         }
 
+        /** Zeitpunkt aus der Datei; fehlt er oder ist er unlesbar: {@code null}. */
+        static java.time.LocalDateTime time(String s) {
+            try {
+                return s == null ? null : java.time.LocalDateTime.parse(s);
+            } catch (java.time.format.DateTimeParseException e) {
+                return null;
+            }
+        }
+
         private static Map<String, String> folders(Tournament t) {
             Map<String, String> m = new java.util.LinkedHashMap<>();
             if (t.getFolder() != null) m.put("folder", t.getFolder());
@@ -182,6 +191,7 @@ public final class TournamentFile {
             if (t.getXmlDir() != null) m.put("dir-xml", t.getXmlDir());
             if (t.isTest()) m.put("test", "true");
             if (t.isImportedFinished()) m.put("imported", "true");
+            if (t.getImportedAt() != null) m.put("imported-at", t.getImportedAt().toString());     // 1.23.0 (#242)
             m.put("model", "35");                       // 0.35: Anwesenheit / „In der Klasse“ erst nach Übernahme
             m.put("checkin-token", t.getCheckinToken());
             if (t.isOnlineCheckin()) m.put("online-checkin", "true");                     // 1.9.0 (#164)
@@ -263,6 +273,7 @@ public final class TournamentFile {
                 t.setTest("true".equals(folders.get("test")));
                 t.setHandicap("true".equals(folders.get("handicap")));
                 t.setImportedFinished("true".equals(folders.get("imported")));
+                if (t.isImportedFinished()) t.setImportedAt(time(folders.get("imported-at")));
                 java.time.LocalTime until = null;                                         // 1.9.0 (#164)
                 try {
                     if (folders.get("checkin-until") != null) until = java.time.LocalTime.parse(folders.get("checkin-until"));

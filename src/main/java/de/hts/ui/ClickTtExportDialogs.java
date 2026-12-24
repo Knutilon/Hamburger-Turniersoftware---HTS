@@ -156,7 +156,7 @@ final class ClickTtExportDialogs {
             content.setPrefWidth(900);
             VBox.setVgrow(sp, Priority.ALWAYS);
             getDialogPane().setContent(content);
-            ButtonType cancel = new ButtonType("Abbrechen – nichts ändern", ButtonBar.ButtonData.LEFT);
+            ButtonType cancel = new ButtonType("Abbrechen – nichts ändern", ButtonBar.ButtonData.CANCEL_CLOSE);
             getDialogPane().getButtonTypes().addAll(cancel, ok);
             render();
             DialogSizing.fit(this);

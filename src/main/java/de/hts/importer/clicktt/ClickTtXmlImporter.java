@@ -65,7 +65,13 @@ public class ClickTtXmlImporter {
      * {@code sex} ist das in der Datei angegebene Geschlecht der Konkurrenz ({@link Sex#UNKNOWN} = offen/keine Angabe).
      */
     /** @param feeCents Startgebühr laut click-TT ({@code entry-fee}, z. B. „8.0“ → 800) oder {@code null} (1.0, #82) */
-    public record CompetitionInfo(String name, int entries, int waitingList, Sex sex, boolean doubles, Integer feeCents) {
+    /** @param start Beginn laut Datei ({@code start-date}, Datum mit Uhrzeit) oder {@code null} (1.23.0, #243) */
+    public record CompetitionInfo(String name, int entries, int waitingList, Sex sex, boolean doubles, Integer feeCents,
+                                  java.time.LocalDateTime start) {
+        public CompetitionInfo(String name, int entries, int waitingList, Sex sex, boolean doubles, Integer feeCents) {
+            this(name, entries, waitingList, sex, doubles, feeCents, null);
+        }
+
         public CompetitionInfo(String name, int entries, int waitingList, Sex sex, boolean doubles) {
             this(name, entries, waitingList, sex, doubles, null);
         }
@@ -92,7 +98,35 @@ public class ClickTtXmlImporter {
                                List<Player> players,
                                List<CompetitionInfo> competitions,
                                List<ImportedPair> pairs,
-                               List<String> warnings) {
+                               List<String> warnings,
+                               java.time.LocalDate date,
+                               Integer tables,
+                               boolean played) {
+
+        /** Nur die gewählten Klassen samt ihren Meldungen (0.36: abgewählte Klassen nicht übernehmen). Ändert die Personen dieses Ergebnisses nicht. */
+        public ImportResult only(java.util.Set<String> selected) {
+            List<Player> kept = new ArrayList<>();
+            for (Player p : players) {
+                java.util.Set<String> entries = new java.util.HashSet<>(p.getClassNames());
+                entries.addAll(p.getWaitingLists());
+                entries.addAll(p.getRegistrations());
+                if (entries.isEmpty() || entries.stream().anyMatch(selected::contains)) kept.add(p);
+            }
+            return new ImportResult(tournamentName, kept, competitions.stream().filter(c -> selected.contains(c.name())).toList(),
+                    pairs.stream().filter(p -> selected.contains(p.competition())).toList(), warnings, date, tables, played);
+        }
+    }
+
+    /** „2026-11-08“ oder „2026-11-08 11:00“ → Zeitpunkt; leer oder unlesbar → {@code null}. */
+    static java.time.LocalDateTime dateTime(String s) {
+        if (s == null || s.isBlank()) return null;
+        String v = s.strip().replace('T', ' ');
+        try {
+            java.time.LocalDate d = java.time.LocalDate.parse(v.substring(0, Math.min(10, v.length())));
+            return v.length() >= 16 ? d.atTime(java.time.LocalTime.parse(v.substring(11, 16))) : d.atStartOfDay();
+        } catch (java.time.DateTimeException e) {
+            return null;
+        }
     }
 
     public ImportResult importFile(Path file) throws ClickTtImportException {
@@ -189,7 +223,7 @@ public class ClickTtXmlImporter {
             if (teams.contains(c)) continue;
             competitions.add(new CompetitionInfo(names.get(c), entriesPerCompetition.getOrDefault(c, 0),
                     waitingPerCompetition.getOrDefault(c, 0), competitionSex(attr(c, "sex")), isDoubles(c),
-                    feeCents(attr(c, "entry-fee"))));
+                    feeCents(attr(c, "entry-fee")), dateTime(attr(c, "start-date"))));
         }
 
         if (playersByKey.isEmpty()) {
@@ -198,7 +232,13 @@ public class ClickTtXmlImporter {
                             + "mit <person>-Einträgen.");
         }
 
-        return new ImportResult(tournamentName, new ArrayList<>(playersByKey.values()), competitions, pairs, warnings);
+        // 1.23.0 (#243): Datum und Spieltische für „Neues Turnier“; Spiele in der Datei = Ergebnisdatei eines gespielten Turniers
+        boolean head = "tournament".equals(root.getTagName());
+        java.time.LocalDateTime start = head ? dateTime(attr(root, "start-date")) : null;
+        Integer tables = head ? intAttr(root, "table-count") : null;
+        return new ImportResult(tournamentName, new ArrayList<>(playersByKey.values()), competitions, pairs, warnings,
+                start == null ? null : start.toLocalDate(), tables != null && tables > 0 ? tables : null,
+                doc.getElementsByTagName("match").getLength() > 0);
     }
 
     // ---------------------------------------------------------------------

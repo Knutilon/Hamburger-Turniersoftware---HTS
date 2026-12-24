@@ -7258,7 +7258,16 @@ public final class Tournament {
     private boolean importedFinished;
 
     public boolean isImportedFinished() { return importedFinished; }
-    public void setImportedFinished(boolean b) { if (importedFinished != b) { importedFinished = b; markModified(); } }
+    public void setImportedFinished(boolean b) {
+        if (!b) importedAt = null;
+        if (importedFinished != b) { importedFinished = b; markModified(); }
+    }
+
+    /** 1.23.0 (#242): Zeitpunkt des Imports ({@code null} = nicht importiert oder vor 1.23.0 importiert). */
+    private java.time.LocalDateTime importedAt;
+
+    public java.time.LocalDateTime getImportedAt() { return importedAt; }
+    public void setImportedAt(java.time.LocalDateTime at) { if (!java.util.Objects.equals(importedAt, at)) { importedAt = at; markModified(); } }
 
     // --- Vorgabeturnier ---------------------------------------------------------------------------
     /**

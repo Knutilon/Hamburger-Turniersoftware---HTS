@@ -25,6 +25,24 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.23.0
+
+- **Neues Turnier aus der click-TT-Datei:** „Neues Turnier“ hat zwei Reiter. Unter „Aus click-TT-Datei (XML)“ zieht man
+  die Teilnehmerdatei ins Fenster: Name, Datum und Spieltische sind ausgefüllt und änderbar, Klassen lassen sich abwählen,
+  Klassen und Teilnehmende sind mit „Anlegen und importieren“ gleich dabei. „Von Hand“ bleibt wie bisher, seltene
+  Angaben stehen unter „Weitere Einstellungen“.
+- **Pflichtfelder:** Name, Datum und Spieltische sind gekennzeichnet; erst wenn sie ausgefüllt sind, lässt sich das
+  Turnier anlegen.
+- **Knöpfe in allen Fenstern gleich angeordnet:** Bestätigen ganz rechts, Abbrechen ganz links – auf Windows, Linux und
+  macOS.
+- **Fertiges Turnier importiert – wann?** Die Turnierübersicht zeigt Datum und Uhrzeit des Imports. Früher importierte
+  Turniere bleiben ohne Zeitangabe.
+- **Stückliste (SBOM):** Jedes Paket enthält `SBOM.cdx.json` (CycloneDX) mit allen Bibliotheken, Versionen, Lizenzen und
+  Prüfsummen.
+- **Behoben:** Nach dem Umbenennen oder Verschieben eines Turniers fand der click-TT-Ergebnisexport die importierte
+  Teilnehmerdatei nicht mehr und fragte danach. Fenster, deren Inhalt sich ändert, werden nicht mehr höher als der
+  Bildschirm.
+
 ## Neu in 1.22.0
 
 - **Teilnehmende aufgeräumt:** ein Suchfeld für Name, Jahrgang und Lizenz-Nr., daneben Klasse und Verein, darunter die

@@ -45,10 +45,6 @@ final class CertificatesDialog {
         d.getDialogPane().setContent(box);
         if (owner != null && owner.getScene() != null) d.getDialogPane().getStylesheets().addAll(owner.getScene().getStylesheets());
         d.getDialogPane().lookupButton(go).getStyleClass().add("navy-pill");
-        d.setOnShown(e -> {                     // links Abbrechen, rechts Zur Druckansicht – auf allen Systemen
-            ButtonBar bar = (ButtonBar) d.getDialogPane().lookup(".button-bar");
-            if (bar != null) bar.setButtonOrder("CO");
-        });
         DialogSizing.fit(d);
         return d.showAndWait().filter(b -> b == go).isPresent();
     }

@@ -6,7 +6,7 @@
 
 # HTS – Hamburger Turniersoftware: Handbuch
 
-Stand: Programmversion **1.22.0**
+Stand: Programmversion **1.23.0**
 
 ## 1. Überblick
 
@@ -124,6 +124,7 @@ Die weiße Kopfleiste ist eine Zeile hoch: links das HTS-Logo, daneben das Menü
 ### Bedienregeln
 
 - **Automatisches Speichern:** Jede Änderung wird sofort gespeichert.
+- **Knöpfe in Fenstern:** Die bestätigende Aktion (z. B. „Speichern“, „Anlegen“, „OK“, „Ja“) steht immer ganz rechts, „Abbrechen“ immer ganz links, bei Ja/Nein-Fragen steht „Nein“ links. Weitere Aktionen stehen dazwischen.
 - **Ziehen mit der Maus (Drag & Drop):** Teilnehmende, Doppelpartner, Gruppenmitglieder und KO-Plätze werden mit der Maus gezogen. Erreicht der Mauszeiger beim Ziehen den Rand der Ansicht, blättert sie automatisch weiter – je näher am Rand, desto schneller.
 - **Suche:** Alle Suchfelder suchen in **Vorname, Nachname und Verein**. Mehrere Wörter müssen alle passen; jedes darf in einem der drei Felder stehen, auch als Wortteil. Groß-/Kleinschreibung, Umlaute (ü = ue), Reihenfolge und Satzzeichen spielen keine Rolle. Beispiel Richard Michaelis, Grün-Weiß Harburg: Treffer bei „Richard Michaelis“, „Michaelis Harburg“, „richard grün“ oder nur „Harburg“ (dann auch alle anderen aus Vereinen mit „Harburg“). Doppel werden gefunden, wenn eine der beiden Personen passt.
 - **Doppelklick** öffnet in Gruppenübersicht, KO-Baum und Spieleliste die Ergebniseingabe, in Listen meist „Bearbeiten“.
@@ -149,15 +150,30 @@ Auf Windows-Tablets lässt sich HTS mit dem Finger bedienen. Sobald ein Finger d
 
 ### Turniere anlegen und verwalten
 
-In der Turnierübersicht legt **Neues Turnier** ein Turnier an. Pflicht sind Name, Datum und die Anzahl der Spieltische; das Turnier ist sofort gespeichert. Jede Karte zeigt Datum, Anzahl Teilnehmende und Klassen sowie den Status.
+In der Turnierübersicht legt **Neues Turnier** ein Turnier an. Das Fenster hat zwei Reiter: **Aus click-TT-Datei (XML)** und **Von Hand**. In beiden sind **Name**, **Datum** und **Spieltische** Pflichtfelder (mit * gekennzeichnet); erst wenn alle drei ausgefüllt sind, lässt sich das Turnier anlegen. Es ist danach sofort gespeichert.
+
+**Aus click-TT-Datei (XML):**
+
+1. Die Teilnehmerdatei aus click-TT („Turnierteilnehmer“) in das Fenster ziehen oder mit **XML-Datei auswählen** öffnen.
+2. HTS liest die Datei und füllt Name, Datum und Spieltische aus. Fehlt eine Angabe in der Datei, bleibt das Feld leer und ist zu ergänzen. Alle Felder lassen sich ändern; Turnierwelt-Link, Nachmeldegebühr, „Online-Anmeldung bis“, Testturnier und der Ort der Turnierdatei stehen gleich darunter.
+3. Darunter stehen die Klassen der Datei mit Beginn und Anzahl der Meldungen. Ein entfernter Haken lässt eine Klasse weg; wer nur dort gemeldet ist, kommt nicht mit. Mindestens eine Klasse muss gewählt sein.
+4. **Anlegen und importieren** legt das Turnier mit Klassen und Teilnehmenden an. Ein weiterer Import unter „Teilnehmende“ ist nur nötig, wenn sich die Meldungen in click-TT ändern (siehe „Teilnehmende aus click-TT importieren“).
+
+**Andere Datei** tauscht die gewählte Datei aus. Kann HTS eine Datei nicht lesen, steht der Grund im Fenster. Enthält sie schon gespielte Spiele, weist HTS auf „Fertiges Turnier importieren (click-TT)“ hin.
+
+**Von Hand:** Name, Datum und Spieltische selbst eintragen, auf Wunsch ein bestehendes Turnier kopieren oder ein Vorgabeturnier anlegen. **Weitere Einstellungen** klappt Turnierdatei, Testturnier, Nachmeldegebühr, Turnierwelt-Link und Online-Anmeldung auf.
+
+Wer zwischen den Reitern wechselt, behält Name, Datum und Spieltische des jeweiligen Reiters.
+
+Jede Karte zeigt Datum, Anzahl Teilnehmende und Klassen sowie den Status.
 
 - **Öffnen** oder Doppelklick öffnet das Turnier, **Bearbeiten** ändert Name, Datum, Spieltische, Nachmeldegebühr, Turnierwelt-Link, Online-Anmeldung und den Ort der Turnierdatei, **Löschen** entfernt die Turnierdatei (Exporte bleiben erhalten). Ein im Internet veröffentlichtes Turnier verschwindet dabei auch von der Live-Seite; ist der Live-Server gerade nicht erreichbar, holt HTS das beim nächsten Start nach.
-- **Kopie von:** Beim Anlegen lässt sich ein bestehendes Turnier als Vorlage wählen – **ohne Auslosung** (Teilnehmende, Klassen, Zuordnungen, Einstellungen, Tische; Standard), **alles** (mit Auslosungen, Spielen und Ergebnissen) oder **nur Teilnehmende**. Das Original bleibt unverändert.
+- **Kopie von** (Reiter „Von Hand“): Beim Anlegen lässt sich ein bestehendes Turnier als Vorlage wählen – **ohne Auslosung** (Teilnehmende, Klassen, Zuordnungen, Einstellungen, Tische; Standard), **alles** (mit Auslosungen, Spielen und Ergebnissen) oder **nur Teilnehmende**. Das Original bleibt unverändert.
 - **Turnierdatei übernehmen** holt eine vorhandene `.hts`-Datei herein, z. B. von einem anderen Rechner. Das Turnier behält seine **Turnier-ID** – es bleibt dasselbe Turnier, auch im Internet (es entsteht kein zweiter Eintrag auf der Live-Seite). Gibt es auf diesem Rechner schon ein Turnier mit derselben ID, fragt HTS:
   - **Als dasselbe Turnier fortsetzen** – ersetzt das vorhandene Turnier durch den Stand aus der Datei (z. B. wenn es auf einem anderen Laptop weitergespielt wurde);
   - **Als Kopie mit neuer ID** – legt ein zweites, eigenes Turnier an, das nicht automatisch veröffentlicht wird.
-- **Fertiges Turnier importieren (click-TT)** liest eine click-TT-Ergebnisdatei (aus click-TT, poinTT oder HTS) und legt daraus ein neues, abgeschlossenes Turnier an: je Konkurrenz eine Klasse, alle Spiele mit Sätzen und die Platzierungen. Ein Turnier mit Gruppen- und KO-Runde wird als zwei Phasen übernommen, auch wenn die Datei keine „Phase n“ nennt. Wer im KO spielt, aber keine Gruppenspiele hat, gilt als **freigestellt**. KO-Felder mit vielen Freilosen werden aus den Spielen zurückgebaut, fehlende Gruppenspiele (z. B. nach Aufgabe) gelten als „nicht gespielt“. Fehlt ein KO-Spiel in der Datei (z. B. kampflos), ergänzt HTS es als **„kampflos, ohne Spiel“**: Der Weiterkommende gewinnt, der KO-Baum stimmt, und das ergänzte Spiel wird nicht exportiert; der Importbericht nennt es. Zum Schluss vergleicht HTS die Platzierungen der Datei mit dem eigenen Endergebnis und meldet Abweichungen; nicht Angetretene stehen ohne Klasse in der Teilnehmendenliste.
-- **Vorgabeturnier:** Option beim Anlegen (später nicht umschaltbar); siehe Abschnitt 13.
+- **Fertiges Turnier importieren (click-TT)** liest eine click-TT-Ergebnisdatei (aus click-TT, poinTT oder HTS) und legt daraus ein neues, abgeschlossenes Turnier an: je Konkurrenz eine Klasse, alle Spiele mit Sätzen und die Platzierungen. Ein Turnier mit Gruppen- und KO-Runde wird als zwei Phasen übernommen, auch wenn die Datei keine „Phase n“ nennt. Wer im KO spielt, aber keine Gruppenspiele hat, gilt als **freigestellt**. KO-Felder mit vielen Freilosen werden aus den Spielen zurückgebaut, fehlende Gruppenspiele (z. B. nach Aufgabe) gelten als „nicht gespielt“. Fehlt ein KO-Spiel in der Datei (z. B. kampflos), ergänzt HTS es als **„kampflos, ohne Spiel“**: Der Weiterkommende gewinnt, der KO-Baum stimmt, und das ergänzte Spiel wird nicht exportiert; der Importbericht nennt es. Zum Schluss vergleicht HTS die Platzierungen der Datei mit dem eigenen Endergebnis und meldet Abweichungen; nicht Angetretene stehen ohne Klasse in der Teilnehmendenliste. Die Karte des Turniers zeigt danach „Fertiges Turnier per XML importiert am …“ mit Datum und Uhrzeit des Imports.
+- **Vorgabeturnier:** Option beim Anlegen im Reiter „Von Hand“ (später nicht umschaltbar); siehe Abschnitt 13.
 - **Testturnier:** Der Schalter beim Anlegen bzw. Bearbeiten markiert ein Übungsturnier (Karte „Testturnier“). Dort trägt der **Würfel-Knopf** in der Kopfleiste alle offenen Spiele der laufenden Phasen zufällig und regelgerecht ein (Best of 5 bzw. 7, Verlängerung bis höchstens 20:18), samt der Folgerunden im KO- und Schweizer System – ohne Spielzettel zu drucken und ohne Phasen abzuschließen. Angehaltene Phasen werden nicht simuliert. Testturniere werden nicht automatisch im Internet veröffentlicht.
 
 ### Teilnehmende aus click-TT importieren
@@ -1014,6 +1030,7 @@ Ist die Datei verloren, hebt **„Sperre aufheben“** (statt „Klasse auslager
 
 | Was | Wo | Format | Wofür |
 | --- | --- | --- | --- |
+| Turnier aus der Teilnehmerdatei anlegen | Turnierübersicht → „Neues Turnier“ → „Aus click-TT-Datei (XML)“ | click-TT-XML | Turnier mit Klassen und Meldungen in einem Schritt (Abschnitt 3) |
 | Teilnehmende importieren | Teilnehmende → Importieren / Exportieren → „XML der Teilnehmenden importieren“ | click-TT-XML | Meldeliste aus click-TT (Abschnitt 3) |
 | Teilnehmende importieren (Vorgabeturnier) | Teilnehmende → Importieren / Exportieren → „CSV der Teilnehmenden importieren“ | CSV | Vorname, Nachname, TTR, Klasse (Abschnitt 13) |
 | Fertiges Turnier importieren | Turnierübersicht | click-TT-Ergebnis-XML | abgeschlossenes Turnier nachträglich übernehmen |
@@ -1032,6 +1049,7 @@ Ist die Datei verloren, hebt **„Sperre aufheben“** (statt „Klasse auslager
 | --- | --- | --- |
 | `<Turniername>.hts` | `Dokumente\HTS` (oder der im Reiter „Programm“ bzw. beim Anlegen gewählte Ordner); früher angelegte Turniere in `Dokumente\HTS Turniere\<Turniername>\Turnierdatei` | ein ganzes Turnier: Teilnehmende mit Anwesenheit, Meldungen und Zahlungen, Klassen, Paarungen, Auslosungen, Spiele, Tische, Einstellungen |
 | `<Turniername>.clicktt.xml` | neben der Turnierdatei | Kopie der importierten click-TT-Datei, Grundlage der click-TT-Ergebnisdatei |
+| `SBOM.cdx.json` | Programmordner | Stückliste aller mitgelieferten Bibliotheken mit Version, Lizenz und Prüfsumme (CycloneDX) |
 | `Ergebnisse - <Name> - TT_MM_JJJJ.xml` | Export-Ordner | click-TT-Ergebnisdatei |
 | `Anmeldungen …xml`, `Klasse …xml` | Export-Ordner bzw. selbst gewählt | HTS-Austauschdatei (Abschnitt 14) |
 | PDF-Dateien | Export-Ordner (Name beginnt mit Turniername und Datum) | aus dem PDF-Viewer gespeichert |

@@ -8,7 +8,7 @@ Diese Skripte benutzt Claude beim „kompilieren“. Sie gehören nicht zum Prog
 2. `werkzeuge/einrichten.sh` starten. Es holt die Pakete der neuesten Veröffentlichung von GitHub (`gh`), entnimmt daraus
    Java-Laufzeiten und Bibliotheken (Maven Central ist meist gesperrt) und legt alles nach `/home/claude/work`.
    Voraussetzungen: JDK 21, `gh`, `unzip`, `zip`, für Bilder und Bedientests `xvfb-run`.
-3. Probe: `/home/claude/work/build.sh` – alle Tests müssen bestehen (Stand 1.22.0: 371).
+3. Probe: `/home/claude/work/build.sh` – alle Tests müssen bestehen (Stand 1.23.0: 376).
 
 Andere Orte: Umgebungsvariablen `WERK`, `HTS`, `HSP` und `ZIEL` (Ordner der fertigen Pakete, Vorgabe `/home/claude`).
 Skripte immer hier im Repository ändern und danach nach `/home/claude/work` kopieren.
@@ -21,13 +21,14 @@ Skripte immer hier im Repository ändern und danach nach `/home/claude/work` kop
 | `t1.sh de.hts.….XyzTest` | kompiliert alles, führt einzelne Testklassen aus |
 | `build.sh` | kompiliert alles, führt alle Tests aus |
 | `pack.sh 1.23.0` | baut Windows-, Linux-, macOS- und Server-Paket |
+| `sbom.py` | Stückliste (CycloneDX) je Paket, wird von `pack.sh` aufgerufen; bricht ab, wenn etwas fehlt oder unbekannt ist. Nach einem Update von Commons Logging oder JSVG Prüfsumme und Version in `BEKANNT` eintragen |
 | `relurl.py 1.23.0 [--server]` | Link zum vorausgefüllten Release; `--server` nur, wenn sich am Live-Server etwas geändert hat |
 | `hsp-build.sh`, `hsp-pack.sh 0.5.0`, `relurl-hsp.py 0.5.0` | dasselbe für HSP |
 | `stress/run.sh 0 600` und `600 1000` | 1.000 zufällige Turniere; erste Zeile muss „0 FEHLER“ melden |
 | `rundgang/walk.sh` | fester Rundgang durch Teilnehmende, Klassen und Urkunden; muss „FEHLER 0“ melden |
 | `rundgang/monkey.sh 1 1500` | zufällige Bedienung (Startzahl, Schritte); muss „FEHLERARTEN 0“ melden |
 | `leistung/run.sh 2000` | Zeiten der Oberfläche; alte Fassung zum Vergleich über `MAIN=<Klassenordner>` |
-| `bilder/run.sh 1093 614 false` | Bildschirmfotos nach `/home/claude/work/bilder/out`; dritte Angabe = dunkel |
+| `bilder/run.sh 1093 614 false` | Bildschirmfotos nach `/home/claude/work/bilder/out`; dritte Angabe = dunkel. Vierte Angabe `Shot1230`: „Neues Turnier“ und Knopfanordnung, prüft auch das Verhalten und muss „FEHLER 0“ melden |
 
 `rundgang`, `leistung` und `bilder` brauchen vorher `build.sh` oder `t1.sh`. Sie greifen auf private Felder der Oberfläche
 zu und müssen bei Umbauten angepasst werden.
@@ -48,6 +49,7 @@ zu und müssen bei Umbauten angepasst werden.
 8. SPDX-Kopf in allen Java- und CSS-Dateien, keine persönlichen Daten.
 9. `pack.sh`, Commit „HTS x.y.z“ mit „Closes #…“, Push auf `main` (`git -c push.negotiate=false push origin main`).
 10. Pakete schicken, Release-Link im Codeblock nennen. Das Server-Paket nur, wenn sich am Server etwas geändert hat.
+    Die Stücklisten `hts-<Version>-<System>.cdx.json` mitschicken (zum Hochladen beim Release).
 
 ## Datenschutz
 

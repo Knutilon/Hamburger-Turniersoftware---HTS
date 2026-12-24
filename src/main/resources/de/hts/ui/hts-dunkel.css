@@ -335,3 +335,9 @@
 .table-cell.state-open { -fx-text-fill: #f5c26b; }
 .context-menu .menu-item .menu-explained.menu-danger .label.menu-title { -fx-text-fill: #ff9a9a; }
 .menu-explained.menu-danger .icon { -fx-stroke: #ff9a9a; }
+
+/* 1.23.0 (#243): Neues Turnier */
+.xml-drop, .option-card, .xml-classes, .button.more-options { -fx-background-color: -hts-card; }
+.xml-drop { -fx-border-color: #6b7683; }
+.xml-drop .icon, .file-strip .icon { -fx-stroke: #5fd3a8; }
+.file-strip-info { -fx-text-fill: #8fe3c9; }

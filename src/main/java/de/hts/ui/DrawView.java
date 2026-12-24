@@ -1181,7 +1181,7 @@ public final class DrawView {
         text.setWrapText(true);
         text.setMaxWidth(560);
         d.getDialogPane().setContent(text);
-        ButtonType cancel = new ButtonType("Abbrechen", javafx.scene.control.ButtonBar.ButtonData.LEFT);
+        ButtonType cancel = new ButtonType("Abbrechen", javafx.scene.control.ButtonBar.ButtonData.CANCEL_CLOSE);
         ButtonType go = new ButtonType("Weiter – Phase " + n + " deaktivieren", javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
         d.getDialogPane().getButtonTypes().addAll(cancel, go);
         DialogSizing.fit(d);

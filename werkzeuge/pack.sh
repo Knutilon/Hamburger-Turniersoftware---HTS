@@ -15,10 +15,11 @@ pkg() {      # $1 = Name im Paket (hts-dist|hts-linux|hts-macos), $2 = Vorlage, 
   cp $H/docs/HTS-Dokumentation.md $D/; cp $H/samples/clicktt-beispiel.xml $H/samples/testturnier-jugend.xml $H/samples/Vorlage-Teilnehmende-Vorgabeturnier.csv $D/
   cp $H/dist/symbole/HTS.png $H/dist/symbole/HTS.ico $H/dist/symbole/HTS.icns $D/
   cp "$4" "$D/$(basename "$4")"
+  python3 -I $H/werkzeuge/sbom.py $D $5 $V $D/SBOM.cdx.json; cp $D/SBOM.cdx.json $OUT/hts-$V-$5.cdx.json      # 1.23.0 (#241)
 }
-pkg hts-dist $R/w/hts-dist $S/fat-win "$H/HTS starten.bat"
-pkg hts-linux $R/l/hts-linux $S/fat-linux "$H/dist/HTS starten.sh"
-pkg hts-macos $R/m/hts-macos $S/fat-mac "$H/dist/HTS starten.command"
+pkg hts-dist $R/w/hts-dist $S/fat-win "$H/HTS starten.bat" windows
+pkg hts-linux $R/l/hts-linux $S/fat-linux "$H/dist/HTS starten.sh" linux
+pkg hts-macos $R/m/hts-macos $S/fat-mac "$H/dist/HTS starten.command" macos
 chmod 755 "$S/pkg/hts-linux/HTS starten.sh" "$S/pkg/hts-macos/HTS starten.command"
 rm -f $OUT/hts-$V-windows.zip $OUT/hts-$V-linux.tar.gz $OUT/hts-$V-macos.tar.gz $OUT/hts-server-$V.tar.gz
 (cd $S/pkg && zip -q -r -9 $OUT/hts-$V-windows.zip hts-dist && tar czf $OUT/hts-$V-linux.tar.gz hts-linux && tar czf $OUT/hts-$V-macos.tar.gz hts-macos)
@@ -29,8 +30,9 @@ printf 'Main-Class: de.hts.web.LiveHost\nImplementation-Title: HTS Live-Server\n
 (cd $S/srvstage && jar --create --file $SD/hts-server.jar --manifest $S/srvmanifest.txt . 2>&1 | grep -v "Picked up" || true)
 cp $H/dist/hts-server/install.sh $H/dist/hts-server/update.sh $H/dist/hts-server/LIESMICH.txt $SD/; chmod 755 $SD/install.sh $SD/update.sh
 cp $H/dist/hts-server/vorlagen/* $SD/vorlagen/; cp $H/LICENSE $SD/LICENSE; cp $H/docs/LIVE-SERVER-ANLEITUNG.md $SD/ANLEITUNG.md; cp -r $S/srvbase/Lizenzen $SD/
+python3 -I $H/werkzeuge/sbom.py $SD server $V $SD/SBOM.cdx.json; cp $SD/SBOM.cdx.json $OUT/hts-server-$V.cdx.json
 (cd $SD && sha256sum hts-server.jar install.sh update.sh > SHA256SUMS)
 (cd $S/pkg && tar czf $OUT/hts-server-$V.tar.gz hts-server)
 MUSTER="Dein-Impressum$(test -f $S/privat-muster.txt && printf '|%s' "$(cat $S/privat-muster.txt)" || true)"   # eigene Muster nur lokal, nie ins Repository
 grep -rlE "$MUSTER" $S/pkg && { echo "PERSÖNLICHE DATEN IM PAKET!"; exit 1; } || true
-ls -la $OUT/hts-$V-* $OUT/hts-server-$V.tar.gz
+ls -la $OUT/hts-$V-* $OUT/hts-server-$V.cdx.json $OUT/hts-server-$V.tar.gz

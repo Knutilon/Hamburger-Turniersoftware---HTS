@@ -175,6 +175,7 @@ public final class Ui {
     /** Alle Knöpfe in allen Fenstern ausgeschrieben (nie mit „…“ gekürzt). */
     public static void installButtonSizing() {
         ButtonSizing.installEverywhere();
+        ButtonOrder.installEverywhere();                 // 1.23.0 (#244): Bestätigen rechts, Abbrechen links
         TouchSupport.installEverywhere();                // 1.1 (#91): Bedienung mit dem Finger
     }
 

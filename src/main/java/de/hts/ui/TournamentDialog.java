@@ -9,6 +9,7 @@
 package de.hts.ui;
 
 import javafx.geometry.Insets;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.DatePicker;
@@ -94,6 +95,32 @@ public final class TournamentDialog extends Dialog<TournamentDialog.Result> {
     public int lateFeeCents() {
         Integer c = de.hts.importer.clicktt.ClickTtXmlImporter.feeCents(lateFeeField.getText());
         return c == null ? 0 : c;
+    }
+
+    /** 1.23.0 (#243): Reiter „Aus click-TT-Datei (XML)“ / „Von Hand“ – nur beim Anlegen. */
+    private NewTournamentPane pane;
+
+    private boolean fromXml() {
+        return pane != null && pane.isXml();
+    }
+
+    /** Gelesene click-TT-Datei, aus der das Turnier angelegt wird ({@code null} = von Hand). */
+    public java.io.File xmlFile() {
+        return fromXml() ? pane.file() : null;
+    }
+
+    public de.hts.importer.clicktt.ClickTtXmlImporter.ImportResult xmlContent() {
+        return fromXml() ? pane.imported() : null;
+    }
+
+    /** Klassen der Datei, die übernommen werden. */
+    public java.util.Set<String> xmlClasses() {
+        return fromXml() ? pane.selectedClasses() : java.util.Set.of();
+    }
+
+    /** Für Tests und Bildschirmfotos. */
+    NewTournamentPane newPane() {
+        return pane;
     }
 
     private static Label hintLabel(String text) {
@@ -227,7 +254,7 @@ public final class TournamentDialog extends Dialog<TournamentDialog.Result> {
             copyMode.setConverter(new javafx.util.StringConverter<>() {
                 @Override
                 public String toString(de.hts.persistence.TournamentStore.CopyMode m) {
-                    return m == null ? "" : m.getLabel();
+                    return m == null ? "" : m.getShortLabel();             // 1.23.0 (#243): ohne „...“ in voller Breite
                 }
 
                 @Override
@@ -298,10 +325,18 @@ public final class TournamentDialog extends Dialog<TournamentDialog.Result> {
         untilBox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         grid.addRow(10, new Label("Online-Anmeldung bis:"), untilBox);
         grid.add(error, 0, 11, 2, 1);
-        getDialogPane().setContent(grid);
-
         ButtonType ok = new ButtonType(isNew ? "Anlegen" : "Übernehmen", ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(ok, ButtonType.CANCEL);
+        if (isNew) {                                                    // 1.23.0 (#243): zwei Reiter, XML oder von Hand
+            pane = new NewTournamentPane(this, new NewTournamentPane.Fields(nameField, datePicker, tablesField, worldField,
+                    lateFeeField, untilField, testBox, handicapBox, source.getItems().isEmpty() ? null : source, copyMode,
+                    where, browse, worldWarn, error), (Button) getDialogPane().lookupButton(ok));
+            setHeaderText(null);
+            getDialogPane().setHeader(pane.header());
+            getDialogPane().setContent(pane.content());
+        } else {
+            getDialogPane().setContent(grid);
+        }
         getDialogPane().lookupButton(ok).addEventFilter(javafx.event.ActionEvent.ACTION, e -> {
             // im Datumsfeld getippten Text übernehmen
             try {
@@ -331,9 +366,13 @@ public final class TournamentDialog extends Dialog<TournamentDialog.Result> {
         DialogSizing.fit(this);
         setResultConverter(bt -> bt == ok
                 ? new Result(nameField.getText().trim(), datePicker.getValue(), Integer.parseInt(tablesField.getText()), chosen[0],
-                        testBox.isSelected(), source.getValue(), source.getValue() == null ? null : copyMode.getValue(),
-                        handicapBox.isSelected())
+                        testBox.isSelected(), fromXml() ? null : source.getValue(),
+                        fromXml() || source.getValue() == null ? null : copyMode.getValue(),
+                        !fromXml() && handicapBox.isSelected())
                 : null);
-        setOnShown(e -> nameField.requestFocus());
+        setOnShown(e -> {
+            if (pane == null) nameField.requestFocus();
+            else pane.focusFirst();
+        });
     }
 }

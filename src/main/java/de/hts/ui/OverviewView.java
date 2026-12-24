@@ -859,6 +859,11 @@ public final class OverviewView {
                     t.setCheckinUntil(dlg.checkinUntil());               // 1.9.0 (#164)
                     store.save(t);
                 }
+                if (dlg.xmlContent() != null) {                          // 1.23.0 (#243): Klassen und Teilnehmende gleich mitnehmen
+                    de.hts.importer.clicktt.ClickTtEntries.apply(t, dlg.xmlContent(), dlg.xmlClasses());
+                    store.save(t);
+                    store.rememberClickTt(t, dlg.xmlFile().toPath());
+                }
                 refresh();
                 onOpen.accept(t);
             } catch (IOException e) {
@@ -902,6 +907,7 @@ public final class OverviewView {
         dlg.showAndWait().ifPresent(r -> {
             try {
                 Tournament t = loaded;
+                java.nio.file.Path xmlCopy = store.clickTtCopy(t);       // 1.23.0 (#243): beim Umbenennen mitnehmen
                 t.setLateFeeCents(dlg.lateFeeCents());                   // 1.0 (#82)
                 t.setWorldUrl(dlg.worldUrl());                           // 1.8.0 (#151)
                 t.setCheckinUntil(dlg.checkinUntil());                   // 1.9.0 (#164)
@@ -911,6 +917,7 @@ public final class OverviewView {
                 t.setTableCount(r.tables());
                 store.save(t);
                 if (r.fileDir() != null) store.moveFile(t, r.fileDir());
+                store.moveClickTt(xmlCopy, t);
                 refresh();
             } catch (IOException e) {
                 error("Turnier konnte nicht gespeichert werden", e.getMessage());
@@ -1084,6 +1091,11 @@ public final class OverviewView {
 
     // --- Darstellung -------------------------------------------------------
 
+    /** 1.23.0 (#242): vor 1.23.0 importierte Turniere haben keinen gespeicherten Zeitpunkt. */
+    static String importText(TournamentStore.Summary s) {
+        return "Fertiges Turnier per XML importiert" + (s.importedAt() == null ? "" : " am " + s.importedAt().format(START_FORMAT));
+    }
+
     private final class TournamentCell extends ListCell<TournamentStore.Summary> {
         @Override
         protected void updateItem(TournamentStore.Summary s, boolean empty) {
@@ -1113,11 +1125,6 @@ public final class OverviewView {
                 test.getStyleClass().addAll("chip", "chip-test");
                 meta.getChildren().add(test);
             }
-            if (s.imported()) {
-                Label imp = new Label("Fertiges Turnier per XML importiert");
-                imp.getStyleClass().addAll("chip", "chip-planned");
-                meta.getChildren().add(imp);
-            }
             if (s.handicap()) {
                 Label hc = new Label("Vorgabeturnier");
                 hc.getStyleClass().addAll("chip", "chip-ready");
@@ -1125,6 +1132,12 @@ public final class OverviewView {
             }
             meta.setAlignment(Pos.CENTER_LEFT);
             VBox info = new VBox(4, name, meta);
+            if (s.imported()) {                       // 1.23.0 (#242): mit Zeitpunkt, daher eine eigene Zeile
+                Label imp = new Label(importText(s));
+                imp.getStyleClass().addAll("chip", "chip-planned");
+                imp.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+                info.getChildren().add(imp);
+            }
             HBox.setHgrow(info, Priority.ALWAYS);
 
             HBox actions = new HBox(6);
