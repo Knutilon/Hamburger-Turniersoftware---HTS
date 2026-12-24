@@ -1,0 +1,56 @@
+# Werkzeuge zum Bauen, Packen und Prüfen (HTS und HSP)
+
+Diese Skripte benutzt Claude beim „kompilieren“. Sie gehören nicht zum Programm und liegen nicht in den Paketen.
+
+## Einrichten (einmal je neuer Sitzung)
+
+1. Beide Repositories klonen: `/home/claude/hamburger-turniersoftware---hts` und `/home/claude/hsp---hamburger-spieltagsprogramm`.
+2. `werkzeuge/einrichten.sh` starten. Es holt die Pakete der neuesten Veröffentlichung von GitHub (`gh`), entnimmt daraus
+   Java-Laufzeiten und Bibliotheken (Maven Central ist meist gesperrt) und legt alles nach `/home/claude/work`.
+   Voraussetzungen: JDK 21, `gh`, `unzip`, `zip`, für Bilder und Bedientests `xvfb-run`.
+3. Probe: `/home/claude/work/build.sh` – alle Tests müssen bestehen (Stand 1.22.0: 371).
+
+Andere Orte: Umgebungsvariablen `WERK`, `HTS`, `HSP` und `ZIEL` (Ordner der fertigen Pakete, Vorgabe `/home/claude`).
+Skripte immer hier im Repository ändern und danach nach `/home/claude/work` kopieren.
+
+## Skripte
+
+| Skript | Zweck |
+| --- | --- |
+| `cmain.sh` | prüft nur, ob HTS kompiliert (keine Ausgabe = in Ordnung) |
+| `t1.sh de.hts.….XyzTest` | kompiliert alles, führt einzelne Testklassen aus |
+| `build.sh` | kompiliert alles, führt alle Tests aus |
+| `pack.sh 1.23.0` | baut Windows-, Linux-, macOS- und Server-Paket |
+| `relurl.py 1.23.0 [--server]` | Link zum vorausgefüllten Release; `--server` nur, wenn sich am Live-Server etwas geändert hat |
+| `hsp-build.sh`, `hsp-pack.sh 0.5.0`, `relurl-hsp.py 0.5.0` | dasselbe für HSP |
+| `stress/run.sh 0 600` und `600 1000` | 1.000 zufällige Turniere; erste Zeile muss „0 FEHLER“ melden |
+| `rundgang/walk.sh` | fester Rundgang durch Teilnehmende, Klassen und Urkunden; muss „FEHLER 0“ melden |
+| `rundgang/monkey.sh 1 1500` | zufällige Bedienung (Startzahl, Schritte); muss „FEHLERARTEN 0“ melden |
+| `leistung/run.sh 2000` | Zeiten der Oberfläche; alte Fassung zum Vergleich über `MAIN=<Klassenordner>` |
+| `bilder/run.sh 1093 614 false` | Bildschirmfotos nach `/home/claude/work/bilder/out`; dritte Angabe = dunkel |
+
+`rundgang`, `leistung` und `bilder` brauchen vorher `build.sh` oder `t1.sh`. Sie greifen auf private Felder der Oberfläche
+zu und müssen bei Umbauten angepasst werden.
+
+## Ablauf „kompilieren“ (HTS)
+
+1. Fällige CVE-Prüfung nach `CLAUDE.md` beachten.
+2. Feature-Sammlung in `ZWISCHENSTAND.md` vollständig umsetzen, Backlog nie. Tests ergänzen.
+3. Version an vier Stellen: `HtsApp.java`, `pom.xml`, `/home/claude/work/manifest.txt`, Stand-Zeile in `docs/HTS-Dokumentation.md`.
+   (HSP: `HspApp.java`, `pom.xml` falls vorhanden, `/home/claude/work/hsp-manifest.txt`.)
+4. Oberfläche hell und dunkel bei 1093 × 614 und 911 × 512 ansehen.
+5. Kompatibilitätsdatei anlegen, danach `build.sh`:
+   `java -cp build/main:build/test:build/stub:fat-linux de.hts.persistence.CompatFixtureGenerator <Repo>/src/test/resources/turnierdatei-x.y.z.hts`
+   (in `/home/claude/work`), Dateirechte 644.
+6. Belastungstest, Rundgang und zufällige Bedienung laufen lassen.
+7. README „Neu in x.y.z“, `ZWISCHENSTAND.md` (Kopfzeile, „Umgesetzt“, erledigte Punkte, leere nächste Feature-Sammlung),
+   `docs/HTS-Dokumentation.md` und das Claude-Dokument „HTS-Dokumentation“ nachführen (beide gleich, für Endanwender).
+8. SPDX-Kopf in allen Java- und CSS-Dateien, keine persönlichen Daten.
+9. `pack.sh`, Commit „HTS x.y.z“ mit „Closes #…“, Push auf `main` (`git -c push.negotiate=false push origin main`).
+10. Pakete schicken, Release-Link im Codeblock nennen. Das Server-Paket nur, wenn sich am Server etwas geändert hat.
+
+## Datenschutz
+
+Echte Meldedateien, Turnierdateien, Rechtstexte, Telefonnummer, Anschrift und Passwörter gehören nie ins Repository, in
+Pakete, Issues oder den Chat. Eigene Suchmuster dafür (durch `|` getrennt) dürfen lokal in `/home/claude/work/privat-muster.txt`
+stehen; `pack.sh` bricht bei einem Treffer ab.

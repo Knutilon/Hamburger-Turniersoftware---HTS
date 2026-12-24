@@ -1,5 +1,8 @@
 # Zwischenstand HTS 1.22.0 (24.12.2026)
 
+NEUE SITZUNG: Werkzeuge liegen seit 24.12.2026 im Ordner `werkzeuge/` (Anleitung und Checkliste: `werkzeuge/LIESMICH.md`,
+Einrichten: `werkzeuge/einrichten.sh`). Ältere Pfade weiter unten ($S/…, /home/claude/work/shot…) sind nur noch Verlauf.
+
 ## Ablauf GitHub (BESTÄTIGT 03.11.2026)
 
 PFLICHT BEI JEDEM „KOMPILIEREN“ (Nutzer 18.11.2026):
@@ -116,7 +119,7 @@ removeEntry/entryLock/fitProblem, syncPairsWithEntries (Anmelde-Laptop), partner
 Tournament.certName („cert-name“). Leistung: Ui.compareText (gemerkte Sortierschlüssel), Ui.textWidth merkt Breiten,
 Ui.sharedTip, PlayerFilter.fold ohne Umweg bei reinem ASCII. Prüfungen: Tests 371, Stress 1000 Turniere 0 FEHLER, fester
 Rundgang durch die neuen Funktionen (70 Prüfungen) und zufällige Bedienung der Oberfläche (über 15.000 Schritte) ohne
-Ausnahme; Leistungsvergleich 800/2000 Personen gegen 1.21.0. Werkzeuge: /home/claude/work/monkey1220 und perf1220.
+Ausnahme; Leistungsvergleich 800/2000 Personen gegen 1.21.0. Werkzeuge: werkzeuge/rundgang und werkzeuge/leistung.
 
 Erledigt aus der Feature-Sammlung 1.22.0 (Text zum Nachlesen):
 1. URKUNDEN: TURNIERNAME BEARBEITBAR (Issue #236, Nutzer 24.12.2026): Unter „Urkundentexte“ neues Feld „Turniername“,

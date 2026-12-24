@@ -41,5 +41,11 @@ Bei jeder Änderung an der Oberfläche gilt ohne ausdrückliche Anweisung:
 
 ## Weitere Projektregeln
 
-Arbeitsablauf (Feature-Sammlung, „kompilieren“, GitHub-Commit, Release-Link, Dokumentation nur auf Zuruf) steht in
-`ZWISCHENSTAND.md`. Antworten an den Nutzer auf Deutsch.
+- Arbeitsablauf (Feature-Sammlung, Backlog, „kompilieren“, GitHub-Commit, Release-Link, Handbuch) steht in
+  `ZWISCHENSTAND.md`; Bau-, Pack- und Prüfskripte samt Checkliste in `werkzeuge/LIESMICH.md`.
+- Neue Sitzung: zuerst `werkzeuge/einrichten.sh` ausführen, dann `build.sh` als Probe.
+- „kompilieren“ setzt genau die Feature-Sammlung um, nie das Backlog. Neue Wünsche kommen in die Feature-Sammlung und als
+  GitHub-Issue (Label „Feature“ bzw. „bug“), danach committen und pushen.
+- Designvorschläge als Design-Canvas (Artifact-Typ „Design“), hell und dunkel, nur mit erfundenen Namen und ohne fremde Logos.
+- Keine persönlichen oder echten Spielerdaten ins Repository, in Pakete oder Issues (es ist öffentlich).
+- Antworten an den Nutzer auf Deutsch.

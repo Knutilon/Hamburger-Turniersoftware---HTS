@@ -1,0 +1,349 @@
+/*
+ * HTS – Hamburger Turniersoftware
+ * Copyright 2026 by Richard Johan Frederich Michaelis, Hamburg, Germany
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * Dieses Programm ist freie Software unter der GNU Affero General
+ * Public License v3.0; Einzelheiten in der Datei LICENSE.
+ */
+package de.hts.tournament;
+
+import de.hts.persistence.TournamentFile;
+import de.hts.player.*;
+import de.hts.report.PdfReports;
+
+import java.io.*;
+import java.util.*;
+
+/** Fehlertest: zufällige Turniere in allen Modi durchsimulieren, nach jedem Schritt Invarianten prüfen. */
+public class Stress {
+    static int bugs, refusals, runs, phases, matchesPlayed;
+    static final Map<String, Integer> refusalTexts = new TreeMap<>();
+    static final List<String> bugList = new ArrayList<>();
+
+    public static List<Player> players(Tournament t, String name, int n, Random r, boolean doubles) {
+        List<Player> ps = new ArrayList<>();
+        for (int i = 1; i <= n; i++) {
+            Player p = new Player("V" + name + i, "N" + name + i);
+            p.setInternalNr(name + "-" + i);
+            p.setSex(r.nextBoolean() ? Sex.FEMALE : Sex.MALE);
+            p.setBirthyear(1960 + r.nextInt(55));
+            if (r.nextInt(10) > 0) p.setTtr(800 + r.nextInt(1400));
+            p.setClubName("Verein " + (char) ('A' + r.nextInt(r.nextBoolean() ? 3 : 12)));
+            ps.add(p);
+        }
+        t.merge(ps);
+        return t.getPlayers().stream().filter(p -> p.getInternalNr() != null && p.getInternalNr().startsWith(name + "-")).toList();
+    }
+
+    static void bug(long seed, String where, Throwable e) {
+        bugs++;
+        StringWriter sw = new StringWriter();
+        e.printStackTrace(new PrintWriter(sw));
+        String s = "SEED " + seed + " · " + where + " · " + e + "\n" + sw.toString().lines().limit(8).reduce("", (a, b) -> a + "   " + b + "\n");
+        bugList.add(s);
+    }
+
+    static void bug(long seed, String where, String msg) {
+        bugs++;
+        bugList.add("SEED " + seed + " · " + where + " · " + msg);
+    }
+
+    static Tournament cur; static String trace;
+    static String traceState() {
+        if (trace == null || cur == null) return "";
+        PlayingClass c = cur.findClass(trace).orElse(null);
+        if (c == null || c.getGroups() == null) return "-";
+        return c.getGroups().stream().mapToInt(List::size).sum() + "/" + cur.entrantsOf(c).size();
+    }
+    static String lastOp = "";
+    static boolean step(long seed, String where, Runnable r) {
+        lastOp = where;
+        String before = traceState();
+        try {
+            r.run();
+            if (trace != null) System.out.println("OK  " + where + "  " + before + " -> " + traceState());
+            return true;
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            if (trace != null) System.out.println("NEIN " + where + "  " + before + " -> " + traceState() + "  " + e.getMessage().lines().findFirst().orElse(""));
+            refusals++;
+            String m = String.valueOf(e.getMessage()).lines().findFirst().orElse("");
+            m = m.replaceAll("[0-9]+", "#").replaceAll("„[^“]*“", "„…“");
+            refusalTexts.merge(where.replaceAll(" .*", "") + ": " + m, 1, Integer::sum);
+            return false;
+        } catch (Throwable e) {
+            bug(seed, where, e);
+            return false;
+        }
+    }
+
+    /** Invarianten nach jedem Schritt. */
+    static void check(long seed, Tournament t, String where) {
+        Set<Integer> tables = new HashSet<>();
+        Map<String, Match> busy = new HashMap<>();
+        for (Match m : t.getMatches()) {
+            if (m.getStatus() == MatchStatus.ACTIVE && m.getTable() != null) {
+                if (!tables.add(m.getTable())) bug(seed, where, "Tisch " + m.getTable() + " doppelt belegt");
+                for (String id : new String[]{m.getA(), m.getB()}) {
+                    if (id == null) continue;
+                    for (String person : persons(t, m, id)) { Match o = busy.put(person, m); if (o != null) bug(seed, where, "Person spielt gleichzeitig an zwei Tischen: " + t.findClass(m.getClassName()).map(x -> x.getMode().toString()).orElse("") + " / " + m.getStage() + " #" + m.getNumber() + " (Tisch " + m.getTable() + ") und #" + o.getNumber() + " (Tisch " + o.getTable() + ")" + (m.isKnockout() ? " KO" : "")); }
+                }
+            }
+            if (m.getStatus() == MatchStatus.DONE && m.getA() != null && m.getB() != null && m.getSetsA() != null) {
+                String w = m.winner();
+                if (w == null) bug(seed, where, "Spiel " + m.getClassName() + " #" + m.getNumber() + " DONE ohne Sieger");
+                else if (!w.equals(m.getA()) && !w.equals(m.getB())) bug(seed, where, "Sieger nicht in der Begegnung");
+            }
+        }
+    }
+
+    static List<String> persons(Tournament t, Match m, String id) {
+        try {
+            return new ArrayList<>(de.hts.importer.clicktt.ClickTtResultExporter.persons(t, id));
+        } catch (Throwable e) {
+            return List.of(id);
+        }
+    }
+
+    static void roundtrip(long seed, Tournament t, String where) {
+        try {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            TournamentFile.write(out, TournamentFile.Content.of(t));
+            Tournament u = TournamentFile.read(new ByteArrayInputStream(out.toByteArray())).toTournament();
+            if (u.getMatches().size() != t.getMatches().size()) bug(seed, where, "Laden: Spielzahl " + u.getMatches().size() + " statt " + t.getMatches().size());
+            if (u.getClasses().size() != t.getClasses().size()) bug(seed, where, "Laden: Klassenzahl abweichend");
+            Map<String, String> a = new TreeMap<>(), b = new TreeMap<>();
+            for (Match m : t.getMatches()) a.put(m.getId(), m.getStatus() + "|" + m.getA() + "|" + m.getB() + "|" + m.getSetsText() + "|" + m.getTable());
+            for (Match m : u.getMatches()) b.put(m.getId(), m.getStatus() + "|" + m.getA() + "|" + m.getB() + "|" + m.getSetsText() + "|" + m.getTable());
+            if (!a.equals(b)) {
+                for (String k : a.keySet()) if (!Objects.equals(a.get(k), b.get(k))) {
+                    bug(seed, where, "Laden: Spiel " + k + " vorher " + a.get(k) + " nachher " + b.get(k));
+                    break;
+                }
+            }
+            for (PlayingClass c : t.getClasses()) {
+                if (t.rootOf(c) != c) continue;
+                var r1 = t.finalResult(c).rows();
+                var r2 = u.finalResult(u.findClass(c.getName()).orElseThrow()).rows();
+                String s1 = r1.stream().map(p -> p.placeText() + p.entrant().id()).toList().toString();
+                String s2 = r2.stream().map(p -> p.placeText() + p.entrant().id()).toList().toString();
+                if (!s1.equals(s2)) bug(seed, where, "Laden: Endergebnis " + c.getName() + " abweichend");
+            }
+        } catch (Throwable e) {
+            bug(seed, where + " Speichern/Laden", e);
+        }
+    }
+
+    static void reports(long seed, Tournament t, String where) {
+        try {
+            for (PlayingClass c : t.getClasses()) {
+                if (!c.isDrawn()) continue;
+                try (var d = PdfReports.phase(t, c)) { }
+                if (t.rootOf(c) == c) try (var d = PdfReports.finalResult(t, c)) { }
+            }
+            try (var d = PdfReports.tournamentResults(t)) { }
+            t.getMatches().stream().filter(m -> m.isReady() && m.getStatus() != MatchStatus.DONE).limit(3).forEach(m -> {
+                try (var d = PdfReports.slip(t, m)) { } catch (IOException e) { throw new UncheckedIOException(e); }
+            });
+        } catch (Throwable e) {
+            bug(seed, where + " PDF", e);
+        }
+        try {
+            de.hts.web.LiveServerProbe.render(t);
+        } catch (Throwable e) {
+            bug(seed, where + " Live-Seite", e);
+        }
+    }
+
+    static void sim(long seed, Tournament t, Random r, String where) {
+        step(seed, "simulieren " + where, () -> matchesPlayed += t.simulateAll(r));
+        check(seed, t, where);
+    }
+
+    static void finishAll(long seed, Tournament t, Random r) {
+        for (int round = 0; round < 6; round++) {
+            boolean any = false;
+            for (PlayingClass c : new ArrayList<>(t.getClasses())) {
+                if (c.getFollowUpClass() != null || !c.isStarted() || t.rootOf(c).isFinished()) continue;
+                // letzte Phase: nächste Phase anlegen (zufällig) oder Klasse beenden
+                boolean phaseDone = t.matchesOf(c).stream().allMatch(m -> m.getStatus() == MatchStatus.DONE || !m.isReady());
+                if (!phaseDone) continue;
+                PlayingClass root = t.rootOf(c);
+                int depth = 0;
+                for (PlayingClass x = root; x.getFollowUpClass() != null; x = t.findClass(x.getFollowUpClass()).orElseThrow()) depth++;
+                int k = r.nextInt(10);
+                if (depth < 2 && (c.getMode() == TournamentMode.GROUPS || c.getMode() == TournamentMode.SWISS) && k < 7) {
+                    int kind = c.getExempt().isEmpty() ? r.nextInt(6) : 0;      // wie im Dialog: nach Freistellung nur KO
+                    if (kind == 4 && t.planKindsAfter(c).isEmpty()) kind = 0;
+                    if (kind == 5 && !t.canChooseTiers(c)) kind = 0;
+                    final PlayingClass cc = c;
+                    boolean ok = switch (kind) {
+                        case 0, 1 -> step(seed, "Phase KO " + c.getName(), () -> t.createNextPhase(cc, TournamentMode.KNOCKOUT, 1 + r.nextInt(3), 0, r));
+                        case 2 -> step(seed, "Phase Gruppen " + c.getName(), () -> t.createNextPhase(cc, TournamentMode.GROUPS, 1 + r.nextInt(2), 3 + r.nextInt(2), r));
+                        case 3 -> step(seed, "Phase Quali " + c.getName(), () -> { PlayingClass q = t.createQualificationPhase(cc, 1, 2, 2, 0, r); if (q.isAwaitingStart()) t.resumeClass(q); });
+                        case 4 -> step(seed, "Phase Plan " + c.getName(), () -> t.createPlanPhase(cc, t.planKindsAfter(cc).get(r.nextInt(t.planKindsAfter(cc).size())),
+                                new Tournament.PlanOptions(List.of(1, 2), List.of(3, 4), r.nextBoolean(), false, 0), r));
+                        default -> step(seed, "Phase Stufen " + c.getName(), () -> t.createTieredPhase(cc, 2, 4, r.nextBoolean(), r));
+                    };
+                    if (ok) {
+                        phases++;
+                        any = true;
+                        PlayingClass f = t.findClass(c.getFollowUpClass()).orElse(null);
+                        if (f != null && f.isAwaitingStart()) step(seed, "Phase starten", () -> t.resumeClass(f));
+                        continue;
+                    }
+                }
+                final PlayingClass rr = root;
+                if (step(seed, "beenden " + root.getName(), () -> t.finishClass(rr))) {
+                    any = true;
+                    var fr = t.finalResult(root);
+                    if (!fr.complete()) bug(seed, "Endergebnis " + root.getName(), "nach finishClass nicht vollständig");
+                    int expected = (int) t.entrantsOf(root).size();
+                    if (fr.rows().size() != expected) bug(seed, "Endergebnis " + root.getName() + " (" + root.getMode() + ")", fr.rows().size() + " Plätze für " + expected + " Teilnehmende");
+                    Set<String> ids = new HashSet<>();
+                    for (var p : fr.rows()) if (!ids.add(p.entrant().id())) bug(seed, "Endergebnis " + root.getName(), "Person doppelt platziert");
+                }
+            }
+            sim(seed, t, r, "Runde " + round);
+            if (!any) break;
+        }
+    }
+
+    /** Zufällige Bedienschritte wie am Turniertag, nach jedem Schritt Invarianten. */
+    static void chaos(long seed, Tournament t, Random r) {
+        int steps = 50 + r.nextInt(250);
+        for (int i = 0; i < steps; i++) {
+            List<Match> active = t.getMatches().stream().filter(m -> m.getStatus() == MatchStatus.ACTIVE && m.isReady()).toList();
+            List<Match> open = t.getMatches().stream().filter(m -> (m.getStatus() == MatchStatus.ACTIVE || m.getStatus() == MatchStatus.QUEUED) && m.isReady()).toList();
+            List<Match> done = t.getMatches().stream().filter(m -> m.getStatus() == MatchStatus.DONE && m.getA() != null && m.getB() != null).toList();
+            int op = r.nextInt(100);
+            String name;
+            if (op < 55 && !open.isEmpty()) {
+                Match m = open.get(r.nextInt(open.size()));
+                int ret = r.nextInt(12) == 0 ? 1 + r.nextInt(2) : 0;
+                List<int[]> sets = new ArrayList<>();
+                boolean aw = r.nextBoolean();
+                int need = t.getWinningSets(), w = 0, l = 0;
+                while (w < need) { if (l < need - 1 && r.nextInt(3) == 0) { sets.add(aw ? new int[]{r.nextInt(10), 11} : new int[]{11, r.nextInt(10)}); l++; } else { int lo = r.nextInt(14); int hi = lo >= 10 ? lo + 2 : 11; sets.add(aw ? new int[]{hi, lo} : new int[]{lo, hi}); w++; } }
+                if (ret > 0) sets = sets.subList(0, Math.max(0, sets.size() - 1 - r.nextInt(2)));
+                List<int[]> fs = sets; name = "Ergebnis" + (ret > 0 ? " Aufgabe" : "");
+                step(seed, name, () -> t.recordResult(m, fs, ret));
+            } else if (op < 62 && !done.isEmpty()) {
+                Match m = done.get(r.nextInt(done.size()));
+                step(seed, "korrigieren", () -> t.correctResult(m, r.nextBoolean() ? List.of(new int[]{4, 11}, new int[]{4, 11}, new int[]{4, 11}) : List.of(new int[]{11, 4}, new int[]{11, 4}, new int[]{11, 4}), 0, true));
+            } else if (op < 68 && !Boolean.getBoolean("noUndo")) {
+                step(seed, "zurücknehmen", () -> { if (t.undoableResult() != null) t.undoLastResult(); });
+            } else if (op < 74 && !active.isEmpty()) {
+                Match m = active.get(r.nextInt(active.size()));
+                step(seed, "vom Tisch", () -> t.withdrawMatch(m));
+            } else if (op < 80) {
+                List<PlayingClass> started = t.getClasses().stream().filter(PlayingClass::isStarted).filter(c -> !t.rootOf(c).isFinished()).toList();
+                if (!started.isEmpty()) { PlayingClass c = started.get(r.nextInt(started.size()));
+                    step(seed, c.isPaused() ? "fortsetzen" : "anhalten", () -> { if (c.isPaused()) t.resumeClass(c); else t.pauseClass(c); }); }
+            } else if (op < 86) {
+                int tb = 1 + r.nextInt(t.getTableCount());
+                step(seed, "Tisch an/aus", () -> { t.setTableDisabled(tb, !t.isTableDisabled(tb)); t.dispatch(); });
+            } else if (op < 90) {
+                int n = Math.max(1, t.getTableCount() + r.nextInt(7) - 3);
+                step(seed, "Tischzahl", () -> { t.setTableCount(n); t.dispatch(); });
+            } else if (op < 92) {
+                List<PlayingClass> started = t.getClasses().stream().filter(PlayingClass::isStarted).filter(c -> !t.rootOf(c).isFinished() && c.getFollowUpClass() == null).toList();
+                if (!started.isEmpty()) { PlayingClass c = started.get(r.nextInt(started.size()));
+                    step(seed, "vorzeitig beenden", () -> t.endPhaseEarly(c));
+                    if (r.nextBoolean()) step(seed, "vorzeitig beenden rückgängig", () -> t.undoEndPhaseEarly(c)); }
+            } else if (op < 95) {
+                roundtrip(seed, t, "Chaos");
+            } else {
+                int k = r.nextInt(5);
+                if (k == 0 && t.pendingDeferAsk() != null) step(seed, "Rückfrage", () -> t.answerDeferAsk(r.nextBoolean(), r.nextInt(3)));
+                else if (k == 1 && !t.deferredMatches().isEmpty()) { Match dm = t.deferredMatches().get(0); step(seed, "normal einreihen", () -> t.requeueDeferred(dm)); }
+                else if (k == 2) {
+                    List<PlayingClass> roots = t.getClasses().stream().filter(c -> !c.isPhase()).toList();
+                    if (!roots.isEmpty()) { PlayingClass c = roots.get(r.nextInt(roots.size()));
+                        String[] u = {"groups", "ko:0", "ko:1", "ko:2", "ko:3", "end"};
+                        step(seed, "Priorität", () -> { c.setPriority(r.nextInt(4) == 0 ? null : 1 + r.nextInt(3)); c.setPriorityUntil(u[r.nextInt(u.length)]); t.dispatch(); }); }
+                }
+                else step(seed, "verteilen", t::dispatch);
+            }
+            int before = bugs;
+            check(seed, t, "Chaos nach „" + lastOp + "“");
+            if (bugs > before) { // nur die erste Meldung je Lauf behalten
+                while (bugList.size() > 0 && bugs > before + 1) { bugList.remove(bugList.size() - 1); bugs--; }
+                return;
+            }
+        }
+        // pausierte Klassen wieder starten, damit das Simulieren durchläuft
+        for (PlayingClass c : t.getClasses()) if (c.isPaused()) step(seed, "fortsetzen", () -> t.resumeClass(c));
+        for (int tb = 1; tb <= t.getTableCount(); tb++) if (t.isTableDisabled(tb)) { int x = tb; step(seed, "Tisch an", () -> t.setTableDisabled(x, false)); }
+        t.dispatch();
+    }
+
+    static java.util.function.Consumer<Tournament> hook = x -> {};
+    static void run(long seed) {
+        runs++;
+        Random r = new Random(seed);
+        Tournament t = new Tournament();
+        cur = t;
+        t.setName("Fuzz " + seed);
+        t.setTableCount(2 + r.nextInt(30));
+        int classes = 2 + r.nextInt(5);
+        for (int i = 0; i < classes; i++) {
+            String name = "K" + i;
+            int mode = r.nextInt(9);
+            boolean dbl = r.nextInt(5) == 0 && mode != 5;
+            int n = switch (mode) { case 0 -> 2 + r.nextInt(70); case 5 -> 4 + r.nextInt(26); case 6 -> 3 + r.nextInt(32); default -> 3 + r.nextInt(48); };
+            PlayingClass c = t.addClass(new PlayingClass(name));
+            List<Player> ps = players(t, "s" + seed + "c" + i, dbl ? n * 2 : n, r, dbl);
+            for (Player p : ps) t.setAttendance(p, Attendance.PRESENT);
+            if (dbl) {
+                t.changeDiscipline(c, Discipline.DOUBLES);
+                for (int k = 0; k + 1 < ps.size(); k += 2) t.createPair(c, ps.get(k), ps.get(k + 1));
+            } else for (Player p : ps) t.assign(p, c);
+            boolean seeded = r.nextBoolean();
+            int entrants = n;
+            final int m0 = mode;
+            boolean drawn = step(seed, "auslosen m" + mode + " n" + n + (dbl ? " Doppel" : ""), () -> {
+                switch (m0) {
+                    case 0, 1 -> t.drawKnockout(c, seeded, r);
+                    case 2, 3 -> { c.setGroupsBySize(r.nextBoolean()); c.setGroupCount(Math.max(1, Math.min(entrants / 3, 1 + r.nextInt(8)))); t.drawGroups(c, seeded, r); }
+                    case 4 -> t.drawSwiss(c, seeded, r);
+                    case 5 -> t.drawBadeni(c, r);
+                    case 6 -> t.drawDoubleKo(c, seeded, r);
+                    case 7 -> { c.setGroupsBySize(false); c.setGroupCount(Math.max(1, Math.min(entrants / 4, 2 + r.nextInt(4))));
+                        t.drawGroupsWithExemption(c, t.exemptSuggestion(c, r), 3, seeded, r); }
+                    default -> { c.setGroupsBySize(false); c.setGroupCount(Math.max(1, entrants / 4)); t.drawGroups(c, seeded, r); }
+                }
+            });
+            if (drawn) step(seed, "starten m" + mode, () -> t.startClass(c));
+        }
+        check(seed, t, "nach Start");
+        if (r.nextInt(3) == 0) roundtrip(seed, t, "nach Start");
+        chaos(seed, t, r);
+        sim(seed, t, r, "Phase 1");
+        if (r.nextBoolean()) {
+            t.getMatches().stream().filter(m -> m.getStatus() == MatchStatus.DONE && m.getA() != null && m.getB() != null).findAny().ifPresent(m ->
+                    step(seed, "korrigieren", () -> t.correctResult(m, List.of(new int[]{4, 11}, new int[]{4, 11}, new int[]{4, 11}), 0, true)));
+            check(seed, t, "nach Korrektur");
+        }
+        roundtrip(seed, t, "nach Phase 1");
+        finishAll(seed, t, r);
+        roundtrip(seed, t, "am Ende");
+        if (seed % 5 == 0) reports(seed, t, "am Ende");
+        hook.accept(t);
+    }
+
+    public static void main(String[] a) {
+        long from = Long.parseLong(a[0]), to = Long.parseLong(a[1]);
+        long t0 = System.nanoTime();
+        for (long s = from; s < to; s++) {
+            try {
+                run(s);
+            } catch (Throwable e) {
+                bug(s, "Lauf", e);
+            }
+        }
+        System.out.printf("%d Turniere, %d Folgephasen, %d Spiele simuliert, %d Ablehnungen, %d FEHLER in %.1f s%n", runs, phases, matchesPlayed, refusals, bugs, (System.nanoTime() - t0) / 1e9);
+        refusalTexts.forEach((k, v) -> System.out.println("  abgelehnt " + v + "× " + k));
+        bugList.stream().limit(40).forEach(System.out::println);
+    }
+}
