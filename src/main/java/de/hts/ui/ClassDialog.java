@@ -40,6 +40,8 @@ public final class ClassDialog extends Dialog<Boolean> {
     private static final String AGE_ADULTS = "Erwachsene (jedes Alter – auch unter 21)", AGE_YOUTH = "Jugend (unter 21)";
     private static final String SEX_ALL = "weiblich und männlich", SEX_FEMALE = "nur weiblich";
     private final javafx.scene.control.CheckBox womanRequired = Ui.schalter(new javafx.scene.control.CheckBox("mindestens 1 Dame je Team (optional)"));
+    /** 1.22.0 (#240): je Paarung eine weibliche und eine männliche Person */
+    private final javafx.scene.control.CheckBox mixed = Ui.schalter(new javafx.scene.control.CheckBox("Mixed (weiblich und männlich)"));
     private final Label typeLabel = new Label();
     private final TextField yearFrom = yearField();
     private final TextField yearTo = yearField();
@@ -123,7 +125,9 @@ public final class ClassDialog extends Dialog<Boolean> {
         grid.setPadding(new Insets(10));
         int r = 0;
         grid.addRow(r++, new Label("Name:"), name);
-        VBox disciplineBox = new VBox(6, discipline, womanRequired);
+        mixed.setSelected(existing != null && existing.isMixed());                       // 1.22.0 (#240)
+        mixed.setTooltip(new javafx.scene.control.Tooltip("Jede Paarung besteht aus einer weiblichen und einer männlichen Person – auch beim Zulosen"));
+        VBox disciplineBox = new VBox(6, discipline, womanRequired, mixed);
         grid.addRow(r++, new Label("Spielart:"), disciplineBox);
         if (!tournament.isHandicap()) grid.addRow(r++, new Label("Alter:"), age);   // Vorgabeturnier: immer Erwachsene, Zeile entfällt
         grid.addRow(r++, new Label("Wer darf mitspielen:"), sex);
@@ -131,8 +135,13 @@ public final class ClassDialog extends Dialog<Boolean> {
             boolean team = discipline.getValue() != null && discipline.getValue().isTeam();
             womanRequired.setVisible(team);
             womanRequired.setManaged(team);
+            mixed.setVisible(discipline.getValue() == Discipline.DOUBLES);
+            mixed.setManaged(discipline.getValue() == Discipline.DOUBLES);
+            sex.setDisable(mixed.isVisible() && mixed.isSelected());
+            if (sex.isDisabled()) sex.setValue(SEX_ALL);                       // „nur weiblich“ und Mixed schließen sich aus
         };
         discipline.valueProperty().addListener((o, a, b) -> teamRow.run());
+        mixed.selectedProperty().addListener((o, a, b) -> teamRow.run());
         teamRow.run();
         grid.addRow(r++, new Label("Klassentyp:"), typeLabel);
         grid.addRow(r++, new Label("Jahrgang von:"), hint(yearFrom, "optional, ältester zulässiger Jahrgang"));
@@ -189,6 +198,7 @@ public final class ClassDialog extends Dialog<Boolean> {
         name.textProperty().addListener((o, a, b) -> update.run());
         age.valueProperty().addListener((o, a, b) -> update.run());
         discipline.valueProperty().addListener((o, a, b) -> update.run());
+        mixed.selectedProperty().addListener((o, a, b) -> update.run());
         sex.valueProperty().addListener((o, a, b) -> update.run());
         yearFrom.textProperty().addListener((o, a, b) -> update.run());
         yearTo.textProperty().addListener((o, a, b) -> update.run());
@@ -280,8 +290,10 @@ public final class ClassDialog extends Dialog<Boolean> {
     }
 
     private PlayingClass buildPreview() {
-        return new PlayingClass(name.getText().isBlank() ? "?" : name.getText().trim(), selectedDiscipline(),
+        PlayingClass p = new PlayingClass(name.getText().isBlank() ? "?" : name.getText().trim(), selectedDiscipline(),
                 selectedType(), parseYear(yearFrom.getText()), parseYear(yearTo.getText()));
+        p.setMixed(mixed.isSelected());
+        return p;
     }
 
     /** @return Fehlermeldung oder {@code null}, wenn alles übernommen wurde */
@@ -305,6 +317,7 @@ public final class ClassDialog extends Dialog<Boolean> {
             created.setScheduleMinutes(parseSchedule());
             created.setScheduleStart(scheduleBox.isSelected() ? parseStart() : null);
             created.setWomanRequired(selectedDiscipline().isTeam() && womanRequired.isSelected());
+            created.setMixed(selectedDiscipline() == Discipline.DOUBLES && mixed.isSelected());
             applyPriority(t, created);
             return null;
         }
@@ -318,6 +331,7 @@ public final class ClassDialog extends Dialog<Boolean> {
         t.changeDiscipline(existing, selectedDiscipline());
         existing.setType(selectedType());
         existing.setWomanRequired(selectedDiscipline().isTeam() && womanRequired.isSelected());
+        existing.setMixed(selectedDiscipline() == Discipline.DOUBLES && mixed.isSelected());
         existing.setBirthyearFrom(from);
         existing.setBirthyearTo(to);
         existing.setMaxParticipants(parseMax());

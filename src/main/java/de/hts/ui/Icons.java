@@ -50,6 +50,11 @@ public final class Icons {
     public static final String EXPORT = "M12 15V3 M7 8l5-5 5 5 M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5";
     public static final String FILE_PDF = "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M12 18v-6 M9 15l3 3 3-3";
     public static final String FILE_XML = "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M10 13l-2 2 2 2 M14 13l2 2-2 2";
+    /** Trichter-Linien „Filter“ (1.22.0) */
+    public static final String FILTER = "M4 6h16 M7 12h10 M10 18h4";
+    public static final String DOTS = "M12 5.5v.01 M12 12v.01 M12 18.5v.01";
+    public static final String SEARCH = "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z M20 20l-4-4";
+    public static final String DOWNLOAD = "M12 3v12 M7 10l5 5 5-5 M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5";
     public static final String CHEVRON = "M9 6l6 6-6 6";
     public static final String CLOCK = "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z M12 6v6l4 2";
 

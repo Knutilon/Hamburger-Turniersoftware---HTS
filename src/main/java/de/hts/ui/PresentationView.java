@@ -129,7 +129,7 @@ public final class PresentationView {
 
         root.getChildren().addAll(screenInfo, actions, split);
         root.setSpacing(10);
-        root.setPadding(new Insets(0, 40, 16, 40));
+        root.setPadding(new Insets(0, 24, 16, 24));
 
         Screen.getScreens().addListener((ListChangeListener<Screen>) c -> updateButtons());
     }

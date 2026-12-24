@@ -147,7 +147,7 @@ public final class OverviewView {
         folder.setWrapText(true);                         // 1.4.0: nie mit „…“ abkürzen, sondern umbrechen
         folder.setMinHeight(Region.USE_PREF_SIZE);
         VBox footer = new VBox(4, message, folder);
-        footer.setPadding(new Insets(8, 40, 14, 40));
+        footer.setPadding(new Insets(8, 24, 14, 24));
 
         VBox center = new VBox(list);
         VBox.setVgrow(list, Priority.ALWAYS);
@@ -279,7 +279,7 @@ public final class OverviewView {
         form.setPadding(new Insets(18, 20, 18, 20));
         form.setMaxWidth(760);
         VBox page = new VBox(form);
-        page.setPadding(new Insets(0, 40, 16, 40));
+        page.setPadding(new Insets(0, 24, 16, 24));
         javafx.scene.control.ScrollPane sp = new javafx.scene.control.ScrollPane(page);
         sp.setFitToWidth(true);
         sp.getStyleClass().add("page-scroll");
@@ -413,7 +413,7 @@ public final class OverviewView {
         }
 
         VBox page = new VBox(14, darkCard, useCard, whereCard, printCard, logCard, progCard);
-        page.setPadding(new Insets(0, 40, 16, 40));
+        page.setPadding(new Insets(0, 24, 16, 24));
         javafx.scene.control.ScrollPane sp = new javafx.scene.control.ScrollPane(page);
         sp.setFitToWidth(true);
         sp.getStyleClass().add("page-scroll");
@@ -679,7 +679,7 @@ public final class OverviewView {
         form.setPadding(new Insets(18, 20, 18, 20));
         form.setMaxWidth(760);
         VBox page = new VBox(16, form, liveListCard(addrHidden, keyHidden));    // 1.18.0 (#219)
-        page.setPadding(new Insets(0, 40, 16, 40));
+        page.setPadding(new Insets(0, 24, 16, 24));
         javafx.scene.control.ScrollPane sp = new javafx.scene.control.ScrollPane(page);
         sp.setFitToWidth(true);
         sp.getStyleClass().add("page-scroll");

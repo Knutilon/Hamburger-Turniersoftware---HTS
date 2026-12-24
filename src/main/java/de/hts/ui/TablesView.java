@@ -161,7 +161,7 @@ public final class TablesView {
         javafx.scene.control.SplitPane.setResizableWithParent(right, false);   // Fenster größer: die Tische wachsen
         installDivider();
         root.getChildren().setAll(wide);
-        root.setPadding(new Insets(0, 40, 16, 40));
+        root.setPadding(new Insets(0, 24, 16, 24));
         root.sceneProperty().addListener((o, a, sc) -> {
             if (sc == null) return;
             // 1.14.0 (#197): mit Programm-Zoom zählt die ausgelegte Breite, nicht die Fensterbreite

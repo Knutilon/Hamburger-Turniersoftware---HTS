@@ -6,7 +6,7 @@
 
 # HTS – Hamburger Turniersoftware: Handbuch
 
-Stand: Programmversion **1.21.0**
+Stand: Programmversion **1.22.0**
 
 ## 1. Überblick
 
@@ -103,7 +103,7 @@ Die Turnierübersicht hat diese Reiter:
 
 ### Kopfleiste eines Turniers
 
-Die weiße Kopfleiste zeigt links das HTS-Logo und daneben das geöffnete Turnier („Turnier: Name · Datum“, bei Testturnieren „TESTTURNIER: …“). Darunter liegt das Menü. Rechts oben öffnet der runde Knopf mit dem Export-Symbol (Pfeil aus einer Ablage) das Fenster **Ergebnisse ausgeben** (Abschnitt 10); zurück zur Turnierübersicht führt der Menüpunkt **← Turniere**. Bei Testturnieren steht daneben der Würfel-Knopf (Abschnitt 3). Ganz rechts steht immer der **Info-Knopf (i)** mit Version, Lizenz, Links zur Feature- und Fehlersammlung auf GitHub, „Danke an:“, den Lizenzen der mitgelieferten Bibliotheken sowie **Protokollordner öffnen** und **Fehlerbericht erstellen**.
+Die weiße Kopfleiste ist eine Zeile hoch: links das HTS-Logo, daneben das Menü (bei wenig Platz bricht es um), rechts die runden Knöpfe. Welches Turnier geöffnet ist, steht auf jeder Seite unter dem Titel. Rechts öffnet der runde Knopf mit dem Export-Symbol (Pfeil aus einer Ablage) das Fenster **Ergebnisse ausgeben** (Abschnitt 10); zurück zur Turnierübersicht führt der Menüpunkt **← Turniere**. Bei Testturnieren steht daneben der Würfel-Knopf (Abschnitt 3). Ganz rechts steht immer der **Info-Knopf (i)** mit Version, Lizenz, Links zur Feature- und Fehlersammlung auf GitHub, „Danke an:“, den Lizenzen der mitgelieferten Bibliotheken sowie **Protokollordner öffnen** und **Fehlerbericht erstellen**.
 
 | Menüpunkt | Zweck |
 | --- | --- |
@@ -119,7 +119,7 @@ Die weiße Kopfleiste zeigt links das HTS-Logo und daneben das geöffnete Turnie
 
 „Spiele“ ist ausgegraut, bis das Turnier oder eine Klasse gestartet ist. Wird das Fenster schmal, bricht das Menü in eine zweite Zeile um.
 
-**Kopfbereich einer Seite:** Unter dem Seitentitel stehen Turniername, Datum und – sobald gestartet – „● Gestartet hh:mm Uhr“. Rechts oben stehen die Knöpfe der Seite, z. B. „Turnier starten“, „Klasse anlegen“, „Prioritäten der Klassen“, „Letztes Ergebnis zurücknehmen“. Die Ergebnisse gibt der runde Export-Knopf oben rechts in der Kopfleiste aus (Abschnitt 10). Reicht der Platz nicht, brechen die Knöpfe in eine zweite Reihe um. Alle Knöpfe, Menüs, Auswahl- und Suchfelder sind gleich hoch.
+**Kopfbereich einer Seite:** Unter dem Seitentitel stehen Turniername (bei Testturnieren mit „TESTTURNIER:“ davor), Datum und – sobald gestartet – „● Gestartet hh:mm Uhr“. Rechts oben stehen die Knöpfe der Seite, z. B. „Turnier starten“, „Klasse anlegen“, „Prioritäten der Klassen“, „Letztes Ergebnis zurücknehmen“. Die Ergebnisse gibt der runde Export-Knopf oben rechts in der Kopfleiste aus (Abschnitt 10). Reicht der Platz nicht, brechen die Knöpfe in eine zweite Reihe um. Alle Knöpfe, Menüs, Auswahl- und Suchfelder sind gleich hoch.
 
 ### Bedienregeln
 
@@ -130,7 +130,7 @@ Die weiße Kopfleiste zeigt links das HTS-Logo und daneben das geöffnete Turnie
 - **Texte werden nie abgekürzt:** Knöpfe sind immer ausgeschrieben; wird es eng, bricht eine Knopfzeile um. Tabellenspalten sind so breit wie ihr Inhalt (notfalls mit waagerechter Bildlaufleiste), KO-Karten so breit wie der längste Name. Reicht die Höhe nicht, scrollt die Seite; Dialoge scrollen auf kleinen Bildschirmen, statt abzuschneiden.
 - **Zoom:** **Strg + Mausrad** oder **Strg + Plus / Strg + Minus** vergrößern bzw. verkleinern das ganze Programmfenster in 10-%-Schritten (70–200 %), **Strg + 0** stellt 100 % ein. Unten erscheint kurz „Zoom 120 %“ (Klick darauf = 100 %); HTS merkt sich die Stufe. Damit nichts abgeschnitten wird, geht der Zoom nur so weit, wie das Fenster zulässt – ein größeres Fenster erlaubt mehr. Im KO-Baum vergrößert Strg + Mausrad nur den Baum.
 - **Filter** nennen ihre Art, z. B. „Geschlecht“, „Alle Vereine“, „Alle Klassen“, „Alle Status“.
-- **Auswahlmenüs:** Menüs, die etwas *tun* oder einstellen, sind weiß mit Rahmen und sagen, wozu sie dienen (z. B. „Aktion für Markierte wählen ▾“, „PDF / Drucken ▾“); Filter und Einstellungen wie „Alle Klassen“ oder „Druckformat“ sind hellgrau gefüllt.
+- **Auswahlmenüs:** Menüs, die etwas *tun* oder einstellen, sind weiß mit Rahmen und sagen, wozu sie dienen (z. B. „Importieren / Exportieren ▾“, „Weitere Aktionen ▾“, „PDF / Drucken ▾“); Filter und Einstellungen wie „Alle Klassen“ oder „Druckformat“ sind hellgrau gefüllt.
 - **Durchsuchbare Auswahl** (z. B. der Vereinsfilter auf der Seite „Teilnehmende“): Tippen filtert die aufklappende Liste – ein Teil des Namens genügt. Mit den Pfeiltasten bewegt man sich; erst **Enter** oder ein Klick wählt. **Esc** stellt den bisherigen Wert wieder her; leeres Feld + Enter = „Alle“.
 
 ### Bedienung am Tablet
@@ -162,62 +162,76 @@ In der Turnierübersicht legt **Neues Turnier** ein Turnier an. Pflicht sind Nam
 
 ### Teilnehmende aus click-TT importieren
 
-Auf der Seite „Teilnehmende“ liest **XML der Teilnehmenden importieren** den Turnierexport aus click-TT ein:
+Auf der Seite „Teilnehmende“ liest **Importieren / Exportieren ▾ → XML der Teilnehmenden importieren** den Turnierexport aus click-TT ein:
 
 1. XML-Datei wählen. HTS zeigt eine Vorschau mit Teilnehmenden und Konkurrenzen. Jede Konkurrenz hat ein Häkchen **„Importieren“**: Abgewählte Klassen werden nicht angelegt, und wer nur dort gemeldet ist, wird nicht übernommen.
 2. Nach dem Bestätigen werden fehlende Klassen angelegt; sie gelten als **„aus XML importiert“** (wichtig für die Startsperre, Abschnitt 4).
-3. Die Gemeldeten werden als **Meldung** übernommen – „In der Klasse“ ist zunächst leer. Wer am Turniertag anwesend ist (Spalte „Angemeldet“), erscheint in der Klasse unter „Verfügbar“ und wird von dort übernommen.
-4. **Doppel und Mixed:** Gemeldete Paarungen stehen schon nach dem Import unter „Doppelpaarungen“. Solange eine Person der Paarung noch nicht angemeldet ist, ist die Paarung markiert („nicht angemeldet: Name“); ist jemand endgültig abgemeldet, erscheint „Paarung auflösen“. Auslosen und Starten der Klasse sind so lange gesperrt. Wer **ohne Partner/in** gemeldet ist, steht unter „Verfügbar“.
+3. Die Gemeldeten werden als **Meldung** übernommen – „In der Klasse“ ist zunächst leer. Wer am Turniertag anwesend ist (Spalte „Anwesenheit“), erscheint in der Klasse unter „Verfügbar“ und wird von dort übernommen.
+4. **Doppel und Mixed:** Gemeldete Paarungen stehen schon nach dem Import unter „In der Klasse“. Solange eine Person der Paarung noch nicht angemeldet ist, ist sie markiert („noch nicht angemeldet: Name“); ist jemand endgültig abgemeldet, steht „abgemeldet: Name – Doppel auflösen“ dabei. Auslosen und Starten der Klasse sind so lange gesperrt. Wer **ohne Partner/in** gemeldet ist, steht unter „Verfügbar“. Klassen mit „Mixed“ im Namen bekommen automatisch die Einstellung „Mixed“ (Abschnitt 4).
 5. Wartelisten-Meldungen sind **Nachrücker**: Sie kommen nicht in die Klasse, sondern auf die Warteliste.
 
 Ein erneuter Import ergänzt und aktualisiert, löscht aber niemanden. HTS hebt eine Kopie der importierten Datei auf – sie ist die Grundlage für die spätere click-TT-Ergebnisdatei (Abschnitt 10). Fehlerhafte Dateien erklärt HTS verständlich (z. B. „Die Datei ist unvollständig … erneut herunterladen“). Mannschaftskonkurrenzen werden nicht übernommen (bitte als 2er- bzw. 3er-Turnier von Hand anlegen); bei gleichnamigen Konkurrenzen ergänzt HTS den Namen.
 
 ### Von Hand erfassen
 
-**Hinzufügen** (Seite „Teilnehmende“) fragt Vorname, Nachname, Geschlecht, Jahrgang, Verein und TTR ab; alle Felder sind Pflicht (im Vorgabeturnier sind Verein und Jahrgang freiwillig). Von Hand erfasste Personen gelten sofort als angemeldet und stehen danach auf der Seite „Klassen“ unter „Verfügbar“. **Bearbeiten** und **Löschen** stehen neben „Hinzufügen“.
+**Hinzufügen** (Seite „Teilnehmende“) fragt Vorname, Nachname, Geschlecht, Jahrgang, Verein und TTR ab; alle Felder sind Pflicht (im Vorgabeturnier sind Verein und Jahrgang freiwillig). Von Hand erfasste Personen gelten sofort als angemeldet und stehen danach auf der Seite „Klassen“ unter „Verfügbar“. **Bearbeiten** öffnet ein Doppelklick auf die Zeile oder das Menü **⋮** am Ende der Zeile, **Löschen** steht ebenfalls dort und in der Aktionsleiste für Markierte.
 
 ### Liste, Filter und Markierung
 
-- **Filter:** Vorname, Nachname, Geburtsdatum (Jahrgang oder Datum), Geschlecht, Verein (durchsuchbare Auswahl) und Klasse (gemeldet, in der Klasse oder Nachrücker dieser Klasse). Alle Filter lassen sich kombinieren.
-- **Sortieren** nach Vorname, Nachname, TTR und Setzplatz; Personen ohne TTR stehen immer unten.
-- **Spalten:** „Angemeldet“, „Nachrücker“, „Setzplatz“, Name, Geburtsdatum, Geschlecht, Verein, TTR, Klassen, Lizenz-Nr., bei Startgebühren „Gebühr“ und „Bezahlt“.
+- **Suche:** ein Feld für Name, Jahrgang bzw. Geburtsdatum und Lizenz-Nr.; mehrere Wörter lassen sich kombinieren („Meyer 2012“).
+- **Filter:** Klasse (gemeldet, in der Klasse oder Nachrücker dieser Klasse) und Verein (durchsuchbar) stehen neben der Suche. Unter **Filter und Spalten ▾** liegen Geschlecht und „Nur Nachrücker“. Alle Filter lassen sich kombinieren; passt niemand, setzt **Filter zurücksetzen** alles zurück.
+- **Anwesenheit:** Die Leiste **Alle · Offen · Angemeldet · Später · Abgemeldet** zeigt die Zahlen (passend zu Suche und Filtern) und filtert mit einem Klick.
+- **Sortieren** nach Name, TTR und Setzplatz mit einem Klick auf die Überschrift; Personen ohne TTR stehen immer unten.
+- **Spalten:** Name, Anwesenheit, Jahrgang und Geschlecht, Verein, TTR und Klassen (nur die Namen, auch bei Doppel und Mixed). „Geburtsdatum“, „Lizenz-Nr.“ und „Nachrücker“ blendet man unter **Filter und Spalten ▾** ein; HTS merkt sich das. „Setzplatz“ sowie bei Startgebühren „Bezahlt“ und „Gebühr“ erscheinen von selbst.
 - **Setzplatz:** Ist die Liste auf eine aus click-TT importierte Klasse gefiltert, zeigt die Spalte die Rangfolge nach TTR unter den Gemeldeten dieser Klasse. Gleicher TTR ergibt denselben Platz (z. B. 3 und 3, danach 5); ohne TTR stehen alle gemeinsam unten; bei Doppeln zählt der Durchschnitt der Paarung. Endgültig Abgemeldete und Nachrücker bekommen keinen Setzplatz.
-- **Markieren:** Klick markiert eine Zeile, Strg+Klick schaltet einzelne Zeilen um, Umschalt+Klick markiert einen Bereich. Aufheben: die markierte Zeile noch einmal anklicken, in den leeren Bereich klicken oder **Esc**. Doppelklick öffnet „Bearbeiten“.
+- **Markieren:** mit dem Häkchen am Zeilenanfang (das Häkchen in der Überschrift markiert alle angezeigten) oder wie gewohnt per Klick, Strg+Klick und Umschalt+Klick. Markierte bleiben markiert, auch wenn man danach etwas anderes sucht – die Aktionsleiste zeigt dann z. B. „2 markiert (1 ausgeblendet)“. Aufheben: **✕** in der Aktionsleiste, **Esc** oder ein Klick in den leeren Bereich. Doppelklick öffnet „Bearbeiten“.
 
 ### Anwesenheit am Turniertag
 
-Die Spalte **„Angemeldet“** bedeutet: am Turniertag anwesend. Man hakt sie per Klick ab; Teilnehmende bzw. Betreuende können sich auch selbst über die Online-Anmeldung an- oder abmelden (Abschnitt 12) – solche Zeilen zeigen neben dem Haken „online“.
+„Angemeldet“ bedeutet: am Turniertag anwesend. In der Spalte **„Anwesenheit“** meldet ein Klick auf **Anmelden** die Person an; ein Klick auf das farbige Schild („✓ angemeldet“ usw.) öffnet das Menü, um den Stand wieder zu ändern. Teilnehmende bzw. Betreuende können sich auch selbst über die Online-Anmeldung an- oder abmelden (Abschnitt 12) – dort steht dann „✓ angemeldet · online“.
 
 | Zustand | Darstellung | Bedeutung |
 | --- | --- | --- |
-| offen | leeres Kästchen | noch nicht angemeldet |
-| angemeldet | Haken | anwesend |
+| offen | Knopf „Anmelden“ | noch nicht angemeldet |
+| angemeldet | „✓ angemeldet“ (grün) | anwesend |
 | kommt später | „◷ später“ bzw. „◷ später · ab 12:30“ | zählt unter „Verfügbar“ und für Phase 1 wie angemeldet; muss vor dem Start der KO-Runde da sein (siehe „Gruppenphase mit Freistellung“) |
-| endgültig abgemeldet | Zeile gelb, „abgemeldet“ | spielt nicht; nur die Turnierleitung kann das zurücknehmen |
+| endgültig abgemeldet | „✕ abgemeldet“ (grau) | spielt nicht; nur die Turnierleitung kann das zurücknehmen |
 
-Über der Liste stehen die Knöpfe in zwei Zeilen (bei wenig Platz bricht eine Zeile um):
+Rechts neben dem Seitentitel stehen **Importieren / Exportieren ▾** und **Hinzufügen**, bei Startgebühren dazu **Startgebühren ▾**. Im Menü **Importieren / Exportieren ▾** steht bei jedem Eintrag eine kurze Erklärung:
 
-- **Erste Zeile (Dateien):** **XML der Teilnehmenden importieren**, **Anmeldungen exportieren**, **Austauschdatei importieren**, **Abgemeldete als PDF**.
-- **Zweite Zeile (Bearbeiten):** **Hinzufügen**, **Bearbeiten**, **Löschen**, **Aktion für Markierte wählen ▾** (bei Startgebühren dahinter **Startgebühren ▾**).
-
-Im Einzelnen:
-
-- **Aktion für Markierte wählen ▾:** angemeldet, kommt später (nur für eine Person), endgültig abmelden, Abmeldung zurücknehmen, Online-Meldung zurücknehmen, Zahlungsaktionen – jeweils für die markierten Zeilen.
+- **XML der Teilnehmenden importieren** (Vorgabeturnier: **CSV der Teilnehmenden importieren** und **CSV-Vorlage speichern**).
+- **Austauschdatei importieren** und **Anmeldungen exportieren:** Anmeldungen mit anderen HTS-Laptops austauschen (Abschnitt 14).
 - **Abgemeldete als PDF:** Liste der endgültig Abgemeldeten je Klasse.
-- **Anmeldungen exportieren** und **Austauschdatei importieren:** Anmeldungen mit anderen HTS-Laptops austauschen (Abschnitt 14).
-- **Rechtsklick** auf eine Zeile bietet dieselben Aktionen für diese Person.
+
+Sobald jemand markiert ist, erscheint unter der Liste die **Aktionsleiste** („n markiert“):
+
+- **Anmelden**, **Endgültig abmelden** und **Löschen** als Knöpfe; bei genau zwei Markierten zusätzlich **Als Doppel melden** (siehe unten).
+- **Weitere Aktionen ▾:** Bearbeiten und „Kommt später“ (nur für eine Person), Anmeldung bzw. Abmeldung zurücknehmen, Online-Meldung zurücknehmen und die Zahlungsaktionen.
+- **⋮** am Ende der Zeile oder ein **Rechtsklick** bietet dieselben Aktionen.
 
 **Kommt später:** Es öffnet sich das Fenster „‹Name› kommt später“ mit einer freiwilligen Uhrzeit „voraussichtlich ab“ und „Erinnern, wenn die Uhrzeit erreicht ist“ – dann fragt HTS zur Uhrzeit nach („Ist da – anmelden“ / „Noch nicht“). Spätkommende stehen auch ohne Zahlung unter „Verfügbar“ (bezahlt wird beim Eintreffen). Je Einzelklasse sind höchstens **4** Spätkommende möglich – so viele Setzplätze hat die Freistellung; weitere stehen unter „Verfügbar“ grau, und ein Hinweis nennt sie. Neben „In der Klasse“ steht dann „kommt später: n von 4“. In Doppelklassen gilt „kommt später“ wie „nicht angemeldet“ – die Klasse wartet, bis beide da sind.
 
-**Nachrücker** (nur auf Wartelisten) zählen nicht zu den Angemeldeten: Sie haben kein Kästchen, zählen nicht in der Statuszeile und blockieren keinen Start. Wird ein Nachrücker in eine Klasse übernommen, gilt er automatisch als angemeldet. Die Statuszeile unten zeigt z. B. „48 Teilnehmende · 36 angemeldet · 4 abgemeldet“.
+**Nachrücker** (nur auf Wartelisten) zählen nicht zu den Angemeldeten: Sie tragen das Schild „Nachrücker“, zählen nicht in der Statuszeile und blockieren keinen Start. Wird ein Nachrücker in eine Klasse übernommen, gilt er automatisch als angemeldet. Die Statuszeile unten zeigt z. B. „48 Teilnehmende · 36 angemeldet · 4 abgemeldet“.
+
+### Doppel schon bei der Anmeldung melden
+
+Viele sagen schon bei der Anmeldung, mit wem sie Doppel spielen. Das geht direkt auf der Seite „Teilnehmende“:
+
+1. Beide Personen markieren – am einfachsten nacheinander suchen und jeweils das Häkchen setzen.
+2. In der Aktionsleiste **Als Doppel melden** wählen.
+3. Alle Klassen ankreuzen, in denen die beiden zusammen spielen, z. B. mehrere Altersklassen, und mit **In n Klassen melden** bestätigen. Fehlende Meldungen ergänzt HTS.
+
+Das Doppel steht sofort in der Klasse. Wer noch nicht angemeldet ist, bleibt dort markiert, bis er oder sie da ist. Spielt jemand in einer Klasse schon mit einer anderen Person, steht das dabei; beim Anhaken sucht die bisherige Partnerin bzw. der bisherige Partner wieder jemanden. Klassen, in denen es nicht geht, sind grau und nennen den Grund (zu alt, schon ausgelost, „Mixed braucht weiblich und männlich“ …).
+
+**Teilnehmende bearbeiten** zeigt rechts alle Klassen der Person, bei Doppeln mit Partner/in. Dort lassen sich mit **Partner wählen** bzw. **Partner ändern** je Klasse andere Partner eintragen, mit **✕** Meldungen entfernen und über **Für weitere Klasse melden ▾** ergänzen. Alles gilt erst mit **Übernehmen**. Ausgeloste Klassen sind gesperrt.
 
 ### Startgebühren
 
-Die Gebühr einer Person ist die Summe der Startgebühren ihrer Einzelklassen (Doppel sind gebührenfrei) plus ggf. die Nachmeldegebühr für alle, die nicht in der click-TT-Datei standen. Die Spalten „Gebühr“ und „Bezahlt“ und alle Zahlungsaktionen erscheinen nur, wenn eine Gebühr über 0 € eingestellt ist – sonst genügt der Haken „Angemeldet“.
+Die Gebühr einer Person ist die Summe der Startgebühren ihrer Einzelklassen (Doppel sind gebührenfrei) plus ggf. die Nachmeldegebühr für alle, die nicht in der click-TT-Datei standen. Die Spalten „Gebühr“ und „Bezahlt“ und alle Zahlungsaktionen erscheinen nur, wenn eine Gebühr über 0 € eingestellt ist – sonst genügt das Anmelden.
 
-- **Bezahlen:** über **Aktion für Markierte wählen ▾** oder Rechtsklick – **Bezahlt – bar**, **Bezahlt – Überweisung**, **Gebühr erlassen** (mit freiwilligem Grund) und **Zahlung rückgängig**. Gesammelt je Verein über **Startgebühren ▾ → Verein abrechnen** mit Quittung als PDF; dazu eine **Kassenübersicht** als PDF (bar, Überweisung, erlassen, offen).
+- **Bezahlen:** über **Weitere Aktionen ▾** in der Aktionsleiste, **⋮** oder Rechtsklick – **Bezahlt – bar**, **Bezahlt – Überweisung**, **Gebühr erlassen** (mit freiwilligem Grund) und **Zahlung rückgängig**. Gesammelt je Verein über **Startgebühren ▾ → Verein abrechnen** mit Quittung als PDF; dazu eine **Kassenübersicht** als PDF (bar, Überweisung, erlassen, offen).
 - **Bezahlt heißt angemeldet:** Wer als bezahlt oder erlassen markiert wird, gilt automatisch als angemeldet – angemeldet heißt aber nicht bezahlt.
-- **In die Klassen kommen nur Bezahlte:** Unter „Verfügbar“ stehen vor dem Turnierstart nur Bezahlte. Nach dem Turnierstart erscheinen Angemeldete ohne Zahlung hellblau markiert und lassen sich übernehmen – oder gleich mit **Bezahlt – bar und in die Klasse**.
+- **In die Klassen kommen nur Bezahlte:** Unter „Verfügbar“ stehen vor dem Turnierstart nur Bezahlte. Nach dem Turnierstart erscheinen Angemeldete ohne Zahlung hellblau markiert und lassen sich übernehmen – oder markieren und unten **Bezahlt – bar und in die Klasse**.
 - Beim Start einer Klasse warnt HTS vor offenen Gebühren; der Start bleibt möglich.
 - Ob Quittungen und Kassenübersicht eine Kassensicherung (TSE) erfordern, bitte mit dem Kassenwart bzw. Steuerberater klären.
 
@@ -225,9 +239,9 @@ Die Gebühr einer Person ist die Summe der Startgebühren ihrer Einzelklassen (D
 
 Eine Klasse ist eine Konkurrenz, z. B. „Mädchen U15 Einzel“. Auf der Seite „Klassen“ steht links die Liste der Klassen, rechts die gewählte Klasse mit ihren Reitern.
 
-- **Klassenliste:** je Klasse eine kompakte Zeile mit Name, Zahl der Teilnehmenden bzw. Doppel und Altersklasse; rechts „läuft“ oder „beendet“. Klassen mit Priorität tragen die Marke „Priorität n“, ausgelagerte Klassen die Marke „ausgelagert“.
+- **Klassenliste:** je Klasse Name, Zahl der Teilnehmenden bzw. Doppel und Altersklasse, dazu der Zustand („ausgelost“, „bereit“, „läuft“ oder „beendet“). Klassen mit Priorität tragen die Marke „Priorität n“, ausgelagerte Klassen die Marke „ausgelagert“.
 - **Klasse suchen** (über der Liste) filtert nach dem Klassennamen; die Schalter **Alle · Einzel · Doppel** zeigen nur Einzel- bzw. Doppelklassen.
-- **Bearbeiten**, **Auslagern** und **Löschen** stehen rechts im Kopf der gewählten Klasse.
+- **Bearbeiten** steht rechts im Kopf der gewählten Klasse. Das Menü **⋮** daneben enthält **Klasse auslagern**, **Auslosung verwerfen** und **Klasse löschen**; was gerade nicht geht, ist grau und nennt den Grund.
 
 ### Klasse anlegen und bearbeiten
 
@@ -254,7 +268,7 @@ Jugendliche dürfen zusätzlich bei Erwachsenen bzw. Damen spielen. Jahrgangsgre
 
 **Klasse bearbeiten** ist möglich, bis in Phase 1 das erste Ergebnis eingetragen ist; danach zeigt der Dialog die Einstellungen nur noch zum Lesen – die Startzeit des Zeitplans und die Priorität lassen sich aber weiterhin ändern. Im Vorgabeturnier gibt es nur „Erwachsene“ und „Damen“.
 
-**Klasse löschen** (Knopf „Löschen“ oder Taste **Entf** in der Klassenliste) fragt nach und nennt, was verloren geht: Zuordnungen, Meldungen, Auslosung, Phasen, eingetragene Ergebnisse. Vorausgewählt ist „Abbrechen“; gibt es Ergebnisse, folgt eine zweite Rückfrage.
+**Klasse löschen** (Menü **⋮** der Klasse oder Taste **Entf** in der Klassenliste) fragt nach und nennt, was verloren geht: Zuordnungen, Meldungen, Auslosung, Phasen, eingetragene Ergebnisse. Vorausgewählt ist „Abbrechen“; gibt es Ergebnisse, folgt eine zweite Rückfrage.
 
 **Klassenkopf:** Name und Kurzinfo (z. B. „Einzel · 66 in der Klasse · Jugend · Gruppenphase · Priorität 1“) stehen in einer Zeile, rechts der Status („ausgelost“, „bereit“, „läuft“, „angehalten“, „beendet“) und bei Bedarf die Marke **„Start gesperrt“** bzw. der Hinweis „ausgelagert“.
 
@@ -285,23 +299,25 @@ Je Seite zeigt die Reiterleiste höchstens 6 Reiter; hat eine Klasse mehr, blät
 
 ### Teilnehmende zuordnen
 
-- **Verfügbar** (links) = angemeldete Personen, die noch nicht in der Klasse sind; **In der Klasse** (rechts) = spielt mit.
+- **Verfügbar** (links) = angemeldete Personen, die noch nicht in der Klasse sind; **In der Klasse** (rechts) = spielt mit. Unter dem Namen stehen Verein, Jahrgang und Geschlecht, dazu bei Bedarf ein Hinweis („gemeldet“, „Nachrücker“, „kommt später“, „passt nicht: zu alt“ …).
 - **Anwesende übernehmen** holt alle angemeldeten Gemeldeten dieser Klasse auf einmal herein (Doppel mit dem gemeldeten Partner).
-- Zuordnen per Drag & Drop, Doppelklick oder die runden Pfeile zwischen den Listen (→ hinzufügen, ← entfernen; beim Darüberfahren steht, was der Pfeil tut). Unten links steht ein kurzer Bedienhinweis, unten rechts **Teilnehmende fertig – Modus festlegen**. Eine Person kann in mehreren Klassen spielen. Nachrücker zieht die Turnierleitung von Hand in die Klasse. Wer zurück nach „Verfügbar“ gezogen wird, bleibt angemeldet und ist wieder gemeldet bzw. Nachrücker.
-- **Filter über „Verfügbar“:** Suche (Vorname, Nachname, Verein) und Geschlecht (im Doppel zusätzlich „Einzelklasse“). Standardmäßig stehen dort nur Personen, die nach Alter und Geschlecht in die Klasse passen; im Menü **Anzeigen** (neben der Suche) zeigt die Option **„Alle anzeigen“** alle. HTS merkt sich die Filter je Klasse, solange das Turnier offen ist.
-- **„Nr.“ unter „In der Klasse“** ist der Rang nach TTR: höchster TTR = Nr. 1, ohne TTR am Ende, bei Gleichstand nach Name. Die Tabelle ist beim Öffnen danach sortiert; andere Spalten sortiert ein Klick auf die Überschrift.
-- Die Spalte „Nachrücker“ zeigt, wer für diese Klasse auf der Warteliste stand.
+- **+** in der Zeile nimmt die Person in die Klasse, **−** nimmt sie wieder heraus. Doppelklick und Ziehen mit der Maus gehen ebenso. Für mehrere auf einmal die Häkchen setzen: Unten erscheinen „n markiert“, **In die Klasse** (rechts: **Aus der Klasse nehmen**) und **Markierung aufheben**. Sonst stehen dort links ein Hinweis und rechts **Teilnehmende fertig – Modus festlegen**. Eine Person kann in mehreren Klassen spielen. Nachrücker nimmt die Turnierleitung von Hand in die Klasse. Wer wieder herausgenommen wird, bleibt angemeldet und ist wieder gemeldet bzw. Nachrücker.
+- **Suche und Anzeigen ▾:** Das Suchfeld findet Name und Verein. Standardmäßig stehen links nur Personen, die nach Alter und Geschlecht in die Klasse passen; im Menü **Anzeigen ▾** lassen sich auch die übrigen zeigen, dazu Geschlecht, Reihenfolge (Name, TTR, Verein), im Doppel eine Einzelklasse, und **Teilnehmende neu erfassen**. HTS merkt sich die Auswahl je Klasse, solange das Turnier offen ist.
+- **Nummer unter „In der Klasse“** ist der Rang nach TTR: höchster TTR = 1, ohne TTR am Ende, bei Gleichstand nach Name. Über **Sortieren ▾** lässt sich auch nach Name oder Verein ordnen.
+- **Nach der Auslosung** zeigt der Reiter nur noch eine Liste über die ganze Breite: „Ausgelost – die n Teilnehmenden sind festgelegt.“ Zum Ändern im Menü **⋮** der Klasse **Auslosung verwerfen** wählen.
 
 **Startsperre für importierte Klassen:** Eine Klasse „aus XML importiert“ kann erst starten, wenn alle Gemeldeten angemeldet oder endgültig abgemeldet sind (Nachrücker zählen nicht). Bis dahin trägt der Klassenkopf die Marke „Start gesperrt“, und neben **Teilnehmende fertig – Modus festlegen** steht „XX Gemeldete noch nicht an- oder abgemeldet.“ mit dem Link **Offene Personen anzeigen**. „Turnier starten“ startet die übrigen bereiten Klassen und nennt die gesperrten.
 
 ### Doppel
 
-In einer Doppelklasse steht links „Verfügbar“, rechts „Doppelpaarungen“. Man markiert eine oder zwei Personen und legt sie mit dem runden Pfeil als Doppel an – oder zieht sie auf „Neues Doppel“ bzw. auf den freien Platz einer Paarung; zurück in die Liste ziehen nimmt eine Person aus der Paarung. Unvollständige Paarungen sind ausgegraut und werden nicht ausgelost. Neue Personen erfasst man in Doppelklassen über die Seite „Teilnehmende“.
+In einer Doppelklasse markiert man zwei Personen und wählt unten **Doppel bilden**; eine einzelne Person kommt mit **Ohne Partner/in in die Klasse**. Rechts stehen die Doppel, darunter unter **Noch ohne Partner/in** alle, die noch jemanden suchen – auch sie lassen sich markieren und mit einer Person von links oder rechts zu einem Doppel verbinden. **−** löst ein Doppel auf. Ziehen mit der Maus geht ebenso: auf eine Person ohne Partner/in, in das Feld „neues Doppel“ oder zurück nach „Verfügbar“. Wer noch ohne Partner/in ist, wird nicht ausgelost. Bei 2er- und 3er-Turnieren heißt es entsprechend **Team bilden**.
 
-- **Alle Gemeldeten anzeigen** (Option im Menü **Anzeigen** über „Verfügbar“): zeigt zusätzlich alle für diese Klasse Gemeldeten, auch wenn sie heute noch nicht angemeldet sind (nur endgültig Abgemeldete nicht). So lassen sich Paarungen schon vorbereiten. Paarungen mit noch nicht Angemeldeten sind farbig hervorgehoben mit „nicht angemeldet: …“; ausgelost bzw. gestartet werden kann erst, wenn alle angemeldet sind.
-- **Partner zulosen** bildet aus allen, die in der Klasse noch ohne Partner/in sind, rein zufällig Doppel. Bei ungerader Zahl bleibt eine Person übrig; HTS weist darauf hin.
+- **Mixed:** Der Schalter **„Mixed (weiblich und männlich)“** im Dialog der Klasse sorgt dafür, dass nur Paare aus einer weiblichen und einer männlichen Person gebildet und zugelost werden.
+- **Alle Gemeldeten, auch noch nicht angemeldet** (Menü **Anzeigen ▾**): zeigt zusätzlich alle für diese Klasse Gemeldeten (nur endgültig Abgemeldete nicht). So lassen sich Paarungen schon vorbereiten. Doppel mit noch nicht Angemeldeten sind farbig hervorgehoben; ausgelost bzw. gestartet werden kann erst, wenn alle angemeldet sind.
+- **Auch wer schon in einem Doppel ist** (Menü **Anzeigen ▾**) zeigt links wieder alle; wer neu gepaart wird, verlässt sein bisheriges Doppel.
+- **Partner zulosen** bildet aus allen, die in der Klasse noch ohne Partner/in sind, rein zufällig Doppel (im Mixed je eine weibliche und eine männliche Person). Bei ungerader Zahl bleibt eine Person übrig; HTS weist darauf hin.
 - **TTR eines Doppels** (Setzung und Anzeige): der Mittelwert beider Werte. Hat eine Person keinen TTR, zählt der Wert der Partnerin bzw. des Partners; haben beide keinen, bekommt das Doppel 0 und wird zuletzt gesetzt.
-- **Suche über den Doppelpaarungen:** findet beide Personen; angezeigt werden nur passende Paarungen, die Nummern bleiben. Drag & Drop funktioniert auch in der gefilterten Liste.
+- **Suche unter „In der Klasse“:** findet beide Personen; angezeigt werden nur passende Doppel, die Nummern bleiben. Drag & Drop funktioniert auch in der gefilterten Liste.
 - Doppel werden überall ausgeschrieben, je Person eine Zeile „Nachname, Vorname“ (Ergebnisdialog, KO-Baum, Spielzettel, PDFs).
 
 Sobald eine Klasse ausgelost ist, sind ihre Teilnehmenden festgelegt. Zum Ändern muss die Auslosung verworfen werden.
@@ -768,7 +784,7 @@ Alle Ausdrucke entstehen als PDF und öffnen sich im eingebauten PDF-Viewer. Nur
 | Endergebnis | Reiter Endergebnis → Als PDF anzeigen / drucken | A4 hoch | alle Platzierungen der Klasse |
 | Gesamtergebnis | Export-Knopf oben rechts (**Ergebnisse ausgeben**) → Gesamtergebnis als PDF | A4 hoch | Endergebnis aller Klassen, jede Klasse auf neuer Seite |
 | Kassenübersicht, Quittung | Teilnehmende → Startgebühren ▾ | A4 | Einnahmen nach bar, Überweisung, erlassen und offen; Quittung je Verein |
-| Abgemeldete | Teilnehmende → Abgemeldete als PDF | A4 hoch | endgültig Abgemeldete je Klasse |
+| Abgemeldete | Teilnehmende → Importieren / Exportieren → Abgemeldete als PDF | A4 hoch | endgültig Abgemeldete je Klasse |
 | QR-Code-Aushang Live-Seite | Live im Internet → QR-Code-Aushang drucken | A4 | großer QR-Code zur Live-Seite, Turniername, Datum, Adresse, Logo |
 | QR-Code-Aushang Online-Anmeldung | Live im Internet → Online-Anmeldung | A4 | QR-Code zum Anmelde-Link, „Hier anmelden bis … Uhr“, Logo |
 
@@ -801,7 +817,7 @@ Sobald eine Phase abgeschlossen ist und dadurch Plätze feststehen, fragt HTS ei
 - **Auswahl:** Klasse („Alle Klassen“ oder eine), dann **Plätze 1 bis 3**, **Alle Plätze**, **Noch nicht gedruckte** oder **Eigene Auswahl** (Platz von … bis …). Je Urkunde steht ein Häkchen mit Klasse, Platz, Name und Verein; der Zähler zeigt z. B. „8 von 16 Urkunden ausgewählt“. Ein geteilter Platz (z. B. 5.–8.) erscheint als „den 5. Platz“.
 - **Vorschau** mit Blättern („Urkunde 1 von 8“), **Als PDF speichern** und **Drucken**.
 - **Name und Verein nur für den Druck ändern:** Doppelklick (am Tablet Antippen) in die Zelle, z. B. für einen ausgeschriebenen Vereinsnamen. Geänderte Zeilen tragen „nur für Druck geändert“; ein Klick darauf stellt die Originalwerte wieder her. Die Änderung wirkt nur auf die Urkunde.
-- **Urkundentexte** (je Turnier): Überschrift (Vorgabe „Ehrenurkunde“), Ort, Unterschrift rechts, Ausrichter unten. Ein leeres Feld bleibt auf der Urkunde frei.
+- **Urkundentexte** (je Turnier): **Turniername** (bis zu zwei Zeilen, nur für die Urkunden; ohne eigenen Text der Name des Turniers, **Wie Turniername** stellt das wieder her), Überschrift (Vorgabe „Ehrenurkunde“), Ort, Unterschrift rechts, Ausrichter unten. Ein leeres Feld bleibt auf der Urkunde frei.
 - **Freier Platz für vorgedrucktes Briefpapier:** **Kein**, **Oben** oder **Unten** und der **Abstand** in Zentimetern (in Schritten von 0,5 cm; voreingestellt: oben 5 cm). Die Vorschau zeigt den freien Bereich schraffiert (nur in der Vorschau, nicht auf dem Ausdruck). Passt der Inhalt bei diesem Abstand nicht mehr auf DIN A4, erscheint ein Hinweis mit dem größten möglichen Abstand; HTS verkleinert dann nichts von selbst.
 
 Die Urkunde enthält Überschrift, Name (Doppel: beide Personen, Mannschaft: Teamname), Verein, Turniername, „in der Altersklasse …“, „den n. Platz“, „Als Anerkennung wird diese Urkunde überreicht“ sowie unten Ort und Datum, Unterschrift und Ausrichter. Zu lange Namen werden kleiner gesetzt, nie gekürzt.
@@ -933,7 +949,7 @@ Am Turniertag melden sich Teilnehmende über einen QR-Code selbst an oder ab; Be
 1. **Uhrzeit festlegen:** beim Anlegen bzw. unter **Bearbeiten** das Feld **Online-Anmeldung bis** (z. B. 10:30) oder auf der Seite **Live im Internet** im Bereich „Online-Anmeldung zum Turnier“.
 2. **Einschalten:** Schalter **Online-Anmeldung einschalten**. Darunter stehen der Anmelde-Link, **Link kopieren**, **QR-Code-Aushang drucken** (A4 mit Turniername, Datum, „Hier anmelden bis 10:30 Uhr“ und Logo) und **Neuen Anmelde-Link erzeugen** (der alte Link und gedruckte QR-Codes werden sofort ungültig).
 3. **Am Turniertag:** Spielerinnen und Spieler scannen den Code, suchen ihren Namen und tippen **Ich bin da – anmelden** bzw. **Ich komme nicht – abmelden**. Betreuerinnen und Betreuer wählen ihren Verein, haken die Personen ab und melden sie gemeinsam an oder ab.
-4. **In HTS:** Die Meldungen kommen nach wenigen Sekunden an. In der Teilnehmerliste steht neben dem Haken „online“; **Aktion für Markierte → Online-Meldung zurücknehmen** stellt den Stand davor wieder her. Jede Änderung von Hand ersetzt die Online-Meldung.
+4. **In HTS:** Die Meldungen kommen nach wenigen Sekunden an. In der Teilnehmerliste steht „✓ angemeldet · online“; **Weitere Aktionen ▾ → Online-Meldung zurücknehmen** stellt den Stand davor wieder her. Jede Änderung von Hand ersetzt die Online-Meldung.
 
 **Regeln:** Offen ist die Online-Anmeldung nur, wenn der Schalter an ist, heute der Turniertag ist, die Uhrzeit noch nicht erreicht ist und nicht alle Klassen beendet sind. Ausschalten schließt sie sofort. Eine Online-Abmeldung heißt „nicht angemeldet“ – endgültig abmelden kann nur die Turnierleitung. Endgültig Abgemeldete, Nachrücker und Personen, deren Klassen schon laufen, können sich online nicht mehr an- oder abmelden. Nach der Uhrzeit bleibt die Anwesenheit in HTS wie gewohnt änderbar. Es werden keine IP-Adressen gespeichert und keine Cookies gesetzt.
 
@@ -974,9 +990,9 @@ Mit der **HTS-Austauschdatei** wandern Anmeldungen oder eine ganze Klasse zwisch
 
 Bei großen Turnieren melden ein oder mehrere **Anmelde-Laptops** am Halleneingang die Spielerinnen und Spieler an; die Turnierleitung lost aus und spielt.
 
-1. **Turnierleitung:** Meldeliste wie gewohnt importieren („XML der Teilnehmenden importieren“), dann auf der Seite „Teilnehmende“ **„Anmeldungen exportieren“** und die Datei auf den USB-Stick speichern.
-2. **Anmelde-Laptop:** ein neues (leeres) Turnier anlegen, auf der Seite „Teilnehmende“ **„Austauschdatei importieren“** und die Datei der Turnierleitung wählen. Alle Personen und Klassen sind da.
-3. **Anmelde-Laptop:** wie gewohnt anmelden, abmelden, „kommt später“, Startgebühr, Nachmeldungen erfassen.
+1. **Turnierleitung:** Meldeliste wie gewohnt importieren („XML der Teilnehmenden importieren“), dann auf der Seite „Teilnehmende“ **Importieren / Exportieren ▾ → Anmeldungen exportieren** und die Datei auf den USB-Stick speichern.
+2. **Anmelde-Laptop:** ein neues (leeres) Turnier anlegen, auf der Seite „Teilnehmende“ **Importieren / Exportieren ▾ → Austauschdatei importieren** und die Datei der Turnierleitung wählen. Alle Personen und Klassen sind da.
+3. **Anmelde-Laptop:** wie gewohnt anmelden, abmelden, „kommt später“, Startgebühr, Doppel melden, Nachmeldungen erfassen.
 4. **Anmelde-Laptop:** „Anmeldungen exportieren“ → Datei zur Turnierleitung.
 5. **Turnierleitung:** „Austauschdatei importieren“. Die Vorschau zeigt, wer **neu** ist, was **aus der Datei übernommen** wird, was **hier geändert** wurde und bleibt, und wie viele **unverändert** sind. Mit mehreren Anmelde-Laptops nacheinander jede Datei importieren.
 6. **Zurück (beliebig oft):** Die Turnierleitung exportiert ihren zusammengeführten Stand, die Anmelde-Laptops importieren ihn – dann weiß jeder Anmelde-Laptop, wer an einem anderen schon angemeldet wurde.
@@ -987,23 +1003,23 @@ Bei großen Turnieren melden ein oder mehrere **Anmelde-Laptops** am Halleneinga
 
 Beispiel: Die Vorrunde „Erwachsene bis 1300“ wird mit einem zweiten Laptop in der Nebenhalle gespielt, die KO-Runde in der Haupthalle.
 
-1. **Hauptlaptop:** auf der Seite „Klassen“ die Klasse wählen, im Klassenkopf **„Auslagern“**. HTS nennt Personen, die auch in anderen Klassen spielen (HTS kann nicht erkennen, ob sie gerade auf dem anderen Laptop spielen), und speichert die Klasse als Austauschdatei. Danach ist die Klasse am Hauptlaptop **„ausgelagert“**: Ihre Spiele bekommen keinen Tisch, Ergebnisse und Änderungen sind gesperrt; Klassenliste und Klassenkopf zeigen „ausgelagert“.
+1. **Hauptlaptop:** auf der Seite „Klassen“ die Klasse wählen, im Menü **⋮** der Klasse **„Klasse auslagern“**. HTS nennt Personen, die auch in anderen Klassen spielen (HTS kann nicht erkennen, ob sie gerade auf dem anderen Laptop spielen), und speichert die Klasse als Austauschdatei. Danach ist die Klasse am Hauptlaptop **„ausgelagert“**: Ihre Spiele bekommen keinen Tisch, Ergebnisse und Änderungen sind gesperrt; Klassenliste und Klassenkopf zeigen „ausgelagert“.
 2. **Neben-Laptop:** ein Turnier öffnen oder neu anlegen, auf der Seite „Klassen“ **„Austauschdatei importieren“**. Die Klasse kommt mit ihren Personen, Auslosung und Spielen; dann wie gewohnt starten und spielen.
-3. **Neben-Laptop:** wenn die Vorrunde fertig ist (oder jederzeit zwischendurch), „Auslagern“ → Datei zurück zum Hauptlaptop. Damit ist die Klasse auf dem Neben-Laptop gesperrt.
+3. **Neben-Laptop:** wenn die Vorrunde fertig ist (oder jederzeit zwischendurch), „Klasse auslagern“ → Datei zurück zum Hauptlaptop. Damit ist die Klasse auf dem Neben-Laptop gesperrt.
 4. **Hauptlaptop:** „Austauschdatei importieren“. Die Klasse wird durch die Fassung aus der Datei ersetzt (alle Phasen, Paarungen, Auslosung, Ergebnisse), die Sperre fällt weg, Phase 2 läuft wie gewohnt. Die Zugehörigkeit zur Klasse kommt aus der Datei; weichen persönliche Angaben ab (Name, Nummer, Verein, Anmeldestatus …), entscheidet man je Person wie bei Konflikten.
 
-Ist die Datei verloren, hebt **„Sperre aufheben“** (statt „Auslagern“) die Sperre nach Rückfrage auf – was auf dem anderen Laptop gespielt wurde, fehlt dann.
+Ist die Datei verloren, hebt **„Sperre aufheben“** (statt „Klasse auslagern“ im Menü **⋮**) die Sperre nach Rückfrage auf – was auf dem anderen Laptop gespielt wurde, fehlt dann.
 
 ### Übersicht: alle Exporte und Importe
 
 | Was | Wo | Format | Wofür |
 | --- | --- | --- | --- |
-| Teilnehmende importieren | Teilnehmende → „XML der Teilnehmenden importieren“ | click-TT-XML | Meldeliste aus click-TT (Abschnitt 3) |
-| Teilnehmende importieren (Vorgabeturnier) | Teilnehmende → „CSV der Teilnehmenden importieren“ | CSV | Vorname, Nachname, TTR, Klasse (Abschnitt 13) |
+| Teilnehmende importieren | Teilnehmende → Importieren / Exportieren → „XML der Teilnehmenden importieren“ | click-TT-XML | Meldeliste aus click-TT (Abschnitt 3) |
+| Teilnehmende importieren (Vorgabeturnier) | Teilnehmende → Importieren / Exportieren → „CSV der Teilnehmenden importieren“ | CSV | Vorname, Nachname, TTR, Klasse (Abschnitt 13) |
 | Fertiges Turnier importieren | Turnierübersicht | click-TT-Ergebnis-XML | abgeschlossenes Turnier nachträglich übernehmen |
 | Ergebnisse exportieren | Export-Knopf oben rechts → „click-TT-Ergebnisdatei (XML)“ | click-TT-XML | Upload nach click-TT (Abschnitt 10) |
-| Anmeldungen exportieren / importieren | Teilnehmende → „Anmeldungen exportieren“ / „Austauschdatei importieren“ | HTS-Austauschdatei | Anmelde-Laptops (dieser Abschnitt) |
-| Klasse auslagern / zurückholen | Klassen → Klassenkopf „Auslagern“ / „Austauschdatei importieren“ | HTS-Austauschdatei | Nebenhalle (dieser Abschnitt) |
+| Anmeldungen exportieren / importieren | Teilnehmende → Importieren / Exportieren → „Anmeldungen exportieren“ / „Austauschdatei importieren“ | HTS-Austauschdatei | Anmelde-Laptops (dieser Abschnitt) |
+| Klasse auslagern / zurückholen | Klassen → Menü ⋮ der Klasse → „Klasse auslagern“ / „Austauschdatei importieren“ | HTS-Austauschdatei | Nebenhalle (dieser Abschnitt) |
 | Turnierdatei | Turnierübersicht (Kopie, Sicherung) | .hts | ganzes Turnier sichern bzw. weitergeben |
 | PDFs | Druck-Knöpfe, PDF-Viewer | PDF | Aushänge, Spielzettel, Urkunden, Ergebnisse (Abschnitt 9) |
 | Live-Seite | „Live im Internet“ | Web | Ergebnisse und Warteschlange für alle (Abschnitt 11) |
@@ -1048,7 +1064,7 @@ Ist die Datei verloren, hebt **„Sperre aufheben“** (statt „Auslagern“) d
 | Nachrücker Rang x | Stufe im Qualifikationsmodus: rückt nach, wenn Qualifizierte absagen |
 | Nachrücker (Warteliste) | in click-TT auf der Warteliste gemeldet; zählt nicht zu den Angemeldeten |
 | Meldung | in click-TT für eine Klasse gemeldet; kommt erst nach der Anmeldung am Turniertag in die Klasse |
-| Angemeldet | am Turniertag anwesend (Haken oder Online-Anmeldung) |
+| Angemeldet | am Turniertag anwesend (Knopf „Anmelden“ oder Online-Anmeldung) |
 | Startsperre | importierte Klasse startet erst, wenn alle Gemeldeten an- oder abgemeldet sind |
 | Setzplatz | Rangfolge nach TTR in einer importierten Klasse |
 | Freistellung | Setzplätze S1–S4 einer Gruppenphase mit Freistellung: keine Gruppenspiele, direkt in der KO-Runde |

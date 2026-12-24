@@ -144,7 +144,9 @@ public final class CertificateReport {
         centered(c, t.getCertTitle(), arial, 50, 284 - up, TEXT_W);
         centered(c, e.name(), comic, 22, 411 - up, TEXT_W);
         centered(c, e.club(), comic, 18, 444 - up, TEXT_W);
-        List<String> lines = wrap(t.getName() == null ? "" : t.getName(), arial, 18, TEXT_W, 2);
+        // 1.22.0 (#236): eigener Text mit selbst gesetztem Zeilenumbruch, sonst wie bisher umbrechen
+        List<String> lines = t.getCertName().contains("\n") ? t.getCertName().lines().map(l -> PdfCanvas.clean(l, arial).strip()).toList()
+                : wrap(t.getCertName(), arial, 18, TEXT_W, 2);
         if (lines.size() == 1) centered(c, lines.get(0), arial, 18, 570 - up, TEXT_W);
         else if (lines.size() >= 2) {
             centered(c, lines.get(0), arial, 18, 558 - up, TEXT_W);

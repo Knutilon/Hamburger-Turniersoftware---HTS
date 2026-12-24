@@ -84,10 +84,8 @@ public final class WorkspaceView {
     private Page currentPage = Page.PARTICIPANTS;
 
     private final Label pageTitle = new Label();
-    // 1.21.0 (#233): Knopfleiste „Teilnehmende“ in zwei festen Zeilen (Dateien oben, Bearbeiten unten), jede bricht bei Platzmangel um
-    private final VBox pageActions = new VBox(6);
-    private final javafx.scene.layout.FlowPane pageActionsFiles = new javafx.scene.layout.FlowPane(8, 6);
-    private final javafx.scene.layout.FlowPane pageActionsEdit = new javafx.scene.layout.FlowPane(8, 6);
+    /** 1.22.0 (#237): Knöpfe der Aktionsleiste für markierte Teilnehmende */
+    private List<Node> participantActions;
     private final StackPane pageContent = new StackPane();
     private final StackPane participantsCard = new StackPane();
     private final Label statusLabel = new Label("Bereit.");
@@ -95,7 +93,7 @@ public final class WorkspaceView {
     // 1.18.0 (#220): Seiten- und Startknöpfe in EINER umbrechenden Leiste (headerActions) – höchstens zwei Reihen
     private final Slot startBox = new Slot();
     private final javafx.scene.layout.FlowPane headerActions = new javafx.scene.layout.FlowPane(8, 6);
-    /** Knöpfe der Seite rechts oben in der Titelzeile (alle Seiten außer „Teilnehmende“) */
+    /** Knöpfe der Seite rechts oben in der Titelzeile */
     private final Slot topActions = new Slot();
     /** „· ● Gestartet 14:05 Uhr“ in der Unterzeile */
     private final Label startedInfo = new Label();
@@ -131,7 +129,7 @@ public final class WorkspaceView {
         participants.getRoot().getStyleClass().add("card");
         participants.getRoot().setStyle("-fx-padding: 0;");
         participantsCard.getChildren().add(participants.getRoot());
-        participantsCard.setPadding(new Insets(0, 40, 16, 40));
+        participantsCard.setPadding(new Insets(0, 24, 16, 24));
         participants.setOnEdit(this::editParticipant);
         participants.setClassSource(() -> tournament.rootClasses().stream().map(PlayingClass::getName).toList());
         participants.setSeedSource(name -> tournament.findClass(name).map(tournament::seedPositions).orElse(java.util.Map.of()));   // 0.39 (#62)
@@ -139,7 +137,11 @@ public final class WorkspaceView {
         participants.setPendingMark(p -> tournament.isRunning() && tournament.paymentPending(p));                                  // 1.1 (#89)
         classes.setOnShowOpen(c -> {               // 0.37: „Offene Personen anzeigen“
             showPage(Page.PARTICIPANTS);
-            participants.showClass(c.getName());
+            participants.showOpenOf(c.getName());
+        });
+        participants.setOnAttendance(() -> {
+            classes.refresh();
+            updateStartBox();
         });
         participants.getTable().setContextMenu(participantContextMenu());
         participants.getTable().setOnKeyPressed(e -> {
@@ -233,21 +235,12 @@ public final class WorkspaceView {
         updateHandicapMenus();
         matchesMenu.setDisable(!tournament.isRunning());
         matchesMenu.setTooltip(new javafx.scene.control.Tooltip("Verfügbar, sobald das Turnier oder eine Klasse gestartet ist"));
-        // Speichern geschieht automatisch – kein eigener Knopf; oben links steht das geöffnete Turnier
-        header.getContextLabel().textProperty().bind(javafx.beans.binding.Bindings.createStringBinding(
-                () -> "Turnier: " + (tournament.getName() == null ? "" : tournament.getName())
-                        + (tournament.getDate() == null ? "" : "  ·  " + tournament.getDate().format(TournamentDialog.DATE)),
-                tournament.nameProperty(), tournament.dateProperty()));
+        // Speichern geschieht automatisch – kein eigener Knopf; das geöffnete Turnier steht unter dem Seitentitel (1.22.0)
         // 1.21.0 (#234): Export-Symbol statt Haus (zur Übersicht führt der Reiter „Turniere“)
         header.addTool(Icons.EXPORT, "Ergebnisse ausgeben", this::showResultsDialog).setAccessibleText("Ergebnisse ausgeben");
         if (tournament.isTest()) {
             // Testturnier: alle offenen Spiele zufällig eintragen (nur Symbol)
             header.addTool(Icons.DICE, "Testturnier: alle offenen Spiele der laufenden Phasen zufällig eintragen", this::simulateAll);
-            header.getContextLabel().textProperty().unbind();
-            header.getContextLabel().textProperty().bind(javafx.beans.binding.Bindings.createStringBinding(
-                    () -> "TESTTURNIER: " + (tournament.getName() == null ? "" : tournament.getName())
-                            + (tournament.getDate() == null ? "" : "  ·  " + tournament.getDate().format(TournamentDialog.DATE)),
-                    tournament.nameProperty(), tournament.dateProperty()));
         }
         InfoDialog.install(header, () -> stage);
         return header.getRoot();
@@ -409,7 +402,7 @@ public final class WorkspaceView {
         pageTitle.getStyleClass().add("page-title");
         Label tournamentLine = new Label();
         tournamentLine.textProperty().bind(javafx.beans.binding.Bindings.createStringBinding(
-                () -> (tournament.getName() == null ? "" : tournament.getName()) + "  ·  "
+                () -> (tournament.isTest() ? "TESTTURNIER: " : "") + (tournament.getName() == null ? "" : tournament.getName()) + "  ·  "
                         + (tournament.getDate() == null ? "ohne Datum" : tournament.getDate().format(TournamentDialog.DATE)),
                 tournament.nameProperty(), tournament.dateProperty()));
         tournamentLine.getStyleClass().add("page-subtitle");
@@ -445,14 +438,6 @@ public final class WorkspaceView {
         HeaderRow titleRow = new HeaderRow(titles, right);
         titleRow.getStyleClass().add("page-header");
 
-        pageActions.setAlignment(Pos.CENTER_LEFT);
-        pageActions.getStyleClass().add("page-actions");
-        for (javafx.scene.layout.FlowPane row : List.of(pageActionsFiles, pageActionsEdit)) {
-            row.setAlignment(Pos.CENTER_LEFT);
-            row.setRowValignment(javafx.geometry.VPos.CENTER);
-        }
-        pageActions.managedProperty().bind(pageActions.visibleProperty());
-
         Region sbSpacer = new Region();
         HBox.setHgrow(sbSpacer, Priority.ALWAYS);
         Label count = new Label();
@@ -467,7 +452,7 @@ public final class WorkspaceView {
         VBox.setVgrow(pageContent, Priority.ALWAYS);
         // 0.36: bei kleinen Auflösungen scrollt die Seite, statt Inhalte zu stauchen oder abzuschneiden
         pageContent.setMinHeight(380);
-        VBox page = new VBox(titleRow, pageActions, pageContent);
+        VBox page = new VBox(titleRow, pageContent);
         javafx.scene.control.ScrollPane pageScroll = new javafx.scene.control.ScrollPane(page);
         pageScroll.setFitToWidth(true);
         pageScroll.setFitToHeight(true);
@@ -683,7 +668,7 @@ public final class WorkspaceView {
         javafx.scene.layout.FlowPane privButtons = new javafx.scene.layout.FlowPane(8, 8, del, fin);
         box.getChildren().addAll(privHead, privButtons, privHint);
         VBox page = new VBox(box);
-        page.setPadding(new Insets(0, 40, 16, 40));
+        page.setPadding(new Insets(0, 24, 16, 24));
         javafx.scene.control.ScrollPane sp = new javafx.scene.control.ScrollPane(page);
         sp.setFitToWidth(true);
         sp.getStyleClass().add("page-scroll");
@@ -1058,72 +1043,22 @@ public final class WorkspaceView {
             page = Page.HANDICAP;
         }
         currentPage = page;
+        pageContent.setMinHeight(page == Page.PARTICIPANTS ? Region.USE_COMPUTED_SIZE : page == Page.CLASSES ? 430 : 380);   // sonst ragte der Inhalt über den Titel
         if (page == Page.PARTICIPANTS && participantsStale) {        // 1.10.0 (#172)
-            participantsStale = false;
-            participants.refresh();
+            participantsStale = false;                                // aktualisiert wird unten ohnehin einmal
         }
-        pageActions.getChildren().clear();
-        pageActionsFiles.getChildren().clear();
-        pageActionsEdit.getChildren().clear();
         topActions.getChildren().clear();
-        pageActions.setVisible(page == Page.PARTICIPANTS);   // eigene Knopfzeile nur noch bei „Teilnehmende“
         if (page == Page.PARTICIPANTS) {
             header.select("participants");
             pageTitle.setText("Teilnehmende");
-            Button importBtn;
-            if (tournament.isHandicap()) {
-                // Vorgabeturnier: Teilnehmende nur per CSV (Vorname, Nachname, TTR, Klasse)
-                importBtn = new Button("CSV der Teilnehmenden importieren", Icons.of(Icons.UPLOAD, 16));
-                importBtn.setOnAction(e -> importCsv());
-                boolean drawn = tournament.getClasses().stream().anyMatch(PlayingClass::isDrawn);
-                importBtn.setDisable(drawn);
-                if (drawn) {
-                    Label why = new Label("CSV-Import nicht mehr möglich: Es ist bereits eine Klasse ausgelost.");
-                    why.getStyleClass().add("hint");
-                    pageActionsFiles.getChildren().add(why);
-                }
-            } else {
-                importBtn = new Button("XML der Teilnehmenden importieren", Icons.of(Icons.UPLOAD, 16));
-                importBtn.setOnAction(e -> importClickTt());
-            }
-            importBtn.getStyleClass().add("navy-pill");
             Button add = new Button("Hinzufügen", Icons.of(Icons.PLUS, 16));
+            add.getStyleClass().add("navy-pill");
             add.setOnAction(e -> addParticipant());
-            Button edit = new Button("Bearbeiten", Icons.of(Icons.EDIT, 16));
-            edit.setOnAction(e -> editParticipant(participants.getSelected()));
-            edit.disableProperty().bind(participants.getTable().getSelectionModel().selectedItemProperty().isNull());
-            Button delete = new Button("Löschen", Icons.of(Icons.TRASH, 16));
-            delete.setOnAction(e -> deleteParticipants());
-            delete.disableProperty().bind(participants.getTable().getSelectionModel().selectedItemProperty().isNull());
-            for (Button b : List.of(add, edit, delete)) b.getStyleClass().add("pill");
-            Button template = null;
-            if (tournament.isHandicap()) {
-                template = new Button("CSV-Vorlage speichern", Icons.of(Icons.SAVE, 16));
-                template.getStyleClass().add("pill");
-                template.setOnAction(e -> saveCsvTemplate());
+            if (participantActions == null) {                       // einmal bauen: Menüs behalten ihren Zustand
+                participantActions = buildParticipantActions();
+                participants.setActions(participantActions);
             }
-            List<javafx.scene.Node> att = attendanceMenu();                // 1.13.0 (#192): marked, fees, pdf
-            // 1.17.0 (#217): Anmelde-Laptops – Anmeldungen per HTS-Austauschdatei übertragen
-            Button exp = new Button("Anmeldungen exportieren", Icons.of(Icons.SAVE, 16));
-            exp.getStyleClass().add("pill");
-            exp.setTooltip(new Tooltip("Alle Teilnehmenden mit allen Angaben als HTS-Austauschdatei speichern (z. B. für USB-Stick)"));
-            exp.setOnAction(e -> ExchangeUi.exportParticipants(stage, tournament, this::setStatus));
-            Button imp = new Button("Austauschdatei importieren", Icons.of(Icons.UPLOAD, 16));
-            imp.getStyleClass().add("pill");
-            imp.setTooltip(new Tooltip("Anmeldungen oder eine Klasse von einem anderen HTS-Laptop einlesen und zusammenführen"));
-            imp.setOnAction(e -> {
-                if (ExchangeUi.importFile(stage, tournament, this::setStatus)) participants.refresh();
-            });
-            // 1.21.0 (#233): Zeile 1 = Import, Export, Austauschdatei, Abgemeldete als PDF; Zeile 2 = Hinzufügen, Bearbeiten,
-            // Löschen, Aktion für Markierte (dahinter ggf. „Startgebühren“). Texte und Verhalten unverändert.
-            pageActionsFiles.getChildren().add(0, importBtn);
-            if (template != null) pageActionsFiles.getChildren().add(1, template);
-            pageActionsFiles.getChildren().addAll(exp, imp, att.get(2));
-            pageActionsEdit.getChildren().addAll(add, edit, delete, att.get(0), att.get(1));
-            List<javafx.scene.Node> notes = pageActionsFiles.getChildren().stream().filter(n -> n instanceof Label).toList();
-            pageActionsFiles.getChildren().removeAll(notes);              // Hinweis (Vorgabeturnier) ans Ende der Zeile
-            pageActionsFiles.getChildren().addAll(notes);
-            pageActions.getChildren().setAll(pageActionsFiles, pageActionsEdit);
+            topActions.getChildren().addAll(feesMenu(), filesMenu(), add);
             pageContent.getChildren().setAll(participantsCard);
             participants.refresh();
         } else if (page == Page.HANDICAP) {
@@ -1449,8 +1384,10 @@ public final class WorkspaceView {
         MenuItem receipt = new MenuItem("Quittung (PDF)");
         receipt.setOnAction(e -> receiptSelected());
         SeparatorMenuItem paySep = new SeparatorMenuItem();
-        ContextMenu menu = new ContextMenu(present, later, undo, withdraw, confirmReq, paySep, payCash, payTransfer, payWaive, payUndo, receipt,
-                new SeparatorMenuItem(), edit, new SeparatorMenuItem(), delete);
+        MenuItem doubles = new MenuItem("Als Doppel melden");                     // 1.22.0 (#240)
+        doubles.setOnAction(e -> registerDoubles());
+        ContextMenu menu = new ContextMenu(edit, doubles, new SeparatorMenuItem(), present, later, undo, withdraw, confirmReq, paySep,
+                payCash, payTransfer, payWaive, payUndo, receipt, new SeparatorMenuItem(), delete);
         menu.setOnShowing(e -> {
             Player p = participants.getSelected();
             boolean fees = tournament.hasFees() && p != null;
@@ -1464,7 +1401,10 @@ public final class WorkspaceView {
             confirmReq.setVisible(a == de.hts.player.Attendance.WITHDRAW_REQUESTED);
             attGroup.selectToggle(a == de.hts.player.Attendance.PRESENT ? present : a == de.hts.player.Attendance.LATER ? later
                     : a == de.hts.player.Attendance.WITHDRAWN ? withdraw : a == de.hts.player.Attendance.UNKNOWN ? undo : null);
-            later.setDisable(participants.getTable().getSelectionModel().getSelectedItems().size() != 1);
+            int marked = participants.getMarked().size();
+            later.setDisable(marked != 1);
+            edit.setDisable(marked != 1);
+            doubles.setVisible(marked == 2 && !tournament.doublesClasses().isEmpty());
         });
         return menu;
     }
@@ -1485,30 +1425,61 @@ public final class WorkspaceView {
             if (chosen != null) tournament.assign(p, chosen);
             participants.refresh();
             classes.refresh();
-            participants.getTable().getSelectionModel().clearSelection();
-            participants.getTable().getSelectionModel().select(p);
-            participants.getTable().scrollTo(p);
+            participants.showOnly(p);
             setStatus(p.getDisplayName() + " hinzugefügt" + (chosen != null ? " (Klasse „" + chosen.getName() + "“)." : "."));
         }
     }
 
     private void editParticipant(Player p) {
         if (p == null) return;
-        if (Boolean.TRUE.equals(new ParticipantDialog(stage, p, false, List.of()).showAndWait().orElse(false))) {
+        String key = p.identityKey();
+        ParticipantDialog dialog = new ParticipantDialog(stage, p, tournament);
+        if (Boolean.TRUE.equals(dialog.showAndWait().orElse(false))) {
+            tournament.partnerKeyChanged(key, p.identityKey());             // 1.22.0: gemerkte Doppelpartner bleiben verbunden
+            List<String> problems = dialog.applyEntries();                  // 1.22.0 (#240): Klassen und Doppel
             tournament.markModified();
             participants.refresh();
             classes.refresh();
             setStatus(p.getDisplayName() + " geändert.");
+            if (!problems.isEmpty()) error("Nicht alles übernommen", String.join("\n", problems));
         }
     }
 
+    /** 1.22.0 (#240): die beiden Markierten als Doppel melden – in einer oder mehreren Doppelklassen auf einmal. */
+    private void registerDoubles() {
+        List<Player> two = participants.getMarked();
+        if (two.size() != 2) {
+            setStatus("Für „Als Doppel melden“ bitte genau zwei Personen markieren.");
+            return;
+        }
+        List<PlayingClass> chosen = new DoublesDialog(stage, tournament, two.get(0), two.get(1)).showAndWait().orElse(null);
+        if (chosen == null || chosen.isEmpty()) return;
+        List<String> done = new ArrayList<>(), failed = new ArrayList<>();
+        for (PlayingClass c : chosen) {
+            try {
+                tournament.registerDoubles(c, two.get(0), two.get(1));
+                done.add("„" + c.getName() + "“");
+            } catch (IllegalStateException ex) {
+                failed.add("„" + c.getName() + "“: " + ex.getMessage());
+            }
+        }
+        tournament.markModified();
+        participants.clearMarked();
+        participants.refresh();
+        classes.refresh();
+        if (!done.isEmpty()) setStatus(two.get(0).getDisplayName() + " und " + two.get(1).getDisplayName() + " als Doppel gemeldet: "
+                + String.join(", ", done) + ".");
+        if (!failed.isEmpty()) error("Nicht überall gemeldet", String.join("\n", failed));
+    }
+
     private void deleteParticipants() {
-        List<Player> selected = new ArrayList<>(participants.getTable().getSelectionModel().getSelectedItems());
+        List<Player> selected = participants.getMarked();
         if (selected.isEmpty()) return;
         String text = selected.size() == 1
                 ? "„" + selected.get(0).getDisplayName() + "“ löschen?"
                 : selected.size() + " Teilnehmende löschen?";
         if (confirm("Teilnehmende löschen", text)) {
+            participants.clearMarked();                      // sonst wäre danach die Nachbarzeile markiert
             tournament.removePlayers(selected);
             setStatus(selected.size() + " Teilnehmende gelöscht.");
         }
@@ -1787,6 +1758,7 @@ public final class WorkspaceView {
             if (existing.isEmpty()) {
                 PlayingClass nc = tournament.addClass(new PlayingClass(ci.name(), d, ClassType.guess(ci.name(), ci.sex()), null, null));
                 nc.setImportedFromXml(true);
+                if (ci.doubles() && ci.name().toLowerCase(java.util.Locale.ROOT).contains("mixed")) nc.setMixed(true);     // 1.22.0 (#240)
                 nc.setFeeCents(ci.feeCents());                              // 1.0 (#82): Startgebühr aus click-TT
                 newClasses++;
             } else {
@@ -1819,21 +1791,39 @@ public final class WorkspaceView {
     // --- 0.35: Anwesenheit am Turniertag -----------------------------------------
 
 
-    /**
-     * 0.36: zwei Menüs – „Aktion bezüglich Markierte“ (angemeldet, endgültig abmelden, Abmeldung zurücknehmen) und
-     * (1.9.0: „Handyabmeldungen“ entfallen mit dem Handy-Zugang im Hallen-WLAN.)
-     */
-    private List<javafx.scene.Node> attendanceMenu() {
-        // 0.39 (#64): Aktionsmenüs im Design der Auswahl „Gleichstand“, Text sagt, wozu sie dienen
-        javafx.scene.control.MenuButton marked = new javafx.scene.control.MenuButton("Aktion für Markierte wählen");
-        marked.getStyleClass().add("action-menu");
-        marked.setMinWidth(Region.USE_PREF_SIZE);
-        MenuItem present = new MenuItem("angemeldet (anwesend)");
+    /** 1.22.0 (#237): Aktionsleiste für die Markierten – die häufigen Aktionen als Knöpfe, alle übrigen unter „Weitere Aktionen“. */
+    private List<Node> buildParticipantActions() {
+        Button present = new Button("Anmelden");
+        present.getStyleClass().add("navy-pill");
+        present.setTooltip(new Tooltip("Markierte sind anwesend"));
         present.setOnAction(e -> setAttendance(de.hts.player.Attendance.PRESENT, "angemeldet"));
-        MenuItem laterItem = new MenuItem("kommt später (nur einzeln)");            // 1.13.0 (#191)
-        laterItem.setOnAction(e -> laterSelected());
-        MenuItem withdraw = new MenuItem("endgültig abmelden");
+        Button doubles = new Button("Als Doppel melden");                        // 1.22.0 (#240)
+        doubles.getStyleClass().addAll("pill", "doubles-button");
+        doubles.setTooltip(new Tooltip("Die beiden Markierten spielen zusammen Doppel – Klassen im nächsten Fenster wählen"));
+        doubles.setOnAction(e -> registerDoubles());
+        doubles.managedProperty().bind(doubles.visibleProperty());
+        Button withdraw = new Button("Endgültig abmelden");
+        withdraw.getStyleClass().add("pill");
         withdraw.setOnAction(e -> withdrawSelected());
+        Button delete = new Button("Löschen", Icons.of(Icons.TRASH, 15));
+        delete.getStyleClass().add("pill");
+        delete.setOnAction(e -> deleteParticipants());
+
+        javafx.scene.control.MenuButton more = new javafx.scene.control.MenuButton("Weitere Aktionen");
+        more.getStyleClass().add("action-menu");
+        more.setMinWidth(Region.USE_PREF_SIZE);
+        MenuItem edit = new MenuItem("Bearbeiten");
+        edit.setOnAction(e -> editParticipant(participants.getSelected()));
+        MenuItem laterItem = new MenuItem("Kommt später (nur einzeln)");            // 1.13.0 (#191)
+        laterItem.setOnAction(e -> laterSelected());
+        MenuItem open = new MenuItem("Anmeldung zurücknehmen (wieder offen)");
+        open.setOnAction(e -> {
+            List<Player> sel = participants.getMarked().stream().filter(p -> p.getAttendance() == de.hts.player.Attendance.PRESENT
+                    || p.getAttendance() == de.hts.player.Attendance.LATER).toList();
+            sel.forEach(p -> tournament.setAttendance(p, de.hts.player.Attendance.UNKNOWN));
+            setStatus(sel.isEmpty() ? "Unter den Markierten ist niemand angemeldet." : sel.size() + " Anmeldung(en) zurückgenommen.");
+            refreshAfterAttendance();
+        });
         MenuItem undo = new MenuItem("Abmeldung zurücknehmen");
         undo.setOnAction(e -> {
             List<Player> sel = selectedWith(de.hts.player.Attendance.WITHDRAWN);
@@ -1844,43 +1834,93 @@ public final class WorkspaceView {
         MenuItem undoOnline = new MenuItem("Online-Meldung zurücknehmen");                 // 1.9.0 (#164)
         undoOnline.setOnAction(e -> {
             int n = 0;
-            for (Player p : new ArrayList<>(participants.getTable().getSelectionModel().getSelectedItems())) if (tournament.undoOnline(p)) n++;
+            for (Player p : participants.getMarked()) if (tournament.undoOnline(p)) n++;
             setStatus(n == 0 ? "Unter den Markierten ist keine Online-Meldung." : n + " Online-Meldung(en) zurückgenommen.");
             refreshAfterAttendance();
         });
-        marked.getItems().addAll(present, laterItem, withdraw, new SeparatorMenuItem(), undo, undoOnline);
-        marked.setTooltip(new Tooltip("Für die markierten Teilnehmenden – gelb = endgültig abgemeldet"));
-
-        // 0.38 (#54): PDF der endgültig Abgemeldeten – nur aktiv, wenn mindestens eine Person abgemeldet ist
-        Button pdf = new Button("Abgemeldete als PDF");
-        pdf.getStyleClass().add("pill");
-        pdf.setMinWidth(Region.USE_PREF_SIZE);
-        pdf.setTooltip(new Tooltip("Liste der endgültig Abgemeldeten je Klasse (Name, Vorname, Verein, TTR, abgemeldet durch)"));
-        pdf.setOnAction(e -> Reports.showWithdrawn(getRoot().getScene() == null ? null : getRoot().getScene().getWindow(), tournament, this::setStatus));
-        Runnable updatePdf = () -> {
-            pdf.setDisable(tournament.getPlayers().stream()
-                    .noneMatch(p -> p.getAttendance() == de.hts.player.Attendance.WITHDRAWN && !p.isReserveOnly()));
-        };
-        updatePdf.run();
-        participants.countTextProperty().addListener((o, a, b) -> updatePdf.run());
-        // 1.0 (#82): Startgebühren – Markierte als bezahlt, Verein abrechnen, Kassenübersicht
-        MenuItem mPayCash = new MenuItem("Bezahlt – bar");
-        mPayCash.setOnAction(e -> paySelected(de.hts.player.Player.Payment.CASH));
-        MenuItem mPayTransfer = new MenuItem("Bezahlt – Überweisung");
-        mPayTransfer.setOnAction(e -> paySelected(de.hts.player.Player.Payment.TRANSFER));
-        MenuItem mPayWaive = new MenuItem("Gebühr erlassen");
-        mPayWaive.setOnAction(e -> waiveSelected());
-        MenuItem mPayUndo = new MenuItem("Zahlung rückgängig");
-        mPayUndo.setOnAction(e -> undoPaymentSelected());
-        MenuItem mReceipt = new MenuItem("Quittung für Markierte (PDF)");
-        mReceipt.setOnAction(e -> receiptSelected());
+        // 1.0 (#82): Startgebühren der Markierten
+        MenuItem payCash = new MenuItem("Bezahlt – bar");
+        payCash.setOnAction(e -> paySelected(de.hts.player.Player.Payment.CASH));
+        MenuItem payTransfer = new MenuItem("Bezahlt – Überweisung");
+        payTransfer.setOnAction(e -> paySelected(de.hts.player.Player.Payment.TRANSFER));
+        MenuItem payWaive = new MenuItem("Gebühr erlassen");
+        payWaive.setOnAction(e -> waiveSelected());
+        MenuItem payUndo = new MenuItem("Zahlung rückgängig");
+        payUndo.setOnAction(e -> undoPaymentSelected());
+        MenuItem receipt = new MenuItem("Quittung (PDF)");
+        receipt.setOnAction(e -> receiptSelected());
         SeparatorMenuItem feeSep = new SeparatorMenuItem();
-        marked.getItems().addAll(feeSep, mPayCash, mPayTransfer, mPayWaive, mPayUndo, mReceipt);
-        marked.setOnShowing(e -> {
-            laterItem.setDisable(participants.getTable().getSelectionModel().getSelectedItems().size() != 1);
-            boolean fees = tournament.hasFees();
-            for (MenuItem mi : new MenuItem[]{feeSep, mPayCash, mPayTransfer, mPayWaive, mPayUndo, mReceipt}) mi.setVisible(fees);
+        more.getItems().addAll(edit, new SeparatorMenuItem(), laterItem, open, undo, undoOnline,
+                feeSep, payCash, payTransfer, payWaive, payUndo, receipt);
+        more.setOnShowing(e -> {
+            boolean one = participants.getMarked().size() == 1, fees = tournament.hasFees();
+            edit.setDisable(!one);
+            laterItem.setDisable(!one);
+            for (MenuItem mi : new MenuItem[]{feeSep, payCash, payTransfer, payWaive, payUndo, receipt}) mi.setVisible(fees);
         });
+        participants.setOnMarked(() -> doubles.setVisible(participants.getMarked().size() == 2 && !tournament.doublesClasses().isEmpty()));
+        doubles.setVisible(false);
+        return List.of(present, doubles, withdraw, delete, more);
+    }
+
+    /** 1.22.0 (#237): ein Menü für alle Dateien dieser Seite, jeder Eintrag mit kurzer Erklärung. */
+    private Node filesMenu() {
+        javafx.scene.control.MenuButton m = new javafx.scene.control.MenuButton("Importieren / Exportieren", Icons.of(Icons.EXPORT, 15));
+        m.getStyleClass().addAll("action-menu", "files-menu");
+        m.setMinWidth(Region.USE_PREF_SIZE);
+        m.setOnShowing(e -> m.getItems().setAll(fileItems()));
+        m.getItems().setAll(fileItems());                           // ein leeres Menü würde sich nicht öffnen
+        return m;
+    }
+
+    private List<MenuItem> fileItems() {
+        List<MenuItem> items = new ArrayList<>();
+        if (tournament.isHandicap()) {
+            // Vorgabeturnier: Teilnehmende nur per CSV (Vorname, Nachname, TTR, Klasse)
+            boolean drawn = tournament.getClasses().stream().anyMatch(PlayingClass::isDrawn);
+            items.add(explained(Icons.DOWNLOAD, "CSV der Teilnehmenden importieren", drawn ? "Nicht mehr möglich: Eine Klasse ist schon ausgelost"
+                    : "Vorname, Nachname, TTR und Klasse", drawn, this::importCsv));
+            items.add(explained(Icons.SAVE, "CSV-Vorlage speichern", "Leere Tabelle zum Ausfüllen", false, this::saveCsvTemplate));
+        } else {
+            items.add(explained(Icons.DOWNLOAD, "XML der Teilnehmenden importieren", "Turnierdatei aus click-TT", false, this::importClickTt));
+        }
+        // 1.17.0 (#217): Anmelde-Laptops – Anmeldungen per HTS-Austauschdatei übertragen
+        items.add(explained(Icons.DOWNLOAD, "Austauschdatei importieren", "Anmeldungen von einem anderen HTS-Laptop", false, () -> {
+            if (ExchangeUi.importFile(stage, tournament, this::setStatus)) {
+                participants.refresh();
+                classes.refresh();
+            }
+        }));
+        items.add(new SeparatorMenuItem());
+        items.add(explained(Icons.EXPORT, "Anmeldungen exportieren", "Austauschdatei für andere HTS-Laptops", false,
+                () -> ExchangeUi.exportParticipants(stage, tournament, this::setStatus)));
+        // 0.38 (#54): PDF der endgültig Abgemeldeten
+        long out = tournament.getPlayers().stream().filter(p -> p.getAttendance() == de.hts.player.Attendance.WITHDRAWN && !p.isReserveOnly()).count();
+        items.add(explained(Icons.FILE_PDF, "Abgemeldete als PDF", out == 0 ? "Noch niemand ist endgültig abgemeldet"
+                : out == 1 ? "1 Person endgültig abgemeldet, je Klasse" : out + " Personen endgültig abgemeldet, je Klasse", out == 0,
+                () -> Reports.showWithdrawn(stage, tournament, this::setStatus)));
+        return items;
+    }
+
+    /** Menüeintrag mit Symbol, fettem Titel und Erklärung darunter. */
+    static MenuItem explained(String icon, String title, String text, boolean disabled, Runnable action) {
+        Label t = new Label(title);
+        t.getStyleClass().add("menu-title");
+        Label x = new Label(text);
+        x.getStyleClass().add("menu-text");
+        x.setWrapText(true);
+        x.setMaxWidth(320);
+        HBox box = new HBox(12, Icons.of(icon, 18), new VBox(1, t, x));
+        box.setAlignment(Pos.CENTER_LEFT);
+        box.getStyleClass().add("menu-explained");
+        javafx.scene.control.CustomMenuItem i = new javafx.scene.control.CustomMenuItem(box, true);
+        i.setDisable(disabled);
+        i.setOnAction(e -> action.run());
+        return i;
+    }
+
+    /** 1.0 (#82): Startgebühren – Verein abrechnen, Kassenübersicht (nur, wenn das Turnier Gebühren hat). */
+    private Node feesMenu() {
         javafx.scene.control.MenuButton fees = new javafx.scene.control.MenuButton("Startgebühren");
         fees.getStyleClass().add("action-menu");
         fees.setMinWidth(Region.USE_PREF_SIZE);
@@ -1888,25 +1928,23 @@ public final class WorkspaceView {
         MenuItem club = new MenuItem("Verein abrechnen");
         club.setOnAction(e -> settleClub());
         MenuItem cash = new MenuItem("Kassenübersicht (PDF)");
-        cash.setOnAction(e -> Reports.showCashReport(getRoot().getScene() == null ? null : getRoot().getScene().getWindow(), tournament, this::setStatus));
+        cash.setOnAction(e -> Reports.showCashReport(stage, tournament, this::setStatus));
         fees.getItems().addAll(club, cash);
         fees.setTooltip(new Tooltip("Startgebühren je Verein abrechnen (mit Quittung) oder die Kassenübersicht drucken"));
         fees.setVisible(tournament.hasFees());
-        participants.countTextProperty().addListener((o, a, b) -> fees.setVisible(tournament.hasFees()));
-        // 1.13.0 (#192): die drei stehen direkt in der Knopfleiste (vorher eigene FlowPane, die mit eigener Breite umbrach)
-        return List.of(marked, fees, pdf);
+        return fees;
     }
 
     // --- Startgebühren (1.0, #82) ----------------------------------------------------
 
     private List<Player> selectedPlayers() {
-        return new ArrayList<>(participants.getTable().getSelectionModel().getSelectedItems());
+        return participants.getMarked();
     }
 
     private void paySelected(de.hts.player.Player.Payment how) {
         List<Player> sel = selectedPlayers().stream().filter(p -> !p.isPaid() && tournament.feeOf(p) > 0).toList();
         if (sel.isEmpty()) {
-            setStatus(participants.getTable().getSelectionModel().isEmpty() ? "Bitte zuerst Teilnehmende markieren."
+            setStatus(participants.getMarked().isEmpty() ? "Bitte zuerst Teilnehmende markieren."
                     : "Unter den Markierten ist keine offene Startgebühr.");
             return;
         }
@@ -1921,7 +1959,7 @@ public final class WorkspaceView {
     private void waiveSelected() {
         List<Player> sel = selectedPlayers().stream().filter(p -> !p.isPaid() && tournament.feeOf(p) > 0).toList();
         if (sel.isEmpty()) {
-            setStatus(participants.getTable().getSelectionModel().isEmpty() ? "Bitte zuerst Teilnehmende markieren."
+            setStatus(participants.getMarked().isEmpty() ? "Bitte zuerst Teilnehmende markieren."
                     : "Unter den Markierten ist keine offene Startgebühr.");
             return;
         }
@@ -1986,11 +2024,11 @@ public final class WorkspaceView {
     }
 
     private List<Player> selectedWith(de.hts.player.Attendance a) {
-        return withAttendance(new ArrayList<>(participants.getTable().getSelectionModel().getSelectedItems()), a);
+        return withAttendance(participants.getMarked(), a);
     }
 
     private void withdrawSelected() {
-        List<Player> sel = new ArrayList<>(participants.getTable().getSelectionModel().getSelectedItems());
+        List<Player> sel = participants.getMarked();
         if (sel.isEmpty()) {
             setStatus("Bitte zuerst Teilnehmende markieren.");
             return;
@@ -2002,7 +2040,7 @@ public final class WorkspaceView {
     }
 
     private void setAttendance(de.hts.player.Attendance a, String text) {
-        List<Player> sel = new ArrayList<>(participants.getTable().getSelectionModel().getSelectedItems());
+        List<Player> sel = participants.getMarked();
         if (sel.isEmpty()) {
             setStatus("Bitte zuerst Teilnehmende markieren.");
             return;
@@ -2014,7 +2052,7 @@ public final class WorkspaceView {
 
     /** 1.13.0 (#191): „kommt später“ – nur für eine Person; das Fenster fragt die optionale Uhrzeit für die Erinnerung. */
     private void laterSelected() {
-        List<Player> sel = new ArrayList<>(participants.getTable().getSelectionModel().getSelectedItems());
+        List<Player> sel = participants.getMarked();
         if (sel.size() != 1) {
             setStatus(sel.isEmpty() ? "Bitte zuerst eine Person markieren." : "„kommt später“ lässt sich nur für eine Person auf einmal setzen.");
             refreshAfterAttendance();

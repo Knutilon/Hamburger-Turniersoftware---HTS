@@ -107,7 +107,7 @@ public final class TournamentFile {
             if (root.hasAttribute(k)) m.put(k, root.getAttribute(k));
         }
         for (String k : List.of("cert-top", "cert-tab", "cert-asked", "cert-printed", "publish", "publish-abbrev",
-                "published-once", "turnierwelt", "flat", "cert-space", "cert-space-cm", "result-entry", "result-token")) {
+                "published-once", "turnierwelt", "flat", "cert-space", "cert-space-cm", "result-entry", "result-token", "cert-name")) {
             if (root.hasAttribute(k)) m.put(k, root.getAttribute(k));
         }
         if (!m.containsKey("model")) m.put("legacy", "true");         // Datei vor 0.35 → beim Laden umstellen
@@ -206,6 +206,7 @@ public final class TournamentFile {
             if (!t.getCertPlace().equals(Tournament.CERT_PLACE_DEFAULT)) m.put("cert-place", t.getCertPlace());
             if (!t.getCertSigner().equals(Tournament.CERT_SIGNER_DEFAULT)) m.put("cert-signer", t.getCertSigner());
             if (!t.getCertHost().equals(Tournament.CERT_HOST_DEFAULT)) m.put("cert-host", t.getCertHost());
+            if (t.isCertNameOwn()) m.put("cert-name", enc(t.getCertName()));                           // 1.22.0 (#236), kodiert wegen Zeilenumbruch
             if (!t.isCertLeaveTop()) m.put("cert-top", "false");                                      // bis 1.19 lesbar
             if (t.getCertSpace() != Tournament.CertSpace.TOP || t.getCertSpaceCm() != Tournament.CERT_SPACE_CM_DEFAULT) {
                 m.put("cert-space", t.getCertSpace().name().toLowerCase(java.util.Locale.ROOT));        // 1.20.0 (#231)
@@ -297,6 +298,7 @@ public final class TournamentFile {
                         || folders.containsKey("cert-host")) {                                                 // 1.4.0 (#113)
                     t.setCertTexts(folders.get("cert-title"), folders.get("cert-place"), folders.get("cert-signer"), folders.get("cert-host"));
                 }
+                if (folders.containsKey("cert-name")) t.setCertName(dec(folders.get("cert-name")));       // 1.22.0 (#236)
                 t.setCertLeaveTop(!"false".equals(folders.get("cert-top")));
                 if (folders.containsKey("cert-space")) {                                                 // 1.20.0 (#231)
                     Tournament.CertSpace sp = switch (folders.get("cert-space")) {
@@ -431,6 +433,7 @@ public final class TournamentFile {
                     case TEAM3 -> "team3";
                 });
                 if (c.isWomanRequired()) el.setAttribute("woman-required", "true");
+                if (c.isMixed()) el.setAttribute("mixed", "true");                       // 1.22.0 (#240)
                 set(el, "birthyear-from", c.getBirthyearFrom());
                 set(el, "birthyear-to", c.getBirthyearTo());
                 set(el, "max", c.getMaxParticipants());
@@ -712,6 +715,7 @@ public final class TournamentFile {
             PlayingClass pc = new PlayingClass(name, discipline, type, intAttr(el, "birthyear-from"), intAttr(el, "birthyear-to"));
             pc.setWomanRequired("true".equals(attr(el, "woman-required")));
             pc.setMaxParticipants(intAttr(el, "max"));
+            pc.setMixed("true".equals(attr(el, "mixed")));                               // 1.22.0 (#240)
             pc.setFeeCents(intAttr(el, "fee-cents"));
             pc.setReady("true".equals(attr(el, "ready")));
             try {

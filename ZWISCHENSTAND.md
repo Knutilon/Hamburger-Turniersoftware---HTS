@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.21.0 (19.12.2026)
+# Zwischenstand HTS 1.22.0 (24.12.2026)
 
 ## Ablauf GitHub (BESTÄTIGT 03.11.2026)
 
@@ -62,43 +62,10 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 - click-TT-Upload der Ergebnisdatei: Praxistest erfolgreich (Nutzer 15.11.2026); Einschränkung unter „Bekannte
   Grenzen“ in der Doku gestrichen (mit 1.1.0 ausgeliefert).
 
-## Feature-Sammlung für 1.22.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
+## Feature-Sammlung für 1.23.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
 
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
-Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.21.x)
-
-1. URKUNDEN: TURNIERNAME BEARBEITBAR (Issue #236, Nutzer 24.12.2026): Unter „Urkundentexte“ neues Feld „Turniername“,
-   vorbelegt mit dem Turniernamen, bis 2 Zeilen mit selbst gesetztem Zeilenumbruch (Anlass: „… Jugend/Mädchen 9“ / „+15“
-   brach ungünstig um). Knopf „Wie Turniername“ setzt zurück; unverändert folgt das Feld einer Umbenennung. Nur für die
-   Urkunden, mit dem Turnier gespeichert, Vorschau sofort. Hell und dunkel.
-2. TEILNEHMENDE AUFGERÄUMT UND MODERNER (Issue #237, Nutzer 24.12.2026, Vorschlag A1+A2+A3; B verworfen): Kopf in einer
-   Zeile (Logo, Reiter, Symbole; Turniername nur unter dem Seitentitel; gilt für alle Seiten, bei 911 umbrechend); rechts
-   „Importieren / Exportieren ▾“ (4 Dateiaktionen mit Erklärung, Vorgabeturnier + CSV-Vorlage) und „Hinzufügen“; ein
-   Suchfeld (Name, Jahrgang, Lizenz-Nr.) statt drei, daneben Klasse, Verein, „Weitere Filter“ (Geschlecht);
-   Anwesenheitsfilter mit Anzahl (Alle/Offen/Angemeldet/Später/Abgemeldet); Status in der Zeile, bei Offenen „Anmelden“;
-   Klassen als Marken; Aktionsleiste unten nur bei Markierung. Nachrücker, Setzplatz, Lizenz-Nr., Geburtsdatum, Gebühr und
-   Bezahlt als zuschaltbare Spalten (Vorschlag Claude). Ersetzt die Knopfzeilen aus #233, Funktionen bleiben alle.
-   Hell und dunkel. Design: https://claude.ai/artifact/FWXDfDJw3afEU7YNfnkWad
-3. KLASSEN AUFGERÄUMT UND MODERNER (Issue #238, Nutzer 24.12.2026, K1–K5): Stil wie #237. K1 vor der Auslosung zwei Listen
-   ohne waagerechte Scrollleiste (Verein unter dem Namen), + und − in der Zeile statt runder Pfeile, Fußzeile mit offenen
-   Gemeldeten und „Teilnehmende fertig – Modus festlegen“; K2 Fußzeile bei Markierung („In die Klasse“, „Markierung
-   aufheben“, ggf. „Bezahlt – bar und in die Klasse“); K3 Doppel (zwei markieren, „Doppel bilden“; ohne Partner/in rechts
-   getrennt mit „Partner zulosen (n)“); K4 nach der Auslosung nur eine Liste in voller Breite, Zeile mit Schloss; K5 Menü ⋮
-   (Auslagern, Auslosung verwerfen, Löschen; Gesperrtes nennt den Grund). Geschlecht, Einzelklasse, „Alle anzeigen“ und
-   „Teilnehmende neu erfassen“ im Menü „Anzeigen“ (Vorschlag Claude). Drag & Drop, Doppelklick, Entf bleiben. Hell und
-   dunkel. Design: https://claude.ai/artifact/Wmm5H6jv8riWXyRhJxSiBc
-4. FEHLER „AUSLOSUNG VERWERFEN“ (Issue #239, bug, von Claude gefunden 24.12.2026): im Reiter „Teilnehmende der Klasse“ auch
-   bei gestarteter/beendeter Klasse anklickbar, clearDraw wirft dann eine nicht abgefangene Ausnahme. Wie in
-   DrawView.discard lösen (stepBackProblem prüfen, stepBack nach dem Start), mit Test; zusammen mit K5.
-5. DOPPEL BEI DER ANMELDUNG MELDEN (Issue #240, Nutzer 24.12.2026, D4–D6; baut auf #237 auf): D4 zwei markieren, „Als Doppel
-   melden“, mehrere Doppelklassen auf einmal ankreuzen (fehlende Meldung wird ergänzt, Paarung sofort in der Klasse, auch
-   wenn noch nicht angemeldet; Partnerwechsel mit Hinweis, Unmögliches gesperrt mit Grund). D5 Spalte „Klassen“ nur mit
-   Namen: KEIN Partner, KEINE Anzeige/kein Filter „Doppelpartner offen“ (Nutzer). D6 „Teilnehmende bearbeiten“ rechts neu:
-   Einzel und Doppel mit Partner, wählen/ändern/entfernen, „Für weitere Klasse melden“; ausgeloste Klassen gesperrt.
-   Dazu Schalter „Mixed (weiblich und männlich)“ an der Doppelklasse (Vorschlag Claude; Import: „Mixed“ im Namen), gilt
-   auch beim Zulosen. Hell und dunkel. Design: https://claude.ai/artifact/7vFDesRPcryhgi82agrwxb
-
-## Feature-Sammlung für 1.23.0 (für „kompilieren“ verfügbar)
+Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.22.x)
 
 1. **SBOM für alle Pakete** (Nutzer 24.12.2026, GitHub #241): Beim Packen entsteht je Paket (Windows, Linux, macOS,
    Live-Server) automatisch eine Stückliste im Format CycloneDX (JSON); Versionen aus den tatsächlich gepackten Dateien,
@@ -135,6 +102,53 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 
 
 ## Umgesetzt
+
+1.22.0 (24.12.2026, Commit „HTS 1.22.0“, Nutzer: „teste beim nächsten kompilieren dabei auch performance und auf bugs –
+kompilieren“): #237 AppHeader jetzt HBox (Logo, FlowPane-Menü, Knöpfe), Turnier nur noch unter dem Seitentitel;
+PlayerTableView neu (ein Suchfeld über PlayerFilter.words/matchesWords, Leiste Presence, „Filter und Spalten“, Spalten
+Name/Anwesenheit/Klassen als eigene Zellen, zuschaltbare Spalten in den Preferences), Marks (Häkchen, Markierung übersteht
+Suche/Filter; hiddenCount), Aktionsleiste über setActions, WorkspaceView.filesMenu/explained/feesMenu. #238 neue Klasse
+ClassMembersPane (aus ClassesView herausgelöst): zwei Listen mit +/−, Fußzeile für Markierte, Doppel und „Noch ohne
+Partner/in“, nach der Auslosung drawnTable; ClassesView.classItems = Menü ⋮. CellBox = umbrechender Zelleninhalt mit fester
+Breite. #239 ClassesView.discardDraw wie DrawView.discard. #240 Tournament.registerDoubles/doublesProblem/partnerIn/addEntry/
+removeEntry/entryLock/fitProblem, syncPairsWithEntries (Anmelde-Laptop), partnerKeyChanged; PlayingClass.mixed (Attribut
+„mixed“ in der Turnierdatei, Import bei „Mixed“ im Namen); DoublesDialog, PartnerDialog, EntriesPane. #236
+Tournament.certName („cert-name“). Leistung: Ui.compareText (gemerkte Sortierschlüssel), Ui.textWidth merkt Breiten,
+Ui.sharedTip, PlayerFilter.fold ohne Umweg bei reinem ASCII. Prüfungen: Tests 371, Stress 1000 Turniere 0 FEHLER, fester
+Rundgang durch die neuen Funktionen (70 Prüfungen) und zufällige Bedienung der Oberfläche (über 15.000 Schritte) ohne
+Ausnahme; Leistungsvergleich 800/2000 Personen gegen 1.21.0. Werkzeuge: /home/claude/work/monkey1220 und perf1220.
+
+Erledigt aus der Feature-Sammlung 1.22.0 (Text zum Nachlesen):
+1. URKUNDEN: TURNIERNAME BEARBEITBAR (Issue #236, Nutzer 24.12.2026): Unter „Urkundentexte“ neues Feld „Turniername“,
+   vorbelegt mit dem Turniernamen, bis 2 Zeilen mit selbst gesetztem Zeilenumbruch (Anlass: „… Jugend/Mädchen 9“ / „+15“
+   brach ungünstig um). Knopf „Wie Turniername“ setzt zurück; unverändert folgt das Feld einer Umbenennung. Nur für die
+   Urkunden, mit dem Turnier gespeichert, Vorschau sofort. Hell und dunkel.
+2. TEILNEHMENDE AUFGERÄUMT UND MODERNER (Issue #237, Nutzer 24.12.2026, Vorschlag A1+A2+A3; B verworfen): Kopf in einer
+   Zeile (Logo, Reiter, Symbole; Turniername nur unter dem Seitentitel; gilt für alle Seiten, bei 911 umbrechend); rechts
+   „Importieren / Exportieren ▾“ (4 Dateiaktionen mit Erklärung, Vorgabeturnier + CSV-Vorlage) und „Hinzufügen“; ein
+   Suchfeld (Name, Jahrgang, Lizenz-Nr.) statt drei, daneben Klasse, Verein, „Weitere Filter“ (Geschlecht);
+   Anwesenheitsfilter mit Anzahl (Alle/Offen/Angemeldet/Später/Abgemeldet); Status in der Zeile, bei Offenen „Anmelden“;
+   Klassen als Marken; Aktionsleiste unten nur bei Markierung. Nachrücker, Setzplatz, Lizenz-Nr., Geburtsdatum, Gebühr und
+   Bezahlt als zuschaltbare Spalten (Vorschlag Claude). Ersetzt die Knopfzeilen aus #233, Funktionen bleiben alle.
+   Hell und dunkel. Design: https://claude.ai/artifact/FWXDfDJw3afEU7YNfnkWad
+3. KLASSEN AUFGERÄUMT UND MODERNER (Issue #238, Nutzer 24.12.2026, K1–K5): Stil wie #237. K1 vor der Auslosung zwei Listen
+   ohne waagerechte Scrollleiste (Verein unter dem Namen), + und − in der Zeile statt runder Pfeile, Fußzeile mit offenen
+   Gemeldeten und „Teilnehmende fertig – Modus festlegen“; K2 Fußzeile bei Markierung („In die Klasse“, „Markierung
+   aufheben“, ggf. „Bezahlt – bar und in die Klasse“); K3 Doppel (zwei markieren, „Doppel bilden“; ohne Partner/in rechts
+   getrennt mit „Partner zulosen (n)“); K4 nach der Auslosung nur eine Liste in voller Breite, Zeile mit Schloss; K5 Menü ⋮
+   (Auslagern, Auslosung verwerfen, Löschen; Gesperrtes nennt den Grund). Geschlecht, Einzelklasse, „Alle anzeigen“ und
+   „Teilnehmende neu erfassen“ im Menü „Anzeigen“ (Vorschlag Claude). Drag & Drop, Doppelklick, Entf bleiben. Hell und
+   dunkel. Design: https://claude.ai/artifact/Wmm5H6jv8riWXyRhJxSiBc
+4. FEHLER „AUSLOSUNG VERWERFEN“ (Issue #239, bug, von Claude gefunden 24.12.2026): im Reiter „Teilnehmende der Klasse“ auch
+   bei gestarteter/beendeter Klasse anklickbar, clearDraw wirft dann eine nicht abgefangene Ausnahme. Wie in
+   DrawView.discard lösen (stepBackProblem prüfen, stepBack nach dem Start), mit Test; zusammen mit K5.
+5. DOPPEL BEI DER ANMELDUNG MELDEN (Issue #240, Nutzer 24.12.2026, D4–D6; baut auf #237 auf): D4 zwei markieren, „Als Doppel
+   melden“, mehrere Doppelklassen auf einmal ankreuzen (fehlende Meldung wird ergänzt, Paarung sofort in der Klasse, auch
+   wenn noch nicht angemeldet; Partnerwechsel mit Hinweis, Unmögliches gesperrt mit Grund). D5 Spalte „Klassen“ nur mit
+   Namen: KEIN Partner, KEINE Anzeige/kein Filter „Doppelpartner offen“ (Nutzer). D6 „Teilnehmende bearbeiten“ rechts neu:
+   Einzel und Doppel mit Partner, wählen/ändern/entfernen, „Für weitere Klasse melden“; ausgeloste Klassen gesperrt.
+   Dazu Schalter „Mixed (weiblich und männlich)“ an der Doppelklasse (Vorschlag Claude; Import: „Mixed“ im Namen), gilt
+   auch beim Zulosen. Hell und dunkel. Design: https://claude.ai/artifact/7vFDesRPcryhgi82agrwxb
 
 1.21.0 (19.12.2026, Commit „HTS 1.21.0“, Nutzer: „kompilieren“): #233 WorkspaceView.pageActions jetzt VBox mit zwei
 FlowPanes (pageActionsFiles: Import, ggf. CSV-Vorlage, Export, Austauschdatei, Abgemeldete als PDF, Hinweis; pageActionsEdit:

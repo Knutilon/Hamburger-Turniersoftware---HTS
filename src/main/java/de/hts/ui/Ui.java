@@ -20,6 +20,33 @@ public final class Ui {
     private Ui() {
     }
 
+    // --- 1.22.0: schnelleres Sortieren und Hinweise in großen Listen -------------------------
+
+    private static final java.text.Collator COLLATOR = java.text.Collator.getInstance(java.util.Locale.GERMAN);
+    private static final java.util.Map<String, java.text.CollationKey> KEYS = new java.util.HashMap<>();
+    private static final java.util.Map<String, javafx.scene.control.Tooltip> TIPS = new java.util.HashMap<>();
+
+    /** Deutsche Sortierung; die Schlüssel je Text werden gemerkt (Vergleiche sind sonst der teuerste Teil beim Aktualisieren). */
+    static int compareText(String a, String b) {
+        return key(a).compareTo(key(b));
+    }
+
+    private static java.text.CollationKey key(String s) {
+        String t = s == null ? "" : s;
+        java.text.CollationKey k = KEYS.get(t);
+        if (k == null) {
+            if (KEYS.size() > 20000) KEYS.clear();
+            k = COLLATOR.getCollationKey(t);
+            KEYS.put(t, k);
+        }
+        return k;
+    }
+
+    /** Derselbe Hinweis für viele gleiche Knöpfe – ein Tooltip statt eines je Zeile. */
+    static javafx.scene.control.Tooltip sharedTip(String text) {
+        return TIPS.computeIfAbsent(text, javafx.scene.control.Tooltip::new);
+    }
+
     // --- 0.36: Texte nie abkürzen – Breiten aus dem Inhalt ------------------------------
 
     private static final String FAMILY = javafx.scene.text.Font.getFamilies().contains("Segoe UI") ? "Segoe UI"
@@ -28,6 +55,20 @@ public final class Ui {
     /** Breite eines Textes in der Programmschrift (13 px, Segoe UI). */
     public static double textWidth(String s, boolean bold, double size) {
         if (s == null || s.isEmpty()) return 0;
+        // 1.22.0: schon gemessene Texte merken – beim Aktualisieren großer Listen kommen dieselben Texte immer wieder vor
+        java.util.Map<String, Double> known = WIDTHS.computeIfAbsent((bold ? "b" : "n") + size, k -> new java.util.HashMap<>());
+        Double w = known.get(s);
+        if (w == null) {
+            if (known.size() > 20000) known.clear();
+            w = measure(s, bold, size);
+            known.put(s, w);
+        }
+        return w;
+    }
+
+    private static final java.util.Map<String, java.util.Map<String, Double>> WIDTHS = new java.util.HashMap<>();
+
+    private static double measure(String s, boolean bold, double size) {
         // 1.0.1: ein wiederverwendeter Messknoten statt eines neuen je Aufruf (große Turniere: zehntausende Zellen)
         javafx.scene.text.Text t = bold ? MEASURE_BOLD : MEASURE;
         javafx.scene.text.Font font = javafx.scene.text.Font.font(FAMILY, bold ? javafx.scene.text.FontWeight.BOLD : javafx.scene.text.FontWeight.NORMAL, size);
@@ -52,6 +93,17 @@ public final class Ui {
         return cb;
     }
 
+    /**
+     * 1.22.0: Menü an einem Knopf öffnen – es erbt die Schrift von {@code owner} (nicht vom Knopf, der oft fett ist) und
+     * bleibt rechtsbündig unter dem Knopf, damit es nicht über den Fensterrand ragt.
+     */
+    static void showMenu(javafx.scene.control.ContextMenu menu, javafx.scene.Node owner, javafx.scene.layout.Region anchor, boolean alignRight) {
+        javafx.geometry.Bounds b = anchor.localToScreen(anchor.getBoundsInLocal());
+        if (b == null) return;
+        menu.show(owner, b.getMinX(), b.getMaxY() + 2);
+        if (alignRight) menu.setX(b.getMaxX() - menu.getWidth() + 8);
+    }
+
     public static <S> void fitColumns(javafx.scene.control.TableView<S> table) {
         table.setColumnResizePolicy(javafx.scene.control.TableView.UNCONSTRAINED_RESIZE_POLICY);
         java.util.List<javafx.scene.control.TableColumn<S, ?>> cols = new java.util.ArrayList<>();
@@ -59,6 +111,10 @@ public final class Ui {
         if (cols.isEmpty()) return;
         java.util.Map<javafx.scene.control.TableColumn<S, ?>, Double> need = new java.util.HashMap<>();
         for (javafx.scene.control.TableColumn<S, ?> c : cols) {
+            if (c.getProperties().get("fit-width") instanceof Number exact) {      // 1.22.0: feste Breite (Häkchen, ⋮)
+                need.put(c, exact.doubleValue());
+                continue;
+            }
             double w = textWidth(c.getText(), true, 13) + 30;            // Titel + Sortierpfeil
             Object fixed = c.getProperties().get("fit-min");
             if (fixed instanceof Number n) w = Math.max(w, n.doubleValue());
@@ -73,7 +129,9 @@ public final class Ui {
             }
             need.put(c, Math.ceil(w));
         }
-        javafx.scene.control.TableColumn<S, ?> last = cols.get(cols.size() - 1);
+        // 1.22.0: der freie Platz geht an die Spalte mit „fit-grow“, sonst an die letzte
+        javafx.scene.control.TableColumn<S, ?> last = cols.stream().filter(c -> Boolean.TRUE.equals(c.getProperties().get("fit-grow")))
+                .findFirst().orElse(cols.get(cols.size() - 1));
         Runnable apply = () -> {
             double sum = 0;
             for (javafx.scene.control.TableColumn<S, ?> c : cols) {

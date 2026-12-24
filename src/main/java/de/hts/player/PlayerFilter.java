@@ -94,6 +94,29 @@ public record PlayerFilter(String firstname, String lastname, String birth,
         return true;
     }
 
+    /** 1.22.0 (#237): Suchwörter eines Suchfelds (Satzzeichen am Wortrand zählen nicht). */
+    public static String[] words(String query) {
+        if (query == null || query.isBlank()) return new String[0];
+        return java.util.Arrays.stream(query.trim().split("[\\s,;]+")).map(w -> w.replaceAll("^[^\\p{L}\\p{N}]+|[^\\p{L}\\p{N}]+$", ""))
+                .filter(w -> !w.isEmpty()).toArray(String[]::new);
+    }
+
+    /** 1.22.0 (#237): jedes Wort muss in Vorname, Nachname, Geburtsdatum/Jahrgang oder Lizenz-Nr. vorkommen. */
+    public static boolean matchesWords(Player p, String... words) {
+        for (String w : words) {
+            if (matchesName(p.getLastname(), w) || matchesName(p.getFirstname(), w)) continue;
+            if (Character.isDigit(w.charAt(0)) && (matchesBirth(p, w) || matchesYear(p, w)
+                    || (p.getLicenceNr() != null && p.getLicenceNr().contains(w)))) continue;
+            if (p.getLicenceNr() != null && p.getLicenceNr().equalsIgnoreCase(w)) continue;
+            return false;
+        }
+        return true;
+    }
+
+    private static boolean matchesYear(Player p, String w) {
+        return p.getBirthyear() != null && String.valueOf(p.getBirthyear()).startsWith(w);
+    }
+
     public static boolean matchesPerson(Player p, String query) {
         return p != null && matchesPerson(p.getFirstname(), p.getLastname(), p.getClubName(), query);
     }
@@ -124,7 +147,11 @@ public record PlayerFilter(String firstname, String lastname, String birth,
      * @param umlautAsE {@code true}: ä→ae, ö→oe, ü→ue; sonst ä→a usw.
      */
     static String fold(String s, boolean umlautAsE) {
-        String t = s.toLowerCase(Locale.GERMAN).replace("ß", "ss");
+        String t = s.toLowerCase(Locale.GERMAN);
+        boolean plain = true;                                       // 1.22.0: ohne Umlaute und Akzente ist nichts weiter zu tun
+        for (int i = 0; i < t.length() && plain; i++) plain = t.charAt(i) < 128;
+        if (plain) return t;
+        t = t.replace("ß", "ss");
         if (umlautAsE) {
             t = t.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue");
         }

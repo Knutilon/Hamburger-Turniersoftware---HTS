@@ -11,28 +11,25 @@ package de.hts.ui;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
-import javafx.scene.shape.Circle;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Dunkelblaue Kopfleiste: HTS-Zeichen links, runde Icon-Knöpfe rechts, darunter das waagerechte Menü.
+ * Kopfleiste in einer Zeile (1.22.0, #237): HTS-Zeichen, daneben das Menü (bricht bei wenig Platz um), rechts die runden
+ * Icon-Knöpfe. Das geöffnete Turnier steht unter dem Seitentitel, nicht mehr im Kopf.
  */
 public final class AppHeader {
 
-    private final VBox root = new VBox();
+    private final HBox root = new HBox(16);
     private final javafx.scene.layout.FlowPane menu = new javafx.scene.layout.FlowPane(2, 4);   // 0.36: bricht bei schmalen Fenstern um; 1.18.0: enger (#221)
     private final HBox tools = new HBox(10);
     private final Map<String, Button> items = new LinkedHashMap<>();
-    private final Label context = new Label();
 
     /** Das HTS-Logo (für Fenster-Symbole und Kopfleiste). */
     public static javafx.scene.image.Image logo(double size) {
@@ -40,38 +37,25 @@ public final class AppHeader {
     }
 
     public AppHeader() {
-        // HTS-Logo + Schriftzug, daneben das geöffnete Turnier
         javafx.scene.image.ImageView img = new javafx.scene.image.ImageView(logo(96));
-        img.setFitWidth(44);
-        img.setFitHeight(44);
+        img.setFitWidth(38);
+        img.setFitHeight(38);
         img.setSmooth(true);
-        Label sub = new Label("Hamburger Turniersoftware");
-        sub.getStyleClass().add("logo-sub");
-        context.getStyleClass().add("header-context");
-        context.managedProperty().bind(context.visibleProperty());
-        context.visibleProperty().bind(context.textProperty().isNotEmpty());
-        HBox logo = new HBox(14, img, sub, context);
-        logo.setAlignment(Pos.CENTER_LEFT);
-        // 0.36: schmale Fenster – Schriftzug ausblenden, Turniername bricht um (statt „…“)
-        sub.managedProperty().bind(sub.visibleProperty());
-        sub.visibleProperty().bind(root.widthProperty().greaterThan(1200));
-        context.setWrapText(true);
-        context.setMinWidth(0);
-        logo.setMinWidth(0);
-        HBox.setHgrow(logo, Priority.ALWAYS);
-        HBox.setHgrow(context, Priority.SOMETIMES);
+        StackPane logo = new StackPane(img);
+        logo.setMinSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        logo.getStyleClass().add("header-logo");
+        Tooltip.install(logo, new Tooltip("Hamburger Turniersoftware"));
 
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
         tools.setAlignment(Pos.CENTER_RIGHT);
-        HBox top = new HBox(logo, spacer, tools);
-        top.setAlignment(Pos.CENTER_LEFT);
-        top.getStyleClass().add("header-top");
-
+        tools.setMinWidth(Region.USE_PREF_SIZE);
+        tools.getStyleClass().add("header-tools");
         menu.setAlignment(Pos.CENTER_LEFT);
+        menu.setMinWidth(0);
         menu.getStyleClass().add("header-menu");
+        HBox.setHgrow(menu, Priority.ALWAYS);
 
-        root.getChildren().addAll(top, menu);
+        root.setAlignment(Pos.CENTER_LEFT);
+        root.getChildren().addAll(logo, menu, tools);
         root.getStyleClass().add("app-header");
     }
 
@@ -89,11 +73,6 @@ public final class AppHeader {
         return b;
     }
 
-    /** Text neben dem Logo, z. B. das geöffnete Turnier. */
-    public Label getContextLabel() {
-        return context;
-    }
-
     /** Markiert den aktiven Menüpunkt. */
     public void select(String key) {
         items.forEach((k, b) -> {
@@ -104,7 +83,7 @@ public final class AppHeader {
 
     /** Runder türkiser Icon-Knopf oben rechts. */
     public Button addTool(String iconPath, String tooltip, Runnable action) {
-        Button b = new Button("", Icons.of(iconPath, 20));
+        Button b = new Button("", Icons.of(iconPath, 18));
         b.getStyleClass().add("round-tool");
         b.setTooltip(new Tooltip(tooltip));
         b.setOnAction(e -> action.run());

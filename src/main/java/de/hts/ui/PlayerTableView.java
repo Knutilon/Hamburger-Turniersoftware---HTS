@@ -11,7 +11,6 @@ package de.hts.ui;
 import de.hts.player.Attendance;
 import de.hts.player.Player;
 import de.hts.player.PlayerFilter;
-import de.hts.player.PlayerFilter.RegistrationFilter;
 import de.hts.player.Sex;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.StringBinding;
@@ -22,71 +21,128 @@ import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.CustomMenuItem;
 import javafx.scene.control.Label;
+import javafx.scene.control.MenuButton;
+import javafx.scene.control.RadioMenuItem;
 import javafx.scene.control.SelectionMode;
+import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
-import javafx.util.StringConverter;
+import javafx.scene.layout.VBox;
 
-import java.text.Collator;
-import java.util.Comparator;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.EnumMap;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.prefs.Preferences;
 
 /**
- * Tabelle der Spieler mit Suchleiste.
- * Suche nach Vorname, Nachname und Geburtsdatum; sortierbar nach Vorname, Nachname und TTR.
+ * Liste der Teilnehmenden. 1.22.0 (#237): ein Suchfeld (Name, Jahrgang, Lizenz-Nr.), Klasse, Verein, weitere Filter und
+ * Spalten in einem Menü, Anwesenheit als Leiste mit Zählern, Häkchen zum Markieren und eine Aktionsleiste, die nur
+ * erscheint, wenn jemand markiert ist.
  */
 public final class PlayerTableView {
+
+    private static final String ALL_CLASSES = "Alle Klassen";      // 1.15.0 (#204): Art des Werts statt „Alle“
+    private static final String ALL_CLUBS = "Alle Vereine";
+    private static final String PREF_COLUMNS = "teilnehmendeSpalten";
+
+    /** 1.22.0 (#237): Leiste „Anwesenheit“ über der Tabelle. */
+    enum Presence {
+        ALL("Alle"), OPEN("Offen"), PRESENT("Angemeldet"), LATER("Später"), WITHDRAWN("Abgemeldet");
+
+        final String label;
+
+        Presence(String label) {
+            this.label = label;
+        }
+
+        /** Nachrücker (ohne eigene Meldung) zählen nur unter „Alle“. */
+        static Presence of(Player p) {
+            if (p.isReserveOnly()) return ALL;
+            return switch (p.getAttendance()) {
+                case PRESENT -> PRESENT;
+                case LATER -> LATER;
+                case WITHDRAWN -> WITHDRAWN;
+                default -> OPEN;                                    // offen oder Abmeldung noch nicht bestätigt
+            };
+        }
+    }
 
     private final ObservableList<Player> source;
     private final Consumer<Player> onPlayerChanged;
     private final TableView<Player> table = new TableView<>();
     private final FilteredList<Player> filtered;
 
-    private final TextField firstnameSearch = searchField("Vorname");
-    private final TextField lastnameSearch = searchField("Nachname");
-    private final TextField birthSearch = searchField("z. B. 1994");
-    private final ComboBox<Sex> sexFilter = new ComboBox<>();
-    private final ComboBox<RegistrationFilter> registrationFilter = new ComboBox<>();
-    /** 0.36: Klassenfilter – gemeldet, in der Klasse oder Nachrücker. */
+    private final TextField search = new TextField();
     private final ComboBox<String> classFilter = new ComboBox<>();
-    /** 0.37: Vereinsfilter (ersetzt den Statusfilter). */
-    private final SearchChoice clubFilter = new SearchChoice("Verein suchen …");     // 0.40: eigene durchsuchbare Auswahl
-    private static final String ALL_CLASSES = "Alle Klassen";      // 1.15.0 (#204): Art des Werts statt „Alle“
-    private static final String ALL_CLUBS = "Alle Vereine";
+    private final SearchChoice clubFilter = new SearchChoice("Verein suchen");     // 0.40: eigene durchsuchbare Auswahl
+    private final MenuButton moreFilter = new MenuButton("Filter und Spalten", Icons.of(Icons.FILTER, 15));
+    private Sex sex = Sex.UNKNOWN;
+    private boolean onlyReserve;
+    private final RadioMenuItem anySex = new RadioMenuItem("alle");
+    private final CheckMenuItem reserveItem = new CheckMenuItem("Nur Nachrücker");
+    private Presence presence = Presence.ALL;
+    private final Map<Presence, ToggleButton> presenceButtons = new EnumMap<>(Presence.class);
 
     private final BorderPane root = new BorderPane();
     private final StringBinding countText;
+
+    private final Marks marks = new Marks(table);
+    private boolean rowsStale;
+    private final CheckBox allBox = new CheckBox();
+    private final Label markedLabel = new Label();
+    private final FlowPane actionBar = new FlowPane(8, 6);
+    private final HBox actionHolder = new HBox(actionBar);
+    private final Button clearMarks = new Button("✕");
+    private Runnable onMarked = () -> { };
+
+    private final TableColumn<Player, Player> nameCol = new TableColumn<>("Name");
+    private final TableColumn<Player, Player> attendanceCol = new TableColumn<>("Anwesenheit");
+    private final TableColumn<Player, Player> entriesCol = new TableColumn<>("Klassen");
+    private final TableColumn<Player, String> reserveCol;
+    private final TableColumn<Player, String> birthCol;
+    private final TableColumn<Player, String> licenceCol;
+    private final TableColumn<Player, Integer> seedCol = new TableColumn<>("Setzplatz");
+    private final TableColumn<Player, String> feeCol = new TableColumn<>("Gebühr");
+    private final TableColumn<Player, Player> paidCol = new TableColumn<>("Bezahlt");
+
+    /** 1.9.0 (#164): online gemeldet? bzw. Markierung beim Ändern von Hand entfernen */
+    private java.util.function.Predicate<Player> onlineMarked = p -> false;
+    private Consumer<Player> onlineClear = p -> { };
+
+    public void setOnlineInfo(java.util.function.Predicate<Player> marked, Consumer<Player> clear) {
+        onlineMarked = marked == null ? p -> false : marked;
+        onlineClear = clear == null ? p -> { } : clear;
+    }
 
     /**
      * @param players            die Spielerliste
      * @param onPlayerChanged    wird aufgerufen, wenn ein Spieler in der Tabelle geändert wurde
      */
-    /** 1.9.0 (#164): online gemeldet? bzw. Markierung beim Ändern von Hand entfernen */
-    private java.util.function.Predicate<Player> onlineMarked = p -> false;
-    private java.util.function.Consumer<Player> onlineClear = p -> { };
-
-    public void setOnlineInfo(java.util.function.Predicate<Player> marked, java.util.function.Consumer<Player> clear) {
-        onlineMarked = marked == null ? p -> false : marked;
-        onlineClear = clear == null ? p -> { } : clear;
-    }
-
     public PlayerTableView(ObservableList<Player> players, Consumer<Player> onPlayerChanged) {
         this.source = players;
         this.onPlayerChanged = onPlayerChanged;
@@ -95,155 +151,62 @@ public final class PlayerTableView {
         sorted.comparatorProperty().bind(table.comparatorProperty());
         table.setItems(sorted);
         table.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
-        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        table.setPlaceholder(new Label("Noch keine Teilnehmenden. Über „XML der Teilnehmenden importieren“ eine click-TT-Datei laden\noder mit „Hinzufügen“ von Hand erfassen."));
-        table.setRowFactory(tv -> {
-            TableRow<Player> row = new TableRow<>() {
-                @Override
-                protected void updateItem(Player p, boolean empty) {
-                    super.updateItem(p, empty);
-                    getStyleClass().removeAll("attendance-withdrawn", "attendance-requested", "fee-pending-row");
-                    boolean reserve = p != null && p.isReserveOnly();          // 0.38 (#55): Nachrücker ohne Zeilenfarbe
-                    // 1.1 (#89): nach dem Turnierstart Angemeldete ohne Zahlung hellblau markieren
-                    if (!empty && p != null && p.isPresent() && pendingMark.test(p)) getStyleClass().add("fee-pending-row");
-                    if (!empty && p != null && !reserve && p.getAttendance() == Attendance.WITHDRAWN) getStyleClass().add("attendance-withdrawn");
-                    if (!empty && p != null && !reserve && p.getAttendance() == Attendance.WITHDRAW_REQUESTED) getStyleClass().add("attendance-requested");
-                }
-            };
-            row.setOnMouseClicked(e -> {
-                if (TouchSupport.isActivate(e, row)
-                        && !row.isEmpty() && onEdit != null) {
-                    onEdit.accept(row.getItem());
-                }
-            });
-            // 0.41 (Bug #69): Markierung lässt sich wieder aufheben – Klick auf die einzige markierte Zeile, Klick in den
-            // leeren Bereich der Tabelle oder Esc; Strg+Klick schaltet einzelne Zeilen wie gewohnt um
-            row.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, e -> {
-                if (e.getButton() != javafx.scene.input.MouseButton.PRIMARY || e.isShiftDown() || e.isShortcutDown()) return;
-                if (insideCheckBox(e.getTarget())) return;
-                if (row.isEmpty()) {
-                    table.getSelectionModel().clearSelection();
-                    e.consume();
-                } else if (e.getClickCount() == 1 && row.isSelected() && table.getSelectionModel().getSelectedItems().size() == 1) {
-                    table.getSelectionModel().clearSelection();
-                    e.consume();
-                }
-            });
-            return row;
-        });
-        table.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> {
-            if (e.getCode() == javafx.scene.input.KeyCode.ESCAPE && !table.getSelectionModel().isEmpty()) {
-                table.getSelectionModel().clearSelection();
-                e.consume();
-            }
-        });
+        table.getStyleClass().add("participants-table");
+        table.setMinHeight(170);                         // sonst bliebe bei kleinen Bildschirmen kaum eine Zeile sichtbar (Seite scrollt)
+        Label none = new Label("Noch keine Teilnehmenden. Über „Importieren / Exportieren“ eine Datei laden\noder mit „Hinzufügen“ von Hand erfassen.");
+        Button reset = new Button("Filter zurücksetzen");
+        reset.getStyleClass().add("pill");
+        reset.setOnAction(e -> resetFilter());
+        Label noHit = new Label("Niemand passt zu Suche und Filtern.");
+        noHit.getStyleClass().add("hint");
+        VBox noHits = new VBox(10, noHit, reset);
+        noHits.setAlignment(Pos.CENTER);
+        table.placeholderProperty().bind(Bindings.when(Bindings.isEmpty(players)).then((Node) none).otherwise(noHits));
+        table.setRowFactory(tv -> row());
+        marks.setOnChange(this::marksChanged);
 
-        Collator collator = Collator.getInstance(Locale.GERMAN);
-        Comparator<String> textCmp = Comparator.nullsLast(collator::compare);
-
-        // 0.35: Angemeldet = am Turniertag anwesend (Haken per Klick; seit 1.9.0 auch über die Online-Anmeldung)
-        TableColumn<Player, Attendance> registered = new TableColumn<>("Angemeldet");
-        registered.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getAttendance()));
-        registered.getStyleClass().add("col-center");
-        registered.setCellFactory(col -> new TableCell<>() {
-            private final CheckBox box = new CheckBox();
-            {
-                box.setOnAction(e -> {
-                    Player p = getTableRow() == null ? null : getTableRow().getItem();
-                    if (p == null) return;
-                    p.setAttendance(box.isSelected() ? Attendance.PRESENT : Attendance.UNKNOWN);
-                    onlineClear.accept(p);                                  // 1.9.0 (#164): von Hand geändert
-                    onPlayerChanged.accept(p);
-                    refresh();
-                });
-                box.setFocusTraversable(false);
-            }
-
-            @Override
-            protected void updateItem(Attendance a, boolean empty) {
-                super.updateItem(a, empty);
-                setAlignment(Pos.CENTER);
-                if (empty || a == null) {
-                    setGraphic(null);
-                    setText(null);
-                    setTooltip(null);
-                    return;
-                }
-                Player rowP = getTableRow() == null ? null : getTableRow().getItem();
-                if (rowP != null && rowP.isReserveOnly()) {               // 0.38 (#55): Nachrücker – kein Status
-                    setGraphic(null);
-                    setText(null);
-                    setTooltip(new Tooltip("Nachrücker – zählt nicht zu den Angemeldeten, keine An- oder Abmeldung nötig"));
-                    return;
-                }
-                if (a == Attendance.LATER) {                                // 1.13.0 (#191)
-                    Label chip = new Label("◷ später" + (rowP != null && rowP.getLaterAt() != null
-                            ? " · ab " + rowP.getLaterAt().format(java.time.format.DateTimeFormatter.ofPattern("H:mm")) : ""));
-                    chip.getStyleClass().add("later-chip");
-                    chip.setMinWidth(Region.USE_PREF_SIZE);
-                    setGraphic(chip);
-                    setText(null);
-                    setTooltip(new Tooltip("Kommt später – zählt unter „Verfügbar“ wie angemeldet. Ändern per Rechtsklick."));
-                    return;
-                }
-                if (a == Attendance.WITHDRAWN || a == Attendance.WITHDRAW_REQUESTED) {
-                    setGraphic(null);
-                    setText(a == Attendance.WITHDRAWN ? "abgemeldet" : "Abmeldung ?");
-                    setTooltip(new Tooltip(a == Attendance.WITHDRAWN ? "Endgültig abgemeldet – über „Anwesenheit“ zurücknehmen"
-                            : "Abmeldung per Handy (aus einer älteren HTS-Version) – über „Aktion für Markierte“ ändern"));
-                } else {
-                    box.setSelected(a == Attendance.PRESENT);
-                    setGraphic(box);
-                    boolean online = rowP != null && onlineMarked.test(rowP);              // 1.9.0 (#164)
-                    setText(online ? "online" : null);
-                    setTooltip(new Tooltip(online ? "Online gemeldet – zurücknehmen über „Aktion für Markierte → Online-Meldung zurücknehmen“"
-                            : "Haken = am Turniertag anwesend (angemeldet)"));
-                }
-            }
-        });
-        registered.setSortable(false);
-        registered.getProperties().put("fit-min", 160.0);          // 1.13.0 (#191): Platz für „◷ später · ab 12:30“
-        registered.getProperties().put("fit-header-only", true);
-        registered.setStyle("-fx-alignment: CENTER;");
-        registered.setPrefWidth(118);
-        registered.setMinWidth(112);
-        registered.setMaxWidth(190);
-        TableColumn<Player, String> reserve = new TableColumn<>("Nachrücker");
-        reserve.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().isReserve() ? "✓" : ""));
-        reserve.setStyle("-fx-alignment: CENTER;");
-        reserve.getStyleClass().add("col-center");
-        reserve.setSortable(false);
-        reserve.setPrefWidth(108);
-        reserve.setMinWidth(102);
-        reserve.setMaxWidth(130);
-
+        // --- Spalten ---
+        TableColumn<Player, Player> checkCol = checkColumn();
+        nameCol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
+        nameCol.setComparator(this::compareNames);
+        nameCol.setCellFactory(col -> new NameCell());
+        nameCol.getStyleClass().add("col-left");
+        attendanceCol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
+        attendanceCol.setCellFactory(col -> new AttendanceCell());
+        attendanceCol.setSortable(false);
+        attendanceCol.getStyleClass().add("col-left");
+        TableColumn<Player, String> year = textColumn("Jahrgang", p -> yearAndSex(p));
+        birthCol = textColumn("Geburtsdatum", Player::getBirthText);
+        TableColumn<Player, String> club = textColumn("Verein", Player::getClubName);
+        TableColumn<Player, Integer> ttr = new TableColumn<>("TTR");
+        ttr.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getTtr()));
+        ttr.setComparator(Ui.nullsLastBothWays(ttr));        // ohne TTR in beiden Sortierrichtungen unten
+        ttr.setStyle("-fx-alignment: CENTER-RIGHT;");
+        ttr.getStyleClass().add("col-right");
+        licenceCol = textColumn("Lizenz-Nr.", Player::getLicenceNr);
+        reserveCol = textColumn("Nachrücker", p -> p.isReserve() ? "✓" : "");
+        reserveCol.setStyle("-fx-alignment: CENTER;");
+        reserveCol.getStyleClass().add("col-center");
         // 0.39 (#62): Setzplatz nach TTR – nur bei Klassenfilter auf eine per XML importierte Klasse
         seedCol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(seeds.get(c.getValue())));
         seedCol.setComparator(Ui.nullsLastBothWays(seedCol));
         seedCol.setStyle("-fx-alignment: CENTER;");
         seedCol.getStyleClass().add("col-center");
-        seedCol.setPrefWidth(90);
         seedCol.setVisible(false);
-        TableColumn<Player, String> lastname = textColumn("Nachname", Player::getLastname, 140, textCmp);
-        TableColumn<Player, String> firstname = textColumn("Vorname", Player::getFirstname, 120, textCmp);
-        TableColumn<Player, String> birth = textColumn("Geburtsdatum", Player::getBirthText, 100, textCmp);
-        birth.setSortable(false);
-        TableColumn<Player, String> sex = textColumn("G", p -> p.getSex().getShortLabel(), 40, textCmp);
-        sex.setSortable(false);
-        sex.setStyle("-fx-alignment: CENTER;");
-        sex.getStyleClass().add("col-center");
-        TableColumn<Player, String> club = textColumn("Verein", Player::getClubName, 190, textCmp);
-        club.setSortable(false);
-        TableColumn<Player, Integer> ttr = new TableColumn<>("TTR");
-        ttr.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getTtr()));
-        ttr.setComparator(Ui.nullsLastBothWays(ttr));        // ohne TTR in beiden Sortierrichtungen unten
-        ttr.setPrefWidth(60);
-        ttr.setStyle("-fx-alignment: CENTER-RIGHT;");
-        ttr.getStyleClass().add("col-right");
-        TableColumn<Player, String> entries = textColumn("Klassen", Player::getClassesText, 260, textCmp);
-        entries.setSortable(false);
-        TableColumn<Player, String> licence = textColumn("Lizenz-Nr.", Player::getLicenceNr, 90, textCmp);
-        licence.setSortable(false);
+        entriesCol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
+        entriesCol.setCellFactory(col -> new EntriesCell());
+        entriesCol.setSortable(false);
+        entriesCol.getStyleClass().add("col-left");
+        entriesCol.getProperties().put("fit-grow", true);            // bekommt den freien Platz
+        // Zeilenhöhe hängt vom Umbruch der Schilder ab: nach einer Breitenänderung neu berechnen
+        entriesCol.widthProperty().addListener((o, x, y) -> {
+            if (rowsStale) return;
+            rowsStale = true;
+            javafx.application.Platform.runLater(() -> {
+                rowsStale = false;
+                table.refresh();
+            });
+        });
 
         // 1.0 (#82): Startgebühr und Zahlung (nur sichtbar, wenn das Turnier Gebühren hat)
         feeCol.setCellValueFactory(c -> {
@@ -289,86 +252,78 @@ public final class PlayerTableView {
         // 1.1: Spalte zeigt eine Person (kein Text) – Breite nach dem längsten möglichen Eintrag, nie „Überweis…“
         paidCol.getProperties().put("fit-min", Ui.textWidth("Überweisung (Verein)", true, 13) + 24);
 
-        // 1.5.0 (#126): sichtbares „⋮“ je Zeile – öffnet dieselben Aktionen wie das Kontextmenü (Tablet: statt langem Antippen)
-        TableColumn<Player, Player> menuCol = new TableColumn<>("Aktionen");
-        menuCol.setSortable(false);
-        menuCol.setCellValueFactory(c -> new javafx.beans.property.SimpleObjectProperty<>(c.getValue()));
-        menuCol.setCellFactory(col -> new javafx.scene.control.TableCell<>() {
-            private final javafx.scene.control.Button dots = new javafx.scene.control.Button("⋮");
-            {
-                dots.getStyleClass().addAll("pill", "row-menu");
-                dots.setFocusTraversable(false);
-                dots.setOnAction(e -> {
-                    if (getTableRow() == null || getTableRow().isEmpty()) return;
-                    int i = getTableRow().getIndex();
-                    if (!table.getSelectionModel().isSelected(i)) table.getSelectionModel().clearAndSelect(i);
-                    javafx.scene.control.ContextMenu cm = table.getContextMenu();
-                    if (cm != null) cm.show(dots, javafx.geometry.Side.BOTTOM, 0, 0);
-                });
-            }
 
-            @Override
-            protected void updateItem(Player p, boolean empty) {
-                super.updateItem(p, empty);
-                setGraphic(empty || p == null || table.getContextMenu() == null ? null : dots);
-            }
-        });
-        menuCol.getProperties().put("fit-header-only", true);
-        table.getColumns().addAll(List.of(menuCol, registered, paidCol, feeCol, reserve, seedCol, lastname, firstname, birth, sex, club, ttr,
-                entries, licence));
-        table.getSortOrder().addAll(List.of(lastname, firstname));
+        TableColumn<Player, Player> menuCol = menuColumn();
+        table.getColumns().addAll(List.of(checkCol, nameCol, seedCol, attendanceCol, paidCol, feeCol, reserveCol, year, birthCol, club, ttr,
+                licenceCol, entriesCol, menuCol));
+        for (TableColumn<Player, ?> c : table.getColumns()) c.setReorderable(false);
+        table.getSortOrder().add(nameCol);
+        loadColumns();
 
         // --- Suchleiste ---
-        sexFilter.getItems().addAll(Sex.UNKNOWN, Sex.MALE, Sex.FEMALE);
-        sexFilter.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(Sex s) {
-                if (s == null || s == Sex.UNKNOWN) return "Geschlecht";
-                return s == Sex.MALE ? "männlich" : "weiblich";
-            }
-
-            @Override
-            public Sex fromString(String s) {
-                return null;
+        search.setPromptText("Name, Jahrgang oder Lizenz-Nr. suchen");
+        search.setTooltip(new Tooltip("Mehrere Wörter möglich, z. B. „Meyer 2012“. Esc leert das Feld."));
+        search.textProperty().addListener((o, a, b) -> updateFilter());
+        search.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+            if (e.getCode() == KeyCode.ESCAPE && !search.getText().isEmpty()) {
+                search.clear();
+                e.consume();
             }
         });
-        sexFilter.setValue(Sex.UNKNOWN);
-        registrationFilter.getItems().addAll(RegistrationFilter.values());
-        registrationFilter.setValue(RegistrationFilter.ALL);
-
-        firstnameSearch.textProperty().addListener((o, a, b) -> updateFilter());
-        lastnameSearch.textProperty().addListener((o, a, b) -> updateFilter());
-        birthSearch.textProperty().addListener((o, a, b) -> updateFilter());
-        sexFilter.valueProperty().addListener((o, a, b) -> updateFilter());
-        registrationFilter.valueProperty().addListener((o, a, b) -> updateFilter());
+        Ui.growingSearch(search);
         clubFilter.setItems(List.of(ALL_CLUBS));
         clubFilter.setValue(ALL_CLUBS);
         clubFilter.valueProperty().addListener((o, a, b) -> updateFilter());
         clubFilter.setTooltip(new Tooltip("Nur Teilnehmende dieses Vereins – zum Suchen tippen"));
-        clubFilter.setPrefWidth(260);
+        clubFilter.setPrefWidth(200);
         classFilter.getItems().setAll(ALL_CLASSES);
         classFilter.setValue(ALL_CLASSES);
         classFilter.valueProperty().addListener((o, a, b) -> updateFilter());
         classFilter.setTooltip(new Tooltip("Nur Personen dieser Klasse: gemeldet, in der Klasse oder Nachrücker"));
-
-
-        birthSearch.setTooltip(new Tooltip("Jahrgang (1994) oder Datum (14.03.1994)"));
-
-        FlowPane searchBar = new FlowPane(14, 6,
-                labeled("Vorname:", firstnameSearch),
-                labeled("Nachname:", lastnameSearch),
-                labeled("Geburtsdatum:", birthSearch),
-                labeled("Geschlecht:", sexFilter),
-                labeled("Verein:", clubFilter),
-                labeled("Klasse:", classFilter));
-        searchBar.setPadding(new Insets(6, 10, 6, 10));
+        classFilter.setMinWidth(Region.USE_PREF_SIZE);
+        buildMoreFilter();
+        FlowPane searchBar = new FlowPane(8, 8, search, classFilter, clubFilter);
+        searchBar.setRowValignment(javafx.geometry.VPos.CENTER);
         searchBar.getStyleClass().add("search-bar");
 
+        HBox segments = new HBox(2);
+        segments.getStyleClass().addAll("segmented", "presence-bar");
+        segments.setMaxWidth(Region.USE_PREF_SIZE);
+        ToggleGroup group = new ToggleGroup();
+        for (Presence x : Presence.values()) {
+            ToggleButton b = new ToggleButton(x.label);
+            b.getStyleClass().add("segment");
+            b.setToggleGroup(group);
+            b.setMinWidth(Region.USE_PREF_SIZE);
+            b.setUserData(x);
+            presenceButtons.put(x, b);
+            segments.getChildren().add(b);
+        }
+        presenceButtons.get(Presence.ALL).setSelected(true);
+        group.selectedToggleProperty().addListener((o, a, b) -> {
+            if (b == null) {                                        // immer genau eine Auswahl
+                a.setSelected(true);
+            } else if (b.getUserData() != presence) {
+                presence = (Presence) b.getUserData();
+                updateFilter();
+            }
+        });
+        FlowPane presenceRow = new FlowPane(10, 6, segments, moreFilter);
+        presenceRow.setRowValignment(javafx.geometry.VPos.CENTER);
+        presenceRow.getStyleClass().add("presence-row");
+
         countText = Bindings.createStringBinding(() -> {
-            long present = source.stream().filter(p -> !p.isReserveOnly() && p.isPresent()).count();
-            long withdrawn = source.stream().filter(p -> !p.isReserveOnly() && p.getAttendance() == Attendance.WITHDRAWN).count();
-            long requested = source.stream().filter(p -> !p.isReserveOnly() && p.getAttendance() == Attendance.WITHDRAW_REQUESTED).count();
-            long later = source.stream().filter(p -> !p.isReserveOnly() && p.getAttendance() == Attendance.LATER).count();   // 1.13.0 (#191)
+            int present = 0, withdrawn = 0, requested = 0, later = 0;
+            for (Player p : source) {
+                if (p.isReserveOnly()) continue;
+                switch (p.getAttendance()) {
+                    case PRESENT -> present++;
+                    case WITHDRAWN -> withdrawn++;
+                    case WITHDRAW_REQUESTED -> requested++;
+                    case LATER -> later++;                                                       // 1.13.0 (#191)
+                    default -> { }
+                }
+            }
             String base = filtered.size() == source.size()
                     ? source.size() + " Teilnehmende"
                     : filtered.size() + " von " + source.size() + " Teilnehmenden";
@@ -379,8 +334,8 @@ public final class PlayerTableView {
         // 1.1 (#89): Hinweis (hellblau) auf Angemeldete ohne Zahlung nach dem Turnierstart
         pendingCount.getStyleClass().add("fee-pending-count");
         pendingCount.setMinWidth(Region.USE_PREF_SIZE);
-        Label pendingText = new Label("Angemeldet, aber noch nicht bezahlt – hellblau markiert. Bezahlen oder erlassen per "
-                + "Rechtsklick oder „Aktion für Markierte wählen“.");
+        Label pendingText = new Label("Angemeldet, aber noch nicht bezahlt – hellblau markiert. Bezahlen oder erlassen über "
+                + "„⋮“ in der Zeile oder „Weitere Aktionen“ für Markierte.");
         pendingText.setWrapText(true);
         pendingText.setMinWidth(0);
         pendingText.getStyleClass().add("fee-pending-text");
@@ -396,15 +351,362 @@ public final class PlayerTableView {
         pendingBanner.getStyleClass().add("fee-pending-banner");
         pendingBanner.managedProperty().bind(pendingBanner.visibleProperty());
         pendingBanner.setVisible(false);
-        VBox top = new VBox(searchBar, pendingBanner);
-        VBox.setMargin(pendingBanner, new Insets(4, 10, 6, 10));
+        VBox top = new VBox(searchBar, presenceRow, pendingBanner);
+        VBox.setMargin(pendingBanner, new Insets(4, 14, 6, 14));
         root.setTop(top);
         root.setCenter(table);
+
+        // --- Aktionsleiste: nur bei Markierten; sie verkürzt die Tabelle und verdeckt deshalb keine Zeile ---
+        markedLabel.getStyleClass().add("marked-count");
+        markedLabel.setMinWidth(Region.USE_PREF_SIZE);
+        clearMarks.getStyleClass().add("clear-marks");
+        clearMarks.setTooltip(new Tooltip("Markierung aufheben (Esc)"));
+        clearMarks.setAccessibleText("Markierung aufheben");
+        clearMarks.setOnAction(e -> clearMarked());
+        actionBar.setAlignment(Pos.CENTER);
+        actionBar.setRowValignment(javafx.geometry.VPos.CENTER);
+        actionBar.getStyleClass().add("action-bar");
+        actionBar.setMaxWidth(Region.USE_PREF_SIZE);
+        Ui.oneLineWhenPossible(actionBar);
+        actionHolder.setAlignment(Pos.CENTER);
+        actionHolder.getStyleClass().add("action-holder");
+        actionHolder.managedProperty().bind(actionHolder.visibleProperty());
+        actionHolder.setVisible(false);
+        root.setBottom(actionHolder);
+        setActions(List.of());
     }
+
+    // --- Zeilen und Zellen ---------------------------------------------------
+
+    private TableRow<Player> row() {
+        TableRow<Player> row = new TableRow<>() {
+            @Override
+            protected void updateItem(Player p, boolean empty) {
+                super.updateItem(p, empty);
+                // 1.1 (#89): nach dem Turnierstart Angemeldete ohne Zahlung hellblau markieren
+                boolean pending = !empty && p != null && p.isPresent() && pendingMark.test(p);
+                if (pending != getStyleClass().contains("fee-pending-row")) {
+                    if (pending) getStyleClass().add("fee-pending-row");
+                    else getStyleClass().remove("fee-pending-row");
+                }
+            }
+        };
+        row.setOnMouseClicked(e -> {
+            if (TouchSupport.isActivate(e, row) && !row.isEmpty() && onEdit != null) {
+                onEdit.accept(row.getItem());
+            }
+        });
+        marks.installRow(row);
+        return row;
+    }
+
+    private TableColumn<Player, Player> checkColumn() {
+        TableColumn<Player, Player> col = marks.checkColumn();
+        allBox.setTooltip(new Tooltip("Alle angezeigten Teilnehmenden markieren"));
+        allBox.setAccessibleText("Alle angezeigten Teilnehmenden markieren");
+        allBox.setFocusTraversable(false);
+        allBox.setOnAction(e -> {
+            if (allBox.isSelected()) table.getSelectionModel().selectAll();
+            else clearMarked();
+        });
+        col.setGraphic(allBox);
+        return col;
+    }
+
+    /** „**Nachname**, Vorname“ */
+    private static final class NameCell extends TableCell<Player, Player> {
+        private final Label last = new Label(), first = new Label();
+        private final HBox box = new HBox(last, first);
+
+        NameCell() {
+            last.getStyleClass().add("name-last");
+            first.getStyleClass().add("name-first");
+            last.setMinWidth(Region.USE_PREF_SIZE);
+            first.setMinWidth(Region.USE_PREF_SIZE);
+            box.setAlignment(Pos.CENTER_LEFT);
+        }
+
+        @Override
+        protected void updateItem(Player p, boolean empty) {
+            super.updateItem(p, empty);
+            if (empty || p == null) {
+                setGraphic(null);
+                return;
+            }
+            last.setText(nz(p.getLastname()));
+            first.setText(firstPart(p));
+            setGraphic(box);
+        }
+    }
+
+    /** Anwesenheit: „Anmelden“ (ein Klick), sonst der Stand als farbiges Schild – ein Klick darauf öffnet die Auswahl. */
+    private final class AttendanceCell extends TableCell<Player, Player> {
+        private final Button in = new Button("Anmelden");
+        private final Button chip = new Button();
+        private final Tooltip tip = new Tooltip();
+
+        AttendanceCell() {
+            in.getStyleClass().add("checkin-button");
+            in.setFocusTraversable(false);
+            in.setMinWidth(Region.USE_PREF_SIZE);
+            in.setOnAction(e -> {
+                Player p = getItem();
+                if (p == null) return;
+                p.setAttendance(Attendance.PRESENT);
+                onlineClear.accept(p);                                  // 1.9.0 (#164): von Hand geändert
+                onPlayerChanged.accept(p);
+                refresh();
+                onAttendance.run();
+            });
+            chip.getStyleClass().add("presence-chip");
+            chip.setFocusTraversable(false);
+            chip.setMinWidth(Region.USE_PREF_SIZE);
+            chip.setTooltip(tip);
+            chip.setOnAction(e -> openRowMenu(chip, getIndex()));
+        }
+
+        @Override
+        protected void updateItem(Player p, boolean empty) {
+            super.updateItem(p, empty);
+            if (empty || p == null) {
+                setGraphic(null);
+                return;
+            }
+            if (!p.isReserveOnly() && p.getAttendance() == Attendance.UNKNOWN) {
+                setGraphic(in);
+                return;
+            }
+            String style = p.isReserveOnly() ? "chip-reserve" : switch (p.getAttendance()) {
+                case PRESENT -> "chip-present";
+                case LATER -> "chip-later";
+                case WITHDRAWN -> "chip-out";
+                default -> "chip-asked";
+            };
+            chip.getStyleClass().removeAll("chip-reserve", "chip-present", "chip-later", "chip-out", "chip-asked");
+            chip.getStyleClass().add(style);
+            chip.setText(chipText(p));
+            tip.setText(p.isReserveOnly() ? "Nachrücker – zählt nicht zu den Angemeldeten, keine An- oder Abmeldung nötig"
+                    : switch (p.getAttendance()) {
+                case PRESENT -> onlineMarked.test(p) ? "Online gemeldet – zurücknehmen über „Weitere Aktionen → Online-Meldung zurücknehmen“"
+                        : "Anwesend. Klicken, um den Stand zu ändern";
+                case LATER -> "Kommt später – zählt unter „Verfügbar“ wie angemeldet. Klicken, um den Stand zu ändern";
+                case WITHDRAWN -> "Endgültig abgemeldet. Klicken, um den Stand zu ändern";
+                default -> "Abmeldung per Handy (aus einer älteren HTS-Version). Klicken, um den Stand zu ändern";
+            });
+            setGraphic(chip);
+        }
+    }
+
+    private String chipText(Player p) {
+        if (p.isReserveOnly()) return "Nachrücker";
+        return switch (p.getAttendance()) {
+            case PRESENT -> onlineMarked.test(p) ? "✓ angemeldet · online" : "✓ angemeldet";
+            case LATER -> "◷ später" + (p.getLaterAt() == null ? "" : " · ab "
+                    + p.getLaterAt().format(java.time.format.DateTimeFormatter.ofPattern("H:mm")));
+            case WITHDRAWN -> "✕ abgemeldet";
+            case WITHDRAW_REQUESTED -> "Abmeldung bestätigen";
+            default -> "Anmelden";
+        };
+    }
+
+    /** Klassen als Schilder; bei vielen Klassen brechen sie in der Zelle um. */
+    private final class EntriesCell extends TableCell<Player, Player> {
+        /** Höhe allein aus der Spaltenbreite – sonst fragt die Zelle die Höhe mit Breite 0 ab und jede Klasse bekäme eine Zeile. */
+        private final FlowPane tags = new FlowPane(5, 4) {
+            @Override
+            public javafx.geometry.Orientation getContentBias() {
+                return null;
+            }
+
+            @Override
+            protected double computePrefHeight(double width) {
+                return super.computePrefHeight(getPrefWrapLength());
+            }
+        };
+        private final List<Label> pool = new ArrayList<>();
+
+        EntriesCell() {
+            tags.setAlignment(Pos.CENTER_LEFT);
+            tags.prefWrapLengthProperty().bind(entriesCol.widthProperty().subtract(16));
+            tags.setMinHeight(Region.USE_PREF_SIZE);
+        }
+
+        @Override
+        protected void updateItem(Player p, boolean empty) {
+            super.updateItem(p, empty);
+            if (empty || p == null) {
+                setGraphic(null);
+                return;
+            }
+            List<String> names = new ArrayList<>(p.getClassNames());
+            names.addAll(p.getRegistrations());
+            int regular = names.size();
+            for (String w : p.getWaitingLists()) names.add("Nachrücker: " + w);
+            while (pool.size() < names.size()) {
+                Label l = new Label();
+                l.getStyleClass().add("class-tag");
+                l.setMinWidth(Region.USE_PREF_SIZE);
+                pool.add(l);
+            }
+            for (int i = 0; i < names.size(); i++) {
+                Label l = pool.get(i);
+                l.setText(names.get(i));
+                l.pseudoClassStateChanged(RESERVE, i >= regular);
+            }
+            if (tags.getChildren().size() != names.size()) tags.getChildren().setAll(pool.subList(0, names.size()));
+            setGraphic(tags);
+        }
+    }
+
+    private static final javafx.css.PseudoClass RESERVE = javafx.css.PseudoClass.getPseudoClass("reserve");
+
+    /** 1.5.0 (#126): sichtbares „⋮“ je Zeile – dieselben Aktionen wie der Rechtsklick. */
+    private TableColumn<Player, Player> menuColumn() {
+        TableColumn<Player, Player> col = new TableColumn<>();
+        col.setSortable(false);
+        col.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
+        col.setCellFactory(x -> new TableCell<>() {
+            private final Button dots = new Button("⋮");
+            {
+                dots.getStyleClass().add("row-dots");
+                dots.setFocusTraversable(false);
+                dots.setAccessibleText("Aktionen für diese Person");
+                dots.setTooltip(Ui.sharedTip("Bearbeiten, Anwesenheit und weitere Aktionen"));
+                dots.setOnAction(e -> openRowMenu(dots, getIndex()));
+                setAlignment(Pos.CENTER);
+            }
+
+            @Override
+            protected void updateItem(Player p, boolean empty) {
+                super.updateItem(p, empty);
+                setGraphic(empty || p == null || table.getContextMenu() == null ? null : dots);
+            }
+        });
+        col.getProperties().put("fit-width", 48.0);
+        return col;
+    }
+
+    private void openRowMenu(Region anchor, int index) {
+        if (index < 0 || index >= table.getItems().size() || table.getContextMenu() == null) return;
+        if (!table.getSelectionModel().isSelected(index)) {
+            marks.forgetHidden();
+            table.getSelectionModel().clearAndSelect(index);
+        }
+        Ui.showMenu(table.getContextMenu(), table, anchor, anchor.getStyleClass().contains("row-dots"));
+    }
+
+    // --- Markierte und Aktionsleiste -------------------------------------------
+
+    /** Alle Markierten, auch wenn der aktuelle Filter sie gerade ausblendet. */
+    public List<Player> getMarked() {
+        return marks.get();
+    }
+
+    public void clearMarked() {
+        marks.clear();
+    }
+
+    /** Nur diese Person markieren und zeigen (z. B. nach „Hinzufügen“). */
+    public void showOnly(Player p) {
+        clearMarked();
+        if (!table.getItems().contains(p)) resetFilter();
+        table.getSelectionModel().select(p);
+        table.scrollTo(p);
+    }
+
+    /** Knöpfe der Aktionsleiste (zwischen „n markiert“ und ✕). */
+    public void setActions(List<? extends Node> nodes) {
+        List<Node> all = new ArrayList<>();
+        all.add(markedLabel);
+        all.addAll(nodes);
+        all.add(clearMarks);
+        actionBar.getChildren().setAll(all);
+    }
+
+    public void setOnMarked(Runnable action) {
+        onMarked = action == null ? () -> { } : action;
+    }
+
+    private void marksChanged() {
+        int n = marks.count(), hidden = marks.hiddenCount();
+        actionHolder.setVisible(n > 0);
+        markedLabel.setText(n + " markiert" + (hidden == 0 ? "" : " (" + hidden + " ausgeblendet)"));
+        markedLabel.setTooltip(n == 0 || n > 12 ? null
+                : new Tooltip(String.join("\n", getMarked().stream().map(Player::getDisplayName).toList())));
+        int shown = table.getItems().size(), sel = table.getSelectionModel().getSelectedItems().size();
+        allBox.setIndeterminate(sel > 0 && sel < shown);
+        allBox.setSelected(shown > 0 && sel == shown);
+        onMarked.run();
+    }
+
+    // --- Weitere Filter und Spalten ---------------------------------------------
+
+    private void buildMoreFilter() {
+        moreFilter.getStyleClass().add("action-menu");
+        moreFilter.setMinWidth(Region.USE_PREF_SIZE);
+        ToggleGroup g = new ToggleGroup();
+        RadioMenuItem female = new RadioMenuItem("weiblich"), male = new RadioMenuItem("männlich");
+        for (RadioMenuItem i : List.of(anySex, female, male)) i.setToggleGroup(g);
+        anySex.setSelected(true);
+        g.selectedToggleProperty().addListener((o, a, b) -> {
+            sex = b == female ? Sex.FEMALE : b == male ? Sex.MALE : Sex.UNKNOWN;
+            updateFilter();
+        });
+        reserveItem.selectedProperty().addListener((o, a, b) -> {
+            onlyReserve = b;
+            updateFilter();
+        });
+        moreFilter.getItems().addAll(menuHead("Geschlecht"), anySex, female, male, new SeparatorMenuItem(), reserveItem,
+                new SeparatorMenuItem(), menuHead("Zusätzliche Spalten"));
+        for (TableColumn<Player, String> c : List.of(birthCol, licenceCol, reserveCol)) {
+            CheckMenuItem i = new CheckMenuItem(c.getText());
+            i.selectedProperty().bindBidirectional(c.visibleProperty());
+            i.setOnAction(e -> {
+                saveColumns();
+                refresh();
+            });
+            moreFilter.getItems().add(i);
+        }
+    }
+
+    static CustomMenuItem menuHead(String text) {
+        Label l = new Label(text);
+        l.getStyleClass().add("menu-head");
+        CustomMenuItem i = new CustomMenuItem(l, false);
+        i.getStyleClass().add("menu-note");
+        return i;
+    }
+
+    private static Preferences prefs() {
+        return Preferences.userNodeForPackage(PlayerTableView.class);
+    }
+
+    private void loadColumns() {
+        String s;
+        try {
+            s = prefs().get(PREF_COLUMNS, "");
+        } catch (IllegalStateException | SecurityException e) {
+            s = "";
+        }
+        List<String> on = List.of(s.split("\\|"));
+        for (TableColumn<Player, String> c : List.of(birthCol, licenceCol, reserveCol)) c.setVisible(on.contains(c.getText()));
+    }
+
+    private void saveColumns() {
+        List<String> on = new ArrayList<>();
+        for (TableColumn<Player, String> c : List.of(birthCol, licenceCol, reserveCol)) if (c.isVisible()) on.add(c.getText());
+        try {
+            prefs().put(PREF_COLUMNS, String.join("|", on));
+        } catch (IllegalStateException | SecurityException e) {
+            // nur eine Bequemlichkeit
+        }
+    }
+
+    // --- Startgebühren ------------------------------------------------------------
 
     private final HBox pendingBanner = new HBox(12);
     private final Label pendingCount = new Label();
-    private final javafx.scene.control.ToggleButton onlyPending = new javafx.scene.control.ToggleButton("Nur diese zeigen");
+    private final ToggleButton onlyPending = new ToggleButton("Nur diese zeigen");
 
     private void updatePendingBanner() {
         long n = source.stream().filter(p -> p.isPresent() && pendingMark.test(p)).count();
@@ -413,11 +715,6 @@ public final class PlayerTableView {
         if (n == 0 && onlyPending.isSelected()) onlyPending.setSelected(false);
     }
 
-    // --- Filter ------------------------------------------------------------
-
-    private final TableColumn<Player, Integer> seedCol = new TableColumn<>("Setzplatz");
-    private final TableColumn<Player, String> feeCol = new TableColumn<>("Gebühr");
-    private final TableColumn<Player, Player> paidCol = new TableColumn<>("Bezahlt");
     private java.util.function.ToIntFunction<Player> feeSource = p -> 0;
     private java.util.function.BooleanSupplier feesActive = () -> false;
     private java.util.function.Predicate<Player> pendingMark = p -> false;
@@ -435,61 +732,94 @@ public final class PlayerTableView {
         feesActive = active == null ? () -> false : active;
         refresh();
     }
-    private java.util.Map<Player, Integer> seeds = java.util.Map.of();
-    private java.util.function.Function<String, java.util.Map<Player, Integer>> seedSource = n -> java.util.Map.of();
+
+    // --- Filter --------------------------------------------------------------------
+
+    private Map<Player, Integer> seeds = Map.of();
+    private Function<String, Map<Player, Integer>> seedSource = n -> Map.of();
 
     /** 0.39 (#62): liefert die Setzplätze einer Klasse (leer = Spalte ausblenden). */
-    public void setSeedSource(java.util.function.Function<String, java.util.Map<Player, Integer>> source) {
-        seedSource = source == null ? n -> java.util.Map.of() : source;
+    public void setSeedSource(Function<String, Map<Player, Integer>> source) {
+        seedSource = source == null ? n -> Map.of() : source;
         updateFilter();
     }
 
+    private boolean batch;
+
     private void updateFilter() {
-        PlayerFilter f = currentFilter();
-        String cls = classFilter.getValue();
-        boolean all = cls == null || ALL_CLASSES.equals(cls);
-        seeds = all ? java.util.Map.of() : seedSource.apply(cls);
-        boolean showSeeds = !seeds.isEmpty();
-        if (seedCol.isVisible() != showSeeds) seedCol.setVisible(showSeeds);
-        table.refresh();
-        String club = clubFilter.getValue();
-        boolean allClubs = club == null || ALL_CLUBS.equals(club);
+        if (batch) return;
+        applyFilter(true);
+    }
+
+    /** Passt die Person zu Suche, Klasse, Verein und weiteren Filtern (ohne die Leiste „Anwesenheit“)? */
+    private boolean matches(Player p, String[] words, String cls, String club, boolean pendingOnly) {
+        if (cls != null && !p.isEnteredFor(cls) && !p.getWaitingLists().contains(cls)) return false;
+        if (club != null && !club.equals(p.getClubName())) return false;
+        if (sex != Sex.UNKNOWN && p.getSex() != sex) return false;
+        if (onlyReserve && !p.isReserve()) return false;
+        if (pendingOnly && !(p.isPresent() && pendingMark.test(p))) return false;
+        return PlayerFilter.matchesWords(p, words);
+    }
+
+    /**
+     * @param keepHidden {@code true} beim Suchen und Filtern: Markierte bleiben markiert, auch wenn sie gerade nicht zu
+     *                   sehen sind; {@code false} nach Änderungen: wer dadurch aus der Liste fällt, ist nicht mehr markiert
+     */
+    private void applyFilter(boolean keepHidden) {
+        String cls = classFilter.getValue() == null || ALL_CLASSES.equals(classFilter.getValue()) ? null : classFilter.getValue();
+        String club = clubFilter.getValue() == null || ALL_CLUBS.equals(clubFilter.getValue()) ? null : clubFilter.getValue();
+        String[] words = PlayerFilter.words(search.getText());
         boolean pendingOnly = onlyPending.isSelected();
-        filtered.setPredicate(p -> f.test(p) && (all || p.isEnteredFor(cls) || p.getWaitingLists().contains(cls))
-                && (allClubs || club.equals(p.getClubName()))
-                && (!pendingOnly || (p.isPresent() && pendingMark.test(p))));
+        seeds = cls == null ? Map.of() : seedSource.apply(cls);
+        if (seedCol.isVisible() == seeds.isEmpty()) seedCol.setVisible(!seeds.isEmpty());
+
+        int[] counts = new int[Presence.values().length];
+        Set<Player> show = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        for (Player p : source) {
+            if (!matches(p, words, cls, club, pendingOnly)) continue;
+            Presence of = Presence.of(p);
+            counts[Presence.ALL.ordinal()]++;
+            if (of != Presence.ALL) counts[of.ordinal()]++;
+            if (presence == Presence.ALL || of == presence) show.add(p);
+        }
+        presenceButtons.forEach((k, b) -> b.setText(k.label + " " + counts[k.ordinal()]));
+        int active = (sex == Sex.UNKNOWN ? 0 : 1) + (onlyReserve ? 1 : 0);
+        moreFilter.setText(active == 0 ? "Filter und Spalten" : active == 1 ? "Filter und Spalten (1 Filter aktiv)"
+                : "Filter und Spalten (" + active + " Filter aktiv)");
+
+        Set<Player> all = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        all.addAll(source);
+        marks.around(keepHidden, all::contains, () -> filtered.setPredicate(show::contains));
     }
 
     /** Klassen für den Klassenfilter (Namen der Klassen ohne Folgephasen); eine gewählte Klasse bleibt erhalten. */
-    public void setClassNames(List<String> names) {
+    private void setClassNames(List<String> names) {
         String cur = classFilter.getValue();
-        List<String> items = new java.util.ArrayList<>();
+        List<String> items = new ArrayList<>();
         items.add(ALL_CLASSES);
         items.addAll(names);
-        if (!items.equals(classFilter.getItems())) classFilter.getItems().setAll(items);
+        if (items.equals(classFilter.getItems())) return;
+        classFilter.getItems().setAll(items);
         classFilter.setValue(cur != null && items.contains(cur) ? cur : ALL_CLASSES);
     }
 
-    public PlayerFilter currentFilter() {
-        return new PlayerFilter(firstnameSearch.getText(), lastnameSearch.getText(), birthSearch.getText(),
-                sexFilter.getValue(), registrationFilter.getValue());
-    }
-
     public void resetFilter() {
-        firstnameSearch.clear();
-        lastnameSearch.clear();
-        birthSearch.clear();
-        sexFilter.setValue(Sex.UNKNOWN);
-        registrationFilter.setValue(RegistrationFilter.ALL);
-        classFilter.setValue(ALL_CLASSES);
-        clubFilter.setValue(ALL_CLUBS);
+        batch = true;
+        try {
+            search.clear();
+            anySex.setSelected(true);
+            reserveItem.setSelected(false);
+            classFilter.setValue(ALL_CLASSES);
+            clubFilter.setValue(ALL_CLUBS);
+            onlyPending.setSelected(false);
+            presence = Presence.ALL;
+            presenceButtons.get(Presence.ALL).setSelected(true);
+        } finally {
+            batch = false;
+        }
+        updateFilter();
     }
 
-    public void focusSearch() {
-        lastnameSearch.requestFocus();
-    }
-
-    /** Nach Änderungen an Spielern Anzeige und Filter neu auswerten. */
     private java.util.function.Supplier<List<String>> classSource = List::of;
 
     /** Liefert die Klassennamen für den Klassenfilter (bei jeder Aktualisierung neu gelesen). */
@@ -498,32 +828,54 @@ public final class PlayerTableView {
         setClassNames(classSource.get());
     }
 
-    /** 0.37: nur diese Klasse zeigen (z. B. „Offene Personen anzeigen“); übrige Filter zurück. */
-    public void showClass(String className) {
+    /** 0.37: „Offene Personen anzeigen“ – nur diese Klasse, 1.22.0: und davon nur, wer weder an- noch abgemeldet ist. */
+    public void showOpenOf(String className) {
         resetFilter();
         setClassNames(classSource.get());
         classFilter.setValue(className);
+        presenceButtons.get(Presence.OPEN).setSelected(true);
     }
 
     private void updateClubs() {
-        java.util.Set<String> clubs = new java.util.TreeSet<>(java.text.Collator.getInstance(Locale.GERMAN));
+        Set<String> clubs = new java.util.HashSet<>();
         for (Player p : source) if (p.getClubName() != null && !p.getClubName().isBlank()) clubs.add(p.getClubName());
-        List<String> items = new java.util.ArrayList<>();
-        items.add(ALL_CLUBS);
-        items.addAll(clubs);
+        List<String> items = new ArrayList<>(clubs);
+        items.sort(Ui::compareText);
+        items.add(0, ALL_CLUBS);
         clubFilter.setItems(items);                                // gewählter Verein bleibt, sonst „Alle“
     }
 
+    /** Nach Änderungen an Spielern Anzeige und Filter neu auswerten. */
     public void refresh() {
         boolean fees = feesActive.getAsBoolean();
         if (feeCol.isVisible() != fees) feeCol.setVisible(fees);
         if (paidCol.isVisible() != fees) paidCol.setVisible(fees);
-        setClassNames(classSource.get());
-        updateClubs();
+        batch = true;
+        try {
+            setClassNames(classSource.get());
+            updateClubs();
+            updatePendingBanner();
+        } finally {
+            batch = false;
+        }
+        applyFilter(false);
+        // 0.36: Spalten so breit wie ihr Inhalt, notfalls Scrollleiste – gemessen über ALLE, damit beim Suchen nichts springt
+        double name = 120, status = Ui.textWidth("✓ angemeldet", true, 13) + 40, tag = 160;
+        Set<String> seen = new java.util.HashSet<>();
+        for (Player p : source) {
+            name = Math.max(name, Ui.textWidth(nz(p.getLastname()), true, 13) + Ui.textWidth(firstPart(p), false, 13) + 26);
+            String c = chipText(p);
+            if (seen.add(c)) status = Math.max(status, Ui.textWidth(c, true, 13) + 40);
+            for (Collection<String> l : List.of(p.getClassNames(), p.getRegistrations())) {
+                for (String s : l) if (seen.add("k" + s)) tag = Math.max(tag, Ui.textWidth(s, true, 12) + 38);
+            }
+            for (String s : p.getWaitingLists()) if (seen.add("w" + s)) tag = Math.max(tag, Ui.textWidth("Nachrücker: " + s, true, 12) + 38);
+        }
+        nameCol.getProperties().put("fit-min", name);
+        attendanceCol.getProperties().put("fit-min", status);
+        entriesCol.getProperties().put("fit-min", tag);
+        Ui.fitColumns(table);
         table.refresh();
-        updatePendingBanner();
-        updateFilter();
-        Ui.fitColumns(table);                          // 0.36: Spalten so breit wie ihr Inhalt, notfalls Scrollleiste
         refreshTick.set(refreshTick.get() + 1);
     }
 
@@ -532,47 +884,54 @@ public final class PlayerTableView {
 
     // --- Hilfsmethoden -----------------------------------------------------
 
-    private static boolean insideCheckBox(Object target) {
-        for (javafx.scene.Node n = target instanceof javafx.scene.Node node ? node : null; n != null; n = n.getParent()) {
-            if (n instanceof CheckBox) return true;
-            if (n instanceof TableRow<?>) return false;
-        }
-        return false;
+    private int compareNames(Player a, Player b) {
+        int c = Ui.compareText(nz(a.getLastname()), nz(b.getLastname()));
+        return c != 0 ? c : Ui.compareText(nz(a.getFirstname()), nz(b.getFirstname()));
     }
 
-    private static TextField searchField(String prompt) {
-        TextField tf = new TextField();
-        tf.setPromptText(prompt);
-        tf.setPrefColumnCount(10);
-        return tf;
+    private static String nz(String s) {
+        return s == null ? "" : s;
     }
 
-    private static HBox labeled(String label, javafx.scene.Node control) {
-        HBox box = new HBox(5, new Label(label), control);
-        box.setAlignment(Pos.CENTER_LEFT);
-        return box;
+    private static String firstPart(Player p) {
+        String f = nz(p.getFirstname());
+        return f.isEmpty() ? "" : nz(p.getLastname()).isEmpty() ? f : ", " + f;
     }
 
-    private static TableColumn<Player, String> textColumn(String title, Function<Player, String> getter,
-                                                          double width, Comparator<String> cmp) {
+    /** „2013 · w“ */
+    static String yearAndSex(Player p) {
+        Integer y = p.getBirthyear() != null ? p.getBirthyear() : p.getBirthdate() != null ? Integer.valueOf(p.getBirthdate().getYear()) : null;
+        String s = p.getSex() == null || p.getSex() == Sex.UNKNOWN ? "" : p.getSex().getShortLabel();
+        return y == null ? s : s.isEmpty() ? String.valueOf(y) : y + " · " + s;
+    }
+
+    private static TableColumn<Player, String> textColumn(String title, Function<Player, String> getter) {
         TableColumn<Player, String> col = new TableColumn<>(title);
         col.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(getter.apply(c.getValue())));
-        col.setComparator(cmp);
-        col.setPrefWidth(width);
+        col.setSortable(false);
+        col.getStyleClass().add("col-left");
         return col;
     }
 
     // --- Zugriff -----------------------------------------------------------
 
     private Consumer<Player> onEdit;
+    private Runnable onAttendance = () -> { };
 
     /** Wird bei Doppelklick auf eine Zeile aufgerufen (Teilnehmende bearbeiten). */
     public void setOnEdit(Consumer<Player> onEdit) {
         this.onEdit = onEdit;
     }
 
+    /** Nach „Anmelden“ in einer Zeile (z. B. Klassen neu anzeigen). */
+    public void setOnAttendance(Runnable action) {
+        onAttendance = action == null ? () -> { } : action;
+    }
+
+    /** Die einzige bzw. zuletzt markierte Person. */
     public Player getSelected() {
-        return table.getSelectionModel().getSelectedItem();
+        Player p = table.getSelectionModel().getSelectedItem();
+        return p != null ? p : marks.count() == 1 ? marks.get().get(0) : null;
     }
 
     public TableView<Player> getTable() {

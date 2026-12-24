@@ -25,6 +25,27 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.22.0
+
+- **Teilnehmende aufgeräumt:** ein Suchfeld für Name, Jahrgang und Lizenz-Nr., daneben Klasse und Verein, darunter die
+  Leiste „Alle · Offen · Angemeldet · Später · Abgemeldet“ mit Zahlen. Ein Klick auf „Anmelden“ in der Zeile genügt.
+  Klassen stehen als Schilder in der Liste, weitere Spalten lassen sich einblenden. Alle Dateien liegen im Menü
+  „Importieren / Exportieren“, jeweils mit kurzer Erklärung.
+- **Aktionsleiste:** Sobald jemand markiert ist, erscheinen unten die passenden Aktionen. Markierte bleiben markiert,
+  auch wenn man danach nach jemand anderem sucht.
+- **Doppel schon bei der Anmeldung melden:** zwei Personen markieren, „Als Doppel melden“ und die Klassen ankreuzen –
+  auch mehrere auf einmal (verschiedene Altersklassen, Mixed). „Teilnehmende bearbeiten“ zeigt alle Klassen mit
+  Partner/in und ändert sie.
+- **Mixed:** neuer Schalter „Mixed (weiblich und männlich)“ für Doppelklassen; er gilt auch beim Zulosen.
+- **Klassen aufgeräumt:** „Verfügbar“ und „In der Klasse“ nebeneinander mit „+“ und „−“ in jeder Zeile, Doppel bilden
+  über die Fußzeile, wer noch ohne Partner/in ist, steht darunter. Nach der Auslosung nur noch eine Liste. Auslagern,
+  Auslosung verwerfen und Löschen im Menü „⋮“ – mit Begründung, wenn etwas gerade nicht geht.
+- **Kopf in einer Zeile:** mehr Platz für den Inhalt; das geöffnete Turnier steht unter dem Seitentitel.
+- **Urkunden:** Der Turniername lässt sich nur für die Urkunden ändern, auch auf zwei Zeilen.
+- **Behoben:** „Auslosung verwerfen“ unter „Teilnehmende der Klasse“ tat bei gestarteten Klassen nichts. Es geht jetzt,
+  solange kein Ergebnis eingetragen ist; sonst steht der Grund dabei.
+- **Schneller:** Suchen und Aktualisieren großer Teilnehmerlisten.
+
 ## Neu in 1.21.0
 
 - **Ergebnisse ausgeben als Symbol oben rechts:** Statt des Menüs „Ergebnisse ausgeben“ auf jedem Reiter steht oben

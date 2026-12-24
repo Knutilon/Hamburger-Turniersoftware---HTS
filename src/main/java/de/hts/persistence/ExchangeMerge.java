@@ -230,6 +230,7 @@ public final class ExchangeMerge {
                 PlayingClass n = new PlayingClass(fc.getName(), fc.getDiscipline(), fc.getType(), fc.getBirthyearFrom(), fc.getBirthyearTo());
                 n.setMaxParticipants(fc.getMaxParticipants());
                 n.setFeeCents(fc.getFeeCents());
+                n.setMixed(fc.isMixed());                                         // 1.22.0 (#240)
                 n.setWomanRequired(fc.isWomanRequired());
                 t.addClass(n);
             }
@@ -298,6 +299,7 @@ public final class ExchangeMerge {
             }
         }
         if (cls) applyClass(t, plan, idMap, notes);
+        else notes.addAll(t.syncPairsWithEntries(new HashSet<>(idMap.values())));        // 1.22.0 (#240)
         t.dispatch();
         t.markModified();
         return new Result(added, updated, kept, same, notes);

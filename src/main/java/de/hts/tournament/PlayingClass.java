@@ -116,7 +116,7 @@ public final class PlayingClass {
 
     /** Kurzbeschreibung, z. B. „Mädchen (unter 21, Jg. 2006 und jünger) · Jg. 2012 und jünger“. */
     public String getCriteriaText(LocalDate referenceDate) {
-        StringBuilder sb = new StringBuilder(discipline.getLabel()).append(" · ").append(type.getLabel());
+        StringBuilder sb = new StringBuilder(isMixed() ? "Mixed" : discipline.getLabel()).append(" · ").append(type.getLabel());
         sb.append(" (").append(type.isFemaleOnly() ? "nur weiblich" : "weiblich und männlich");
         if (type.isYouthOnly()) {
             sb.append(", unter ").append(ClassType.YOUTH_AGE_LIMIT)
@@ -152,6 +152,11 @@ public final class PlayingClass {
     private boolean drawSeeded;
 
     public Integer getMaxParticipants() { return maxParticipants; }
+
+    /** 1.22.0 (#240): Mixed – jede Paarung besteht aus einer weiblichen und einer männlichen Person (nur Doppel). */
+    private boolean mixed;
+    public boolean isMixed() { return mixed && discipline == Discipline.DOUBLES; }
+    public void setMixed(boolean b) { mixed = b; }
 
     /** 1.0 (#82): Startgebühr je Person in Cent ({@code null} = keine), aus click-TT vorbelegt. */
     private Integer feeCents;

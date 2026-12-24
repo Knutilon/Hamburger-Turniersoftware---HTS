@@ -51,8 +51,25 @@ public final class ParticipantDialog extends Dialog<Boolean> {
         this(owner, p, isNew, singlesClasses, strict, false);
     }
 
+    /** 1.22.0 (#240): Bearbeiten mit Klassen und Doppelpartnern rechts; danach {@link #applyEntries()} aufrufen. */
+    public ParticipantDialog(Window owner, Player p, de.hts.tournament.Tournament t) {
+        this(owner, p, false, List.of(), false, false, t);
+    }
+
+    private EntriesPane entries;
+
+    /** Änderungen an Klassen und Doppeln übernehmen. @return was nicht möglich war */
+    public List<String> applyEntries() {
+        return entries == null ? List.of() : entries.apply();
+    }
+
     /** @param handicap Vorgabeturnier: Jahrgang und Verein sind keine Pflicht */
     public ParticipantDialog(Window owner, Player p, boolean isNew, List<PlayingClass> singlesClasses, boolean strict, boolean handicap) {
+        this(owner, p, isNew, singlesClasses, strict, handicap, null);
+    }
+
+    private ParticipantDialog(Window owner, Player p, boolean isNew, List<PlayingClass> singlesClasses, boolean strict, boolean handicap,
+                              de.hts.tournament.Tournament t) {
         initOwner(owner);
         setTitle(isNew ? "Teilnehmende hinzufügen" : "Teilnehmende bearbeiten");
         setHeaderText(isNew ? "Neue Teilnehmerin / neuer Teilnehmer" : p.getDisplayName());
@@ -132,7 +149,21 @@ public final class ParticipantDialog extends Dialog<Boolean> {
             grid.addRow(r++, new Label("Einzelklasse:"), classChoice);
         }
         grid.add(error, 0, r, 2, 1);
-        getDialogPane().setContent(grid);
+        if (t == null) {
+            getDialogPane().setContent(grid);
+        } else {                                                    // 1.22.0 (#240): links die Person, rechts ihre Klassen
+            entries = new EntriesPane(this, t, p);
+            Label head = new Label("Persönliche Angaben");
+            head.getStyleClass().add("class-name");
+            grid.setPadding(new Insets(4, 0, 0, 0));
+            firstname.setPrefColumnCount(17);
+            javafx.scene.layout.VBox left = new javafx.scene.layout.VBox(4, head, grid);
+            javafx.scene.layout.FlowPane both = new javafx.scene.layout.FlowPane(26, 14, left, entries);
+            both.setRowValignment(javafx.geometry.VPos.TOP);
+            both.setPrefWrapLength(860);
+            both.setPadding(new Insets(6, 14, 6, 14));
+            getDialogPane().setContent(both);
+        }
 
         ButtonType ok = new ButtonType(isNew ? "Hinzufügen" : "Übernehmen", ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(ok, ButtonType.CANCEL);

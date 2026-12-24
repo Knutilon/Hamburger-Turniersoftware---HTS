@@ -297,3 +297,41 @@
 .pres-item:hover { -fx-background-color: #2a3139; }
 .pres-item.selected { -fx-background-color: #3f9b74, #1f3d33; }
 .pres-row { -fx-background-color: #1f252c; -fx-border-color: #3a424c; }
+
+/* === 1.22.0 (#237/#240) === */
+.app-header { -fx-border-color: transparent transparent #2c333b transparent; }
+.button.checkin-button { -fx-background-color: transparent; -fx-border-color: #3f9b74; -fx-text-fill: #7fe0b8; }
+.button.checkin-button:hover { -fx-background-color: #187250; -fx-text-fill: white; }
+.button.presence-chip { -fx-border-color: transparent; }
+.button.presence-chip:hover { -fx-border-color: #5a6470; }
+.button.presence-chip.chip-present { -fx-background-color: #1d4034; -fx-text-fill: #8fe8c4; }
+.button.presence-chip.chip-later { -fx-background-color: #4a3a14; -fx-text-fill: #f3d28a; }
+.button.presence-chip.chip-out { -fx-background-color: #323a44; -fx-text-fill: #d3dae1; }
+.button.presence-chip.chip-asked { -fx-background-color: #4a3014; -fx-text-fill: #f5cfa0; }
+.button.presence-chip.chip-reserve { -fx-background-color: #2a3139; -fx-text-fill: #a9b3be; }
+.class-tag { -fx-background-color: #323a44; -fx-text-fill: #dde3e9; }
+.class-tag:reserve { -fx-background-color: #262d35; -fx-text-fill: #a9b3be; }
+.table-row-cell:selected .class-tag { -fx-background-color: #2f5244; }
+.button.row-dots, .button.clear-marks { -fx-background-color: transparent; -fx-border-color: transparent; -fx-text-fill: #cfd5dc; }
+.button.row-dots:hover, .button.clear-marks:hover { -fx-background-color: #2f3943; }
+.action-bar { -fx-background-color: #262d35; -fx-border-color: #3f9b74; -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 14, 0, 0, 3); }
+.menu-explained .icon, .menu-button.action-menu .icon { -fx-stroke: #cfd5dc; }
+.context-menu .menu-item .label.menu-text, .context-menu .menu-item .label.menu-head { -fx-text-fill: -hts-muted; }
+.doubles-row, .entry-row { -fx-background-color: #262d35; -fx-border-color: #3a424c; }
+.text-area.cert-name, .text-area.cert-name:focused { -fx-background-color: #262d35; }
+.table-row-cell:selected .button.presence-chip.chip-present, .table-row-cell:selected .button.presence-chip.chip-reserve { -fx-background-color: #2f5244; }
+/* === 1.22.0 (#238) === */
+.button.round-tool.more-button { -fx-background-color: #262d35; -fx-border-color: #46505b; }
+.button.round-tool.more-button .icon { -fx-stroke: #e3e8ec; }
+.chip.chip-drawn { -fx-background-color: #4a3a14; -fx-text-fill: #f3d28a; }
+.person-warn, .alone-head { -fx-fill: #f5c26b; -fx-text-fill: #f5c26b; }
+.button.round-plus { -fx-background-color: #1d4034; -fx-border-color: #3f9b74; -fx-text-fill: #8fe8c4; }
+.button.round-minus { -fx-background-color: #262d35; -fx-border-color: #46505b; -fx-text-fill: #cfd5dc; }
+.button.round-minus:hover { -fx-background-color: #4a2020; -fx-border-color: #7a3a3a; -fx-text-fill: #ffb4b4; }
+.pair-row { -fx-border-color: transparent transparent #2c333b transparent; }
+.pair-row.pair-unconfirmed { -fx-background-color: #3a2f15; }
+.pair-row.pair-withdrawn, .pair-row.over-limit { -fx-background-color: #4a2020; }
+.table-cell.state-ok { -fx-text-fill: #8fe8c4; }
+.table-cell.state-open { -fx-text-fill: #f5c26b; }
+.context-menu .menu-item .menu-explained.menu-danger .label.menu-title { -fx-text-fill: #ff9a9a; }
+.menu-explained.menu-danger .icon { -fx-stroke: #ff9a9a; }

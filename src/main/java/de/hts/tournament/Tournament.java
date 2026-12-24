@@ -290,6 +290,7 @@ public final class Tournament {
         for (Player x : players) {
             if (x.getRegistrations().contains(c.getName()) && pairOf(x, c).isEmpty() && !singles.contains(x)) singles.add(x);
         }
+        if (c.isMixed()) return drawMixed(c, singles, random);              // 1.22.0 (#240)
         int size = c.teamSize();
         if (singles.size() < size) throw new IllegalStateException("Zum Zulosen braucht es mindestens " + size
                 + " Teilnehmende ohne " + (c.isTeam() ? "Team." : "Partner/in."));
@@ -317,6 +318,172 @@ public final class Tournament {
         return new PartnerDraw(made, singles.isEmpty() ? null : singles.get(0), singles);
     }
 
+    /** 1.22.0 (#240): Mixed zulosen – je eine weibliche und eine männliche Person; ohne Angabe des Geschlechts füllt auf. */
+    private PartnerDraw drawMixed(PlayingClass c, List<Player> singles, java.util.Random random) {
+        List<Player> shuffled = new java.util.ArrayList<>(singles);
+        java.util.Collections.shuffle(shuffled, random);
+        List<Player> women = new java.util.ArrayList<>(), men = new java.util.ArrayList<>(), open = new java.util.ArrayList<>();
+        for (Player p : shuffled) (p.getSex() == de.hts.player.Sex.FEMALE ? women : p.getSex() == de.hts.player.Sex.MALE ? men : open).add(p);
+        for (Player p : open) (women.size() <= men.size() ? women : men).add(p);
+        int n = Math.min(women.size(), men.size());
+        if (n == 0) throw new IllegalStateException("Mixed zulosen: Es braucht mindestens eine weibliche und eine männliche Person ohne Partner/in.");
+        List<DoublesPair> made = new java.util.ArrayList<>();
+        for (int i = 0; i < n; i++) made.add(createPair(c, women.get(i), men.get(i)));
+        List<Player> left = new java.util.ArrayList<>(women.subList(n, women.size()));
+        left.addAll(men.subList(n, men.size()));
+        markModified();
+        return new PartnerDraw(made, left.isEmpty() ? null : left.get(0), left);
+    }
+
+    /** 1.22.0 (#240): Mixed braucht weiblich und männlich – Grund, wenn beide dasselbe Geschlecht haben, sonst {@code null}. */
+    public String mixedProblem(PlayingClass c, Player a, Player b) {
+        if (!c.isMixed() || a == null || b == null || a.getSex() == de.hts.player.Sex.UNKNOWN || a.getSex() != b.getSex()) return null;
+        return "Mixed braucht weiblich und männlich";
+    }
+
+    // --- 1.22.0 (#240): Meldungen und Doppel von der Seite „Teilnehmende“ aus -------------------------------
+
+    /** Doppelklassen (ohne 2er/3er-Teams und ohne Folgephasen), für die sich ein Doppel melden lässt. */
+    public List<PlayingClass> doublesClasses() {
+        return rootClasses().stream().filter(c -> c.isDoubles() && !c.isTeam()).toList();
+    }
+
+    /** Partner/in in der Doppelklasse: aus der Paarung, sonst die gemerkte Meldung; {@code null} = ohne Partner/in. */
+    public Player partnerIn(PlayingClass c, Player p) {
+        Optional<DoublesPair> pair = pairOf(p, c);
+        if (pair.isPresent()) return pair.get().partnerOf(p);
+        String key = p.getRegisteredPartner(c.getName());
+        if (key == null || !p.isEnteredFor(c.getName())) return null;
+        return players.stream().filter(o -> o != p && o.isEnteredFor(c.getName()) && key.equals(o.identityKey())
+                && pairOf(o, c).isEmpty()).findFirst().orElse(null);
+    }
+
+    /** Grund, warum sich Meldungen und Paarungen der Klasse nicht mehr ändern lassen, sonst {@code null}. */
+    public String entryLock(PlayingClass c) {
+        PlayingClass root = rootOf(c);
+        if (root.isOutsourced()) return "Die Klasse ist ausgelagert";
+        if (root.isDrawn() || root.isStarted()) return "Die Klasse ist schon ausgelost";
+        return null;
+    }
+
+    /** Grund, warum die Person nicht in die Klasse passt (Geschlecht, Alter, Jahrgang), sonst {@code null}. */
+    public String fitProblem(PlayingClass c, Player p) {
+        if (fit(c, p) != PlayingClass.Fit.NO) return null;
+        if (c.getType().isFemaleOnly() && p.getSex() == de.hts.player.Sex.MALE) return "nur für Mädchen und Damen";
+        Integer y = p.getBirthyear() != null ? p.getBirthyear() : p.getBirthdate() != null ? Integer.valueOf(p.getBirthdate().getYear()) : null;
+        if (y != null && c.getBirthyearTo() != null && y > c.getBirthyearTo()) return "zu jung";
+        return "zu alt";
+    }
+
+    /** Grund, warum {@code a} und {@code b} in dieser Klasse nicht zusammen Doppel spielen können, sonst {@code null}. */
+    public String doublesProblem(PlayingClass c, Player a, Player b) {
+        String lock = entryLock(c);
+        if (lock != null) return lock;
+        for (Player p : List.of(a, b)) {
+            if (p.getAttendance() == Attendance.WITHDRAWN) return p.getDisplayName() + " ist abgemeldet";
+        }
+        String mx = mixedProblem(c, a, b);
+        if (mx != null) return mx;
+        String fa = fitProblem(c, a), fb = fitProblem(c, b);
+        if (fa != null && fa.equals(fb)) return fa.startsWith("zu ") ? "beide sind " + fa : fa;
+        if (fa != null) return a.getDisplayName() + (fa.startsWith("zu ") ? " ist " + fa : ": " + fa);
+        if (fb != null) return b.getDisplayName() + (fb.startsWith("zu ") ? " ist " + fb : ": " + fb);
+        return null;
+    }
+
+    /**
+     * Doppel melden: fehlende Meldungen werden ergänzt, die Paarung steht sofort in der Klasse (auch wenn jemand noch
+     * nicht angemeldet ist – sie ist dann markiert). Bisherige Partner bleiben in der Klasse, aber ohne Partner/in.
+     */
+    public DoublesPair registerDoubles(PlayingClass c, Player a, Player b) {
+        String problem = doublesProblem(c, a, b);
+        if (problem != null) throw new IllegalStateException(problem);
+        DoublesPair now = pairOf(a, c).orElse(null);
+        if (now != null && now.contains(b)) return now;
+        forgetPartner(c, a);
+        forgetPartner(c, b);
+        for (Player p : List.of(a, b)) if (!p.isEnteredFor(c.getName())) p.addRegistration(c.getName());
+        DoublesPair pair = createPair(c, a, b);
+        a.setRegisteredPartner(c.getName(), b.identityKey());
+        b.setRegisteredPartner(c.getName(), a.identityKey());
+        return pair;
+    }
+
+    /** Gemerkte Partnerschaft auf beiden Seiten lösen (die Meldungen bleiben). */
+    private void forgetPartner(PlayingClass c, Player p) {
+        Player old = partnerIn(c, p);
+        if (old != null) old.setRegisteredPartner(c.getName(), null);
+        p.setRegisteredPartner(c.getName(), null);
+    }
+
+    /** Nach dem Bearbeiten einer Person: gemerkte Partnerschaften auf den neuen Schlüssel (Name, Jahrgang, Verein) umstellen. */
+    public void partnerKeyChanged(String oldKey, String newKey) {
+        if (oldKey == null || oldKey.equals(newKey)) return;
+        for (Player o : players) {
+            for (Map.Entry<String, String> e : new HashMap<>(o.getRegisteredPartners()).entrySet()) {
+                if (oldKey.equals(e.getValue())) o.setRegisteredPartner(e.getKey(), newKey);
+            }
+        }
+    }
+
+    /** Meldung für eine Klasse ergänzen (erscheint dort unter „Verfügbar“, sobald die Person angemeldet ist). */
+    public void addEntry(PlayingClass c, Player p) {
+        String lock = entryLock(c);
+        if (lock != null) throw new IllegalStateException(lock);
+        if (p.isEnteredFor(c.getName())) return;
+        p.addRegistration(c.getName());
+        markModified();
+    }
+
+    /** Meldung bzw. Zuordnung für eine Klasse entfernen; Doppelpartner bleiben gemeldet, aber ohne Partner/in. */
+    public void removeEntry(PlayingClass c, Player p) {
+        String lock = entryLock(c);
+        if (lock != null) throw new IllegalStateException(lock);
+        if (c.isDoubles()) {
+            forgetPartner(c, p);
+            detachFromPairs(p, c);
+        }
+        p.forgetClass(c.getName());
+        markModified();
+    }
+
+    /**
+     * 1.22.0 (#240): nach dem Abgleich mit einem Anmelde-Laptop die Paarungen an die übernommenen Angaben anpassen: Wer nicht
+     * mehr in der Doppelklasse ist, verlässt seine Paarung; dort gemeldete Doppel werden gebildet, sofern beide hier noch
+     * frei sind. Nur nicht ausgeloste Klassen.
+     * @return Hinweise auf abweichende Partner
+     */
+    public List<String> syncPairsWithEntries(java.util.Set<String> playerIds) {
+        List<String> notes = new java.util.ArrayList<>();
+        Map<String, Player> byKey = new HashMap<>();
+        for (Player p : players) byKey.put(p.identityKey(), p);
+        for (PlayingClass c : doublesClasses()) {
+            if (entryLock(c) != null) continue;
+            for (DoublesPair pair : pairsIn(c)) {
+                for (Player m : pair.members()) if (!m.isInClass(c.getName())) clearSlot(pair, m);
+            }
+            java.util.Set<Player> done = new java.util.HashSet<>();
+            for (Player p : List.copyOf(players)) {
+                if (!playerIds.contains(p.getId()) || done.contains(p)) continue;
+                String key = p.getRegisteredPartner(c.getName());
+                Player partner = key == null ? null : byKey.get(key);
+                if (partner == null || partner == p || !p.identityKey().equals(partner.getRegisteredPartner(c.getName()))
+                        || !p.isEnteredFor(c.getName()) || !partner.isEnteredFor(c.getName()) || mixedProblem(c, p, partner) != null) continue;
+                done.add(partner);
+                DoublesPair a = pairOf(p, c).orElse(null), b = pairOf(partner, c).orElse(null);
+                if (a != null && a == b) continue;
+                if ((a != null && a.isComplete()) || (b != null && b.isComplete())) {
+                    notes.add("„" + c.getName() + "“: gemeldet ist das Doppel " + p.getDisplayName() + " / " + partner.getDisplayName()
+                            + ", hier spielt aber schon jemand davon mit einer anderen Person – bitte prüfen.");
+                } else {
+                    createPair(c, p, partner);
+                }
+            }
+            for (Player p : playersIn(c)) if (pairOf(p, c).isEmpty()) pairs.add(newPair(c, p, null));
+        }
+        return notes;
+    }
+
     public List<DoublesPair> pairsIn(PlayingClass c) {
         return pairs.stream().filter(p -> p.getClassName().equals(c.getName())).toList();
     }
@@ -333,6 +500,8 @@ public final class Tournament {
         requireDoubles(c);
         if (first == null) throw new IllegalArgumentException("Eine Paarung braucht mindestens eine Person.");
         if (first == second) throw new IllegalArgumentException("Eine Person kann nicht mit sich selbst Doppel spielen.");
+        String mx = mixedProblem(c, first, second);                     // 1.22.0 (#240)
+        if (mx != null) throw new IllegalStateException(mx);
         detachFromPairs(first, c);
         if (second != null) detachFromPairs(second, c);
         DoublesPair pair = newPair(c, first, second);
@@ -353,6 +522,8 @@ public final class Tournament {
         if (pair.isComplete()) {
             throw new IllegalStateException("Die Paarung " + pair.getDisplayName() + " ist bereits vollständig.");
         }
+        String mx = mixedProblem(c, pair.getFirst() != null ? pair.getFirst() : pair.getSecond(), p);     // 1.22.0 (#240)
+        if (mx != null) throw new IllegalStateException(mx);
         detachFromPairs(p, c);
         if (!pairs.contains(pair)) pairs.add(pair); // falls sie durch das Herauslösen leer wurde
         if (pair.getFirst() == null) pair.setFirst(p);
@@ -6133,7 +6304,8 @@ public final class Tournament {
                 if (pairOf(p, c).map(DoublesPair::isComplete).orElse(false)) continue;
                 Player partner = p.getRegisteredPartner(c.getName()) == null ? null : byKey.get(p.getRegisteredPartner(c.getName()));
                 boolean partnerFree = partner != null && partner != p && partner.isPresent() && !paymentPending(partner)
-                        && (partner.isEnteredFor(c.getName())) && !pairOf(partner, c).map(DoublesPair::isComplete).orElse(false);
+                        && (partner.isEnteredFor(c.getName())) && !pairOf(partner, c).map(DoublesPair::isComplete).orElse(false)
+                        && mixedProblem(c, p, partner) == null;
                 if (partnerFree) {
                     createPair(c, p, partner);
                     n += 2;
@@ -6184,7 +6356,7 @@ public final class Tournament {
                 Player partner = key == null ? null : byKey.get(key);
                 if (partner == null || partner == p || !p.isEnteredFor(c.getName()) || !partner.isEnteredFor(c.getName())) continue;
                 if (p.getAttendance() == Attendance.WITHDRAWN || partner.getAttendance() == Attendance.WITHDRAWN) continue;
-                if (pairOf(p, c).isPresent() || pairOf(partner, c).isPresent()) continue;
+                if (pairOf(p, c).isPresent() || pairOf(partner, c).isPresent() || mixedProblem(c, p, partner) != null) continue;
                 createPair(c, p, partner);
                 n++;
             }
@@ -6209,6 +6381,10 @@ public final class Tournament {
         PlayingClass root = rootOf(c);
         // 1.15.0 (#202): auch von Hand angelegte Doppelklassen (2er/3er-Teams wie bisher nur aus dem XML)
         if (!root.isDoubles() || (!root.isImportedFromXml() && root.isTeam())) return null;
+        List<String> same = pairsIn(root).stream().filter(x -> mixedProblem(root, x.getFirst(), x.getSecond()) != null)
+                .map(DoublesPair::getDisplayName).toList();                       // 1.22.0 (#240)
+        if (!same.isEmpty()) return "„" + root.getName() + "“ ist ein Mixed – diese Paarungen brauchen eine weibliche und eine männliche Person: "
+                + String.join("; ", same) + ".";
         List<String> open = new java.util.ArrayList<>(), gone = new java.util.ArrayList<>();
         for (DoublesPair pair : pairsIn(root)) {
             for (Player m : pair.members()) {
@@ -6613,6 +6789,25 @@ public final class Tournament {
     private final Map<String, String[]> certOverrides = new java.util.LinkedHashMap<>();
 
     public String getCertTitle() { return certTitle; }
+
+    /** 1.22.0 (#236): eigener Turniername auf den Urkunden (höchstens 2 Zeilen); {@code null} = Name des Turniers. */
+    private String certName;
+    public String getCertName() { return certName != null ? certName : getName() == null ? "" : getName(); }
+    public boolean isCertNameOwn() { return certName != null; }
+
+    /** {@code null} oder derselbe Text wie der Turniername = wieder dem Turniernamen folgen. Ein leerer Text bleibt leer. */
+    public void setCertName(String text) {
+        String n = null;
+        if (text != null) {
+            List<String> lines = text.replace("\r", "").lines().map(String::strip).toList();
+            n = lines.size() <= 2 ? String.join("\n", lines) : lines.get(0) + "\n" + String.join(" ", lines.subList(1, lines.size())).strip();
+            n = n.strip();
+            if (n.equals(getName() == null ? "" : getName().strip())) n = null;
+        }
+        if (java.util.Objects.equals(n, certName)) return;
+        certName = n;
+        markModified();
+    }
     public String getCertPlace() { return certPlace; }
     public String getCertSigner() { return certSigner; }
     public String getCertHost() { return certHost; }

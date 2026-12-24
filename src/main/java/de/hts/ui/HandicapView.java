@@ -79,7 +79,7 @@ public final class HandicapView {
         card.getStyleClass().add("card");
         VBox.setVgrow(card, Priority.ALWAYS);
         root.getChildren().add(card);
-        root.setPadding(new Insets(0, 40, 16, 40));
+        root.setPadding(new Insets(0, 24, 16, 24));
     }
 
     public Node getRoot() {

@@ -100,7 +100,7 @@ final class CertificatesView {
         this.tournament = tournament;
         this.status = status;
 
-        content.setPadding(new Insets(0, 40, 24, 40));
+        content.setPadding(new Insets(0, 24, 24, 24));
         root.setFitToWidth(true);                    // eigene Scrollleiste wie die übrigen Seiten
         root.setFitToHeight(true);                   // breit: Tabelle über die volle Höhe
         root.getStyleClass().add("page-scroll");
@@ -255,6 +255,35 @@ final class CertificatesView {
         };
         for (TextField f : List.of(title, place, signer, host)) f.textProperty().addListener((o, a, b) -> commit.run());
         VBox g = new VBox(8);
+        // 1.22.0 (#236): Turniername nur für die Urkunden, höchstens zwei Zeilen; ohne eigenen Text folgt er dem Turniernamen
+        javafx.scene.control.TextArea certName = new javafx.scene.control.TextArea(tournament.getCertName());
+        certName.setPrefRowCount(2);
+        certName.setPrefColumnCount(1);
+        certName.setMinHeight(58);
+        certName.setPrefHeight(58);
+        certName.setMaxWidth(Double.MAX_VALUE);
+        certName.setWrapText(true);
+        certName.getStyleClass().add("cert-name");
+        certName.setTextFormatter(new javafx.scene.control.TextFormatter<String>(c ->
+                c.getControlNewText().chars().filter(x -> x == '\n').count() <= 1 ? c : null));
+        Button likeTournament = new Button("Wie Turniername");
+        likeTournament.getStyleClass().add("pill");
+        likeTournament.setTooltip(new javafx.scene.control.Tooltip("Wieder den Namen des Turniers verwenden: " + tournament.getName()));
+        likeTournament.setDisable(!tournament.isCertNameOwn());
+        certName.textProperty().addListener((o, a, b) -> {
+            tournament.setCertName(b);
+            likeTournament.setDisable(!tournament.isCertNameOwn());
+            showPreview(previewIndex);
+        });
+        likeTournament.setOnAction(e -> {
+            tournament.setCertName(null);
+            certName.setText(tournament.getCertName());
+        });
+        Label nameLabel = new Label("Turniername (nur auf den Urkunden, bis zu zwei Zeilen)");
+        nameLabel.getStyleClass().add("hint");
+        nameLabel.setWrapText(true);
+        nameLabel.setMinHeight(Region.USE_PREF_SIZE);
+        g.getChildren().add(new VBox(4, nameLabel, certName, likeTournament));
         String[] names = {"Überschrift", "Ort", "Unterschrift rechts", "Ausrichter unten"};
         TextField[] fs = {title, place, signer, host};
         for (int i = 0; i < 4; i++) {
