@@ -71,6 +71,14 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    vorbelegt mit dem Turniernamen, bis 2 Zeilen mit selbst gesetztem Zeilenumbruch (Anlass: „… Jugend/Mädchen 9“ / „+15“
    brach ungünstig um). Knopf „Wie Turniername“ setzt zurück; unverändert folgt das Feld einer Umbenennung. Nur für die
    Urkunden, mit dem Turnier gespeichert, Vorschau sofort. Hell und dunkel.
+2. TEILNEHMENDE AUFGERÄUMT UND MODERNER (Issue #237, Nutzer 24.12.2026, Vorschlag A1+A2+A3; B verworfen): Kopf in einer
+   Zeile (Logo, Reiter, Symbole; Turniername nur unter dem Seitentitel; gilt für alle Seiten, bei 911 umbrechend); rechts
+   „Importieren / Exportieren ▾“ (4 Dateiaktionen mit Erklärung, Vorgabeturnier + CSV-Vorlage) und „Hinzufügen“; ein
+   Suchfeld (Name, Jahrgang, Lizenz-Nr.) statt drei, daneben Klasse, Verein, „Weitere Filter“ (Geschlecht);
+   Anwesenheitsfilter mit Anzahl (Alle/Offen/Angemeldet/Später/Abgemeldet); Status in der Zeile, bei Offenen „Anmelden“;
+   Klassen als Marken; Aktionsleiste unten nur bei Markierung. Nachrücker, Setzplatz, Lizenz-Nr., Geburtsdatum, Gebühr und
+   Bezahlt als zuschaltbare Spalten (Vorschlag Claude). Ersetzt die Knopfzeilen aus #233, Funktionen bleiben alle.
+   Hell und dunkel. Design: https://claude.ai/artifact/FWXDfDJw3afEU7YNfnkWad
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
