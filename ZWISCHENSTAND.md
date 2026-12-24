@@ -67,7 +67,10 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
 Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.21.x)
 
-(derzeit leer)
+1. URKUNDEN: TURNIERNAME BEARBEITBAR (Issue #236, Nutzer 24.12.2026): Unter „Urkundentexte“ neues Feld „Turniername“,
+   vorbelegt mit dem Turniernamen, bis 2 Zeilen mit selbst gesetztem Zeilenumbruch (Anlass: „… Jugend/Mädchen 9“ / „+15“
+   brach ungünstig um). Knopf „Wie Turniername“ setzt zurück; unverändert folgt das Feld einer Umbenennung. Nur für die
+   Urkunden, mit dem Turnier gespeichert, Vorschau sofort. Hell und dunkel.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
