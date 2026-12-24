@@ -75,6 +75,10 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    dazu Lizenz, Herkunft (purl) und SHA-256. Datei liegt im Paket und lässt sich beim Release hochladen. Dabei in
    `docs/ABHAENGIGKEITEN.md` den Abschnitt „Geprüfte Angriffsflächen“ berichtigen (Handy-Zugang seit 1.9.0 entfallen,
    „Live im Internet“ fehlt).
+2. **Zeitpunkt des Imports anzeigen** (Nutzer 24.12.2026, GitHub #242): Der Chip „Fertiges Turnier per XML importiert“
+   in der Turnierübersicht zeigt zusätzlich Datum und Uhrzeit des Imports („… importiert am 24.12.2026, 15:19 Uhr“, Format
+   wie „gestartet …“). Zeitpunkt beim Import festhalten und in der Turnierdatei speichern (bisher nur „imported“ = true);
+   früher importierte Turniere ohne Zeitpunkt: Chip wie bisher. Kopien gelten weiterhin nicht als importiert.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
