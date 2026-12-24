@@ -88,6 +88,7 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    Ergänzung (Nutzer 24.12.2026): Nach dem Einlesen der XML direkt sichtbar und änderbar: Turniername, Datum, Spieltische,
    Turnierwelt-Link, Nachmeldegebühr, Testturnier, „Online-Anmeldung bis“ (Entwurf A2); später weiter über „Bearbeiten“.
    Reicht die Höhe nicht, scrollt nur der mittlere Teil, die Knöpfe bleiben sichtbar.
+   Knöpfe unten (Nutzer 24.12.2026): „Abbrechen“ ganz links, „Anlegen und importieren“ bzw. „Anlegen“ ganz rechts.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
