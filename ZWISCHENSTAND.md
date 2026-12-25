@@ -101,11 +101,15 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 8. **Präsentationsansicht: Kopfzeile übersichtlicher** (#258, Nutzer 25.12.2026): Knöpfe rechts neben dem Titel, beim Laufen „Anzeige
    beenden“ (rot) statt „starten“, Statuszeile in der Karte mit Wechselzeit und Reihenfolge. Entschieden: G1
    (Ruhezustand) und G2 (Anzeige läuft) im selben Canvas.
-9. **Live im Internet: Seite neu gestalten** (#259, Nutzer 25.12.2026: „H3 angenommen“): links die Bereiche Veröffentlichen,
-   Online-Anmeldung, Ergebniseingabe am Tisch, Datenschutz mit Zustand und Punkt, rechts nur der gewählte Bereich (wie
-   Präsentationsansicht); Inhalt je Bereich wie die Karten in H1/H2: Zustand, Schalter, Adressfeld mit „Kopieren“, neu „Seite
-   öffnen“, kürzere Texte; ohne Veröffentlichung Anmeldung und Ergebniseingabe gesperrt. Turnierwelt-Link und Meldungen
-   (Webserver, Ausrichterprofil) erhalten; Datenschutz-Knöpfe nutzbar, solange Daten auf dem Server liegen.
+9. **Live im Internet: Seite neu gestalten** (#259, Nutzer 25.12.2026: H1/H2, nicht H3): Karten über die ganze Breite
+   (Veröffentlichen; Online-Anmeldung und Ergebniseingabe nebeneinander; Datenschutz, darin „Alles entfernen“ UNTER „Nach dem
+   Turnier aufräumen“), je mit Zustand und Schalter, Adressfelder mit „Kopieren“, neu „Seite öffnen“, kürzere Texte; ohne
+   Veröffentlichung untere Karten gesperrt. Turnierwelt-Link und Meldungen (Webserver, Ausrichterprofil) erhalten;
+   Datenschutz-Knöpfe nutzbar, solange Daten auf dem Server liegen.
+10. **Urkunden drucken: Seite neu gestalten** (#260, Nutzer 25.12.2026): PDF und Drucken oben neben dem Titel, Vorschau immer
+    rechts, Auswahl als Schalter über der Tabelle, Stift je Zeile statt „Doppelklick ändert“, „Nur für den Druck geändert“
+    mit „Zurücksetzen“ in der Zeile. OFFEN: I1/I2 (Reiter „Auswahl“ und „Texte und Briefpapier“, Vorschlag) oder I3
+    (Bereiche links) im selben Canvas.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
