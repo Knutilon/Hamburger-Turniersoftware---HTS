@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.25.0 (25.12.2026)
+# Zwischenstand HTS 1.25.1 (25.12.2026)
 
 NEUE SITZUNG: Werkzeuge liegen seit 24.12.2026 im Ordner `werkzeuge/` (Anleitung und Checkliste: `werkzeuge/LIESMICH.md`,
 Einrichten: `werkzeuge/einrichten.sh`). Ältere Pfade weiter unten ($S/…, /home/claude/work/shot…) sind nur noch Verlauf.
@@ -101,6 +101,10 @@ Zurzeit leer.
 
 
 ## Umgesetzt
+
+1.25.1 (25.12.2026, Commit „HTS 1.25.1“, Nutzer: „warum gibt es 3 Zeilen Button?“, „Suchzeile dynamisch in der Breite“): #261
+ui/SearchToolRow ersetzt den FlowPane der zweiten Zeile in den Klassen (Rundung bei Skalierung). Merken: nie die Breite so
+ausrechnen, dass ein FlowPane exakt gefüllt wird. Dateiformat und Live-Server unverändert (kein neues Server-Paket).
 
 1.25.0 (25.12.2026, Commit „HTS 1.25.0“): #251 Tournament.queueView (next/waiting/later), dispatch nimmt Gruppenspiele nach
 Rundenabstand (roundsAhead), spätere Runden nur bei sonst freiem Tisch, Prioritäten gelten weiter; gespeicherter Status bleibt

@@ -283,7 +283,7 @@ public final class Ui {
             others += c.prefWidth(-1);
             n++;
         }
-        double free = fp.getWidth() - fp.getInsets().getLeft() - fp.getInsets().getRight() - others - n * fp.getHgap() - 2;
+        double free = fp.getWidth() - fp.getInsets().getLeft() - fp.getInsets().getRight() - others - n * fp.getHgap() - 2 - n;   // 1.25.1 (#261): Skalierung rundet jede Breite auf
         double w = Math.max(min, Math.min(SEARCH_MAX_WIDTH, Math.floor(free)));
         if (Math.abs(f.getPrefWidth() - w) > 0.5) f.setPrefWidth(w);
     }

@@ -258,7 +258,8 @@ public final class DrawView {
     private int maxColumns;
     /** KO-Baum seitenweise (Präsentation): Spiele {@code blockFrom} … der ersten gezeigten Runde samt Folgespielen, 0 = alle */
     private int blockFrom, blockSize;
-    private javafx.scene.layout.FlowPane actionRow, toolRow;
+    private javafx.scene.layout.FlowPane actionRow;
+    private SearchToolRow toolRow;
 
     /**
      * @param onDiscard nach „Auslosung verwerfen“: zurück zu „Teilnehmende der Klasse“
@@ -465,14 +466,7 @@ public final class DrawView {
         groupSearch.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(searchRow, Priority.ALWAYS);
         searchRow.setMinWidth(0);
-        toolRow = new javafx.scene.layout.FlowPane(10, 8, searchRow, rankingBtn, printBtn, zoomReset);
-        toolRow.setAlignment(Pos.CENTER_LEFT);
-        toolRow.setRowValignment(javafx.geometry.VPos.CENTER);
-        toolRow.widthProperty().addListener((o, a, b) -> fillSearch());
-        for (javafx.scene.Node n : List.of(searchRow, rankingBtn, printBtn, zoomReset)) {
-            n.layoutBoundsProperty().addListener((o, a, b) -> fillSearch());
-            n.visibleProperty().addListener((o, a, b) -> fillSearch());
-        }
+        toolRow = new SearchToolRow(searchRow, Math.max(250, groupSearch.getMinWidth()), rankingBtn, printBtn, zoomReset);   // 1.25.1 (#261)
         scheduleRow.managedProperty().bind(scheduleRow.visibleProperty());   // 1.0 (#77): wartende Runden (Zeitplan)
         scheduleRow.setVisible(false);
         topRow = new VBox(8, followRow, scheduleRow, firstRow, toolRow);
@@ -519,16 +513,6 @@ public final class DrawView {
         root.getChildren().addAll(controls, warning, stickyHolder, scroll);
         installAutoScroll(scroll);
         root.setPadding(new Insets(10, 0, 0, 0));
-    }
-
-    /** 1.25.0 (#257): Suche füllt den Platz neben Gruppenranking und Drucken; passt das nicht mehr, steht sie allein in ihrer Zeile. */
-    private void fillSearch() {
-        if (toolRow == null || toolRow.getWidth() <= 0) return;
-        double rest = toolRow.getWidth() - 1;
-        for (javafx.scene.Node n : toolRow.getChildren()) if (n != searchRow && n.isManaged()) rest -= n.prefWidth(-1) + toolRow.getHgap();
-        double min = searchRow.minWidth(-1) < 250 ? 250 : searchRow.minWidth(-1);
-        double w = Math.floor(rest >= min ? rest : toolRow.getWidth() - 1);
-        if (Math.abs(searchRow.getPrefWidth() - w) > 0.5) searchRow.setPrefWidth(w);
     }
 
     /** Beim Ziehen (Drag &amp; Drop) nahe am oberen/unteren bzw. linken/rechten Rand automatisch weiterblättern. */

@@ -6,7 +6,7 @@
 
 # HTS – Hamburger Turniersoftware: Handbuch
 
-Stand: Programmversion **1.25.0**
+Stand: Programmversion **1.25.1**
 
 ## 1. Überblick
 

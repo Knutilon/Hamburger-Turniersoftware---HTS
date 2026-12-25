@@ -25,6 +25,11 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.25.1
+
+- **Behoben:** In der Gruppenübersicht rutschte „PDF / Drucken“ bei Windows-Skalierung in eine eigene, dritte Zeile. Die
+  Suche passt ihre Breite jetzt genau an den freien Platz neben den Knöpfen an.
+
 ## Neu in 1.25.0
 
 - **Warteschlange Runde für Runde:** Ein Gruppenspiel kommt erst hinein, wenn beide ihr Spiel der vorigen Runde beendet
