@@ -84,6 +84,10 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    Suche (dynamisch, neu), Spieler pausieren, PDF / Drucken; graue Leiste (buildSwiss, setStickyBar) entfällt. „Weitere Runde“
    erst anzeigen, wenn die letzte eingestellte Runde läuft (Nutzer), dann bis zum Beenden der Klasse; vorher ausgeblendet.
    Tabelle und Spiele möglichst ohne waagerechtes Scrollen. FEHLER mitbeheben: vor dem Start steht „läuft“ an Runde 1.
+4. **Livescoring: Gruppenseite neu** (#265, Nutzer 25.12.2026: „L1 ist genommen“; Entwurf L1 im Canvas): Gruppen als Karten mit ganzer
+   Tabelle, Weiterkommende mit grüner Kante, laufende Gruppe mit Tisch und Paarung, Freigestellte in einer Zeile, Kopf in einer
+   Zeile (auf allen Turnierseiten), Umschalter Gruppen/KO-Runde/Ergebnis, bis 1200 px mittig. Knopf heißt weiter „Tische“.
+   Neues Server-Paket. L2 bis L5 (KO, Live, Handy, Schweizer System) sind NICHT entschieden und werden nicht umgesetzt.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
