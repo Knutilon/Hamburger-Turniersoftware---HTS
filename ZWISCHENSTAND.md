@@ -70,7 +70,12 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
 Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.24.x)
 
-(noch leer)
+1. **Warteschlange: nur Spiele, deren Spielende verfügbar sind** (#251, Nutzer 25.12.2026: „es sollten erst Spiele eingereiht
+   werden in der Warteschlange, wenn ein Spieler verfügbar ist“). Platz 1 ist damit das Spiel, das als Nächstes aufgerufen
+   wird. Geht jemand an einen Tisch, verlassen die übrigen Spiele der Person die Warteschlange und kommen nach dem Ergebnis
+   von selbst zurück; Doppel und Teams: alle Personen müssen frei sein. Live-Seiten und zweiter Bildschirm ebenso.
+   VORSCHLAG, noch zu bestätigen: eigener Abschnitt „Warten auf Spielende (n)“ mit Hinweis, wer wo spielt; Rückkehr an den
+   alten Platz statt ans Ende; vorgezogene Spiele bleiben vorn sichtbar.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
