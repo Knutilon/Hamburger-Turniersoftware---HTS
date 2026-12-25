@@ -92,6 +92,9 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 6. **Spiele: Gruppenfilter erst nach Auswahl einer Klasse** (#256, Nutzer 25.12.2026): bei „Alle Klassen“ gesperrt mit „Erst Klasse
    wählen“ (heute mischt „Gruppe A“ alle Klassen); mit Klasse nur deren Gruppen und KO-Runden, Beschriftung „Gruppe/Runde:“;
    Klassenwechsel setzt auf „Alle“ zurück.
+7. **Klassen: Reiter deutlicher, Knöpfe in zwei Zeilen** (#257, Nutzer 25.12.2026): Zeile 1 Auslosung verwerfen, Phase anhalten, Phase
+   vorzeitig beenden (Infozeile rechts), Zeile 2 Suche, Gruppenranking, PDF / Drucken; gewählter Reiter grün gefüllt.
+   OFFEN: D1 (Schalterleiste, Vorschlag) oder D2 (Registerkarten) im selben Canvas.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
