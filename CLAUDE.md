@@ -46,6 +46,8 @@ Bei jeder Änderung an der Oberfläche gilt ohne ausdrückliche Anweisung:
 - Arbeitsablauf (Feature-Sammlung, Backlog, „kompilieren“, GitHub-Commit, Release-Link, Handbuch) steht in
   `ZWISCHENSTAND.md`; Bau-, Pack- und Prüfskripte samt Checkliste in `werkzeuge/LIESMICH.md`.
 - Neue Sitzung: zuerst `werkzeuge/einrichten.sh` ausführen, dann `build.sh` als Probe.
+- Umsetzen, bauen und Version hochzählen NUR, wenn der Nutzer „kompilieren“ schreibt (Nutzer 25.12.2026). Eine genannte
+  Versionsnummer („Version 1.25.1“), eine Frage oder eine Fehlermeldung ist kein Auftrag dazu: antworten, eintragen, warten.
 - „kompilieren“ setzt genau die Feature-Sammlung um, nie das Backlog. Neue Wünsche kommen in die Feature-Sammlung und als
   GitHub-Issue (Label „Feature“ bzw. „bug“), danach committen und pushen.
 - Designvorschläge als Design-Canvas (Artifact-Typ „Design“), hell und dunkel, nur mit erfundenen Namen und ohne fremde Logos.
