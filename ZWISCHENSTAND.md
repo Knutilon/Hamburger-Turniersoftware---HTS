@@ -86,7 +86,7 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    https://claude.ai/artifact/Dc2SJR21Rb2Ju6z1TKezai): Überschrift weg, eine Infozeile mit Suche, bei Gruppen Zwischenzeilen „Platz
    1–8 · Gruppenerste“ und Spalten Gruppe/Name/Verein/TTR/Spiele/Sätze, Namen dunkel und fett; nach KO wie A2 (Platz 1–3
    farbig). Zwischenstand, getrennte Wertungen und Qualifikationsstufen bleiben.
-5. **Teilnehmende sauber ausrichten** (#255, Nutzer 25.12.2026: „generelles Design passt, noch etwas alignen“; Entwurf C1 im selben
+5. **Teilnehmende sauber ausrichten** (#255, Nutzer 25.12.2026: „generelles Design passt, noch etwas alignen“, „C1 passt“; Entwurf C1 im selben
    Canvas): eine linke Kante für Suche, Filter und Kästchen, Spaltentitel genau über den Werten, Suchfeld so breit wie der
    Anwesenheits-Filter, Auswahlen gleich hoch, gleich breit und einheitlich grau, 10 px Abstand.
 
