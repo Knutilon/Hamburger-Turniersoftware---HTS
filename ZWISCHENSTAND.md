@@ -70,12 +70,12 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
 Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.24.x)
 
-1. **Warteschlange: nur Spiele, deren Spielende verfügbar sind** (#251, Nutzer 25.12.2026: „es sollten erst Spiele eingereiht
-   werden in der Warteschlange, wenn ein Spieler verfügbar ist“). Platz 1 ist damit das Spiel, das als Nächstes aufgerufen
-   wird. Geht jemand an einen Tisch, verlassen die übrigen Spiele der Person die Warteschlange und kommen nach dem Ergebnis
-   von selbst zurück; Doppel und Teams: alle Personen müssen frei sein. Live-Seiten und zweiter Bildschirm ebenso.
-   VORSCHLAG, noch zu bestätigen: eigener Abschnitt „Warten auf Spielende (n)“ mit Hinweis, wer wo spielt; Rückkehr an den
-   alten Platz statt ans Ende; vorgezogene Spiele bleiben vorn sichtbar.
+1. **Warteschlange: Runde für Runde und nur mit verfügbaren Spielenden** (#251, Nutzer 25.12.2026: „erst Spiele einreihen, wenn ein
+   Spieler verfügbar ist“, „defensiver … in einer Gruppenphase eine Runde nach der anderen“). Ein Gruppenspiel kommt erst hinein,
+   wenn beide ihr Spiel der vorigen Runde beendet haben (nicht auf die ganze Gruppe warten; spielfrei zählt als beendet) und alle
+   Beteiligten frei sind. Rest nur als Anzahl. Live-Seiten und zweiter Bildschirm ebenso.
+   VORSCHLAG, noch zu bestätigen: bleibt sonst ein Tisch frei, Spiel aus späterer Runde vorholen (nur ohne Priorität); Abschnitt
+   „Warten auf Spielende (n)“ für die laufende Runde; keine Mindestpause; vorgezogene Spiele bleiben vorn sichtbar.
 2. **FEHLER: Menü „⋮“ der Klasse schließt sich nicht beim Klick daneben** (#252, Nutzer 25.12.2026). Nachgestellt: Klick auf Reiter,
    leere Fläche oder Klassenliste und die Tabulatortaste lassen es offen, nochmal „⋮“ öffnet ein zweites. Ursache: Ui.showMenu
    nimmt die ganze Ansicht als Besitzer (JavaFX schließt bei Klicks darin nicht); ebenso „⋮“ in der Teilnehmertabelle prüfen.
