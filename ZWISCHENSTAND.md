@@ -108,8 +108,8 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    Datenschutz-Knöpfe nutzbar, solange Daten auf dem Server liegen.
 10. **Urkunden drucken: Seite neu gestalten** (#260, Nutzer 25.12.2026): PDF und Drucken oben neben dem Titel, Vorschau immer
     rechts, Auswahl als Schalter über der Tabelle, Stift je Zeile statt „Doppelklick ändert“, „Nur für den Druck geändert“
-    mit „Zurücksetzen“ in der Zeile. OFFEN: I1/I2 (Reiter „Auswahl“ und „Texte und Briefpapier“, Vorschlag) oder I3
-    (Bereiche links) im selben Canvas.
+    mit „Zurücksetzen“ in der Zeile. Entschieden (Nutzer: „I1 ist angenommen“): zwei Reiter
+    „Auswahl“ (I1) und „Texte und Briefpapier“ (I2) im selben Canvas.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
