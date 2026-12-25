@@ -96,6 +96,10 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    eingestellten Art (#246) neu, damit neu gestartete Klassen berücksichtigt werden; Spiele an Tischen, vorgezogene und
    zurückgezogene Spiele, Prioritäten und Zeitplan bleiben. ENTSCHIEDEN (Nutzer 25.12.2026): zusätzlich automatisch beim
    Start einer Klasse.
+5. **Mehrere Ausrichterprofile auf einem Rechner** (Nutzer 25.12.2026, GitHub #249): Profil = Name, Logo, Adresse des
+   Live-Servers, Ausrichter-Schlüssel; anlegen, bearbeiten, löschen, eines als Vorgabe. Heutige Angaben werden das erste
+   Profil. NOCH OFFEN, vor der Umsetzung fragen: Profil je Turnier wählen oder programmweit umschalten. Schlüssel nur auf dem
+   Rechner, nie in der Turnierdatei; veröffentlichte Turniere nie mit fremdem Schlüssel hochladen; fehlendes Profil melden.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
