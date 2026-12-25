@@ -79,6 +79,13 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    in „Modus festlegen“ und eigenes Fenster „Anpassen“ (Entwürfe A1–A4 im Design-Canvas https://claude.ai/artifact/AUL2iT1G6td7mhGFj2Gs6g). Bestehende Turniere behalten ihre Platzierungen (heute zählen nach den Bällen noch die gewonnenen Sätze),
    Voreinstellung unverändert. „Modus festlegen“ und Auswahl „Gleichstand“; prüfen, ob der Live-Server die Reihenfolge
    kennen muss; Handbuch „Gruppentabellen“ ergänzen.
+2. **Warteschlange: Klassen mischen** (Nutzer 25.12.2026, GitHub #246): Für das Turnier einstellbar, aus = wie bisher; mischt
+   laufende Klassen gleicher Priorität, höhere Priorität geht weiter vor. NOCH OFFEN, vor der Umsetzung fragen: anteilig
+   nach offenen Spielen oder streng abwechselnd. Wer gerade spielt (auch in einer anderen Klasse), wird wie bisher
+   übersprungen; neu steht am wartenden Spiel, wer an welchem Tisch in welcher Klasse spielt.
+3. **Warteschlange: Spiele vorziehen** (Nutzer 25.12.2026, GitHub #247): „Vorziehen“ am wartenden Spiel (kommt als Nächstes
+   dran, gekennzeichnet, rücknehmbar), auch vor höherer Priorität; spielt jemand daraus noch, wartet es vorn. Bekommt anders
+   als „zurückgezogen“ automatisch einen Tisch. Live-Seiten und zweiter Bildschirm zeigen dieselbe Reihenfolge.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
