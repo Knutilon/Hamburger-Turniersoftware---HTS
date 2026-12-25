@@ -70,10 +70,13 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
 Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.23.x)
 
-1. **Gruppenphase: Reihenfolge nach HWO D 7.8.4** (Nutzer 25.12.2026, GitHub #245): Dritte Wahlmöglichkeit bei gleichem
-   Spielverhältnis: (1) Satzdifferenz aller Spiele, (2) Spiele untereinander nur unter den dann noch Gleichen (Spielpunkte,
-   Sätze, Bälle), (3) Balldifferenz aller Spiele, (4) Los. Die beiden vorhandenen Regeln, die Vorgabe und bestehende
-   Turniere bleiben unverändert. „Modus festlegen“ und Auswahl „Gleichstand“; prüfen, ob der Live-Server den neuen Wert
+1. **Gruppenphase: Reihenfolge der Kriterien frei einstellbar** (Nutzer 25.12.2026, GitHub #245): Spielverhältnis,
+   Satzverhältnis, direkter Vergleich, Punktverhältnis und Los modular in eine Reihenfolge bringen, auch nur eine Teilmenge.
+   Vorlagen: „Satz- und Ballverhältnis“ und „Direkter Vergleich“ (beide wie heute), „HWO D 7.8.4“ (Spielverhältnis,
+   Satzverhältnis, direkter Vergleich, Punktverhältnis, Los), „Eigene Reihenfolge“. Direkter Vergleich = nur Spiele unter
+   den bis dahin noch Gleichen (Spielpunkte, Sätze, Bälle). Los immer am Ende und immer letztes Mittel, auch wenn nicht
+   gewählt. Bestehende Turniere behalten ihre Platzierungen (heute zählen nach den Bällen noch die gewonnenen Sätze),
+   Voreinstellung unverändert. „Modus festlegen“ und Auswahl „Gleichstand“; prüfen, ob der Live-Server die Reihenfolge
    kennen muss; Handbuch „Gruppentabellen“ ergänzen.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
