@@ -92,10 +92,11 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 6. **Spiele: Gruppenfilter erst nach Auswahl einer Klasse** (#256, Nutzer 25.12.2026): bei „Alle Klassen“ gesperrt mit „Erst Klasse
    wählen“ (heute mischt „Gruppe A“ alle Klassen); mit Klasse nur deren Gruppen und KO-Runden, Beschriftung „Gruppe/Runde:“;
    Klassenwechsel setzt auf „Alle“ zurück.
-7. **Reiter als Registerkarten in allen Ansichten; Klassen: Knöpfe in zwei Zeilen** (#257, Nutzer 25.12.2026: „D2 Tab design generell
-   auf allen Einstellungen/Ansichten mit Tabs“, „Anordnung der Buttons passt“): D2 = Karten auf grüner Linie, gewählter Reiter
-   grün gefüllt; gilt für Klassen, beide Hauptmenüs (E1, E2) und „Neues Turnier“ (E3), nicht für Filter wie „Alle/Einzel/
-   Doppel“. Klassen: Zeile 1 Auslosung verwerfen, Phase anhalten, Phase vorzeitig beenden (Infozeile rechts), Zeile 2 Suche,
+7. **Einheitliche Reiter in allen Ansichten; Klassen: Knöpfe in zwei Zeilen** (#257, Nutzer 25.12.2026: „F6 scheint gut“, „Anordnung
+   der Buttons passt“): Entwurf F6 – beide Hauptmenüs mit kräftigem Unterstrich und zart grünem Hintergrund (wie F1), Reiter
+   innerhalb einer Ansicht (Klassen, „Neues Turnier“ wie E3) als grün gefüllte Registerkarten auf grüner Linie (D2); Filter
+   wie „Alle/Einzel/Doppel“ unverändert. E1/E2 (D2 auch im Hauptmenü) sind damit überholt.
+   Klassen: Zeile 1 Auslosung verwerfen, Phase anhalten, Phase vorzeitig beenden (Infozeile rechts), Zeile 2 Suche,
    Gruppenranking, PDF / Drucken.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
