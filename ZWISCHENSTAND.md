@@ -82,7 +82,7 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 2. **Warteschlange: Klassen mischen** (Nutzer 25.12.2026, GitHub #246): Art der Einreihung für das Turnier einstellbar (Ergänzung
    Nutzer 25.12.2026): „Pro Klasse“ (nacheinander, alle Phasen), „Pro Phase einer Klasse“ (Block, etwa wie heute,
    Voreinstellung), „Pro Runde in einer Gruppe“ (Runden als Block, Klassen im Wechsel), „Sobald ein Spiel möglich ist“
-   (Spiel für Spiel). BEDEUTUNG DER VIER ARTEN VOR DER UMSETZUNG BESTÄTIGEN LASSEN. Die beiden letzten mischen
+   (Spiel für Spiel). Vom Nutzer so bestätigt (25.12.2026). Die beiden letzten mischen
    laufende Klassen gleicher Priorität, höhere Priorität geht weiter vor. ENTSCHIEDEN (Nutzer 25.12.2026): anteilig
    nach offenen Spielen, damit die Klassen etwa gleichzeitig fertig werden. Wer gerade spielt (auch in einer anderen Klasse), wird wie bisher
    übersprungen; neu steht am wartenden Spiel, wer an welchem Tisch in welcher Klasse spielt.
@@ -91,7 +91,8 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    als „zurückgezogen“ automatisch einen Tisch. Live-Seiten und zweiter Bildschirm zeigen dieselbe Reihenfolge.
 4. **Warteschlange: neu einreihen** (Nutzer 25.12.2026, GitHub #248): Knopf „Neu einreihen“ ordnet alle wartenden Spiele nach der
    eingestellten Art (#246) neu, damit neu gestartete Klassen berücksichtigt werden; Spiele an Tischen, vorgezogene und
-   zurückgezogene Spiele, Prioritäten und Zeitplan bleiben. NOCH OFFEN: zusätzlich automatisch beim Start einer Klasse?
+   zurückgezogene Spiele, Prioritäten und Zeitplan bleiben. ENTSCHIEDEN (Nutzer 25.12.2026): zusätzlich automatisch beim
+   Start einer Klasse.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
