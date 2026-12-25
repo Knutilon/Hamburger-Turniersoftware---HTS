@@ -76,6 +76,12 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    von selbst zurück; Doppel und Teams: alle Personen müssen frei sein. Live-Seiten und zweiter Bildschirm ebenso.
    VORSCHLAG, noch zu bestätigen: eigener Abschnitt „Warten auf Spielende (n)“ mit Hinweis, wer wo spielt; Rückkehr an den
    alten Platz statt ans Ende; vorgezogene Spiele bleiben vorn sichtbar.
+2. **FEHLER: Menü „⋮“ der Klasse schließt sich nicht beim Klick daneben** (#252, Nutzer 25.12.2026). Nachgestellt: Klick auf Reiter,
+   leere Fläche oder Klassenliste und die Tabulatortaste lassen es offen, nochmal „⋮“ öffnet ein zweites. Ursache: Ui.showMenu
+   nimmt die ganze Ansicht als Besitzer (JavaFX schließt bei Klicks darin nicht); ebenso „⋮“ in der Teilnehmertabelle prüfen.
+   Schriftvererbung (deshalb der Besitzer) beim Beheben erhalten. Test mit echten Klicks, auch Tablet.
+3. **Endergebnis-PDF in das Menü „⋮“ der Klasse** (#253, Nutzer 25.12.2026): „Als PDF anzeigen / drucken“ dort einsortieren, ohne
+   Platzierungen grau mit Begründung. OFFEN: grünen Knopf im Reiter „Endergebnis“ behalten (Vorschlag) oder verschieben.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
