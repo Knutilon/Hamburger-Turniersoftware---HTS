@@ -185,7 +185,6 @@ public final class PlayerTableView {
         ttr.getStyleClass().add("col-right");
         licenceCol = textColumn("Lizenz-Nr.", Player::getLicenceNr);
         reserveCol = textColumn("Nachrücker", p -> p.isReserve() ? "✓" : "");
-        reserveCol.setStyle("-fx-alignment: CENTER;");
         reserveCol.getStyleClass().add("col-center");
         // 0.39 (#62): Setzplatz nach TTR – nur bei Klassenfilter auf eine per XML importierte Klasse
         seedCol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(seeds.get(c.getValue())));
@@ -270,7 +269,8 @@ public final class PlayerTableView {
                 e.consume();
             }
         });
-        Ui.growingSearch(search);
+        search.setMinWidth(Math.ceil(Ui.textWidth(search.getPromptText(), false, 13) + 36));
+        search.setPrefWidth(search.getMinWidth());
         clubFilter.setItems(List.of(ALL_CLUBS));
         clubFilter.setValue(ALL_CLUBS);
         clubFilter.valueProperty().addListener((o, a, b) -> updateFilter());
@@ -282,7 +282,7 @@ public final class PlayerTableView {
         classFilter.setTooltip(new Tooltip("Nur Personen dieser Klasse: gemeldet, in der Klasse oder Nachrücker"));
         classFilter.setMinWidth(Region.USE_PREF_SIZE);
         buildMoreFilter();
-        FlowPane searchBar = new FlowPane(8, 8, search, classFilter, clubFilter);
+        FlowPane searchBar = new FlowPane(10, 8, search, classFilter, clubFilter);
         searchBar.setRowValignment(javafx.geometry.VPos.CENTER);
         searchBar.getStyleClass().add("search-bar");
 
@@ -308,9 +308,30 @@ public final class PlayerTableView {
                 updateFilter();
             }
         });
-        FlowPane presenceRow = new FlowPane(10, 6, segments, moreFilter);
+        FlowPane presenceRow = new FlowPane(10, 8, segments, moreFilter);
         presenceRow.setRowValignment(javafx.geometry.VPos.CENTER);
         presenceRow.getStyleClass().add("presence-row");
+        // 1.25.0 (#255): Suche so breit wie der Anwesenheits-Filter, „Klassen“ und „Filter und Spalten“ darunter gleich breit
+        Runnable align = () -> {
+            double inner = searchBar.getWidth() - searchBar.getInsets().getLeft() - searchBar.getInsets().getRight();
+            double seg = segments.prefWidth(-1);
+            if (inner <= 0 || seg <= 0) return;
+            double w = Math.max(search.getMinWidth(), Math.min(seg, inner));
+            if (Math.abs(search.getPrefWidth() - w) > 0.5) search.setPrefWidth(w);
+            if (Math.abs(search.getMaxWidth() - w) > 0.5) search.setMaxWidth(w);
+            double need = 0;
+            for (Region r : List.of(classFilter, moreFilter)) {
+                double old = r.getPrefWidth();
+                r.setPrefWidth(Region.USE_COMPUTED_SIZE);
+                need = Math.max(need, Math.ceil(r.prefWidth(-1)));
+                r.setPrefWidth(old);
+            }
+            for (Region r : List.of(classFilter, moreFilter)) if (Math.abs(r.getPrefWidth() - need) > 0.5) r.setPrefWidth(need);
+        };
+        searchBar.widthProperty().addListener((o, a, b) -> javafx.application.Platform.runLater(align));
+        segments.widthProperty().addListener((o, a, b) -> javafx.application.Platform.runLater(align));
+        moreFilter.textProperty().addListener((o, a, b) -> javafx.application.Platform.runLater(align));
+        classFilter.valueProperty().addListener((o, a, b) -> javafx.application.Platform.runLater(align));
 
         countText = Bindings.createStringBinding(() -> {
             int present = 0, withdrawn = 0, requested = 0, later = 0;

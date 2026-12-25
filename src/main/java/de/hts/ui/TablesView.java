@@ -315,18 +315,25 @@ public final class TablesView {
         }
         lastCols = -1;
         layoutCards();
-        List<Match> queue = tournament.queue();
-        queueTitle.setText("Warteschlange (" + queue.size() + ")");
+        // 1.25.0 (#251): erst die nächsten Spiele, dann die laufende Runde mit noch Spielenden, spätere Runden nur als Anzahl
+        Tournament.QueueView view = tournament.queueView();
+        List<Match> queue = new java.util.ArrayList<>(view.next());
+        queue.addAll(view.waiting());
+        int nextCount = view.next().size();
+        queueTitle.setText("Warteschlange (" + nextCount + ")");
         boolean wasUpdating = updating;
         updating = true;
         queueMode.setValue(tournament.getQueueMode());
         updating = wasUpdating;
         modeInfo.setText("Art der Einreihung: " + tournament.getQueueMode().getInfo());
-        reorder.setDisable(queue.size() < 2);
+        reorder.setDisable(view.size() < 2);
         java.util.Map<String, Match> playing = tournament.personsAtTables();
         queueList.getChildren().clear();
-        if (queue.isEmpty()) {
-            Label l = new Label(tournament.isRunning() ? "Keine eingereihten Spiele." : "Noch keine Klasse gestartet.");
+        if (nextCount == 0) {
+            Label l = new Label(!view.isEmpty() ? "Die nächsten Spiele folgen, sobald ein Spiel beendet ist."
+                    : tournament.isRunning() ? "Keine eingereihten Spiele." : "Noch keine Klasse gestartet.");
+            l.setWrapText(true);
+            l.setMinHeight(Region.USE_PREF_SIZE);
             l.getStyleClass().add("hint");
             queueList.getChildren().add(l);
         }
@@ -335,6 +342,10 @@ public final class TablesView {
         Integer lastRank = -1;
         boolean lastDeferred = false;
         for (Match m : queue) {
+            if (pos == nextCount + 1 && pos <= QUEUE_SHOWN) {
+                queueList.getChildren().add(sectionHead("Warten auf Spielende (" + view.waiting().size() + ")"));
+                lastRank = -1;
+            }
             // 1.17.0 (#214): Warteschlange nach Priorität gruppiert (zurückgestellte Spiele stehen davor)
             if (!ranks.isEmpty() && !m.isDeferred() && !m.isPulled() && pos <= QUEUE_SHOWN) {
                 Integer r = ranks.get(tournament.rootNameOfMatch(m));
@@ -366,6 +377,7 @@ public final class TablesView {
                 queueList.getChildren().add(more);
                 break;
             }
+            boolean waits = pos > nextCount;
             Label nr = new Label(String.valueOf(pos++));
             nr.getStyleClass().add("pos");
             nr.setMinWidth(24);
@@ -448,10 +460,27 @@ public final class TablesView {
             } else if (!ranks.isEmpty() && tournament.priorityBlocker(m) != null) {
                 row.getStyleClass().add("queue-waiting");
             }
+            if (waits && !row.getStyleClass().contains("queue-waiting")) row.getStyleClass().add("queue-waiting");
             row.setAlignment(Pos.CENTER_LEFT);
             row.getStyleClass().add("queue-row");
             queueList.getChildren().add(row);
         }
+        if (!view.later().isEmpty()) {
+            Label why = new Label("Gruppenspiele kommen Runde für Runde hinein, sobald beide ihr Spiel der vorigen Runde beendet haben.");
+            why.getStyleClass().add("hint");
+            why.setWrapText(true);
+            why.setMinHeight(Region.USE_PREF_SIZE);
+            queueList.getChildren().addAll(sectionHead("später: " + Ui.spiele(view.later().size())), why);
+        }
+    }
+
+    private static Label sectionHead(String text) {
+        Label h = new Label(text);
+        h.getStyleClass().add("class-name");
+        h.setWrapText(true);
+        h.setMinHeight(Region.USE_PREF_SIZE);
+        h.setPadding(new Insets(8, 0, 0, 0));
+        return h;
     }
 
     static final int QUEUE_SHOWN = 100;

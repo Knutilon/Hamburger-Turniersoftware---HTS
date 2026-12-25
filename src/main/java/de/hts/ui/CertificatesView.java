@@ -16,7 +16,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.RadioButton;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextField;
@@ -63,10 +63,10 @@ final class CertificatesView {
 
     private final ComboBox<String> scope = new ComboBox<>();
     private final ToggleGroup mode = new ToggleGroup();
-    private final RadioButton top3 = new RadioButton("Plätze 1 bis 3");
-    private final RadioButton allPlaces = new RadioButton("Alle Plätze");
-    private final RadioButton custom = new RadioButton("Eigene Auswahl");
-    private final RadioButton notPrinted = new RadioButton("Noch nicht gedruckte");   // 1.5.0 (#132)
+    private final ToggleButton top3 = new ToggleButton("Plätze 1 bis 3");
+    private final ToggleButton allPlaces = new ToggleButton("Alle Plätze");
+    private final ToggleButton custom = new ToggleButton("Eigene Auswahl");
+    private final ToggleButton notPrinted = new ToggleButton("Noch nicht gedruckte");   // 1.5.0 (#132)
     private final Spinner<Integer> from = new Spinner<>(1, 99, 1);
     private final Spinner<Integer> to = new Spinner<>(1, 99, 3);
     private final HBox range = new HBox(6);
@@ -79,17 +79,19 @@ final class CertificatesView {
     private final StackPane previewBox = new StackPane();
     private final Label previewHint = new Label("Keine Urkunde zum Druck ausgewählt.\nSetze Häkchen in der Liste oder wähle Plätze aus.");
     private final Label previewNr = new Label();
-    private final Button prev = new Button("‹");
-    private final Button next = new Button("›");
+    private final Button prev = new Button();
+    private final Button next = new Button();
     private final Button savePdf = new Button("Als PDF speichern");
-    private final Button print = new Button("Drucken", Icons.of(Icons.START, 14));
+    private final Button print = new Button("Drucken", Icons.of(Icons.PRINT, 15));
 
     /** 1.4.1: Suche in der Tabelle (filtert nur die Anzeige, nicht die Auswahl). */
     private final TextField search = new TextField();
-    private final VBox leftCol = new VBox(14);
+    /** 1.25.0 (#260): Reiter „Auswahl“ und „Texte und Briefpapier“, die Vorschau steht immer daneben. */
+    private final ToggleButton pickTab = new ToggleButton("Auswahl"), textTab = new ToggleButton("Texte und Briefpapier");
+    private final StackPane left = new StackPane();
     private final VBox previewCard = new VBox(10);
-    private final HBox body = new HBox(18);
-    private Boolean wideLayout;
+    private final HBox pager = new HBox(10);
+    private final HBox body = new HBox();
 
     private List<Tournament.CertEntry> all = List.of();
     private final Set<String> selected = new LinkedHashSet<>();
@@ -105,33 +107,31 @@ final class CertificatesView {
         root.setFitToHeight(true);                   // breit: Tabelle über die volle Höhe
         root.getStyleClass().add("page-scroll");
 
-        Label intro = new Label("Name, Verein, Klasse, Platz und Datum setzt HTS aus den Ergebnissen ein. Laufende Klassen: "
-                + "nur die Plätze, die nach einer abgeschlossenen Phase schon feststehen.");
-        intro.getStyleClass().add("hint");
-        intro.setWrapText(true);
-        intro.setMinHeight(Region.USE_PREF_SIZE);
-
-        // --- links: Welche Urkunden? ---
-        Label chooseHead = new Label("Welche Urkunden?");
-        chooseHead.getStyleClass().add("class-name");
-        Label scopeLbl = new Label("Klasse");
-        scopeLbl.getStyleClass().add("hint");
-        scope.setMaxWidth(Double.MAX_VALUE);
+        scope.setMinWidth(Region.USE_PREF_SIZE);
+        scope.setAccessibleText("Klasse");
         scope.valueProperty().addListener((o, a, b) -> {
             if (!adjusting && b != null) {
                 applyMode();
                 rebuildList();
             }
         });
-        for (RadioButton rb : List.of(top3, allPlaces, notPrinted, custom)) {
-            rb.setMinWidth(Region.USE_PREF_SIZE);
+        HBox modes = new HBox(4);
+        modes.getStyleClass().addAll("segmented", "green-segments");
+        modes.setMaxWidth(Region.USE_PREF_SIZE);
+        modes.setMinWidth(Region.USE_PREF_SIZE);
+        for (ToggleButton b : List.of(top3, allPlaces, notPrinted, custom)) {
+            b.setMinWidth(Region.USE_PREF_SIZE);
+            b.setToggleGroup(mode);
+            b.getStyleClass().add("segment");
+            modes.getChildren().add(b);
         }
-        top3.setToggleGroup(mode);
-        allPlaces.setToggleGroup(mode);
-        custom.setToggleGroup(mode);
-        notPrinted.setToggleGroup(mode);
         mode.selectedToggleProperty().addListener((o, a, b) -> {
-            range.setDisable(b != custom);
+            if (b == null) {                                          // immer genau eine Auswahl
+                a.setSelected(true);
+                return;
+            }
+            range.setVisible(b == custom);
+            range.setManaged(b == custom);
             if (!adjusting) {
                 applyMode();
                 rebuildList();
@@ -139,33 +139,43 @@ final class CertificatesView {
         });
         from.setEditable(true);
         to.setEditable(true);
-        from.setPrefWidth(80);
-        to.setPrefWidth(80);
+        from.setPrefWidth(76);
+        to.setPrefWidth(76);
         from.valueProperty().addListener((o, a, b) -> rangeChanged());
         to.valueProperty().addListener((o, a, b) -> rangeChanged());
         range.setAlignment(Pos.CENTER_LEFT);
+        range.setMinWidth(Region.USE_PREF_SIZE);
         range.getChildren().addAll(new Label("Platz"), from, new Label("bis"), to);
-        range.setDisable(true);
+        range.setVisible(false);
+        range.setManaged(false);
         counter.getStyleClass().add("class-name");
-        counter.setWrapText(true);
-        VBox radios = new VBox(8, top3, allPlaces, notPrinted, custom);
-        VBox chooseCard = new VBox(10, chooseHead, scopeLbl, scope, radios, range, new javafx.scene.control.Separator(), counter);
-        chooseCard.getStyleClass().add("card");
-        chooseCard.setPadding(new Insets(14, 16, 14, 16));
-        VBox texts = textsBox();
-        leftCol.getChildren().addAll(chooseCard, texts);
-        leftCol.setPrefWidth(360);
-        leftCol.setMinWidth(300);
-        leftCol.setMaxWidth(360);
+        counter.setMinWidth(Region.USE_PREF_SIZE);
+        FlowPane choose = new FlowPane(14, 8, modes, range, counter);
+        choose.setRowValignment(javafx.geometry.VPos.CENTER);
+        buildTable(choose);
+        list.setPadding(new Insets(14, 18, 12, 18));
+        list.setMinWidth(0);
 
-        // --- Mitte: Tabelle ---
-        buildTable();
-        list.getStyleClass().add("card");
-        list.setPadding(new Insets(12));
-        HBox.setHgrow(list, Priority.ALWAYS);
-        list.setMinWidth(420);
+        javafx.scene.control.ScrollPane texts = new javafx.scene.control.ScrollPane(textsBox());
+        texts.setFitToWidth(true);
+        texts.setMinWidth(0);
+        texts.getStyleClass().add("page-scroll");
 
-        // --- rechts: Vorschau ---
+        ToggleGroup tabs = new ToggleGroup();
+        HBox tabRow = new HBox(pickTab, textTab);
+        tabRow.getStyleClass().add("page-tabs");
+        tabRow.setMinHeight(Region.USE_PREF_SIZE);
+        for (ToggleButton b : List.of(pickTab, textTab)) {
+            b.setToggleGroup(tabs);
+            b.getStyleClass().add("page-tab");
+            b.setMinWidth(Region.USE_PREF_SIZE);
+        }
+        tabs.selectedToggleProperty().addListener((o, a, b) -> {
+            if (b == null) a.setSelected(true);                       // immer genau ein Reiter
+            else left.getChildren().setAll(b == pickTab ? list : texts);
+        });
+        pickTab.setSelected(true);
+
         preview.setPreserveRatio(true);
         preview.setSmooth(true);
         preview.setEffect(new DropShadow(10, javafx.scene.paint.Color.rgb(0, 0, 0, 0.3)));
@@ -176,14 +186,21 @@ final class CertificatesView {
         StackPane.setAlignment(previewHint, Pos.CENTER);
         previewBox.setStyle("-fx-background-color: white; -fx-border-color: #cfd6e0;");
         previewBox.getChildren().addAll(preview, previewHint);
-        prev.getStyleClass().add("pill");
-        next.getStyleClass().add("pill");
+        for (Button b : List.of(prev, next)) {
+            b.setGraphic(Icons.of(b == prev ? Icons.LEFT : Icons.CHEVRON, 15));
+            b.getStyleClass().addAll("pill", "round-pill");
+            b.setMinWidth(Region.USE_PREF_SIZE);
+        }
+        prev.setAccessibleText("Vorige Urkunde");
+        next.setAccessibleText("Nächste Urkunde");
         prev.setOnAction(e -> showPreview(previewIndex - 1));
         next.setOnAction(e -> showPreview(previewIndex + 1));
         previewNr.getStyleClass().add("class-name");
         previewNr.setMinWidth(Region.USE_PREF_SIZE);
-        HBox pager = new HBox(10, prev, previewNr, next);
+        pager.getChildren().addAll(prev, previewNr, next);
         pager.setAlignment(Pos.CENTER);
+        pager.setMinHeight(Region.USE_PREF_SIZE);
+        savePdf.setGraphic(Icons.of(Icons.SAVE, 14));
         savePdf.getStyleClass().add("pill");
         print.getStyleClass().add("navy-pill");
         savePdf.setMinWidth(Region.USE_PREF_SIZE);
@@ -191,44 +208,42 @@ final class CertificatesView {
         savePdf.setOnAction(e -> savePdf());
         print.setOnAction(e -> Ui.busy(content.getScene() == null ? null : content.getScene().getWindow(), "Urkunden werden erstellt",
                 this::printSelected));
-        FlowPane buttons = new FlowPane(8, 8, savePdf, print);
-        buttons.setAlignment(Pos.CENTER);
-        Label previewHead = new Label("Vorschau");
-        previewHead.getStyleClass().add("class-name");
-        previewCard.getChildren().addAll(previewHead, previewBox, pager, buttons);
-        previewCard.getStyleClass().add("card");
-        previewCard.setPadding(new Insets(14, 16, 14, 16));
+        previewCard.getChildren().addAll(previewBox, pager);
+        previewCard.getStyleClass().add("cert-preview");
         previewCard.setAlignment(Pos.TOP_CENTER);
-        previewCard.setMaxHeight(Region.USE_PREF_SIZE);
 
-        body.setAlignment(Pos.TOP_LEFT);
+        left.setMinWidth(0);
+        HBox.setHgrow(left, Priority.ALWAYS);
+        body.getChildren().addAll(left, previewCard);
+        body.getStyleClass().add("tab-body");
+        body.setMinHeight(300);
         VBox.setVgrow(body, Priority.ALWAYS);
-        content.getChildren().addAll(intro, body);
-        // breit: Einstellungen | Tabelle | Vorschau; schmal: Einstellungen + Vorschau links, Tabelle rechts
-        content.widthProperty().addListener((o, a, b) -> layoutFor(b.doubleValue()));
-        layoutFor(1600);
+        content.setSpacing(0);
+        content.getChildren().addAll(tabRow, body);
+        body.widthProperty().addListener((o, a, b) -> sizePreview());
+        body.heightProperty().addListener((o, a, b) -> sizePreview());
+        sizePreview();
     }
 
-    private void layoutFor(double width) {
-        boolean wide = width >= 1420;
-        if (wideLayout != null && wideLayout == wide) return;
-        wideLayout = wide;
-        double pw = wide ? 420 : 260;
-        preview.setFitWidth(pw);
-        previewBox.setMinSize(pw, pw * 1.414);
-        previewBox.setPrefSize(pw, pw * 1.414);
-        previewBox.setMaxSize(pw, pw * 1.414);
-        previewHint.setMaxWidth(pw - 30);
-        previewCard.setPrefWidth(pw + 32);
-        previewCard.setMinWidth(pw + 32);
-        previewCard.setMaxWidth(wide ? pw + 32 : Double.MAX_VALUE);
-        leftCol.getChildren().remove(previewCard);
-        if (wide) {
-            body.getChildren().setAll(leftCol, list, previewCard);
-        } else {
-            leftCol.getChildren().add(previewCard);
-            body.getChildren().setAll(leftCol, list);
-        }
+    /** Knöpfe für die Kopfzeile der Seite, „Drucken“ ganz rechts. */
+    List<javafx.scene.Node> headerButtons() {
+        return List.of(savePdf, print);
+    }
+
+    /** Die Vorschau füllt die Höhe, lässt der Tabelle aber mindestens zwei Drittel der Breite. */
+    private void sizePreview() {
+        double byHeight = (body.getHeight() - 90) / 1.414, byWidth = body.getWidth() * 0.32 - 40;
+        double pw = Math.floor(Math.max(190, Math.min(420, Math.min(byHeight, byWidth))));
+        if (Math.abs(preview.getFitWidth() - pw) < 1) return;
+        javafx.application.Platform.runLater(() -> {
+            preview.setFitWidth(pw);
+            previewBox.setMinSize(pw, pw * 1.414);
+            previewBox.setPrefSize(pw, pw * 1.414);
+            previewBox.setMaxSize(pw, pw * 1.414);
+            previewHint.setMaxWidth(pw - 30);
+            previewCard.setMinWidth(pw + 40);
+            previewCard.setPrefWidth(pw + 40);
+        });
     }
 
     javafx.scene.control.ScrollPane getRoot() {
@@ -243,8 +258,6 @@ final class CertificatesView {
     // --- Texte -------------------------------------------------------------------------------------
 
     private VBox textsBox() {
-        Label head = new Label("Urkundentexte");
-        head.getStyleClass().add("class-name");
         TextField title = field(tournament.getCertTitle());
         TextField place = field(tournament.getCertPlace());
         TextField signer = field(tournament.getCertSigner());
@@ -254,7 +267,7 @@ final class CertificatesView {
             showPreview(previewIndex);
         };
         for (TextField f : List.of(title, place, signer, host)) f.textProperty().addListener((o, a, b) -> commit.run());
-        VBox g = new VBox(8);
+        VBox g = new VBox(12);
         // 1.22.0 (#236): Turniername nur für die Urkunden, höchstens zwei Zeilen; ohne eigenen Text folgt er dem Turniernamen
         javafx.scene.control.TextArea certName = new javafx.scene.control.TextArea(tournament.getCertName());
         certName.setPrefRowCount(2);
@@ -283,16 +296,30 @@ final class CertificatesView {
         nameLabel.getStyleClass().add("hint");
         nameLabel.setWrapText(true);
         nameLabel.setMinHeight(Region.USE_PREF_SIZE);
-        g.getChildren().add(new VBox(4, nameLabel, certName, likeTournament));
+        likeTournament.setMinWidth(Region.USE_PREF_SIZE);
+        HBox.setHgrow(certName, Priority.ALWAYS);
+        HBox nameRow = new HBox(10, certName, likeTournament);
+        nameRow.setAlignment(Pos.CENTER_LEFT);
+        g.getChildren().add(new VBox(4, nameLabel, nameRow));
         String[] names = {"Überschrift", "Ort", "Unterschrift rechts", "Ausrichter unten"};
         TextField[] fs = {title, place, signer, host};
+        javafx.scene.layout.GridPane fields = new javafx.scene.layout.GridPane();
+        fields.setHgap(14);
+        fields.setVgap(12);
+        for (int i = 0; i < 2; i++) {
+            javafx.scene.layout.ColumnConstraints cc = new javafx.scene.layout.ColumnConstraints();
+            cc.setPercentWidth(50);
+            fields.getColumnConstraints().add(cc);
+        }
         for (int i = 0; i < 4; i++) {
             Label l = new Label(names[i]);
             l.getStyleClass().add("hint");
+            l.setLabelFor(fs[i]);
             fs[i].setMaxWidth(Double.MAX_VALUE);
-            g.getChildren().add(new VBox(3, l, fs[i]));
+            fields.add(new VBox(3, l, fs[i]), i % 2, i / 2);
         }
-        Label hint = new Label("Bleibt ein Feld leer, bleibt die Stelle auf der Urkunde frei (bei „Ort“ entfällt auch das Komma).");
+        g.getChildren().add(fields);
+        Label hint = new Label("Name, Verein, Klasse, Platz und Datum setzt HTS aus den Ergebnissen ein. Leere Felder bleiben auf der Urkunde frei (bei „Ort“ entfällt auch das Komma).");
         hint.getStyleClass().add("hint");
         hint.setWrapText(true);
         hint.setPrefWidth(1);
@@ -305,7 +332,7 @@ final class CertificatesView {
         spaceHead.setMinHeight(Region.USE_PREF_SIZE);
         javafx.scene.control.ToggleGroup spaceGroup = new javafx.scene.control.ToggleGroup();
         HBox spaceSeg = new HBox(4);
-        spaceSeg.getStyleClass().add("segmented");
+        spaceSeg.getStyleClass().addAll("segmented", "green-segments");
         spaceSeg.setMaxWidth(Region.USE_PREF_SIZE);
         for (Object[] o : new Object[][] {{"Kein", Tournament.CertSpace.NONE}, {"Oben", Tournament.CertSpace.TOP}, {"Unten", Tournament.CertSpace.BOTTOM}}) {
             javafx.scene.control.ToggleButton tb = new javafx.scene.control.ToggleButton((String) o[0]);
@@ -339,7 +366,7 @@ final class CertificatesView {
         spaceWarn.setWrapText(true);
         spaceWarn.setMinHeight(Region.USE_PREF_SIZE);
         spaceWarn.setMaxWidth(Double.MAX_VALUE);
-        Label spaceHint = new Label("Die Vorschau zeigt den freien Bereich schraffiert.");
+        Label spaceHint = new Label("Die Vorschau zeigt den freien Bereich schraffiert, gedruckt wird er nicht.");
         spaceHint.getStyleClass().add("hint");
         spaceHint.setWrapText(true);
         spaceHint.setPrefWidth(10);
@@ -375,14 +402,16 @@ final class CertificatesView {
         spaceWarn.setVisible(startWarn);
         spaceWarn.setManaged(startWarn);
         if (startWarn) spaceWarn.setText("Passt nicht auf DIN A4. Höchstens " + cmText(startLage.maxCm()) + " cm sind möglich.");
-        VBox topRow = new VBox(8, spaceHead, spaceSeg, cmRow, spaceWarn, spaceHint);
+        FlowPane spaceRow = new FlowPane(16, 8, spaceSeg, cmRow);
+        spaceRow.setRowValignment(javafx.geometry.VPos.CENTER);
+        spaceSeg.setMinWidth(Region.USE_PREF_SIZE);
+        cmRow.setMinWidth(Region.USE_PREF_SIZE);
+        VBox topRow = new VBox(8, spaceHead, spaceHint, spaceRow, spaceWarn);
         topRow.getStyleClass().add("cert-space");
         hint.setPrefWidth(10);
-        VBox box = new VBox(10, head, g, hint, topRow);
+        VBox box = new VBox(12, hint, g, topRow);
         box.setMinWidth(0);
-        box.setPadding(new Insets(14, 16, 14, 16));
-        box.setMaxHeight(Region.USE_PREF_SIZE);
-        box.getStyleClass().add("card");
+        box.setPadding(new Insets(14, 18, 14, 18));
         return box;
     }
 
@@ -409,8 +438,6 @@ final class CertificatesView {
         scope.getItems().setAll(classes);
         scope.setValue(keep != null && classes.contains(keep) ? keep : ALL);
         if (mode.getSelectedToggle() == null) mode.selectToggle(custom);
-        range.setVisible(mode.getSelectedToggle() == custom);
-        range.setManaged(mode.getSelectedToggle() == custom);
         adjusting = false;
         selected.retainAll(all.stream().map(Tournament.CertEntry::key).toList());
         rebuildList();
@@ -493,6 +520,8 @@ final class CertificatesView {
         String q = search.getText() == null ? "" : search.getText().strip().toLowerCase(java.util.Locale.GERMAN);
         table.getItems().setAll(q.isEmpty() ? inScope() : inScope().stream().filter(e -> (e.name() + " " + e.club() + " " + e.className())
                 .toLowerCase(java.util.Locale.GERMAN).contains(q)).toList());
+        clubCol.getProperties().put("fit-min", table.getItems().stream().anyMatch(Tournament.CertEntry::changed)
+                ? Ui.textWidth(CHANGED + "  Zurücksetzen", true, 12) + 40 : 60.0);
         Ui.fitColumns(table);
         boolean empty = inScope().isEmpty();
         none.setVisible(empty);
@@ -503,14 +532,91 @@ final class CertificatesView {
         showPreview(previewIndex);
     }
 
-    private void buildTable() {
+    /** Zelle mit Doppelklick-Eingabe; beim Verein steht darunter, dass (und wie man) die Angaben nur für den Druck geändert sind. */
+    private final class EditCell extends javafx.scene.control.cell.TextFieldTableCell<Tournament.CertEntry, String> {
+        private final boolean marks;
+        private final Label value = new Label();
+        private final javafx.scene.control.Hyperlink back = new javafx.scene.control.Hyperlink("Zurücksetzen");
+        private final Label note = new Label(CHANGED);
+        private final VBox both = new VBox(value, new HBox(6, note, back));
+
+        EditCell(boolean marks) {
+            super(new javafx.util.converter.DefaultStringConverter());
+            this.marks = marks;
+            note.getStyleClass().add("queue-busy");
+            note.setMinWidth(Region.USE_PREF_SIZE);
+            back.setMinWidth(Region.USE_PREF_SIZE);
+            back.getStyleClass().add("cert-reset");
+            back.setOnAction(e -> {
+                Tournament.CertEntry en = getTableRow() == null ? null : getTableRow().getItem();
+                if (en != null) CertificatesView.this.commit(en, en.originalName(), en.originalClub());
+            });
+            both.setAlignment(Pos.CENTER_LEFT);
+        }
+
+        @Override
+        public void updateItem(String v, boolean empty) {
+            super.updateItem(v, empty);
+            decorate();
+        }
+
+        @Override
+        public void cancelEdit() {
+            super.cancelEdit();
+            decorate();
+        }
+
+        private void decorate() {
+            Tournament.CertEntry en = isEmpty() || getTableRow() == null ? null : getTableRow().getItem();
+            if (!marks || isEditing() || en == null || !en.changed()) return;
+            value.setText(getItem());
+            back.setTooltip(new Tooltip("Original: " + en.originalName() + (en.originalClub().isBlank() ? "" : " · " + en.originalClub())));
+            setText(null);
+            setGraphic(both);
+        }
+    }
+
+    private static final String CHANGED = "Nur für den Druck geändert";
+
+    /** Stift in der Zeile: Name und Verein nur für den Druck ändern. */
+    private void editEntry(Tournament.CertEntry e) {
+        javafx.scene.control.Dialog<javafx.scene.control.ButtonType> d = new javafx.scene.control.Dialog<>();
+        if (content.getScene() != null) d.initOwner(content.getScene().getWindow());
+        d.setTitle("Für den Druck ändern");
+        d.setHeaderText("Name und Verein auf der Urkunde");
+        TextField name = field(e.name()), club = field(e.club());
+        name.setPrefColumnCount(26);
+        club.setPrefColumnCount(26);
+        Label nl = new Label("Name"), cl = new Label("Verein");
+        nl.getStyleClass().add("field-label");
+        cl.getStyleClass().add("field-label");
+        nl.setLabelFor(name);
+        cl.setLabelFor(club);
+        Label hint = new Label("Gilt nur für die Urkunde: Teilnehmerdaten, Ergebnisse und die click-TT-Datei bleiben unverändert.");
+        hint.getStyleClass().add("hint");
+        hint.setWrapText(true);
+        hint.setMinHeight(Region.USE_PREF_SIZE);
+        hint.setPrefWidth(380);
+        VBox form = new VBox(10, new VBox(4, nl, name), new VBox(4, cl, club), hint);
+        form.setPadding(new Insets(12, 18, 12, 18));
+        d.getDialogPane().setContent(form);
+        javafx.scene.control.ButtonType ok = new javafx.scene.control.ButtonType("Übernehmen", javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
+        d.getDialogPane().getButtonTypes().setAll(javafx.scene.control.ButtonType.CANCEL, ok);
+        d.getDialogPane().lookupButton(ok).disableProperty().bind(javafx.beans.binding.Bindings.createBooleanBinding(
+                () -> name.getText() == null || name.getText().isBlank(), name.textProperty()));
+        DialogSizing.fit(d);
+        javafx.application.Platform.runLater(name::requestFocus);
+        if (d.showAndWait().orElse(null) == ok) commit(e, name.getText().strip(), club.getText() == null ? "" : club.getText().strip());
+    }
+
+    private void buildTable(javafx.scene.Node choose) {
         table.setEditable(true);
-        table.setFixedCellSize(32);
-        table.setPrefHeight(32 * 12 + 34);
-        table.setMinHeight(32 * 6 + 34);
+        table.setFixedCellSize(40);
+        table.setPrefHeight(40 * 8 + 34);
+        table.setMinHeight(40 * 3 + 34);
         VBox.setVgrow(table, Priority.ALWAYS);
         table.setPlaceholder(new Label(""));
-        javafx.scene.control.TableColumn<Tournament.CertEntry, Boolean> pick = new javafx.scene.control.TableColumn<>("Druck");
+        javafx.scene.control.TableColumn<Tournament.CertEntry, Boolean> pick = new javafx.scene.control.TableColumn<>();
         pick.setSortable(false);
         pick.setCellValueFactory(c -> new javafx.beans.property.SimpleBooleanProperty(selected.contains(c.getValue().key())));
         pick.setCellFactory(col -> new javafx.scene.control.TableCell<>() {
@@ -549,65 +655,61 @@ final class CertificatesView {
         javafx.scene.control.TableColumn<Tournament.CertEntry, String> place = new javafx.scene.control.TableColumn<>("Platz");
         place.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(c.getValue().place() + "."));
         place.setComparator(java.util.Comparator.comparingInt(x -> Integer.parseInt(x.replace(".", ""))));
-        javafx.scene.control.TableColumn<Tournament.CertEntry, String> name = new javafx.scene.control.TableColumn<>("Name (Doppelklick ändert)");
+        javafx.scene.control.TableColumn<Tournament.CertEntry, String> name = new javafx.scene.control.TableColumn<>("Name");
         name.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(c.getValue().name()));
-        name.setCellFactory(javafx.scene.control.cell.TextFieldTableCell.forTableColumn());
+        name.setCellFactory(c -> new EditCell(false));
         name.setOnEditCommit(ev -> commit(ev.getRowValue(), ev.getNewValue(), ev.getRowValue().club()));
-        javafx.scene.control.TableColumn<Tournament.CertEntry, String> club = new javafx.scene.control.TableColumn<>("Verein (Doppelklick ändert)");
+        javafx.scene.control.TableColumn<Tournament.CertEntry, String> club = new javafx.scene.control.TableColumn<>("Verein");
         club.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(c.getValue().club()));
-        club.setCellFactory(javafx.scene.control.cell.TextFieldTableCell.forTableColumn());
+        club.setCellFactory(c -> new EditCell(true));
+        club.getProperties().put("fit-grow", true);
+        clubCol = club;
         club.setOnEditCommit(ev -> commit(ev.getRowValue(), ev.getRowValue().name(), ev.getNewValue()));
         javafx.scene.control.TableColumn<Tournament.CertEntry, String> printedCol = new javafx.scene.control.TableColumn<>("Gedruckt");
         printedCol.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(tournament.isCertPrinted(c.getValue().key()) ? "✓ gedruckt" : ""));
-        javafx.scene.control.TableColumn<Tournament.CertEntry, String> mark = new javafx.scene.control.TableColumn<>("Druckanpassung");
-        mark.setSortable(false);
-        mark.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(c.getValue().changed() ? "nur für Druck geändert" : ""));
-        mark.setCellFactory(col -> new javafx.scene.control.TableCell<>() {
-            private final Button b = new Button("nur für Druck geändert");
+        javafx.scene.control.TableColumn<Tournament.CertEntry, Tournament.CertEntry> edit = new javafx.scene.control.TableColumn<>();
+        edit.setSortable(false);
+        edit.setCellValueFactory(c -> new javafx.beans.property.ReadOnlyObjectWrapper<>(c.getValue()));
+        edit.setCellFactory(col -> new javafx.scene.control.TableCell<>() {
+            private final Button b = new Button("", Icons.of(Icons.EDIT, 15));
             {
-                b.getStyleClass().add("pill");
-                b.setMinWidth(Region.USE_PREF_SIZE);
+                b.getStyleClass().add("row-dots");
+                b.setFocusTraversable(false);
+                b.setAccessibleText("Name und Verein für den Druck ändern");
+                b.setTooltip(Ui.sharedTip("Name und Verein nur für den Druck ändern (auch per Doppelklick)"));
                 b.setOnAction(e -> {
-                    Tournament.CertEntry en = getTableRow() == null ? null : getTableRow().getItem();
-                    if (en != null) commit(en, en.originalName(), en.originalClub());
+                    if (getItem() != null) editEntry(getItem());
                 });
             }
 
             @Override
-            protected void updateItem(String v, boolean empty) {
-                super.updateItem(v, empty);
-                Tournament.CertEntry en = empty || getTableRow() == null ? null : getTableRow().getItem();
-                if (en == null || !en.changed()) {
-                    setGraphic(null);
-                    setTooltip(null);
-                    return;
-                }
-                b.setTooltip(new Tooltip("Original: " + en.originalName() + (en.originalClub().isBlank() ? "" : " · " + en.originalClub())
-                        + "\nKlick = Originalwerte wiederherstellen. Gilt nur für die Urkunde."));
-                setGraphic(b);
+            protected void updateItem(Tournament.CertEntry en, boolean empty) {
+                super.updateItem(en, empty);
+                setGraphic(empty || en == null ? null : b);
             }
         });
-        mark.getProperties().put("fit-min", Ui.textWidth("nur für Druck geändert", true, 13) + 50);
-        table.getColumns().setAll(List.of(pick, cls, place, name, club, printedCol, mark));
+        edit.getProperties().put("fit-width", 50.0);
+        pick.getProperties().put("fit-width", 44.0);
+        pick.getStyleClass().add("col-check");
+        for (javafx.scene.control.TableColumn<Tournament.CertEntry, String> c : List.of(cls, place, name, club, printedCol)) {
+            c.getStyleClass().add("col-left");
+            c.setStyle("-fx-alignment: CENTER-LEFT;");
+        }
+        table.getColumns().setAll(List.of(pick, place, name, club, cls, printedCol, edit));
+        table.getStyleClass().add("cert-table");
         none.getStyleClass().add("hint");
         none.setWrapText(true);
-        Label note = new Label("Namen und Vereine lassen sich hier für den Druck anpassen (z. B. ausgeschriebener Vereinsname). "
-                + "Das gilt nur für die Urkunde: Teilnehmerdaten, Ergebnisse und die click-TT-Datei bleiben unverändert. "
-                + "Mit einem Klick auf „nur für Druck geändert“ geht es zurück auf den Originalwert.");
-        note.getStyleClass().add("hint");
-        note.setWrapText(true);
-        note.setMinHeight(Region.USE_PREF_SIZE);
-        Label head = new Label("Urkunden");
-        head.getStyleClass().add("class-name");
         search.setPromptText("Name, Verein oder Klasse suchen");
-        Ui.growingSearch(search);
+        search.setMinWidth(Math.ceil(Ui.textWidth(search.getPromptText(), false, 13) + 36));
+        search.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(search, Priority.ALWAYS);
         search.textProperty().addListener((o, a, b) -> rebuildList());
-        Region sp = new Region();
-        HBox.setHgrow(sp, Priority.ALWAYS);
-        HBox bar = new HBox(10, head, sp, search);
+        HBox bar = new HBox(10, scope, search);
         bar.setAlignment(Pos.CENTER_LEFT);
-        list.getChildren().setAll(bar, table, none, note);
+        list.getChildren().setAll(choose, bar, table, none);
     }
+
+    private javafx.scene.control.TableColumn<Tournament.CertEntry, String> clubCol;
 
     /** Druckanpassung speichern und nur diese Zeile aktualisieren (große Turniere: Endergebnis nicht neu berechnen). */
     private void commit(Tournament.CertEntry e, String name, String club) {
@@ -625,7 +727,7 @@ final class CertificatesView {
     private void updateCounter() {
         List<Tournament.CertEntry> scoped = inScope();
         long n = scoped.stream().filter(e -> selected.contains(e.key())).count();
-        counter.setText(n + " von " + scoped.size() + (scoped.size() == 1 ? " Urkunde" : " Urkunden") + " ausgewählt");
+        counter.setText(n + " von " + scoped.size() + (scoped.size() == 1 ? " Urkunde" : "") + " ausgewählt");
         boolean none = n == 0;
         print.setText(none ? "Drucken" : n == 1 ? "1 Urkunde drucken" : n + " Urkunden drucken");
         savePdf.setDisable(none);

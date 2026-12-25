@@ -258,7 +258,7 @@ public final class DrawView {
     private int maxColumns;
     /** KO-Baum seitenweise (Präsentation): Spiele {@code blockFrom} … der ersten gezeigten Runde samt Folgespielen, 0 = alle */
     private int blockFrom, blockSize;
-    private javafx.scene.layout.FlowPane actionRow;
+    private javafx.scene.layout.FlowPane actionRow, toolRow;
 
     /**
      * @param onDiscard nach „Auslosung verwerfen“: zurück zu „Teilnehmende der Klasse“
@@ -412,7 +412,7 @@ public final class DrawView {
         // 0.39 (#65): Reihenfolge – „Auslosung verwerfen“ bzw. „Zurück zu Phase …“ ganz links, dann „Neu auslosen“,
         // „bereit“, „starten“ bzw. die Phasen-Knöpfe, „PDF / Drucken“ zuletzt
         actionRow = new javafx.scene.layout.FlowPane(10, 8, discardWrap, backWrap, drawBtn, readyBtn, startBtn, pauseBtn, restartBtn,
-                endEarlyBtn, undoEndBtn, thirdBtn, followBtn, finishBtn, nextPhaseBtn, printBtn);
+                endEarlyBtn, undoEndBtn, thirdBtn, followBtn, finishBtn, nextPhaseBtn);
         actionRow.setAlignment(Pos.CENTER_LEFT);
         actionRow.setRowValignment(javafx.geometry.VPos.CENTER);
         settingsSummary.managedProperty().bind(settingsSummary.visibleProperty());
@@ -450,22 +450,32 @@ public final class DrawView {
         searchRow.managedProperty().bind(searchRow.visibleProperty());
         // 0.38 (#56): Zeile 1 Suche · Gruppenranking · rechts Infozeile; Zeile 2 alle Knöpfe (umbrechend)
         phaseRow.setVisible(false);
-        settingsSummary.setMinWidth(0);
         // 0.39 (#65): alles in EINER Zeile – Suche, Gruppenranking, Knöpfe; rechts die Infozeile; Umbruch nur, wenn es nicht passt
-        actionRow.getChildren().add(0, rankingBtn);
-        actionRow.getChildren().add(0, searchRow);
         Ui.oneLineWhenPossible(actionRow);
         HBox.setHgrow(actionRow, Priority.ALWAYS);
         actionRow.setMinWidth(0);
         settingsSummary.setWrapText(true);                         // lange Infozeile bricht um statt abgeschnitten zu werden
-        settingsSummary.setTextAlignment(javafx.scene.text.TextAlignment.LEFT);
-        settingsSummary.setMinHeight(Region.USE_PREF_SIZE);
-        settingsSummary.maxWidthProperty().bind(actionRow.widthProperty().subtract(4));
-        actionRow.getChildren().add(settingsSummary);
-        actionRow.getChildren().add(zoomReset);              // Infozeile („3 Gruppen · 23 Spiele offen“) am Ende
+        // 1.25.0 (#257): Zeile 1 Knöpfe zur Phase, rechts die Infozeile; Zeile 2 Suche (füllt den Platz), Gruppenranking, PDF / Drucken
+        HBox firstRow = new HBox(12, actionRow, settingsSummary);
+        firstRow.setAlignment(Pos.CENTER_LEFT);
+        settingsSummary.maxWidthProperty().bind(firstRow.widthProperty().multiply(0.45));
+        settingsSummary.minWidthProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(
+                () -> Math.min(Math.ceil(Ui.textWidth(settingsSummary.getText(), false, 13)) + 8, firstRow.getWidth() * 0.45),
+                settingsSummary.textProperty(), firstRow.widthProperty()));
+        groupSearch.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(searchRow, Priority.ALWAYS);
+        searchRow.setMinWidth(0);
+        toolRow = new javafx.scene.layout.FlowPane(10, 8, searchRow, rankingBtn, printBtn, zoomReset);
+        toolRow.setAlignment(Pos.CENTER_LEFT);
+        toolRow.setRowValignment(javafx.geometry.VPos.CENTER);
+        toolRow.widthProperty().addListener((o, a, b) -> fillSearch());
+        for (javafx.scene.Node n : List.of(searchRow, rankingBtn, printBtn, zoomReset)) {
+            n.layoutBoundsProperty().addListener((o, a, b) -> fillSearch());
+            n.visibleProperty().addListener((o, a, b) -> fillSearch());
+        }
         scheduleRow.managedProperty().bind(scheduleRow.visibleProperty());   // 1.0 (#77): wartende Runden (Zeitplan)
         scheduleRow.setVisible(false);
-        topRow = new VBox(8, followRow, scheduleRow, actionRow);
+        topRow = new VBox(8, followRow, scheduleRow, firstRow, toolRow);
         topRow.widthProperty().addListener((o, a, b) -> updateBannerWidth());
         controls = new VBox(10, modeRow, groupRow, swissRow, topRow);
 
@@ -509,6 +519,16 @@ public final class DrawView {
         root.getChildren().addAll(controls, warning, stickyHolder, scroll);
         installAutoScroll(scroll);
         root.setPadding(new Insets(10, 0, 0, 0));
+    }
+
+    /** 1.25.0 (#257): Suche füllt den Platz neben Gruppenranking und Drucken; passt das nicht mehr, steht sie allein in ihrer Zeile. */
+    private void fillSearch() {
+        if (toolRow == null || toolRow.getWidth() <= 0) return;
+        double rest = toolRow.getWidth() - 1;
+        for (javafx.scene.Node n : toolRow.getChildren()) if (n != searchRow && n.isManaged()) rest -= n.prefWidth(-1) + toolRow.getHgap();
+        double min = searchRow.minWidth(-1) < 250 ? 250 : searchRow.minWidth(-1);
+        double w = Math.floor(rest >= min ? rest : toolRow.getWidth() - 1);
+        if (Math.abs(searchRow.getPrefWidth() - w) > 0.5) searchRow.setPrefWidth(w);
     }
 
     /** Beim Ziehen (Drag &amp; Drop) nahe am oberen/unteren bzw. linken/rechten Rand automatisch weiterblättern. */
@@ -2229,7 +2249,7 @@ public final class DrawView {
             Label result = new Label(m.getResultText());
             result.getStyleClass().add("result");
             result.setMinWidth(36);
-            HBox row = new HBox(8, nr, rd, a, vs, b, s, tableInfo(m), result, statusChip(m.getStatus()));
+            HBox row = new HBox(8, nr, rd, a, vs, b, s, tableInfo(m), result, statusChip(tournament.shownStatus(m)));
             row.setAlignment(Pos.CENTER_LEFT);
             row.getStyleClass().add("group-match-row");
             markCorrection(m, a, b);
@@ -2794,7 +2814,7 @@ public final class DrawView {
             tr.setPrefWidth(Region.USE_COMPUTED_SIZE);
             tr.setMinWidth(Region.USE_PREF_SIZE);
         }
-        headRow.getChildren().addAll(head, sp, table, statusChip(m.getStatus()));
+        headRow.getChildren().addAll(head, sp, table, statusChip(tournament.shownStatus(m)));
         headRow.setAlignment(Pos.CENTER_LEFT);
         boolean rowEditable = editable && (c.isPaused() || (m.getStatus() != MatchStatus.DONE && !m.getStatus().atTable()));
         Node qa = qualRow(c, idx.get(m.getA()), m, true, rowEditable), qb = qualRow(c, idx.get(m.getB()), m, false, rowEditable);
@@ -2861,7 +2881,7 @@ public final class DrawView {
         head.getStyleClass().add("match-head");
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
-        headRow.getChildren().addAll(head, sp, tableInfo(m), statusChip(m.getStatus()));
+        headRow.getChildren().addAll(head, sp, tableInfo(m), statusChip(tournament.shownStatus(m)));
         headRow.setAlignment(Pos.CENTER_LEFT);
         Node rowA = sideRow(new KnockoutBracket.Side(null, false, tournament.thirdPlaceLabel(c, 0)), m.getA(), m, seedOf, true, -1);
         Node rowB = sideRow(new KnockoutBracket.Side(null, false, tournament.thirdPlaceLabel(c, 1)), m.getB(), m, seedOf, false, -1);
@@ -2908,7 +2928,7 @@ public final class DrawView {
         if (m != null) {
             Region s = new Region();
             HBox.setHgrow(s, Priority.ALWAYS);
-            headRow.getChildren().addAll(s, tableInfo(m), statusChip(m.getStatus()));
+            headRow.getChildren().addAll(s, tableInfo(m), statusChip(tournament.shownStatus(m)));
         }
         headRow.setAlignment(Pos.CENTER_LEFT);
         Node rowA = sideRow(bm.a(), m == null ? null : m.getA(), m, seedOf, true, round == 0 ? 2 * index : -1);

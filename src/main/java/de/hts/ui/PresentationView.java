@@ -54,25 +54,31 @@ public final class PresentationView {
     private static final Object GENERAL = new Object();
     /** Zähler „x von y Ansichten an“ je Eintrag – nach jedem Schalten neu */
     private final List<Runnable> counters = new ArrayList<>();
-    private PresentationShow show;
+    /** Anzeige auf dem zweiten Bildschirm und Vorschau im Fenster laufen unabhängig voneinander. */
+    private PresentationShow show, preview;
+    private final Region dot = new Region();
+    private final HBox statusRow = new HBox(8);
 
     public PresentationView(Tournament tournament, Consumer<String> status) {
         this.tournament = tournament;
         this.status = status;
 
-        screenInfo.getStyleClass().add("criteria");
+        // 1.25.0 (#258): Knöpfe stehen rechts neben dem Seitentitel; „starten“ oder „Anzeige beenden“, nie beide
         screenInfo.setWrapText(true);
         screenInfo.setMinHeight(Region.USE_PREF_SIZE);
         startBtn.getStyleClass().add("navy-pill");
         previewBtn.getStyleClass().add("pill");
-        stopBtn.getStyleClass().add("pill");
+        stopBtn.getStyleClass().addAll("navy-pill", "danger-pill");
+        stopBtn.setGraphic(Icons.of("M6 6h12v12H6z", 14));
+        for (Button b : List.of(startBtn, previewBtn, stopBtn)) {
+            b.setMinWidth(Region.USE_PREF_SIZE);
+            b.managedProperty().bind(b.visibleProperty());
+        }
         startBtn.setTooltip(new Tooltip("Randlose Anzeige auf dem zweiten Bildschirm – Esc auf jenem Bildschirm oder „Anzeige beenden“ schließt sie"));
         previewBtn.setTooltip(new Tooltip("Dieselbe Anzeige in einem normalen Fenster, z. B. zum Ausprobieren ohne zweiten Bildschirm"));
         startBtn.setOnAction(e -> start(false));
         previewBtn.setOnAction(e -> start(true));
-        stopBtn.setOnAction(e -> {
-            if (show != null) show.close();
-        });
+        stopBtn.setOnAction(e -> stop());
 
         Label secLabel = new Label("Wechselzeit:");
         secLabel.getStyleClass().add("class-name");
@@ -86,18 +92,12 @@ public final class PresentationView {
         HBox secRow = new HBox(10, secLabel, seconds, secUnit);
         secRow.setAlignment(Pos.CENTER_LEFT);
         secRow.setMinWidth(Region.USE_PREF_SIZE);
-        Region gap = new Region();
-        gap.setMinWidth(4);
-        // 1.21.0 (#235): Knöpfe und Wechselzeit in einer umbrechenden Zeile
-        javafx.scene.layout.FlowPane actions = new javafx.scene.layout.FlowPane(10, 8, startBtn, previewBtn, stopBtn, gap, secRow);
-        actions.setAlignment(Pos.CENTER_LEFT);
-        actions.setRowValignment(javafx.geometry.VPos.CENTER);
-
         // 1.21.0 (#235): der lange Erklärtext zur Reihenfolge steht im Tooltip des Hinweises
         Label listHint = new Label("Reihenfolge", Icons.of(Icons.INFO, 14));
         listHint.getStyleClass().add("hint");
         listHint.setWrapText(true);
         listHint.setMinHeight(Region.USE_PREF_SIZE);          // nie mit „…“ abkürzen
+        listHint.setMinWidth(Region.USE_PREF_SIZE);
         Tooltip order = new Tooltip("Reihenfolge der Rotation: laufende Phasen (auf Wunsch mit ihrer Warteschlange), Tische und die nächsten "
                 + "Spiele, beendete Phasen, Endergebnisse, zuletzt ausgeloste, noch nicht gestartete Klassen – je Block in der Reihenfolge "
                 + "der Klassenliste. Noch nicht gestartete Klassen sind zunächst ausgeschaltet.");
@@ -106,7 +106,22 @@ public final class PresentationView {
         order.setShowDuration(javafx.util.Duration.seconds(30));
         listHint.setTooltip(order);
         listHint.setAccessibleText(order.getText());
-        actions.getChildren().add(listHint);
+        // 1.25.0 (#258): Statuszeile oben in der Karte, rechts Wechselzeit und Reihenfolge
+        dot.setMinSize(10, 10);
+        dot.setMaxSize(10, 10);
+        dot.getStyleClass().add("live-dot");
+        dot.managedProperty().bind(dot.visibleProperty());
+        screenInfo.setMinWidth(0);
+        statusRow.getChildren().addAll(dot, screenInfo);
+        statusRow.setAlignment(Pos.CENTER_LEFT);
+        statusRow.setMinWidth(0);
+        HBox.setHgrow(statusRow, Priority.ALWAYS);
+        HBox settings = new HBox(18, secRow, listHint);
+        settings.setAlignment(Pos.CENTER_RIGHT);
+        settings.setMinWidth(Region.USE_PREF_SIZE);
+        HBox top = new HBox(18, statusRow, settings);
+        top.setAlignment(Pos.CENTER_LEFT);
+        top.getStyleClass().add("pres-status");
 
         // Liste links (scrollt allein bei vielen Klassen), Einstellungen rechts
         list.setPadding(new Insets(10, 8, 10, 8));
@@ -123,11 +138,13 @@ public final class PresentationView {
         detailScroll.getStyleClass().add("pres-detail");
         HBox.setHgrow(detailScroll, Priority.ALWAYS);
         HBox split = new HBox(listScroll, detailScroll);
-        split.getStyleClass().add("pres-split");
         split.setMinHeight(220);
         VBox.setVgrow(split, Priority.ALWAYS);
+        VBox card = new VBox(top, split);
+        card.getStyleClass().add("pres-split");
+        VBox.setVgrow(card, Priority.ALWAYS);
 
-        root.getChildren().addAll(screenInfo, actions, split);
+        root.getChildren().add(card);
         root.setSpacing(10);
         root.setPadding(new Insets(0, 24, 16, 24));
 
@@ -136,6 +153,11 @@ public final class PresentationView {
 
     public Node getRoot() {
         return root;
+    }
+
+    /** Knöpfe für die Kopfzeile der Seite, die bestätigende Aktion ganz rechts. */
+    List<Node> headerButtons() {
+        return List.of(previewBtn, startBtn, stopBtn);
     }
 
     public void refresh() {
@@ -387,35 +409,61 @@ public final class PresentationView {
         return all.stream().filter(s -> !s.equals(primary)).findFirst().orElse(null);
     }
 
-    private void updateButtons() {
-        Screen second = secondScreen();
-        boolean running = show != null && show.isShowing();
-        screenInfo.setText(second != null
-                ? "Zweiter Bildschirm erkannt (" + (int) second.getBounds().getWidth() + " × " + (int) second.getBounds().getHeight() + ")."
-                + (running ? " Die Anzeige läuft." : "")
-                : "Kein zweiter Bildschirm erkannt – zum Ausprobieren gibt es die Vorschau im Fenster." + (running ? " Die Anzeige läuft." : ""));
-        startBtn.setDisable(second == null || running);
-        previewBtn.setDisable(running);
-        stopBtn.setDisable(!running);
+    private static boolean running(PresentationShow s) {
+        return s != null && s.isShowing();
     }
 
-    private void start(boolean preview) {
-        Screen target = preview ? Screen.getPrimary() : secondScreen();
+    private void updateButtons() {
+        Screen second = secondScreen();
+        boolean on = running(show), any = on || running(preview);
+        startBtn.setVisible(!any);
+        stopBtn.setVisible(any);
+        startBtn.setDisable(second == null);
+        dot.setVisible(any);
+        updateStatus();
+    }
+
+    /** Statuszeile: läuft die Anzeige und was zeigt sie, sonst ob ein zweiter Bildschirm da ist. */
+    private void updateStatus() {
+        PresentationShow s = running(show) ? show : running(preview) ? preview : null;
+        statusRow.getParent().getStyleClass().remove("pres-status-on");
+        if (s != null) {
+            statusRow.getParent().getStyleClass().add("pres-status-on");
+            screenInfo.setText((s == show ? "Läuft auf Bildschirm " + (Screen.getScreens().indexOf(secondScreen()) + 1 > 0
+                    ? Screen.getScreens().indexOf(secondScreen()) + 1 : 2) : "Vorschau läuft") + " · " + s.nowShowing());
+            return;
+        }
+        Screen second = secondScreen();
+        screenInfo.setText(second != null
+                ? "Zweiter Bildschirm erkannt (" + (int) second.getBounds().getWidth() + " × " + (int) second.getBounds().getHeight() + ")"
+                : "Kein zweiter Bildschirm erkannt. Zum Ausprobieren gibt es die Vorschau im Fenster.");
+    }
+
+    private void start(boolean asPreview) {
+        Screen target = asPreview ? Screen.getPrimary() : secondScreen();
         if (target == null) {
             status.accept("Kein zweiter Bildschirm erkannt.");
             updateButtons();
             return;
         }
-        show = PresentationShow.start(tournament, target, preview, () -> {
-            status.accept("Präsentationsansicht beendet.");
+        if (asPreview && running(preview)) {
+            preview.toFront();
+            return;
+        }
+        PresentationShow s = PresentationShow.start(tournament, target, asPreview, () -> {
+            status.accept(asPreview ? "Vorschau beendet." : "Präsentationsansicht beendet.");
             updateButtons();
         });
-        status.accept(preview ? "Präsentationsansicht als Vorschau gestartet (Esc beendet)." : "Präsentationsansicht auf dem zweiten Bildschirm gestartet.");
+        if (asPreview) preview = s;
+        else show = s;
+        s.setOnPage(this::updateStatus);
+        status.accept(asPreview ? "Präsentationsansicht als Vorschau gestartet (Esc beendet)." : "Präsentationsansicht auf dem zweiten Bildschirm gestartet.");
         updateButtons();
     }
 
     /** Beim Schließen des Turniers die Anzeige mit beenden. */
     public void stop() {
         if (show != null) show.close();
+        if (preview != null) preview.close();
     }
 }

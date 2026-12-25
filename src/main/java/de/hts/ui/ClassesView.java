@@ -100,7 +100,7 @@ public final class ClassesView {
             refresh();
             selectTab(participantsTab);
         }, this::openClassDraw);
-        this.resultView = new FinalResultView(tournament, status);
+        this.resultView = new FinalResultView(tournament);
         this.status = status;
         this.onChanged = onChanged;
         this.members = new ClassMembersPane(tournament, status, this::changed, this::openModeDialog);
@@ -166,7 +166,7 @@ public final class ClassesView {
         Button moreBtn = new Button("", Icons.of(Icons.DOTS, 18));
         moreBtn.getStyleClass().addAll("round-tool", "more-button");
         moreBtn.setAccessibleText("Weitere Aktionen für diese Klasse");
-        moreBtn.setTooltip(new Tooltip("Auslagern, Auslosung verwerfen, Löschen"));
+        moreBtn.setTooltip(new Tooltip("Endergebnis drucken, Auslagern, Auslosung verwerfen, Löschen"));
         moreBtn.disableProperty().bind(classList.getSelectionModel().selectedItemProperty().isNull());
         moreBtn.setOnAction(e -> {
             javafx.scene.control.ContextMenu menu = new javafx.scene.control.ContextMenu();
@@ -524,6 +524,12 @@ public final class ClassesView {
         if (c == null) return List.of();
         List<javafx.scene.control.MenuItem> items = new ArrayList<>();
         boolean out = tournament.rootOf(c).isOutsourced();
+        // 1.25.0 (#253): Endergebnis der Klasse als PDF, aus jedem Reiter erreichbar
+        boolean noPlaces = tournament.finalResult(c).rows().isEmpty();
+        items.add(WorkspaceView.explained(Icons.PRINT, "Endergebnis als PDF / drucken", noPlaces ? "Nicht möglich: Es gibt noch keine Platzierungen."
+                : "Alle Platzierungen der Klasse, A4" + (tournament.rootOf(c).isFinished() ? "" : " (Zwischenstand)"), noPlaces,
+                () -> Reports.showFinalResult(window(), tournament, tournament.rootOf(c), status)));
+        items.add(new javafx.scene.control.SeparatorMenuItem());
         // 1.17.0 (#218): Klasse an einen anderen Laptop auslagern (Austauschdatei) bzw. Sperre aufheben
         items.add(WorkspaceView.explained(out ? Icons.LOCK : Icons.SAVE, out ? "Sperre aufheben" : "Klasse auslagern",
                 out ? "Klasse hier wieder freigeben, ohne die Austauschdatei zu importieren" : "Auf einem anderen HTS-Laptop weiterspielen, hier gesperrt", false, () -> {

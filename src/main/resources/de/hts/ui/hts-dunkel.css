@@ -347,3 +347,34 @@
 .option-card.ranking-lot { -fx-background-color: -hts-row; }
 .queue-row.queue-pulled { -fx-background-color: #1d4034; -fx-border-color: #3f9b74; }
 .queue-busy { -fx-text-fill: #f5c26b; }
+
+/* 1.25.0 (#257): Reiter */
+.button.menu-item.active { -fx-background-color: -hts-turquoise-light; -fx-border-color: transparent transparent #5fd3a8 transparent; -fx-text-fill: #8fe3c9; }
+.button.menu-item.active .icon { -fx-stroke: #8fe3c9; }
+.result-tabs > .tab-header-area > .tab-header-background { -fx-background-color: #1f8560, -hts-card; }
+.result-tabs > .tab-header-area > .headers-region > .tab { -fx-background-color: -hts-row; }
+.result-tabs > .tab-header-area > .headers-region > .tab:selected { -fx-background-color: #1f8560; }
+.result-tabs > .tab-header-area > .headers-region > .tab.tab-correction { -fx-background-color: #43341a; }
+.result-tabs > .tab-header-area > .headers-region > .tab.tab-correction .tab-label { -fx-text-fill: #ffc78a; }
+.result-tabs > .tab-header-area > .headers-region > .tab.tab-correction:selected { -fx-background-color: #b45309; }
+.result-tabs > .tab-header-area > .headers-region > .tab.tab-correction:selected .tab-label { -fx-text-fill: white; }
+.result-tabs > .tab-header-area > .headers-region > .tab.tab-deactivated:selected { -fx-background-color: #5f6874; }
+.page-tabs { -fx-border-color: transparent transparent #1f8560 transparent; }
+.toggle-button.page-tab { -fx-background-color: -hts-row; -fx-text-fill: -hts-text; }
+.toggle-button.page-tab:selected { -fx-background-color: #1f8560; -fx-text-fill: white; }
+.result-section-title { -fx-text-fill: #8fe3c9; }
+
+/* 1.25.0 (#255, #258-#260) */
+.presence-row .menu-button.action-menu { -fx-background-color: -hts-row; }
+.live-icon .icon { -fx-stroke: #8fe3c9; }
+.chip-off { -fx-background-color: -hts-row; -fx-text-fill: -hts-muted; }
+.address-box .button { -fx-background-color: #3a434d; }
+.live-need { -fx-background-color: #43341a; }
+.live-need .label { -fx-text-fill: #ffd28a; }
+.button.pill.danger-text { -fx-text-fill: #ff9a9a; }
+.button.pill.danger-text .icon { -fx-stroke: #ff9a9a; }
+.tab-body { -fx-background-color: -hts-card; }
+.green-segments .toggle-button.segment:selected { -fx-background-color: #1f8560; -fx-text-fill: white; }
+.hyperlink.cert-reset { -fx-text-fill: #8fe3c9; }
+.chip-live { -fx-background-color: #1f3d33; -fx-text-fill: #8fe3c9; }
+.chip-warn { -fx-background-color: #43341a; -fx-text-fill: #ffd28a; }

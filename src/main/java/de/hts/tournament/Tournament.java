@@ -2485,11 +2485,84 @@ public final class Tournament {
                         .thenComparingLong(Match::getQueueOrder)).toList();
     }
 
+    // --- 1.25.0 (#251): Runde für Runde und nur mit verfügbaren Personen -----------------------------------------------
+
+    /**
+     * Die Warteschlange, wie sie angezeigt wird: {@code next} = als Nächstes dran (alle Beteiligten frei; zurückgezogene und
+     * vorgezogene Spiele stehen immer hier), {@code waiting} = Runde ist dran, aber jemand spielt noch in einer anderen Klasse,
+     * {@code later} = Gruppenspiele späterer Runden.
+     */
+    public record QueueView(List<Match> next, List<Match> waiting, List<Match> later) {
+        public boolean isEmpty() { return next.isEmpty() && waiting.isEmpty() && later.isEmpty(); }
+
+        public int size() { return next.size() + waiting.size() + later.size(); }
+
+        /** „3 Spiele warten auf Spielende · später: 12 Spiele“, leer ohne solche Spiele. */
+        public String restText() {
+            List<String> l = new java.util.ArrayList<>();
+            if (!waiting.isEmpty()) l.add(waiting.size() == 1 ? "1 Spiel wartet auf Spielende" : waiting.size() + " Spiele warten auf Spielende");
+            if (!later.isEmpty()) l.add("später: " + later.size() + (later.size() == 1 ? " Spiel" : " Spiele"));
+            return String.join(" · ", l);
+        }
+    }
+
+    public QueueView queueView() {
+        java.util.Set<String> busy = new java.util.HashSet<>();
+        for (Match m : matches) if (m.getStatus().atTable()) busy.addAll(personsOf(m));
+        java.util.Map<String, Integer> open = openRounds();
+        List<Match> next = new java.util.ArrayList<>(), waiting = new java.util.ArrayList<>(), later = new java.util.ArrayList<>();
+        for (Match m : queue()) {
+            if (m.isDeferred() || m.isPulled()) next.add(m);
+            else if (roundsAhead(m, open) > 0) later.add(m);
+            else if (personsOf(m).stream().anyMatch(busy::contains)) waiting.add(m);
+            else next.add(m);
+        }
+        return new QueueView(List.copyOf(next), List.copyOf(waiting), List.copyOf(later));
+    }
+
+    private QueueView viewCache;
+    private long viewCacheAt = -1;
+
+    /** Status zum Anzeigen: Gruppenspiele späterer Runden gelten noch als „geplant“. */
+    public MatchStatus shownStatus(Match m) {
+        if (m.getStatus() != MatchStatus.QUEUED) return m.getStatus();
+        if (viewCache == null || viewCacheAt != changeCount) {
+            viewCache = queueView();
+            viewCacheAt = changeCount;
+            laterCache = new java.util.HashSet<>(viewCache.later());
+        }
+        return laterCache.contains(m) ? MatchStatus.PLANNED : MatchStatus.QUEUED;
+    }
+
+    private java.util.Set<Match> laterCache = java.util.Set.of();
+
+    /** Früheste noch nicht beendete Gruppenrunde je Klasse und Partei (zurückgezogene Spiele halten niemanden auf). */
+    private java.util.Map<String, Integer> openRounds() {
+        java.util.Map<String, Integer> open = new java.util.HashMap<>();
+        for (Match m : matches) {
+            if (m.getGroupIndex() < 0 || m.isKnockout() || m.isDeferred()) continue;
+            MatchStatus s = m.getStatus();
+            if (s != MatchStatus.PLANNED && s != MatchStatus.QUEUED && !s.atTable()) continue;
+            if (m.getA() != null) open.merge(m.getClassName() + "\n" + m.getA(), m.getRound(), Math::min);
+            if (m.getB() != null) open.merge(m.getClassName() + "\n" + m.getB(), m.getRound(), Math::min);
+        }
+        return open;
+    }
+
+    /** Um wie viele Runden greift das Gruppenspiel vor? 0 = beide haben ihre früheren Runden beendet (spielfrei zählt als beendet). */
+    private int roundsAhead(Match m, java.util.Map<String, Integer> open) {
+        if (m.getGroupIndex() < 0 || m.isKnockout() || m.isDeferred()) return 0;
+        int first = Math.min(open.getOrDefault(m.getClassName() + "\n" + m.getA(), m.getRound()),
+                open.getOrDefault(m.getClassName() + "\n" + m.getB(), m.getRound()));
+        return Math.max(0, m.getRound() - first);
+    }
+
     private boolean holdDispatch;
 
     /**
      * Belegt freie Tische mit eingereihten Spielen (in Reihenfolge der Warteschlange). Ein Spiel wird
-     * übersprungen, solange eine beteiligte Person gerade an einem anderen Tisch spielt.
+     * übersprungen, solange eine beteiligte Person gerade an einem anderen Tisch spielt. 1.25.0 (#251): Gruppenspiele Runde für
+     * Runde; Spiele späterer Runden kommen nur an die Reihe, wenn sonst ein Tisch frei bliebe (die nächstliegende Runde zuerst).
      */
     public void dispatch() {
         if (holdDispatch) return;
@@ -2505,7 +2578,12 @@ public final class Tournament {
         if (!rank.isEmpty()) {
             for (PlayingClass pc : activePriorityClasses()) if (priorityRunning(pc)) minRunning = Math.min(minRunning, rank.get(pc.getName()));
         }
-        for (Match m : queue()) {
+        java.util.Map<String, Integer> openRounds = openRounds();
+        java.util.Map<Match, Integer> ahead = new java.util.HashMap<>();
+        List<Match> order = new java.util.ArrayList<>(queue());
+        for (Match m : order) ahead.put(m, m.isPulled() ? 0 : roundsAhead(m, openRounds));
+        order.sort(java.util.Comparator.comparingInt(ahead::get));                 // stabil: innerhalb der Runde bleibt die Reihenfolge
+        for (Match m : order) {
             if (free.isEmpty()) break;
             if (m.isDeferred()) continue;                                           // 1.17.0 (#213): nur nach Rückfrage / „an Tisch“
             if (!m.isPulled() && !rank.isEmpty() && rank.getOrDefault(rootNameOf(m), Integer.MAX_VALUE) > minRunning) continue;   // #214: höhere Priorität läuft noch

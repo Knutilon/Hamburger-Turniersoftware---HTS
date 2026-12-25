@@ -6,7 +6,7 @@
 
 # HTS – Hamburger Turniersoftware: Handbuch
 
-Stand: Programmversion **1.24.0**
+Stand: Programmversion **1.25.0**
 
 ## 1. Überblick
 
@@ -266,7 +266,7 @@ Eine Klasse ist eine Konkurrenz, z. B. „Mädchen U15 Einzel“. Auf der Seite 
 
 - **Klassenliste:** je Klasse Name, Zahl der Teilnehmenden bzw. Doppel und Altersklasse, dazu der Zustand („ausgelost“, „bereit“, „läuft“ oder „beendet“). Klassen mit Priorität tragen die Marke „Priorität n“, ausgelagerte Klassen die Marke „ausgelagert“.
 - **Klasse suchen** (über der Liste) filtert nach dem Klassennamen; die Schalter **Alle · Einzel · Doppel** zeigen nur Einzel- bzw. Doppelklassen.
-- **Bearbeiten** steht rechts im Kopf der gewählten Klasse. Das Menü **⋮** daneben enthält **Klasse auslagern**, **Auslosung verwerfen** und **Klasse löschen**; was gerade nicht geht, ist grau und nennt den Grund.
+- **Bearbeiten** steht rechts im Kopf der gewählten Klasse. Das Menü **⋮** daneben enthält **Endergebnis als PDF / drucken**, **Klasse auslagern**, **Auslosung verwerfen** und **Klasse löschen**; was gerade nicht geht, ist grau und nennt den Grund.
 
 ### Klasse anlegen und bearbeiten
 
@@ -320,7 +320,7 @@ Auf der Seite „Tische“ ist die Warteschlange nach Priorität gruppiert („P
 - **Phase n – deaktiviert** (grau, durchgestrichen) – eine durch „Phase n weiterführen“ ersetzte Phase, nur zum Nachsehen
 - **Endergebnis** – erscheint, wenn die Klasse beendet ist
 
-Je Seite zeigt die Reiterleiste höchstens 6 Reiter; hat eine Klasse mehr, blättern die Pfeile **‹ ›** („Seite x / y“). Wer eine Klasse in der Liste wählt, landet direkt in der **aktuellsten Phase** – bei einer beendeten Klasse im „Endergebnis“, bei einer noch nicht ausgelosten unter „Teilnehmende der Klasse“.
+Der gewählte Reiter ist grün gefüllt. Je Seite zeigt die Reiterleiste höchstens 6 Reiter; hat eine Klasse mehr, blättern die Pfeile **‹ ›** („Seite x / y“). Wer eine Klasse in der Liste wählt, landet direkt in der **aktuellsten Phase** – bei einer beendeten Klasse im „Endergebnis“, bei einer noch nicht ausgelosten unter „Teilnehmende der Klasse“.
 
 ### Teilnehmende zuordnen
 
@@ -521,11 +521,11 @@ stateDiagram-v2
 
 ### Warteschlange und Tische
 
-- Ein freier Tisch bekommt das nächste eingereihte Spiel. Spielt eine Person daraus gerade an einem anderen Tisch – in irgendeiner Klasse –, wird das Spiel übersprungen und behält seinen Platz vorn in der Warteschlange. HTS achtet klassenübergreifend darauf, dass niemand gleichzeitig an zwei Tischen steht; bei Doppeln zählen beide Personen einzeln.
+- Ein freier Tisch bekommt das nächste Spiel der Warteschlange. Dort stehen nur Spiele, bei denen alle Beteiligten gerade frei sind. HTS achtet klassenübergreifend darauf, dass niemand gleichzeitig an zwei Tischen steht; bei Doppeln zählen beide Personen einzeln.
 - Kann eine Klasse gerade kein Spiel stellen, bekommen andere gestartete Klassen den Tisch – außer eine Klasse mit höherer **Priorität** wartet (Abschnitt 4).
 - Ist ein Ergebnis eingetragen, wird der Tisch frei und sofort neu belegt.
 - Die Seite „Tische“ zeigt oben **„Belegt (n)“** – belegte Tische als volle Karten in bis zu drei Spalten –, darunter **„Frei (n)“** mit freien und deaktivierten Tischen als kompakte Karten, rechts die **Warteschlange**. Die Trennlinie zwischen Tischen und Warteschlange lässt sich mit der Maus verschieben; HTS merkt sich die Breite, ein Doppelklick auf die Linie stellt die Standardbreite wieder her. Die Anzahl der Tische lässt sich oben ändern.
-- Kann ein wartendes Spiel noch nicht beginnen, steht darunter, wer gerade wo spielt, z. B. „Kim Beispiel spielt an Tisch 4 (Jugend 15 Einzel)“.
+- Gruppenspiele kommen Runde für Runde hinein: sobald beide ihr Spiel der vorigen Runde beendet haben (spielfrei zählt als beendet). Auf die ganze Gruppe wartet HTS nicht. Unter „Warten auf Spielende (n)“ stehen Spiele der laufenden Runde, bei denen noch jemand in einer anderen Klasse spielt, mit Hinweis, z. B. „Kim Beispiel spielt an Tisch 4 (Jugend 15 Einzel)“. Spätere Runden erscheinen nur als Anzahl, z. B. „später: 48 Spiele“. Bliebe sonst ein Tisch frei, holt HTS ein Spiel aus einer späteren Runde vor; Prioritäten gelten dabei weiter.
 
 ### Art der Einreihung
 
@@ -605,7 +605,7 @@ Auf der Karte eines freien Tisches schaltet **Tisch deaktivieren** ihn ab: Er be
 
 ### Präsentationsansicht (zweiter Bildschirm)
 
-Die Seite **Präsentationsansicht** zeigt das Turnier auf einem zweiten Bildschirm (Beamer, Fernseher) – randlos, mit großer Schrift und ohne Bedienelemente. **Auf zweitem Bildschirm starten** startet die Anzeige; **Vorschau im Fenster** zeigt dieselbe Anzeige zum Ausprobieren. **Esc** oder **Anzeige beenden** schließt sie. Die Anzeige aktualisiert sich bei jedem neuen Ergebnis.
+Die Seite **Präsentationsansicht** zeigt das Turnier auf einem zweiten Bildschirm (Beamer, Fernseher) – randlos, mit großer Schrift und ohne Bedienelemente. **Auf zweitem Bildschirm starten** startet die Anzeige; **Vorschau im Fenster** zeigt dieselbe Anzeige zum Ausprobieren. **Esc** oder **Anzeige beenden** schließt sie. Die Anzeige aktualisiert sich bei jedem neuen Ergebnis. Die Zeile oben in der Karte zeigt, ob sie läuft und welche Ansicht gerade zu sehen ist.
 
 - **Wechselzeit:** Sekunden je Seite (5–600, Standard 20); ein Balken zeigt den Ablauf.
 - **Ansichten einstellen:** Links steht eine Liste mit **Tische und die nächsten Spiele** und allen Klassen – jeweils mit Stand (läuft, ausgelost, beendet …) und z. B. „2 von 3 Ansichten an“. Ein Klick auf einen Eintrag zeigt rechts dessen Ansichten als Schalter mit kurzer Erklärung: bei „Tische und die nächsten Spiele“ die Tische und **Die nächsten Spiele (alle Klassen)** mit einstellbarer Anzahl (4–48, Standard 16), bei einer Klasse alle Phasen, die Warteschlange dieser Klasse und das Endergebnis. Was noch nicht geht, ist ausgegraut und nennt den Grund (z. B. „erscheint, sobald die Klasse beendet ist“). **Alle an** und **Alle aus** schalten alle Ansichten des Eintrags um. Laufende und beendete Klassen sind zunächst eingeschaltet. Bei vielen Klassen scrollt nur die Liste. Die Auswahl wird mit dem Turnier gespeichert.
@@ -677,7 +677,7 @@ Abgeschlossene Spiele lassen sich jederzeit korrigieren, auch in abgeschlossenen
 
 Die Seite listet alle Spiele aller Klassen.
 
-- **Filter:** Status (standardmäßig aktiv, pausiert und eingereiht), Klasse und **Gruppe** (alle Gruppen und KO-Runden der gewählten Klasse). Das Suchfeld findet die Spiele einer Person bzw. eines Doppels.
+- **Filter:** Status (standardmäßig aktiv, pausiert und eingereiht), Klasse und **Gruppe/Runde** (Gruppen und KO-Runden der gewählten Klasse; wählbar, sobald eine Klasse gewählt ist). Das Suchfeld findet die Spiele einer Person bzw. eines Doppels.
 - **Spalten:** Nummer, Klasse, Gruppe bzw. Runde, beide Parteien, Ergebnis, Tisch (Nummer bzw. Tischname), Status (zurückgezogene Spiele mit der Marke „zurückgezogen“) und „Export“ für die click-TT-Ergebnisdatei (Abschnitt 10).
 - Spiele einer deaktivierten Phase sind grau hinterlegt und als „deaktiviert“ markiert.
 - **Druckformat** (oben rechts): **„A6 – ein Zettel je Blatt“** oder **„A4 – 4 Zettel je Blatt“** (Abschnitt 9, „Spielzettel“). Die Einstellung wird mit dem Turnier gespeichert.
@@ -804,7 +804,7 @@ Die KO-Qualifikation braucht 3, 4, 7, 8, 11, 12 … Teilnehmende; sonst wird das
 
 ### Endergebnis
 
-Der Reiter „Endergebnis“ listet alle Platzierungen über alle Phasen. Wer in einer früheren Phase ausgeschieden ist, folgt nach Gruppenplatz hinter den Teilnehmenden der späteren Phase.
+Der Reiter „Endergebnis“ listet alle Platzierungen über alle Phasen. Wer in einer früheren Phase ausgeschieden ist, folgt nach Gruppenplatz hinter den Teilnehmenden der späteren Phase. Hat die Klasse nur eine Gruppenphase, ist die Liste nach Gruppenplatz gegliedert („Platz 1–8 · Gruppenerste“) und zeigt Gruppe, Spiele und Sätze. Das Suchfeld findet Namen und Vereine. Drucken lässt sich das Endergebnis über das Menü ⋮ der Klasse.
 
 | Ergebnis aus | Platzierung |
 | --- | --- |
@@ -833,7 +833,7 @@ Alle Ausdrucke entstehen als PDF und öffnen sich im eingebauten PDF-Viewer. Nur
 | Phase (KO-System) | Phasen-Reiter → PDF / Drucken | A4 quer | Turnierbaum mit Namen, Verein und Sätzen, große Felder auf mehreren Seiten; danach der Spielplan je Runde |
 | Phase (Platzierungsplan) | Phasen-Reiter → PDF / Drucken | A4 quer | je Abschnitt die Spiele mit Paarung, Ergebnis und Weg von Sieger und Verlierer |
 | Qualifikation | Phasen-Reiter → PDF / Drucken ▾ | A4 | Listen der Qualifizierten und Nachrücker, Spielplan der Runden |
-| Endergebnis | Reiter Endergebnis → Als PDF anzeigen / drucken | A4 hoch | alle Platzierungen der Klasse |
+| Endergebnis | Klassen → Menü ⋮ der Klasse → Endergebnis als PDF / drucken | A4 hoch | alle Platzierungen der Klasse |
 | Gesamtergebnis | Export-Knopf oben rechts (**Ergebnisse ausgeben**) → Gesamtergebnis als PDF | A4 hoch | Endergebnis aller Klassen, jede Klasse auf neuer Seite |
 | Kassenübersicht, Quittung | Teilnehmende → Startgebühren ▾ | A4 | Einnahmen nach bar, Überweisung, erlassen und offen; Quittung je Verein |
 | Abgemeldete | Teilnehmende → Importieren / Exportieren → Abgemeldete als PDF | A4 hoch | endgültig Abgemeldete je Klasse |
@@ -865,10 +865,10 @@ Die Seite **Urkunden drucken** steht ab Turnierstart im Menü. Sie zeigt nur Pl�
 
 Sobald eine Phase abgeschlossen ist und dadurch Plätze feststehen, fragt HTS einmal **Urkundendruck starten?** – **Zur Druckansicht** öffnet die Seite mit den Plätzen 1 bis 3 dieser Klasse, **Abbrechen** lässt sie leer. Der Druck beginnt nie von selbst.
 
-- **Aufbau:** links Auswahl und Urkundentexte, in der Mitte die Tabelle (mit Suchfeld), rechts die Vorschau; auf kleinen Bildschirmen steht die Vorschau darunter. Die Spalte **Gedruckt** zeigt, was schon gedruckt bzw. gespeichert wurde.
-- **Auswahl:** Klasse („Alle Klassen“ oder eine), dann **Plätze 1 bis 3**, **Alle Plätze**, **Noch nicht gedruckte** oder **Eigene Auswahl** (Platz von … bis …). Je Urkunde steht ein Häkchen mit Klasse, Platz, Name und Verein; der Zähler zeigt z. B. „8 von 16 Urkunden ausgewählt“. Ein geteilter Platz (z. B. 5.–8.) erscheint als „den 5. Platz“.
-- **Vorschau** mit Blättern („Urkunde 1 von 8“), **Als PDF speichern** und **Drucken**.
-- **Name und Verein nur für den Druck ändern:** Doppelklick (am Tablet Antippen) in die Zelle, z. B. für einen ausgeschriebenen Vereinsnamen. Geänderte Zeilen tragen „nur für Druck geändert“; ein Klick darauf stellt die Originalwerte wieder her. Die Änderung wirkt nur auf die Urkunde.
+- **Aufbau:** zwei Reiter „Auswahl“ und „Texte und Briefpapier“, rechts daneben immer die Vorschau. Die Spalte **Gedruckt** zeigt, was schon gedruckt bzw. gespeichert wurde.
+- **Auswahl:** Klasse („Alle Klassen“ oder eine), dann **Plätze 1 bis 3**, **Alle Plätze**, **Noch nicht gedruckte** oder **Eigene Auswahl** (Platz von … bis …). Je Urkunde steht ein Häkchen mit Klasse, Platz, Name und Verein; der Zähler zeigt z. B. „8 von 16 ausgewählt“. Ein geteilter Platz (z. B. 5.–8.) erscheint als „den 5. Platz“.
+- **Vorschau** mit Blättern („Urkunde 1 von 8“), **Als PDF speichern** und **Drucken** (beide oben neben dem Seitentitel).
+- **Name und Verein nur für den Druck ändern:** Stift am Ende der Zeile oder Doppelklick in die Zelle, z. B. für einen ausgeschriebenen Vereinsnamen. Geänderte Zeilen tragen „Nur für den Druck geändert“; „Zurücksetzen“ daneben stellt die Originalwerte wieder her. Die Änderung wirkt nur auf die Urkunde.
 - **Urkundentexte** (je Turnier): **Turniername** (bis zu zwei Zeilen, nur für die Urkunden; ohne eigenen Text der Name des Turniers, **Wie Turniername** stellt das wieder her), Überschrift (Vorgabe „Ehrenurkunde“), Ort, Unterschrift rechts, Ausrichter unten. Ein leeres Feld bleibt auf der Urkunde frei.
 - **Freier Platz für vorgedrucktes Briefpapier:** **Kein**, **Oben** oder **Unten** und der **Abstand** in Zentimetern (in Schritten von 0,5 cm; voreingestellt: oben 5 cm). Die Vorschau zeigt den freien Bereich schraffiert (nur in der Vorschau, nicht auf dem Ausdruck). Passt der Inhalt bei diesem Abstand nicht mehr auf DIN A4, erscheint ein Hinweis mit dem größten möglichen Abstand; HTS verkleinert dann nichts von selbst.
 
@@ -942,14 +942,14 @@ HTS löscht hier nichts von selbst, weil sich mehrere Rechner eines Vereins eine
 
 1. Im Turnier → **Live im Internet**: **Dieses Turnier veröffentlichen** (bei neuen und importierten Turnieren schon eingeschaltet, bei Kopien und Testturnieren nicht).
 2. HTS lädt nach jeder Änderung den Stand hoch – höchstens alle 30 Sekunden, damit auch über das Handy wenig Datenvolumen anfällt. Die Live-Seiten zeigen den Stand also mit bis zu etwa einer halben Minute Verzögerung. Unten rechts steht z. B. „Live: veröffentlicht vor 5 s“; bei einem Funkloch „keine Verbindung – wird nachgeholt“.
-3. **Adresse kopieren** liefert die Adresse für Zuschauer, z. B. für die Vereinsseite: `https://<Server>/live/<Turniername>_<TT>_<MM>_<JJJJ>`.
+3. **Kopieren** neben der Adresse übernimmt sie in die Zwischenablage, z. B. für die Vereinsseite; **Seite öffnen** zeigt die Live-Seite im Browser. Die Adresse lautet: `https://<Server>/live/<Turniername>_<TT>_<MM>_<JJJJ>`.
 4. **QR-Code-Aushang drucken:** A4-Blatt mit großem QR-Code zur Live-Seite, Turniername, Datum, Adresse und Logo – zum Aushängen in der Halle. Beim **Turnier starten** erinnert HTS daran.
 5. **Turnierwelt-Link:** Unter **Bearbeiten** des Turniers lässt sich die Adresse der Turnierseite auf mytischtennis.de eintragen; sie erscheint auf den Live-Seiten als **zur Turnierwelt ↗**.
 
 **Datenschutz:**
 
 - Vornamen erscheinen im Internet **immer abgekürzt** („M. Mustermann“).
-- **Nur Endergebnis behalten** entfernt nach dem Turnier alles außer den Endergebnissen; **Live-Daten löschen** entfernt das Turnier ganz. Beides schaltet das Veröffentlichen aus.
+- **Nur Endergebnis behalten** entfernt nach dem Turnier alles außer den Endergebnissen; **Live-Daten löschen** entfernt das Turnier ganz. Beides schaltet das Veröffentlichen aus und ist möglich, solange Daten des Turniers auf dem Server liegen.
 - Wird ein veröffentlichtes Turnier in der Turnierübersicht gelöscht, verschwindet es auch aus dem Internet (bei fehlender Verbindung holt HTS das nach).
 - Spätestens 90 Tage nach der letzten Änderung löscht der Server ein Turnier von selbst.
 - Die Live-Seiten setzen keine Cookies, speichern nichts im Browser, laden keine Inhalte von Drittanbietern, und Suchmaschinen werden von den Turnierseiten ferngehalten.
@@ -960,7 +960,7 @@ HTS löscht hier nichts von selbst, weil sich mehrere Rechner eines Vereins eine
 
 Wer möchte, lässt die Spielerinnen und Spieler das Ergebnis direkt am Tisch per Handy eintragen. Das ist eine Option – ohne sie bleibt alles wie gewohnt.
 
-1. Im Turnier → **Live im Internet**: Das Turnier muss veröffentlicht sein. Dann den Schalter **Ergebniseingabe am Tisch (QR-Code auf dem Spielzettel)** einschalten.
+1. Im Turnier → **Live im Internet**: Das Turnier muss veröffentlicht sein. Dann den Schalter **Ergebniseingabe am Tisch** einschalten.
 2. Auf der Seite **Tische** oben rechts als **Zettel-Design** „Spielzettel mit QR-Code“ wählen. Jeder Spielzettel trägt dann oben rechts einen QR-Code, der genau zu diesem einen Spiel führt. Der Link ist je Turnier zufällig und lässt sich nicht erraten.
 3. Am Tisch: QR-Code scannen, die Sätze eintragen, **Ergebnis absenden**. Bis die Turnierleitung bestätigt, lässt sich das Ergebnis dort noch ändern.
 4. In HTS erscheint auf der **Tischkarte** der Kasten **Ergebnis vom Tisch eingegangen** mit den Sätzen und der Uhrzeit. **Bestätigen** übernimmt das Ergebnis (der Tisch wird frei), **Korrigieren** öffnet die Ergebniseingabe mit den gemeldeten Sätzen, **Verwerfen** löscht die Meldung. Nichts zählt, bevor die Turnierleitung bestätigt hat.
@@ -992,14 +992,14 @@ Der Live-Server zeigt auch Mannschaftsspieltage aus dem **Hamburger Spieltags-Pr
 - Die Seite aktualisiert sich alle 3 Sekunden von selbst.
 - Wird ein Spieltag in HSP gelöscht, verschwindet er auch vom Live-Server. Spätestens 90 Tage nach der letzten Änderung löscht der Server ihn von selbst.
 
-HTS schickt Gruppentabellen, Warteschlange und Endergebnisse fertig berechnet mit; der Live-Server zeigt sie genau so an, auch wenn er noch eine ältere Version hat (ab 1.24.0). Den Live-Server richtet sein Betreiber ein; für Ausrichterinnen und Ausrichter genügt der Schlüssel. Die technische Anleitung für Betreiber liegt dem Server-Paket bei.
+HTS schickt Gruppentabellen, Warteschlange und Endergebnisse fertig berechnet mit; der Live-Server zeigt sie genau so an, auch wenn er noch eine ältere Version hat (ab 1.24.0). Die Zeile „später: n Spiele“ zeigt er ab 1.25.0. Den Live-Server richtet sein Betreiber ein; für Ausrichterinnen und Ausrichter genügt der Schlüssel. Die technische Anleitung für Betreiber liegt dem Server-Paket bei.
 
 ## 12. Online-Anmeldung am Turniertag
 
 Am Turniertag melden sich Teilnehmende über einen QR-Code selbst an oder ab; Betreuerinnen und Betreuer können ihren ganzen Verein anmelden. Das läuft über den Live-Server – das Turnier muss dafür veröffentlicht werden (Abschnitt 11).
 
-1. **Uhrzeit festlegen:** beim Anlegen bzw. unter **Bearbeiten** das Feld **Online-Anmeldung bis** (z. B. 10:30) oder auf der Seite **Live im Internet** im Bereich „Online-Anmeldung zum Turnier“.
-2. **Einschalten:** Schalter **Online-Anmeldung einschalten**. Darunter stehen der Anmelde-Link, **Link kopieren**, **QR-Code-Aushang drucken** (A4 mit Turniername, Datum, „Hier anmelden bis 10:30 Uhr“ und Logo) und **Neuen Anmelde-Link erzeugen** (der alte Link und gedruckte QR-Codes werden sofort ungültig).
+1. **Uhrzeit festlegen:** beim Anlegen bzw. unter **Bearbeiten** das Feld **Online-Anmeldung bis** (z. B. 10:30) oder auf der Seite **Live im Internet** im Feld „Offen bis“ der Karte „Online-Anmeldung“.
+2. **Einschalten:** Schalter **Online-Anmeldung**; er ist frei, sobald das Turnier veröffentlicht und die Uhrzeit eingetragen ist. Darunter stehen der Anmelde-Link mit **Kopieren**, **QR-Code-Aushang drucken** (A4 mit Turniername, Datum, „Hier anmelden bis 10:30 Uhr“ und Logo) und **Neuen Link erzeugen** (der alte Link und gedruckte QR-Codes werden sofort ungültig).
 3. **Am Turniertag:** Spielerinnen und Spieler scannen den Code, suchen ihren Namen und tippen **Ich bin da – anmelden** bzw. **Ich komme nicht – abmelden**. Betreuerinnen und Betreuer wählen ihren Verein, haken die Personen ab und melden sie gemeinsam an oder ab.
 4. **In HTS:** Die Meldungen kommen nach wenigen Sekunden an. In der Teilnehmerliste steht „✓ angemeldet · online“; **Weitere Aktionen ▾ → Online-Meldung zurücknehmen** stellt den Stand davor wieder her. Jede Änderung von Hand ersetzt die Online-Meldung.
 

@@ -447,6 +447,13 @@ public final class WorkspaceView {
         publishState.setVisible(false);
         HBox statusBar = new HBox(8, statusLabel, sbSpacer, publishState, count);
         statusBar.setPadding(new Insets(6, 24, 6, 24));
+        statusLabel.setWrapText(true);                       // 1.25.0: lange Meldungen umbrechen statt abkürzen
+        statusLabel.setMinWidth(0);
+        for (Label l : List.of(statusLabel, publishState, count)) l.setMinHeight(Region.USE_PREF_SIZE);
+        publishState.setMinWidth(Region.USE_PREF_SIZE);
+        count.setMinWidth(Region.USE_PREF_SIZE);
+        statusBar.setAlignment(Pos.CENTER_LEFT);
+        statusBar.setMinHeight(Region.USE_PREF_SIZE);
         statusBar.getStyleClass().add("status-bar");
 
         VBox.setVgrow(pageContent, Priority.ALWAYS);
@@ -563,6 +570,7 @@ public final class WorkspaceView {
 
     /** Statusanzeige unten rechts: „Live: veröffentlicht vor 5 s“ bzw. „Live: keine Verbindung – wird nachgeholt“. */
     private void showPublishState() {
+        updateLiveChip();
         if (publisher == null) {
             publishState.setVisible(false);
             return;
@@ -593,16 +601,173 @@ public final class WorkspaceView {
         return "vor " + (m / 60) + " h";
     }
 
+    // --- 1.25.0 (#259): Seite „Live im Internet“ in Karten ------------------------------------------------------
+
+    /** Zustand der Karte „Dieses Turnier veröffentlichen“; wird jede Sekunde mit der Statuszeile aktualisiert. */
+    private final Label liveChip = new Label();
+    private javafx.scene.control.ScrollPane liveScroll;
+
     private Node publishPage() {
-        VBox box = new VBox(12);
-        box.getStyleClass().add("card");
-        box.setPadding(new Insets(18, 20, 18, 20));
-        box.setMaxWidth(820);
-        Label intro = new Label("Zuschauer und Spieler sehen Tische, Gruppen, KO-Baum und Ergebnisse dieses Turniers im Internet. HTS lädt "
-                + "nach jeder Änderung den Stand hoch (komprimiert, höchstens alle 30 Sekunden). Vom Server zurück kommen nur Online-Anmeldungen "
-                + "und – wenn eingeschaltet – Ergebnisse vom Tisch.");
-        intro.setWrapText(true);
-        intro.setMinHeight(Region.USE_PREF_SIZE);
+        VBox page = new VBox(12);
+        page.setPadding(new Insets(0, 24, 16, 24));
+        fillLivePage(page);
+        liveScroll = new javafx.scene.control.ScrollPane(page);
+        liveScroll.setFitToWidth(true);
+        liveScroll.getStyleClass().add("page-scroll");
+        return liveScroll;
+    }
+
+    /** Nach dem Schalten neu aufbauen: gesperrte Karten, Adressen und Knöpfe hängen davon ab. */
+    private void refreshLivePage(String focus) {
+        if (liveScroll == null || currentPage != Page.PUBLISH) return;
+        double v = liveScroll.getVvalue();
+        fillLivePage((VBox) liveScroll.getContent());
+        liveScroll.layout();
+        liveScroll.setVvalue(v);
+        Node n = focus == null ? null : liveScroll.getContent().lookup("#" + focus);
+        if (n != null) n.requestFocus();
+    }
+
+    private void fillLivePage(VBox page) {
+        Region checkin = checkinCard(), results = resultEntryCard();
+        for (Region r : List.of(checkin, results)) {
+            r.setMaxWidth(Double.MAX_VALUE);
+            r.setMinWidth(0);
+        }
+        // nebeneinander gleich breit, auf kleinen Bildschirmen untereinander
+        javafx.scene.layout.GridPane pair = new javafx.scene.layout.GridPane();
+        pair.setHgap(12);
+        pair.setVgap(12);
+        Boolean[] wide = {null};
+        Runnable arrange = () -> {
+            boolean w = pair.getWidth() >= 900;
+            if (wide[0] != null && wide[0] == w) return;
+            wide[0] = w;
+            pair.getChildren().clear();
+            pair.getColumnConstraints().clear();
+            for (int i = 0; i < (w ? 2 : 1); i++) {
+                javafx.scene.layout.ColumnConstraints cc = new javafx.scene.layout.ColumnConstraints();
+                cc.setPercentWidth(w ? 50 : 100);
+                cc.setFillWidth(true);
+                pair.getColumnConstraints().add(cc);
+            }
+            pair.add(checkin, 0, 0);
+            pair.add(results, w ? 1 : 0, w ? 0 : 1);
+        };
+        pair.widthProperty().addListener((o, a, b) -> {
+            if (wide[0] == null) arrange.run();
+            else Platform.runLater(arrange);
+        });
+        page.getChildren().setAll(publishCard(), pair, privacyCard());
+        page.applyCss();
+        arrange.run();
+    }
+
+    /** Karte: Symbol, Titel, Zustand, rechts der Schalter; darunter der Inhalt. */
+    private static VBox liveCard(String icon, String title, Label chip, Node toggle, Node... body) {
+        StackPane ic = new StackPane(Icons.of(icon, 20));
+        ic.getStyleClass().add("live-icon");
+        ic.setMinSize(38, 38);
+        ic.setMaxSize(38, 38);
+        Label t = new Label(title);
+        t.getStyleClass().add("live-title");
+        t.setWrapText(true);
+        t.setMinHeight(Region.USE_PREF_SIZE);
+        javafx.scene.layout.FlowPane head = new javafx.scene.layout.FlowPane(10, 4, t);
+        head.setAlignment(Pos.CENTER_LEFT);
+        head.setRowValignment(javafx.geometry.VPos.CENTER);
+        head.setMinWidth(0);
+        if (chip != null) {
+            chip.setMinHeight(Region.USE_PREF_SIZE);
+            chip.setWrapText(true);
+            if (!chip.getStyleClass().contains("chip")) chip.getStyleClass().add("chip");
+            head.getChildren().add(chip);
+        }
+        HBox.setHgrow(head, Priority.ALWAYS);
+        HBox top = new HBox(12, ic, head);
+        if (toggle != null) top.getChildren().add(toggle);
+        top.setAlignment(Pos.CENTER_LEFT);
+        VBox card = new VBox(12, top);
+        card.getChildren().addAll(body);
+        card.getStyleClass().addAll("card", "live-card");
+        return card;
+    }
+
+    private static Label chip(Label l, String text, String style) {
+        l.setText(text);
+        l.getStyleClass().removeAll("chip-live", "chip-off", "chip-warn");
+        l.getStyleClass().add(style);
+        return l;
+    }
+
+    private static Label liveText(String text) {
+        Label l = new Label(text);
+        l.getStyleClass().add("hint");
+        l.setWrapText(true);
+        l.setMinHeight(Region.USE_PREF_SIZE);
+        return l;
+    }
+
+    private static Button livePill(String text, String icon, Runnable action) {
+        Button b = new Button(text, icon == null ? null : Icons.of(icon, 15));
+        b.getStyleClass().add("pill");
+        b.setMinWidth(Region.USE_PREF_SIZE);
+        b.setOnAction(e -> action.run());
+        return b;
+    }
+
+    /** Adresse in einem Feld, rechts „Kopieren“. */
+    private Region addressBox(String url, String what) {
+        Label l = new Label(url);
+        l.setWrapText(true);
+        l.setMinWidth(0);
+        l.setMinHeight(Region.USE_PREF_SIZE);
+        l.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(l, Priority.ALWAYS);
+        Button copy = livePill("Kopieren", Icons.COPY, () -> {
+            javafx.scene.input.ClipboardContent cc = new javafx.scene.input.ClipboardContent();
+            cc.putString(url);
+            javafx.scene.input.Clipboard.getSystemClipboard().setContent(cc);
+            setStatus(what + " kopiert.");
+        });
+        copy.setAccessibleText(what + " kopieren");
+        HBox box = new HBox(8, l, copy);
+        box.setAlignment(Pos.CENTER_LEFT);
+        box.getStyleClass().add("address-box");
+        box.setMinWidth(0);
+        return box;
+    }
+
+    private void updateLiveChip() {
+        if (tournament.isPublish() && web().configured() && publisher == null) {
+            chip(liveChip, "Wird verbunden", "chip-warn");
+            return;
+        }
+        if (!tournament.isPublish() || publisher == null) {
+            chip(liveChip, web().configured() ? "Nicht veröffentlicht" : "Kein Webserver eingetragen", "chip-off");
+            return;
+        }
+        de.hts.web.Publisher.Status st = publisher.status();
+        String at = st.lastSuccessMillis() == 0 ? "" : java.time.LocalTime.ofInstant(java.time.Instant.ofEpochMilli(st.lastSuccessMillis()),
+                java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")) + " Uhr";
+        if (st.state() == de.hts.web.Publisher.State.OK) chip(liveChip, "Live · zuletzt aktualisiert um " + at, "chip-live");
+        else chip(liveChip, st.message() + (at.isEmpty() ? "" : " · zuletzt aktualisiert um " + at), "chip-warn");
+    }
+
+    private Region publishCard() {
+        javafx.scene.control.CheckBox on = Ui.schalter(new javafx.scene.control.CheckBox());
+        on.setId("live-on");
+        on.setAccessibleText("Dieses Turnier veröffentlichen");
+        on.setSelected(tournament.isPublish());
+        on.setDisable(!web().configured());
+        on.selectedProperty().addListener((o, a, b) -> {
+            tournament.setPublish(b);
+            updatePublisher();
+            setStatus(b ? "Veröffentlichen eingeschaltet." : "Veröffentlichen ausgeschaltet – die Daten bleiben auf dem Server, bis sie gelöscht werden.");
+            Platform.runLater(() -> refreshLivePage("live-on"));
+        });
+        updateLiveChip();
+        VBox card = liveCard(Icons.GLOBE, "Dieses Turnier veröffentlichen", liveChip, on);
         if (!web().configured()) {
             de.hts.persistence.Organizer org = de.hts.persistence.Organizer.of(tournament);      // 1.24.0 (#249)
             boolean several = de.hts.persistence.Organizer.all().size() > 1;
@@ -614,210 +779,188 @@ public final class WorkspaceView {
             need.getStyleClass().add("warning");
             need.setWrapText(true);
             need.setMinHeight(Region.USE_PREF_SIZE);
-            box.getChildren().addAll(intro, need);
-        } else {
-            box.getChildren().add(intro);
+            card.getChildren().add(need);
+        } else if (tournament.isPublish()) {
+            String url = de.hts.web.Publisher.publicUrl(web().server(), tournament.getName(), tournament.getDate());
+            Region address = addressBox(url, "Adresse für Zuschauer");
+            Button open = livePill("Seite öffnen", Icons.GLOBE, () -> de.hts.HtsApp.openLink(url));
+            Button poster = livePill("QR-Code-Aushang drucken", Icons.QR, this::showLivePoster);     // 1.7.0 (#148)
+            HBox.setHgrow(address, Priority.ALWAYS);
+            HBox one = new HBox(10);
+            one.setAlignment(Pos.CENTER_LEFT);
+            javafx.scene.layout.FlowPane buttons = new javafx.scene.layout.FlowPane(8, 8);
+            VBox two = new VBox(8);
+            VBox row = new VBox(one, two);
+            Boolean[] wide = {null};
+            Runnable arrange = () -> {
+                boolean w = card.getWidth() >= 1150;
+                if (wide[0] != null && wide[0] == w) return;
+                wide[0] = w;
+                one.getChildren().clear();
+                two.getChildren().clear();
+                buttons.getChildren().clear();
+                if (w) one.getChildren().setAll(address, open, poster);
+                else {
+                    buttons.getChildren().setAll(open, poster);
+                    two.getChildren().setAll(address, buttons);
+                }
+            };
+            arrange.run();
+            card.widthProperty().addListener((o, a, b) -> Platform.runLater(arrange));
+            card.getChildren().add(row);
         }
-        javafx.scene.control.CheckBox on = Ui.schalter(new javafx.scene.control.CheckBox());
-        on.setSelected(tournament.isPublish());
-        on.setDisable(!web().configured());
-        Label onText = new Label("Dieses Turnier veröffentlichen");
-        onText.getStyleClass().add("class-name");
-        on.selectedProperty().addListener((o, a, b) -> {
-            tournament.setPublish(b);
-            updatePublisher();
-            setStatus(b ? "Veröffentlichen eingeschaltet." : "Veröffentlichen ausgeschaltet – die Daten bleiben auf dem Server, bis sie gelöscht werden.");
-        });
-        // 1.8.0 (#156): Vornamen immer abgekürzt – kein Schalter mehr
-        Label abbrText = new Label("Auf dem Webserver erscheinen die Vornamen nur abgekürzt (z. B. „M. Mustermann“).");
-        abbrText.getStyleClass().add("hint");
-        abbrText.setWrapText(true);
-        abbrText.setMinHeight(Region.USE_PREF_SIZE);
-        box.getChildren().addAll(new HBox(6, on, onText), abbrText);
+        card.getChildren().add(liveText("Tische, Gruppen, KO-Baum und Ergebnisse für alle, die zuschauen. Vornamen erscheinen abgekürzt, z. B. „M. Mustermann“."));
         String world = Tournament.validWorldUrl(tournament.getWorldUrl());              // 1.8.0 (#151)
         if (world != null) {
             javafx.scene.control.Hyperlink wl = new javafx.scene.control.Hyperlink("Turnierwelt (myTischtennis): " + world);
             wl.setWrapText(true);
+            wl.setMinHeight(Region.USE_PREF_SIZE);
+            wl.setTooltip(new Tooltip("Der Link erscheint auf den Live-Seiten als „zur Turnierwelt“ (ändern unter „Turnier bearbeiten“)."));
             wl.setOnAction(e -> de.hts.HtsApp.openLink(world));
-            Label wh = new Label("Der Link erscheint auf den Live-Seiten als „zur Turnierwelt“ (ändern unter „Turnier bearbeiten“).");
-            wh.getStyleClass().add("hint");
-            wh.setWrapText(true);
-            wh.setMinHeight(Region.USE_PREF_SIZE);
-            box.getChildren().addAll(wl, wh);
+            card.getChildren().add(wl);
         }
-        if (web().configured()) {
-            String url = de.hts.web.Publisher.publicUrl(web().server(), tournament.getName(), tournament.getDate());
-            Label urlLbl = new Label("Adresse für Zuschauer: " + url);
-            urlLbl.setWrapText(true);
-            urlLbl.setMinHeight(Region.USE_PREF_SIZE);
-            Button copy = new Button("Adresse kopieren");
-            copy.getStyleClass().add("pill");
-            copy.setMinWidth(Region.USE_PREF_SIZE);
-            copy.setOnAction(e -> {
-                javafx.scene.input.ClipboardContent cc = new javafx.scene.input.ClipboardContent();
-                cc.putString(url);
-                javafx.scene.input.Clipboard.getSystemClipboard().setContent(cc);
-                setStatus("Adresse kopiert.");
-            });
-            Button poster = new Button("QR-Code-Aushang drucken");                   // 1.7.0 (#148)
-            poster.getStyleClass().add("pill");
-            poster.setMinWidth(Region.USE_PREF_SIZE);
-            poster.setOnAction(e -> showLivePoster());
-            javafx.scene.layout.FlowPane urlRow = new javafx.scene.layout.FlowPane(10, 8, urlLbl, copy, poster);
-            urlRow.setAlignment(Pos.CENTER_LEFT);
-            box.getChildren().add(urlRow);
-        }
-        box.getChildren().add(onlineCheckinBox());                         // 1.9.0 (#164)
-        box.getChildren().add(resultEntryBox());                           // 1.20.0 (#228)
-        Label privHead = new Label("Datenschutz");
-        privHead.getStyleClass().add("class-name");
-        Button del = new Button("Live-Daten löschen");
-        del.getStyleClass().add("pill");
-        del.setMinWidth(Region.USE_PREF_SIZE);
-        Button fin = new Button("Nur Endergebnis behalten");
-        fin.getStyleClass().add("pill");
-        fin.setMinWidth(Region.USE_PREF_SIZE);
-        del.setDisable(!web().configured());
-        fin.setDisable(!web().configured());
-        del.setOnAction(e -> serverCommand(true));
-        fin.setOnAction(e -> serverCommand(false));
-        Label privHint = new Label("„Live-Daten löschen“ entfernt das Turnier vom Server (das Veröffentlichen wird ausgeschaltet). „Nur Endergebnis "
-                + "behalten“ lässt auf dem Server nur die Endergebnisse stehen. Die Turnierdatei auf diesem Rechner bleibt immer unverändert.");
-        privHint.getStyleClass().add("hint");
-        privHint.setWrapText(true);
-        privHint.setMinHeight(Region.USE_PREF_SIZE);
-        javafx.scene.layout.FlowPane privButtons = new javafx.scene.layout.FlowPane(8, 8, del, fin);
-        box.getChildren().addAll(privHead, privButtons, privHint);
-        VBox page = new VBox(box);
-        page.setPadding(new Insets(0, 24, 16, 24));
-        javafx.scene.control.ScrollPane sp = new javafx.scene.control.ScrollPane(page);
-        sp.setFitToWidth(true);
-        sp.getStyleClass().add("page-scroll");
-        return sp;
+        return card;
     }
 
-    /** 1.20.0 (#228): Bereich „Ergebniseingabe am Tisch“ auf der Seite „Live im Internet“. */
-    private Node resultEntryBox() {
-        Label head = new Label("Ergebniseingabe am Tisch");
-        head.getStyleClass().add("class-name");
-        javafx.scene.control.CheckBox on = Ui.schalter(new javafx.scene.control.CheckBox("Ergebniseingabe am Tisch (QR-Code auf dem Spielzettel)"));
-        on.setWrapText(true);
+    /** 1.20.0 (#228): Karte „Ergebniseingabe am Tisch“. */
+    private Region resultEntryCard() {
+        boolean free = web().configured() && tournament.isPublish();
+        javafx.scene.control.CheckBox on = Ui.schalter(new javafx.scene.control.CheckBox());
+        on.setId("live-results");
+        on.setAccessibleText("Ergebniseingabe am Tisch");
         on.setSelected(tournament.isResultEntry());
-        on.setDisable(!web().configured());
-        Label hint = new Label("Mit dem Zettel-Design „Spielzettel mit QR-Code“ (Seite „Tische“) trägt man das Ergebnis am Tisch per Handy ein. "
-                + "Jede Partie bekommt einen eigenen, zufälligen Link. Eingaben kommen als Vorschlag auf der Tischkarte an und zählen erst, "
-                + "wenn die Turnierleitung sie bestätigt. Funktioniert nur, solange das Turnier veröffentlicht ist.");
-        hint.getStyleClass().add("hint");
-        hint.setWrapText(true);
-        hint.setMinHeight(Region.USE_PREF_SIZE);
+        on.setDisable(!free);
         on.selectedProperty().addListener((o, a, b) -> {
             tournament.setResultEntry(b);
             if (!b) tournament.setResultProposals(java.util.List.of());
             if (publisher != null) publisher.changed();
-            setStatus(b ? "Ergebniseingabe am Tisch eingeschaltet – auf der Seite „Tische“ das Zettel-Design „Spielzettel mit QR-Code“ wählen."
-                    : "Ergebniseingabe am Tisch ausgeschaltet – vorhandene QR-Codes führen ins Leere.");
+            setStatus(b ? "Ergebniseingabe am Tisch eingeschaltet." : "Ergebniseingabe am Tisch ausgeschaltet – vorhandene QR-Codes führen ins Leere.");
+            Platform.runLater(() -> refreshLivePage("live-results"));
         });
-        VBox v = new VBox(6, head, on, hint);
-        v.setPadding(new Insets(8, 0, 0, 0));
-        return v;
+        Label state = chip(new Label(), !free ? "Erst veröffentlichen" : on.isSelected() ? "An" : "Aus", free && on.isSelected() ? "chip-live" : "chip-off");
+        VBox card = liveCard(Icons.PHONE, "Ergebniseingabe am Tisch", state, on);
+        if (free && on.isSelected() && tournament.getSlipDesign() != de.hts.tournament.SlipDesign.PLAYER_QR) {
+            Label l = new Label("Dafür das Zettel-Design „" + de.hts.tournament.SlipDesign.PLAYER_QR.getLabel() + "“ wählen.");
+            l.setWrapText(true);
+            l.setMinHeight(Region.USE_PREF_SIZE);
+            l.setMinWidth(0);
+            l.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(l, Priority.ALWAYS);
+            HBox need = new HBox(10, l, livePill("Zu den Tischen", null, () -> showPage(Page.TABLES)));
+            need.setAlignment(Pos.CENTER_LEFT);
+            need.getStyleClass().add("live-need");
+            card.getChildren().add(need);
+        }
+        card.getChildren().add(liveText("Ergebnisse per Handy über den QR-Code auf dem Spielzettel eintragen. Sie zählen erst, wenn die Turnierleitung sie bestätigt."));
+        return card;
     }
 
-    /**
-     * 1.9.0 (#164): Bereich „Online-Anmeldung zum Turnier“ auf der Seite „Live im Internet“ – Schalter, Uhrzeit, Link,
-     * QR-Code-Aushang und neuer Link.
-     */
-    private Node onlineCheckinBox() {
-        Label head = new Label("Online-Anmeldung zum Turnier");
-        head.getStyleClass().add("class-name");
-        javafx.scene.control.CheckBox on = Ui.schalter(new javafx.scene.control.CheckBox("Online-Anmeldung einschalten"));
+    private static final java.time.format.DateTimeFormatter HM = java.time.format.DateTimeFormatter.ofPattern("HH:mm");
+
+    /** 1.9.0 (#164): Karte „Online-Anmeldung“ – Schalter, Uhrzeit, Link, QR-Code-Aushang und neuer Link. */
+    private Region checkinCard() {
+        boolean free = web().configured() && tournament.isPublish();
+        java.time.LocalTime until = tournament.getCheckinUntil();
+        javafx.scene.control.CheckBox on = Ui.schalter(new javafx.scene.control.CheckBox());
+        on.setId("live-checkin");
+        on.setAccessibleText("Online-Anmeldung");
         on.setSelected(tournament.isOnlineCheckin());
-        javafx.scene.control.TextField until = new javafx.scene.control.TextField(tournament.getCheckinUntil() == null ? "" : tournament.getCheckinUntil().toString());
-        until.setPromptText("z. B. 10:30");
-        until.setPrefColumnCount(6);
-        until.setMaxWidth(Region.USE_PREF_SIZE);
-        Label untilLbl = new Label("Online-Anmeldung bis (Uhrzeit am Turniertag):");
-        untilLbl.setWrapText(true);
-        Label info = new Label();
-        info.getStyleClass().add("hint");
-        info.setWrapText(true);
-        info.setMinHeight(Region.USE_PREF_SIZE);
-        Label link = new Label();
-        link.setWrapText(true);
-        link.setMinHeight(Region.USE_PREF_SIZE);
-        Button copy = new Button("Link kopieren");
-        Button poster = new Button("QR-Code-Aushang drucken");
-        Button renew = new Button("Neuen Anmelde-Link erzeugen");
-        for (Button b : new Button[]{copy, poster, renew}) {
-            b.getStyleClass().add("pill");
-            b.setMinWidth(Region.USE_PREF_SIZE);
-        }
-        Runnable show = () -> {
-            boolean webReady = web().configured();
-            String url = webReady ? de.hts.web.Publisher.normalize(web().server()) + "/anmeldung/" + tournament.getCheckinToken() : "";
-            link.setText(webReady ? "Anmelde-Link: " + url : "Noch kein Webserver eingetragen (Turnierübersicht → „Webserver“).");
-            boolean ready = webReady && tournament.getCheckinUntil() != null;
-            on.setDisable(!ready && !on.isSelected());
-            copy.setDisable(!webReady);
-            poster.setDisable(!webReady);
-            renew.setDisable(!webReady);
-            String state;
-            if (tournament.getCheckinUntil() == null) state = "Bitte zuerst die Uhrzeit eintragen.";
-            else if (!tournament.isOnlineCheckin()) state = "Ausgeschaltet – online ist keine An- oder Abmeldung möglich.";
-            else if (!tournament.isPublish()) state = "Eingeschaltet, aber das Turnier wird nicht veröffentlicht – bitte oben „Dieses Turnier veröffentlichen“ einschalten.";
-            else if (tournament.isOnlineCheckinOpen(java.time.LocalDateTime.now())) state = "Offen bis " + tournament.getCheckinUntil() + " Uhr.";
-            else state = "Eingeschaltet – offen am Turniertag bis " + tournament.getCheckinUntil() + " Uhr.";
-            info.setText(state + " Spieler/innen melden sich über den QR-Code an oder ab, Betreuer/innen auch für ihren ganzen Verein. "
-                    + "Eine Online-Abmeldung heißt „nicht angemeldet“ (endgültig abmelden bleibt bei der Turnierleitung). Danach ist "
-                    + "die Anwesenheit hier weiter änderbar, bis Phase 1 der Klasse gestartet ist.");
-        };
+        on.setDisable(!free || until == null && !on.isSelected());
         on.selectedProperty().addListener((o, a, b) -> {
             tournament.setOnlineCheckin(b);
             if (publisher != null) publisher.changed();
-            show.run();
             setStatus(b ? "Online-Anmeldung eingeschaltet." : "Online-Anmeldung ausgeschaltet – der Link nimmt keine Meldungen mehr an.");
+            Platform.runLater(() -> refreshLivePage("live-checkin"));
         });
-        until.focusedProperty().addListener((o, a, f) -> {
-            if (f) return;
-            String txt = until.getText() == null ? "" : until.getText().strip().replace('.', ':');
-            try {
-                java.time.LocalTime lt = txt.isEmpty() ? null : java.time.LocalTime.parse(txt.length() == 4 ? "0" + txt : txt);
-                tournament.setCheckinUntil(lt);
-                if (lt == null && on.isSelected()) on.setSelected(false);
-                until.setText(lt == null ? "" : lt.toString());
-                if (publisher != null) publisher.changed();
-            } catch (java.time.format.DateTimeParseException ex) {
-                setStatus("Bitte die Uhrzeit als SS:MM eingeben, z. B. 10:30.");
-                until.setText(tournament.getCheckinUntil() == null ? "" : tournament.getCheckinUntil().toString());
-            }
-            show.run();
-        });
-        until.setOnAction(e -> on.requestFocus());
-        copy.setOnAction(e -> {
-            javafx.scene.input.ClipboardContent cc = new javafx.scene.input.ClipboardContent();
-            cc.putString(de.hts.web.Publisher.normalize(web().server()) + "/anmeldung/" + tournament.getCheckinToken());
-            javafx.scene.input.Clipboard.getSystemClipboard().setContent(cc);
-            setStatus("Anmelde-Link kopiert.");
-        });
-        poster.setOnAction(e -> {
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        boolean open = free && on.isSelected() && until != null;
+        boolean over = open && tournament.getDate() != null && now.isAfter(tournament.getDate().atTime(until));
+        Label state = chip(new Label(), !free ? "Erst veröffentlichen" : until == null ? "Erst Uhrzeit eintragen" : !open ? "Aus"
+                : over ? "Geschlossen seit " + until.format(HM) + " Uhr"
+                : tournament.isOnlineCheckinOpen(now) ? "Offen bis " + until.format(HM) + " Uhr"
+                : "Offen am Turniertag bis " + until.format(HM) + " Uhr", open && !over ? "chip-live" : "chip-off");
+        VBox card = liveCard(Icons.PERSON_CHECK, "Online-Anmeldung", state, on);
+        if (free) {
+            Label from = new Label("Offen bis");
+            from.getStyleClass().add("class-name");
+            from.setMinWidth(Region.USE_PREF_SIZE);
+            javafx.scene.control.TextField time = new javafx.scene.control.TextField(until == null ? "" : until.format(HM));
+            time.setId("live-until");
+            time.setPromptText("z. B. 10:30");
+            time.setAccessibleText("Online-Anmeldung offen bis, Uhrzeit am Turniertag");
+            time.setPrefWidth(104);
+            time.setMinWidth(104);
+            Label unit = new Label("Uhr am Turniertag");
+            unit.getStyleClass().add("hint");
+            java.util.function.Consumer<String> commit = focus -> {
+                String txt = time.getText() == null ? "" : time.getText().strip().replace('.', ':');
+                try {
+                    java.time.LocalTime lt = txt.isEmpty() ? null : java.time.LocalTime.parse(txt.length() == 4 ? "0" + txt : txt);
+                    if (java.util.Objects.equals(lt, tournament.getCheckinUntil())) return;
+                    tournament.setCheckinUntil(lt);
+                    if (lt == null && tournament.isOnlineCheckin()) tournament.setOnlineCheckin(false);
+                    if (publisher != null) publisher.changed();
+                    Platform.runLater(() -> refreshLivePage(focus));
+                } catch (java.time.format.DateTimeParseException ex) {
+                    setStatus("Bitte die Uhrzeit als SS:MM eingeben, z. B. 10:30.");
+                    time.setText(tournament.getCheckinUntil() == null ? "" : tournament.getCheckinUntil().format(HM));
+                }
+            };
+            time.focusedProperty().addListener((o, a, focused) -> {
+                if (!focused) commit.accept(null);
+            });
+            time.setOnAction(e -> commit.accept("live-checkin"));
+            HBox row = new HBox(10, from, time, unit);
+            row.setAlignment(Pos.CENTER_LEFT);
+            card.getChildren().add(row);
+        }
+        if (open) {
             String url = de.hts.web.Publisher.normalize(web().server()) + "/anmeldung/" + tournament.getCheckinToken();
-            String name = "Online-Anmeldung " + (tournament.getName() == null ? "Turnier" : tournament.getName());
-            PdfViewer.show(stage, tournament, name, de.hts.report.PdfReports.checkinQrPoster(tournament, url,
-                    organizerLogo()), name.replaceAll("[\\\\/:*?\"<>|]", "_") + ".pdf", this::setStatus);
-        });
-        renew.setOnAction(e -> {
-            if (!confirm("Neuen Anmelde-Link erzeugen", "Der bisherige Link und schon ausgedruckte QR-Codes werden sofort ungültig. Weiter?")) return;
-            tournament.newCheckinToken();
-            if (publisher != null) publisher.changed();
-            show.run();
-            setStatus("Neuer Anmelde-Link erzeugt – bitte den QR-Code-Aushang neu drucken.");
-        });
-        show.run();
-        javafx.scene.layout.FlowPane untilRow = new javafx.scene.layout.FlowPane(8, 6, untilLbl, until);
-        untilRow.setAlignment(Pos.CENTER_LEFT);
-        javafx.scene.layout.FlowPane linkRow = new javafx.scene.layout.FlowPane(8, 8, copy, poster, renew);
-        VBox v = new VBox(8, head, on, untilRow, link, linkRow, info);
-        v.setPadding(new Insets(6, 0, 6, 0));
-        return v;
+            Button poster = livePill("QR-Code-Aushang drucken", Icons.QR, () -> {
+                String name = "Online-Anmeldung " + (tournament.getName() == null ? "Turnier" : tournament.getName());
+                PdfViewer.show(stage, tournament, name, de.hts.report.PdfReports.checkinQrPoster(tournament, url,
+                        organizerLogo()), name.replaceAll("[\\\\/:*?\"<>|]", "_") + ".pdf", this::setStatus);
+            });
+            Button renew = livePill("Neuen Link erzeugen", Icons.REFRESH, () -> {
+                if (!confirm("Neuen Anmelde-Link erzeugen", "Der bisherige Link und schon ausgedruckte QR-Codes werden sofort ungültig. Weiter?")) return;
+                tournament.newCheckinToken();
+                if (publisher != null) publisher.changed();
+                refreshLivePage(null);
+                setStatus("Neuer Anmelde-Link erzeugt – bitte den QR-Code-Aushang neu drucken.");
+            });
+            card.getChildren().addAll(addressBox(url, "Anmelde-Link"), new javafx.scene.layout.FlowPane(8, 8, poster, renew));
+        }
+        card.getChildren().add(liveText("Spielende melden sich per QR-Code an oder ab, Betreuende auch für ihren ganzen Verein. Endgültig abmelden kann "
+                + "nur die Turnierleitung. Änderbar bleibt die Anwesenheit, bis Phase 1 der Klasse gestartet ist."));
+        return card;
+    }
+
+    private Region privacyCard() {
+        boolean data = web().configured() && (tournament.isPublish() || tournament.isPublishedOnce());
+        Button keep = livePill("Nur Endergebnis behalten", null, () -> serverCommand(false));
+        Button del = livePill("Live-Daten löschen", Icons.TRASH, () -> serverCommand(true));
+        del.getStyleClass().add("danger-text");
+        keep.setDisable(!data);
+        del.setDisable(!data);
+        javafx.scene.control.Separator line = new javafx.scene.control.Separator();
+        return liveCard(Icons.LOCK, "Datenschutz", null, null,
+                liveText(data || !web().configured() ? "Die Turnierdatei auf diesem Rechner bleibt immer unverändert."
+                        : "Auf dem Server liegen keine Daten dieses Turniers."),
+                privacyRow("Nach dem Turnier aufräumen", "Auf dem Server bleiben nur die Endergebnisse.", keep), line,
+                privacyRow("Alles entfernen", "Das Turnier verschwindet vom Server.", del));
+    }
+
+    private static Node privacyRow(String title, String text, Button b) {
+        Label t = new Label(title);
+        t.getStyleClass().add("class-name");
+        t.setWrapText(true);
+        t.setMinHeight(Region.USE_PREF_SIZE);
+        VBox v = new VBox(1, t, liveText(text));
+        v.setMinWidth(0);
+        HBox.setHgrow(v, Priority.ALWAYS);
+        HBox row = new HBox(14, v, b);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
     }
 
     /** „Live-Daten löschen“ bzw. „Nur Endergebnis behalten“ – mit Rückfrage, im Hintergrund gesendet. */
@@ -1097,11 +1240,13 @@ public final class WorkspaceView {
         } else if (page == Page.PRESENTATION) {
             header.select("presentation");
             pageTitle.setText("Präsentationsansicht");
+            topActions.getChildren().addAll(presentationView.headerButtons());         // 1.25.0 (#258)
             pageContent.getChildren().setAll(presentationView.getRoot());
             presentationView.refresh();
         } else if (page == Page.CERTIFICATES) {
             header.select("certs");
             pageTitle.setText("Urkunden drucken");
+            topActions.getChildren().addAll(certificatesView.headerButtons());         // 1.25.0 (#260)
             pageContent.getChildren().setAll(certificatesView.getRoot());
             certificatesView.refresh();
         } else if (page == Page.PUBLISH) {

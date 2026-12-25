@@ -185,7 +185,7 @@ class Version1240Test {
         assertFalse(xml.contains("Maximiliane"), "auch in den Ergebnissen abgekürzt");
         Tournament s = onServer(xml.getBytes(StandardCharsets.UTF_8));
         PlayingClass sc = s.findClass("Herren C").orElseThrow();
-        assertEquals(t.queue().stream().map(Match::getId).toList(), ShownResults.queue(s).stream().map(Match::getId).toList());
+        assertEquals(t.queueView().next().stream().map(Match::getId).toList(), ShownResults.queue(s).stream().map(Match::getId).toList());
         // ein Server, der die Regel nicht kennt bzw. anders rechnet: Reihenfolge aus HTS gilt trotzdem
         List<String> hts = t.standings(t.findClass("Herren C").orElseThrow(), 0).stream().map(r -> r.entrant().id()).toList();
         String andere = xml.replaceFirst("(<shown-group [^>]*>\\s*)(<r [^>]*/>)(\\s*)(<r [^>]*/>)", "$1$4$3$2");
@@ -208,7 +208,7 @@ class Version1240Test {
         for (Tournament s : List.of(onServer(alt), onServer(kaputt.getBytes(StandardCharsets.UTF_8)))) {
             PlayingClass c = s.findClass("Herren C").orElseThrow();
             assertEquals(s.standings(c, 0), ShownResults.table(s, c, 0));
-            assertEquals(s.queue(), ShownResults.queue(s));
+            assertEquals(s.queueView().next(), ShownResults.queue(s));
             assertEquals(ShownResults.compute(s, c), ShownResults.result(s, c));
         }
         // HTS selbst und ältere Server lesen die Datei wie bisher

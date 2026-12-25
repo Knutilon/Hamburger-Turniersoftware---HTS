@@ -30,6 +30,7 @@ public final class ShownResults {
     private final Map<String, List<GroupStanding.Row>> tables = new HashMap<>();
     private final Map<String, Result> results = new HashMap<>();
     private List<Match> queue;
+    private Tournament.QueueView view;
 
     public void putTable(String className, int group, List<GroupStanding.Row> rows) {
         tables.put(className + "\n" + group, List.copyOf(rows));
@@ -43,6 +44,12 @@ public final class ShownResults {
         queue = List.copyOf(q);
     }
 
+    /** 1.25.0 (#251): Warteschlange mit wartenden und späteren Spielen. */
+    public void setQueueView(Tournament.QueueView v) {
+        view = v;
+        queue = v.next();
+    }
+
     // --- Anzeige: mitgeschickt, sonst selbst berechnet -----------------------------------------------------------
 
     public static List<GroupStanding.Row> table(Tournament t, PlayingClass c, int group) {
@@ -53,7 +60,14 @@ public final class ShownResults {
 
     public static List<Match> queue(Tournament t) {
         ShownResults s = t.getShownResults();
-        return s != null && s.queue != null ? s.queue : t.queue();
+        return s != null && s.queue != null ? s.queue : t.queueView().next();
+    }
+
+    /** 1.25.0 (#251): dazu wartende und spätere Spiele; schickt ein älteres HTS nur die Reihenfolge, gilt diese. */
+    public static Tournament.QueueView queueView(Tournament t) {
+        ShownResults s = t.getShownResults();
+        if (s == null || s.queue == null) return t.queueView();
+        return s.view != null ? s.view : new Tournament.QueueView(s.queue, List.of(), List.of());
     }
 
     public static Result result(Tournament t, PlayingClass root) {

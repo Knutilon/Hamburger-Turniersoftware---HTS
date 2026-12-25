@@ -1300,6 +1300,12 @@ public final class TournamentFile {
     // --- 1.24.0 (#250): fertige Ergebnisse für den Live-Server ---------------------------------------------------
     // Eigene Elementnamen („shown…“, „r“): ältere Server suchen nur nach „player“, „pair“, „match“ usw. und übergehen sie.
 
+    private static Element matchRef(Document doc, de.hts.tournament.Match m) {
+        Element x = doc.createElement("r");
+        x.setAttribute("m", m.getId());
+        return x;
+    }
+
     private static Element shownElement(Document doc, Tournament t) {
         Element top = doc.createElement("shown");
         for (PlayingClass c : t.getClasses()) {
@@ -1318,12 +1324,16 @@ public final class TournamentFile {
             }
         }
         Element q = doc.createElement("shown-queue");
-        for (var m : t.queue()) {
-            Element x = doc.createElement("r");
-            x.setAttribute("m", m.getId());
-            q.appendChild(x);
-        }
+        // 1.25.0 (#251): hier nur die nächsten Spiele – auch ein Server 1.24.0 zeigt damit die richtige Liste
+        Tournament.QueueView view = t.queueView();
+        for (var m : view.next()) q.appendChild(matchRef(doc, m));
         top.appendChild(q);
+        Element w = doc.createElement("shown-waiting");
+        for (var m : view.waiting()) w.appendChild(matchRef(doc, m));
+        top.appendChild(w);
+        Element later = doc.createElement("shown-later");
+        for (var m : view.later()) later.appendChild(matchRef(doc, m));
+        top.appendChild(later);
         for (PlayingClass c : t.rootClasses()) {
             var res = de.hts.tournament.ShownResults.compute(t, c);
             Element el = doc.createElement("shown-result");
@@ -1375,6 +1385,15 @@ public final class TournamentFile {
                 List<de.hts.tournament.Match> q = new ArrayList<>();
                 for (Element x : children(el, "r")) q.add(known(byId, x.getAttribute("m")));
                 out.setQueue(q);
+                Map<String, List<de.hts.tournament.Match>> more = new java.util.HashMap<>();
+                for (String tag : List.of("shown-waiting", "shown-later")) {
+                    for (Element y : children(top, tag)) {
+                        List<de.hts.tournament.Match> l = new ArrayList<>();
+                        for (Element x : children(y, "r")) l.add(known(byId, x.getAttribute("m")));
+                        more.put(tag, l);
+                    }
+                }
+                if (more.size() == 2) out.setQueueView(new Tournament.QueueView(q, more.get("shown-waiting"), more.get("shown-later")));
             }
         } catch (RuntimeException ignored) {
             // Warteschlange berechnet der Server selbst

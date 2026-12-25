@@ -133,7 +133,7 @@ public class Stress {
             }
             // 1.24.0 (#250): der Live-Server zeigt die mitgeschickten Ergebnisse, und die sind genau die von HTS
             Tournament srv = TournamentFile.readForServer(new ByteArrayInputStream(TournamentFile.abbreviateFirstNames(out.toByteArray())));
-            if (!ShownResults.queue(srv).stream().map(Match::getId).toList().equals(t.queue().stream().map(Match::getId).toList())) bug(seed, where, "Server: Warteschlange anders als in HTS");
+            if (!ShownResults.queue(srv).stream().map(Match::getId).toList().equals(t.queueView().next().stream().map(Match::getId).toList())) bug(seed, where, "Server: Warteschlange anders als in HTS");
             for (PlayingClass c : t.getClasses()) for (int g = 0; g < c.getGroups().size(); g++) {
                 PlayingClass sc = srv.findClass(c.getName()).orElseThrow();
                 java.util.function.Function<GroupStanding.Row, String> f = x -> x.place() + x.entrant().id() + " " + x.played() + x.won() + x.lost() + " " + x.setsWon() + ":" + x.setsLost();
@@ -327,6 +327,17 @@ public class Stress {
     /** Jedes eingereihte Spiel genau einmal; ohne Prioritäten bleibt kein Tisch frei, solange ein Spiel möglich ist. */
     static void checkQueue(long seed, Tournament t, String where) {
         List<Match> l = t.queue();
+        // 1.25.0 (#251): Aufteilung vollständig, vorn nur Verfügbare, „später“ nur mit offener früherer Runde
+        Tournament.QueueView v = t.queueView();
+        Set<Match> parts = new HashSet<>(v.next());
+        parts.addAll(v.waiting());
+        parts.addAll(v.later());
+        if (v.size() != l.size() || parts.size() != l.size()) bug(seed, where, "Warteschlange: Aufteilung unvollständig");
+        Set<String> at = t.personsAtTables().keySet();
+        for (Match m : v.next()) if (!m.isDeferred() && !m.isPulled() && !Collections.disjoint(at, t.personsOf(m))) bug(seed, where, "Warteschlange: jemand spielt noch");
+        for (Match m : v.later()) if (t.getMatches().stream().noneMatch(x -> x.getClassName().equals(m.getClassName()) && x.getGroupIndex() == m.getGroupIndex()
+                && x.getRound() < m.getRound() && x.getStatus() != MatchStatus.DONE && x.getA() != null && x.getB() != null
+                && (x.getA().equals(m.getA()) || x.getA().equals(m.getB()) || x.getB().equals(m.getA()) || x.getB().equals(m.getB())))) bug(seed, where, "Warteschlange: „später“ ohne offene frühere Runde");
         if (new HashSet<>(l).size() != l.size()) bug(seed, where, "Warteschlange: Spiel doppelt");
         for (Match m : l) if (m.getStatus() != MatchStatus.QUEUED) bug(seed, where, "Warteschlange: Spiel im Status " + m.getStatus());
         if (t.pendingDeferAsk() != null || !t.priorityRanks().isEmpty()) return;

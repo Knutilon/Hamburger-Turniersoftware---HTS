@@ -58,6 +58,14 @@ public final class Icons {
     public static final String SEARCH = "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z M20 20l-4-4";
     public static final String DOWNLOAD = "M12 3v12 M7 10l5 5 5-5 M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5";
     public static final String CHEVRON = "M9 6l6 6-6 6";
+    public static final String PRINT = "M6 9V2h12v7 M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2 M6 14h12v8H6z";   // 1.25.0 (#253)
+    public static final String GLOBE = "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z M2 12h20 M12 2c6 5.5 6 14.5 0 20 M12 2c-6 5.5-6 14.5 0 20";        // 1.25.0 (#259)
+    public static final String QR = "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h3v3h-3z M20 14v.01 M20 20v.01 M17 20v.01 M20 17v.01";
+    public static final String COPY = "M9 9h12v12H9z M5 15H3V3h12v2";
+    public static final String PHONE = "M7 2h10v20H7z M11 18h2";
+    public static final String PERSON_CHECK = "M9 11a4 4 0 1 0 0-8a4 4 0 1 0 0 8z M2 21a7 7 0 0 1 14 0 M16 11l2 2 4-4";
+    public static final String MONITOR = "M3 4h18v12H3z M8 21h8 M12 16v5";
+    public static final String LEFT = "M15 6l-6 6 6 6";
     public static final String CLOCK = "M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z M12 6v6l4 2";
 
     private Icons() {

@@ -133,7 +133,7 @@ final class Marks {
         TableColumn<Player, Player> col = new TableColumn<>();
         col.setSortable(false);
         col.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
-        col.getStyleClass().add("col-center");
+        col.getStyleClass().add("col-check");
         col.setCellFactory(x -> new TableCell<>() {
             private final CheckBox box = new CheckBox();
             private final ChangeListener<Boolean> sync = (o, a, b) -> box.setSelected(b);
@@ -141,7 +141,6 @@ final class Marks {
                 box.setMouseTransparent(true);
                 box.setFocusTraversable(false);
                 getStyleClass().add("mark-cell");
-                setAlignment(Pos.CENTER);
                 tableRowProperty().addListener((o, a, b) -> {
                     if (a != null) a.selectedProperty().removeListener(sync);
                     if (b != null) {

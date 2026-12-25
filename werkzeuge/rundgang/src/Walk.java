@@ -81,7 +81,7 @@ public class Walk extends Application {
     // Person löschen, während sie markiert ist
     step(()->{ page("PARTICIPANTS"); click(pt.getTable(),by("Harms")); call(wv,"deleteParticipants",new Class<?>[0]); }); step(()->press(dlg(),"Yes")); step(()->{ is("gelöscht",7,t.getPlayers().size()); is("gelöscht nicht markiert",0,pt.getMarked().size()); });
     // Urkunden
-    step(()->page("CERTIFICATES")); step(()->{ TextArea a=(TextArea)sc.getRoot().lookup(".cert-name"); is("vorbelegt","Rundgang",a.getText()); is("Knopf gesperrt",true,btn(sc,"Wie Turniername").isDisabled()); a.setText("Zeile 1\nZeile 2"); is("gemerkt","Zeile 1\nZeile 2",t.getCertName()); a.appendText("\nZeile 3"); is("höchstens zwei Zeilen","Zeile 1\nZeile 2",t.getCertName()); press(sc,"Wie Turniername"); is("zurück","Rundgang",a.getText()); is("folgt wieder",false,t.isCertNameOwn()); });
+    step(()->page("CERTIFICATES")); step(()->press(sc,"Texte und Briefpapier")); step(()->{ TextArea a=(TextArea)sc.getRoot().lookup(".cert-name"); is("vorbelegt","Rundgang",a.getText()); is("Knopf gesperrt",true,btn(sc,"Wie Turniername").isDisabled()); a.setText("Zeile 1\nZeile 2"); is("gemerkt","Zeile 1\nZeile 2",t.getCertName()); a.appendText("\nZeile 3"); is("höchstens zwei Zeilen","Zeile 1\nZeile 2",t.getCertName()); press(sc,"Wie Turniername"); is("zurück","Rundgang",a.getText()); is("folgt wieder",false,t.isCertNameOwn()); });
     next(900);
   }
 }

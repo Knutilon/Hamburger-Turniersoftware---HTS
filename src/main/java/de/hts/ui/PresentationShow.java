@@ -71,6 +71,8 @@ public final class PresentationShow {
     private final StackPane body = new StackPane();
     private final Timeline timer;
     private final Runnable onClosed;
+    /** 1.25.0 (#258): nach jedem Seitenwechsel – für die Statuszeile der Präsentationsansicht. */
+    private Runnable onPage;
 
     /** Teile der laufenden Rotation: je Station eine oder mehrere Seiten */
     private List<Part> parts = List.of();
@@ -148,6 +150,21 @@ public final class PresentationShow {
     public void close() {
         timerStop();
         stage.hide();
+    }
+
+    void toFront() {
+        stage.toFront();
+    }
+
+    void setOnPage(Runnable r) {
+        onPage = r;
+    }
+
+    /** Was gerade zu sehen ist, z. B. „Ansicht 3 von 8 · Jugend 15 Einzel · Seite 1 / 2“. */
+    String nowShowing() {
+        if (parts.isEmpty() || partIndex < 0 || partIndex >= parts.size()) return "Keine Ansicht eingeschaltet";
+        return "Ansicht " + (partIndex + 1) + " von " + parts.size() + " · " + titleLabel.getText()
+                + (pageLabel.getText().isEmpty() ? "" : " · " + pageLabel.getText());
     }
 
     public boolean isShowing() {
@@ -229,6 +246,7 @@ public final class PresentationShow {
         int pages = p.pages() > 1 ? p.pages() : shown == null ? 1 : shown.pageCount();
         int page = p.pages() > 1 ? p.page() : subPage;
         pageLabel.setText(pages > 1 ? "Seite " + (page + 1) + " / " + pages : "");
+        if (onPage != null) onPage.run();
     }
 
     // --- Planung ---------------------------------------------------------------------------------
@@ -307,7 +325,7 @@ public final class PresentationShow {
                 }
                 if (withQueue) {
                     java.util.Set<Match> mine = new java.util.HashSet<>(tournament.matchesOf(ph));
-                    queueParts(s, root.getName() + " · Warteschlange", tournament.queue().stream().filter(mine::contains).toList(), out);
+                    queueParts(s, root.getName() + " · Warteschlange", tournament.queueView().next().stream().filter(mine::contains).toList(), out);
                 }
             }
             case QUEUE -> {
@@ -316,7 +334,7 @@ public final class PresentationShow {
             case TABLES -> tableParts(s, out);
             case NEXT -> {
                 // 1.0 (#81): Anzahl einstellbar (4–48), je Seite höchstens 16 Spiele
-                List<Match> q = tournament.queue();
+                List<Match> q = tournament.queueView().next();
                 List<Match> next = q.subList(0, Math.min(q.size(), tournament.getPresentationNextCount()));
                 if (next.isEmpty()) out.add(new Part(s, "Die nächsten Spiele", false, () -> queuePage(List.of(), 0, true), Fit.WHOLE, 0, 1));
                 else queueParts(s, "Die nächsten Spiele", next, out, true);
@@ -388,7 +406,7 @@ public final class PresentationShow {
     /** 1.0 (#81): Warteschlange der Gruppen {@code from} bis {@code to - 1} (leer: keine Seite). */
     private void groupQueue(Station s, PlayingClass ph, String rootName, int from, int to, List<Part> out) {
         java.util.Set<Match> mine = new java.util.HashSet<>(tournament.matchesOf(ph));
-        List<Match> q = tournament.queue().stream()
+        List<Match> q = tournament.queueView().next().stream()
                 .filter(m -> mine.contains(m) && m.getGroupIndex() >= from && m.getGroupIndex() < to).toList();
         String groups = to - from == 1 ? "Gruppe " + tournament.groupLabel(ph, from)
                 : "Gruppen " + tournament.groupLabel(ph, from) + "–" + tournament.groupLabel(ph, to - 1);
@@ -522,7 +540,9 @@ public final class PresentationShow {
     /** Eine Seite Warteschlange; {@code offset} = Platz des ersten Spiels − 1, {@code withClass}: Spalte „Klasse“. */
     private Node queuePage(List<Match> q, int offset, boolean withClass) {
         if (q.isEmpty()) {
-            Label l = new Label("Zurzeit sind keine Spiele eingereiht.");
+            String rest = tournament.queueView().restText();                  // 1.25.0 (#251)
+            Label l = new Label(rest.isEmpty() ? "Zurzeit sind keine Spiele eingereiht."
+                    : "Die nächsten Spiele folgen, sobald ein Spiel beendet ist.\n" + rest);
             l.getStyleClass().add("pres-empty");
             return l;
         }

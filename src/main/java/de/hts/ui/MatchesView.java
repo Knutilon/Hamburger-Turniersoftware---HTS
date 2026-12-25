@@ -61,7 +61,9 @@ public final class MatchesView {
     private final ComboBox<String> classFilter = new ComboBox<>();
     /** 0.38 (#49): Filter „Gruppe“ (Gruppen und KO-Runden der gewählten Klasse). */
     private final ComboBox<String> groupFilter = new ComboBox<>();
-    private static final String ALL_GROUPS = "Alle Gruppen";
+    private static final String ALL_GROUPS = "Alle";
+    /** 1.25.0 (#256): ohne gewählte Klasse gesperrt – „Gruppe A“ gäbe es sonst in jeder Klasse. */
+    private static final String CLASS_FIRST = "Erst Klasse wählen";
     private final Label counts = new Label();
     private final javafx.scene.control.TextField search = new javafx.scene.control.TextField();
     private boolean updating;
@@ -86,7 +88,11 @@ public final class MatchesView {
         });
         filter.valueProperty().addListener((o, a, b) -> refresh());
         classFilter.valueProperty().addListener((o, a, b) -> {
-            if (!updating) refresh();
+            if (updating) return;
+            updating = true;
+            groupFilter.setValue(ALL_GROUPS);                        // 1.25.0 (#256): andere Klasse = wieder alle Gruppen
+            updating = false;
+            refresh();
         });
         groupFilter.valueProperty().addListener((o, a, b) -> {
             if (!updating) refresh();
@@ -107,7 +113,7 @@ public final class MatchesView {
         sl.getStyleClass().add("class-name");
         Label cl = new Label("Klasse:");
         cl.getStyleClass().add("class-name");
-        Label gl = new Label("Gruppe:");
+        Label gl = new Label("Gruppe/Runde:");
         gl.getStyleClass().add("class-name");
         for (Label l : new Label[]{sl, cl, gl}) l.setMinWidth(Region.USE_PREF_SIZE);
         // 0.38: Filterzeile bricht bei wenig Breite um (nichts wird abgekürzt)
@@ -146,9 +152,10 @@ public final class MatchesView {
         classFilter.getItems().setAll(names);
         classFilter.setValue(cur != null && names.contains(cur) ? cur : "Alle Klassen");
         String clsNow = classFilter.getValue();
-        // Gruppen bzw. Runden der gewählten Klasse (bei „Alle Klassen“: aller Klassen), Gruppen zuerst
-        List<String> stages = tournament.getMatches().stream()
-                .filter(m -> clsNow == null || clsNow.equals("Alle Klassen") || m.getClassName().equals(clsNow))
+        boolean noClass = clsNow == null || clsNow.equals("Alle Klassen");
+        // Gruppen bzw. Runden der gewählten Klasse, Gruppen zuerst
+        List<String> stages = noClass ? List.of() : tournament.getMatches().stream()
+                .filter(m -> m.getClassName().equals(clsNow))
                 .map(Match::getStage).filter(st -> st != null && !st.isBlank()).distinct()
                 .sorted(Comparator.comparing((String st) -> st.startsWith("Gruppe ") ? 0 : 1)
                         .thenComparing((x, y) -> x.startsWith("Gruppe ") && y.startsWith("Gruppe ")
@@ -157,10 +164,11 @@ public final class MatchesView {
                 .toList();
         String curGroup = groupFilter.getValue();
         List<String> gItems = new java.util.ArrayList<>();
-        gItems.add(ALL_GROUPS);
+        gItems.add(noClass ? CLASS_FIRST : ALL_GROUPS);
         gItems.addAll(stages);
         groupFilter.getItems().setAll(gItems);
-        groupFilter.setValue(curGroup != null && gItems.contains(curGroup) ? curGroup : ALL_GROUPS);   // sonst zurück auf „Alle Gruppen“
+        groupFilter.setValue(curGroup != null && gItems.contains(curGroup) ? curGroup : gItems.get(0));   // sonst zurück auf „Alle“
+        groupFilter.setDisable(noClass);
         updating = false;
 
         Filter f = filter.getValue();
@@ -173,15 +181,15 @@ public final class MatchesView {
         List<Match> list = tournament.getMatches().stream()
                 .filter(m -> !hidden.contains(m.getClassName()))
                 .filter(m -> cls == null || cls.equals("Alle Klassen") || m.getClassName().equals(cls))
-                .filter(m -> grp == null || grp.equals(ALL_GROUPS) || grp.equals(m.getStage()))
+                .filter(m -> grp == null || grp.equals(ALL_GROUPS) || grp.equals(CLASS_FIRST) || grp.equals(m.getStage()))
                 .filter(m -> q.isEmpty() || matchesName(m, q))
                 .filter(m -> switch (f) {
-                    case OPEN -> m.getStatus().atTable() || m.getStatus() == MatchStatus.QUEUED;
+                    case OPEN -> m.getStatus().atTable() || tournament.shownStatus(m) == MatchStatus.QUEUED;
                     case ACTIVE -> m.getStatus() == MatchStatus.ACTIVE;
                     case PAUSED -> m.getStatus() == MatchStatus.PAUSED;
-                    case QUEUED -> m.getStatus() == MatchStatus.QUEUED;
+                    case QUEUED -> tournament.shownStatus(m) == MatchStatus.QUEUED;
                     case DONE -> m.getStatus() == MatchStatus.DONE;
-                    case PLANNED -> m.getStatus() == MatchStatus.PLANNED;
+                    case PLANNED -> tournament.shownStatus(m) == MatchStatus.PLANNED;
                     case ALL -> true;
                 })
                 .sorted(Comparator.comparingInt((Match m) -> m.getStatus().ordinal() == 2 ? 0 : m.getStatus().ordinal() == 1 ? 1 : 2)
@@ -193,14 +201,14 @@ public final class MatchesView {
         table.getItems().setAll(list);
         Ui.fitColumns(table);                      // 0.36: Spalten so breit wie ihr Inhalt, notfalls Scrollleiste
         long active = tournament.getMatches().stream().filter(m -> m.getStatus() == MatchStatus.ACTIVE).count();
-        long queued = tournament.getMatches().stream().filter(m -> m.getStatus() == MatchStatus.QUEUED).count();
+        long queued = tournament.getMatches().stream().filter(m -> tournament.shownStatus(m) == MatchStatus.QUEUED).count();
         long done = tournament.getMatches().stream().filter(m -> m.getStatus() == MatchStatus.DONE).count();
         counts.setText(active + " aktiv · " + queued + " eingereiht · " + done + " abgeschlossen");
     }
 
     private void setupTable() {
         TableColumn<Match, MatchStatus> st = new TableColumn<>("Status");
-        st.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getStatus()));
+        st.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(tournament.shownStatus(c.getValue())));
         st.setCellFactory(c -> new TableCell<>() {
             @Override
             protected void updateItem(MatchStatus s, boolean empty) {

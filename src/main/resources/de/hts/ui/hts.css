@@ -1409,3 +1409,75 @@
 .queue-busy { -fx-font-size: 12px; -fx-text-fill: #8a5a00; }
 /* 1.24.0 (#249): Ausrichterprofile */
 .profile-bar { -fx-background-color: white; -fx-border-color: -hts-line; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 10 14 10 14; }
+
+/* === 1.25.0 (#257): Reiter – Hauptmenü mit kräftigem Unterstrich, Reiter in Ansichten als grüne Registerkarten === */
+.button.menu-item { -fx-border-width: 0 0 4 0; -fx-background-radius: 8 8 0 0; -fx-padding: 10 10 9 10; }
+.button.menu-item.active { -fx-background-color: -hts-turquoise-light; -fx-border-color: transparent transparent -hts-primary transparent; -fx-text-fill: -hts-primary-dark; }
+.button.menu-item.active .icon { -fx-stroke: -hts-primary-dark; }
+.result-tabs > .tab-header-area > .tab-header-background { -fx-background-color: -hts-primary, white; -fx-background-insets: 0, 0 0 2 0; }
+.result-tabs > .tab-header-area > .headers-region > .tab { -fx-background-color: -hts-row; -fx-background-radius: 12 12 0 0; -fx-background-insets: 0 5 2 0;
+    -fx-border-color: transparent; -fx-border-width: 0; -fx-padding: 8 21 8 16; }
+.result-tabs > .tab-header-area > .headers-region > .tab .tab-label { -fx-text-fill: -hts-navy; }
+.result-tabs > .tab-header-area > .headers-region > .tab:hover { -fx-background-color: -hts-turquoise-light; }
+.result-tabs > .tab-header-area > .headers-region > .tab:selected { -fx-background-color: -hts-primary; -fx-background-insets: 0 5 0 0; }
+.result-tabs > .tab-header-area > .headers-region > .tab:selected .tab-label { -fx-text-fill: white; }
+.result-tabs > .tab-header-area > .headers-region > .tab.tab-correction .tab-label { -fx-text-fill: #9a4500; }
+.result-tabs > .tab-header-area > .headers-region > .tab.tab-correction { -fx-background-color: #fdeedd; }
+.result-tabs > .tab-header-area > .headers-region > .tab.tab-correction:selected { -fx-background-color: #b45309; }
+.result-tabs > .tab-header-area > .headers-region > .tab.tab-correction:selected .tab-label { -fx-text-fill: white; }
+.result-tabs > .tab-header-area > .headers-region > .tab.tab-deactivated .tab-label { -fx-text-fill: -hts-muted; }
+.result-tabs > .tab-header-area > .headers-region > .tab.tab-deactivated:selected { -fx-background-color: #5f6874; }
+.result-tabs > .tab-header-area > .headers-region > .tab.tab-deactivated:selected .tab-label { -fx-text-fill: white; }
+.page-tabs { -fx-spacing: 5; -fx-border-color: transparent transparent -hts-primary transparent; -fx-border-width: 0 0 2 0; }
+.toggle-button.page-tab { -fx-background-color: -hts-row; -fx-background-radius: 12 12 0 0; -fx-background-insets: 0; -fx-border-color: transparent; -fx-text-fill: -hts-navy;
+    -fx-font-size: 14px; -fx-font-weight: bold; -fx-padding: 9 18 9 18; -fx-cursor: hand; }
+.toggle-button.page-tab:hover { -fx-background-color: -hts-turquoise-light; }
+.toggle-button.page-tab:selected { -fx-background-color: -hts-primary; -fx-text-fill: white; }
+.toggle-button.page-tab:focused { -fx-underline: true; }
+.touch .toggle-button.page-tab { -fx-min-height: 44px; }
+
+/* 1.25.0 (#254): gegliedertes Endergebnis */
+.result-table .result-name { -fx-font-weight: bold; -fx-text-fill: -hts-navy; }
+.result-table .result-section, .result-table .result-section:selected { -fx-background-color: -hts-turquoise-light; }
+.result-section-title { -fx-font-weight: bold; -fx-text-fill: -hts-primary-dark; }
+
+/* 1.25.0 (#255): Teilnehmende ausgerichtet – eine linke Kante, Titel über den Werten, Auswahlen einheitlich grau */
+.table-view .column-header.col-left .label { -fx-padding: 0 0 0 7; }
+.table-view .table-cell.col-left { -fx-padding: 3 8 3 8; }
+.table-view .column-header.col-check .label { -fx-alignment: CENTER_LEFT; -fx-padding: 0 0 0 10; }
+.table-view .table-cell.col-check { -fx-alignment: CENTER_LEFT; -fx-padding: 3 0 3 11; }
+.table-cell.col-check .check-box, .column-header.col-check .check-box { -fx-padding: 0; -fx-label-padding: 0; }
+.presence-row .menu-button.action-menu { -fx-background-color: -hts-row; -fx-border-color: transparent; }
+
+/* 1.25.0 (#258): Präsentationsansicht */
+.pres-status { -fx-padding: 9 20 9 20; -fx-border-color: transparent transparent -hts-line transparent; }
+.pres-status-on { -fx-background-color: -hts-turquoise-light; -fx-background-radius: 14 14 0 0; }
+.pres-status .label { -fx-text-fill: -hts-text; }
+.pres-status-on > .hbox > .label { -fx-font-weight: bold; }
+.live-dot { -fx-background-color: #1fb574; -fx-background-radius: 999; }
+.button.navy-pill.danger-pill { -fx-background-color: #b3261e; -fx-border-color: #b3261e; -fx-text-fill: white; }
+.button.navy-pill.danger-pill:hover { -fx-background-color: #8f1d17; }
+.button.navy-pill.danger-pill .icon { -fx-stroke: white; }
+
+/* 1.25.0 (#259): Live im Internet */
+.live-card { -fx-padding: 14 18 14 18; }
+.live-icon { -fx-background-color: -hts-turquoise-light; -fx-background-radius: 12; }
+.live-icon .icon { -fx-stroke: -hts-primary-dark; }
+.live-title { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -hts-navy; }
+.chip-off { -fx-background-color: -hts-row; -fx-text-fill: #5f6874; }
+.address-box { -fx-background-color: -hts-row; -fx-background-radius: 20; -fx-padding: 4 4 4 16; }
+.address-box .button { -fx-background-color: white; -fx-border-color: transparent; }
+.live-need { -fx-background-color: #fdf0dc; -fx-background-radius: 12; -fx-padding: 8 10 8 14; }
+.live-need .label { -fx-text-fill: #7a4a06; }
+.button.pill.danger-text { -fx-text-fill: #b3261e; }
+.button.pill.danger-text .icon { -fx-stroke: #b3261e; }
+
+/* 1.25.0 (#260): Urkunden drucken */
+.tab-body { -fx-background-color: white; -fx-background-radius: 0 0 14 14; -fx-effect: dropshadow(gaussian, rgba(31, 41, 51, 0.08), 14, 0, 0, 2); }
+.cert-preview { -fx-padding: 14 20 12 20; -fx-border-color: transparent transparent transparent -hts-line; }
+.green-segments .toggle-button.segment { -fx-padding: 4 13 4 13; }
+.green-segments .toggle-button.segment:selected { -fx-background-color: -hts-primary; -fx-text-fill: white; -fx-effect: null; }
+.button.round-pill { -fx-padding: 7 9 7 9; }
+.hyperlink.cert-reset { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -hts-primary-dark; -fx-padding: 0; -fx-border-width: 0; }
+.chip-live { -fx-background-color: #ddf4ea; -fx-text-fill: #0f4d37; }
+.chip-warn { -fx-background-color: #fff1d6; -fx-text-fill: #7a4b00; }

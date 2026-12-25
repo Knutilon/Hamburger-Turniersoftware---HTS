@@ -25,6 +25,26 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.25.0
+
+- **Warteschlange Runde für Runde:** Ein Gruppenspiel kommt erst hinein, wenn beide ihr Spiel der vorigen Runde beendet
+  haben und alle Beteiligten frei sind. Spiele, bei denen noch jemand spielt, stehen unter „Warten auf Spielende“, spätere
+  Runden nur als Anzahl. Bliebe sonst ein Tisch frei, holt HTS ein Spiel aus einer späteren Runde vor. Zweiter Bildschirm
+  und Live-Seiten zeigen dieselbe Liste.
+- **Deutlichere Reiter:** Der gewählte Reiter ist grün gefüllt, das Hauptmenü hat einen kräftigen Unterstrich. In den
+  Klassen stehen die Knöpfe zur Phase in der ersten Zeile, Suche, Gruppenranking und Drucken in der zweiten.
+- **Endergebnis übersichtlicher:** nach Gruppenplatz gegliedert, mit Spielen, Sätzen und Suche. Das PDF steht im Menü „⋮“
+  der Klasse und ist damit aus jedem Reiter erreichbar.
+- **Live im Internet neu gestaltet:** Karten mit Zustand und Schalter, Adressen mit „Kopieren“, neu „Seite öffnen“.
+- **Urkunden drucken neu gestaltet:** zwei Reiter, die Vorschau bleibt immer sichtbar, Name und Verein ändert man über den
+  Stift in der Zeile.
+- **Präsentationsansicht:** Knöpfe neben dem Titel, eine Statuszeile zeigt, was gerade läuft. Die Vorschau im Fenster geht
+  auch, während die Anzeige läuft.
+- **Spiele:** Gruppen und Runden lassen sich erst nach Wahl einer Klasse filtern; vorher mischte „Gruppe A“ alle Klassen.
+- **Teilnehmende:** Suche, Filter, Kästchen und Spaltentitel sind sauber ausgerichtet.
+- **Behoben:** Das Menü „⋮“ schließt sich beim Klick daneben. Lange Meldungen in der Statuszeile werden umgebrochen statt
+  abgekürzt.
+
 ## Neu in 1.24.0
 
 - **Gruppenranking frei einstellbar:** Spielverhältnis, Satzverhältnis, direkter Vergleich und Punktverhältnis lassen sich

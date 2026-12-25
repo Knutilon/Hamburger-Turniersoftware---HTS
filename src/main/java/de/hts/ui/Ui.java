@@ -97,9 +97,52 @@ public final class Ui {
      * 1.22.0: Menü an einem Knopf öffnen – es erbt die Schrift von {@code owner} (nicht vom Knopf, der oft fett ist) und
      * bleibt rechtsbündig unter dem Knopf, damit es nicht über den Fensterrand ragt.
      */
+    /**
+     * 1.25.0 (#252): JavaFX schließt ein Menü bei Klicks innerhalb seines Besitzers nicht. Der Besitzer bleibt aber die Ansicht
+     * (das Menü erbt seine Schrift von ihm), deshalb hier selbst schließen: Klick oder Antippen daneben und Tabulatortaste. Der
+     * Klick wirkt zugleich auf das angeklickte Element; den Knopf des Menüs übernimmt {@link #showMenu}.
+     */
+    static void closeOnOutsideClick(javafx.scene.control.ContextMenu menu, javafx.scene.Node owner) {
+        if (menu.getProperties().putIfAbsent("outside-click", Boolean.TRUE) != null) return;
+        javafx.event.EventHandler<javafx.event.Event> press = e -> {
+            Object a = menu.getProperties().get("menu-anchor");
+            for (javafx.scene.Node n = e.getTarget() instanceof javafx.scene.Node t ? t : null; n != null; n = n.getParent()) if (n == a) return;
+            menu.hide();
+        };
+        javafx.event.EventHandler<javafx.scene.input.KeyEvent> tab = e -> {
+            if (e.getCode() == javafx.scene.input.KeyCode.TAB) menu.hide();
+        };
+        javafx.scene.Scene[] at = new javafx.scene.Scene[1];
+        menu.showingProperty().addListener((o, was, now) -> {
+            if (now) {
+                at[0] = owner.getScene();
+                if (at[0] == null) return;
+                at[0].addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, press);
+                at[0].addEventFilter(javafx.scene.input.TouchEvent.TOUCH_PRESSED, press);
+                at[0].addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, tab);
+            } else {
+                menu.getProperties().remove("menu-anchor");
+                if (at[0] == null) return;
+                at[0].removeEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, press);
+                at[0].removeEventFilter(javafx.scene.input.TouchEvent.TOUCH_PRESSED, press);
+                at[0].removeEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, tab);
+                at[0] = null;
+            }
+        });
+    }
+
     static void showMenu(javafx.scene.control.ContextMenu menu, javafx.scene.Node owner, javafx.scene.layout.Region anchor, boolean alignRight) {
         javafx.geometry.Bounds b = anchor.localToScreen(anchor.getBoundsInLocal());
         if (b == null) return;
+        // 1.25.0 (#252): zweiter Klick auf denselben Knopf schließt; nie zwei Menüs gleichzeitig
+        Object open = anchor.getProperties().remove("open-menu");
+        if (open instanceof javafx.scene.control.ContextMenu m && m.isShowing()) {
+            m.hide();
+            return;
+        }
+        closeOnOutsideClick(menu, owner);
+        menu.getProperties().put("menu-anchor", anchor);
+        anchor.getProperties().put("open-menu", menu);
         menu.show(owner, b.getMinX(), b.getMaxY() + 2);
         if (alignRight) menu.setX(b.getMaxX() - menu.getWidth() + 8);
     }
@@ -124,7 +167,7 @@ public final class Ui {
                     javafx.beans.value.ObservableValue<?> v = c.getCellObservableValue(item);
                     Object val = v == null ? null : v.getValue();
                     if ((val instanceof CharSequence || val instanceof Number) && seen.add(String.valueOf(val)))
-                        w = Math.max(w, textWidth(String.valueOf(val), false, 13) + 18);
+                        w = Math.max(w, textWidth(String.valueOf(val), Boolean.TRUE.equals(c.getProperties().get("fit-bold")), 13) + 20);
                 }
             }
             need.put(c, Math.ceil(w));

@@ -85,17 +85,17 @@ final class NewTournamentPane {
         ToggleGroup group = new ToggleGroup();
         for (ToggleButton b : List.of(xmlTab, handTab)) {
             b.setToggleGroup(group);
-            b.getStyleClass().addAll("segment", "wide-segment");
+            b.getStyleClass().add("page-tab");                         // 1.25.0 (#257): Reiter wie in den Klassen
             b.setMaxWidth(Double.MAX_VALUE);
             HBox.setHgrow(b, Priority.ALWAYS);
             b.setPrefWidth(280);
         }
         HBox tabs = new HBox(xmlTab, handTab);
-        tabs.getStyleClass().add("segmented");
+        tabs.getStyleClass().add("page-tabs");
         Label title = new Label("Neues Turnier anlegen");
         header = new VBox(12, title, tabs);
         header.getStyleClass().add("header-panel");
-        header.setPadding(new Insets(14, 20, 14, 20));
+        header.setPadding(new Insets(14, 20, 0, 20));
 
         buildDrop();
         buildStrip();

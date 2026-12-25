@@ -531,6 +531,18 @@ public final class LiveServer {
         return page("Live-Anzeige", sel.getName(), classBody(sel, null), true, true);
     }
 
+    private java.util.Set<Match> later;
+    private Tournament laterOf;
+
+    /** 1.25.0 (#251): Gruppenspiel einer späteren Runde? */
+    private boolean isLater(Match m) {
+        if (later == null || laterOf != t) {
+            later = new java.util.HashSet<>(ShownResults.queueView(t).later());
+            laterOf = t;
+        }
+        return later.contains(m);
+    }
+
     private String matchLine(Match m, String highlightPerson) {
         String a = t.entrantName(m, m.getA()), bb = t.entrantName(m, m.getB());
         String w = m.winner();
@@ -543,7 +555,8 @@ public final class LiveServer {
         // 1.7.0 (#147): laufende Spiele nur als „laufend“ (kein Punktestand)
         String chip = switch (m.getStatus()) {
             case ACTIVE, PAUSED -> "<span class=\"chip run\">laufend</span>";
-            case QUEUED -> m.isDeferred() ? "<span class=\"chip queue\">zurückgestellt</span>" : "<span class=\"chip queue\">eingereiht</span>";
+            case QUEUED -> m.isDeferred() ? "<span class=\"chip queue\">zurückgestellt</span>" 
+                    : isLater(m) ? "<span class=\"chip\">geplant</span>" : "<span class=\"chip queue\">eingereiht</span>";
             case DONE -> "<span class=\"chip res\">" + esc(m.getResultText()) + "</span>"
                     + (m.getSetsText().isEmpty() ? "" : "<div class=\"muted\">" + esc(m.getSetsText()) + "</div>");
             case CANCELLED -> "<span class=\"chip\">nicht gespielt</span>";
@@ -583,14 +596,18 @@ public final class LiveServer {
         }
         b.append("</div>");
         if (shown == 0) b.append("<p class=\"muted\">Keine Tische.</p>");
-        List<Match> queue = ShownResults.queue(t);
+        de.hts.tournament.Tournament.QueueView view = ShownResults.queueView(t);
+        List<Match> queue = view.next();
         b.append("<h2>Als Nächstes</h2>");
-        if (queue.isEmpty()) b.append("<p class=\"muted\">Keine eingereihten Spiele.</p>");
+        if (queue.isEmpty()) b.append("<p class=\"muted\">").append(view.isEmpty() ? "Keine eingereihten Spiele."
+                : "Die nächsten Spiele folgen, sobald ein Spiel beendet ist.").append("</p>");
         else {
             b.append("<div class=\"card\">");
             for (Match m : queue.subList(0, Math.min(20, queue.size()))) b.append(matchLine(m, null));
             b.append("</div>");
         }
+        // 1.25.0 (#251): wartende Spiele und spätere Runden nur als Anzahl
+        if (!view.restText().isEmpty()) b.append("<p class=\"muted\">").append(esc(view.restText())).append("</p>");
         return page("Tische", "tische", b.toString(), true, true);
     }
 
@@ -901,7 +918,8 @@ public final class LiveServer {
         boolean walkover = done && m.getSetsText() != null && m.getSetsText().startsWith("kampflos");
         String status = switch (m.getStatus()) {
             case ACTIVE, PAUSED -> "<span class=\"chip run\">laufend" + (m.getTable() == null ? "" : " · " + esc(t.tableName(m.getTable()))) + "</span>";
-            case QUEUED -> m.isDeferred() ? "<span class=\"chip queue\">zurückgestellt</span>" : "<span class=\"chip queue\">eingereiht</span>";
+            case QUEUED -> m.isDeferred() ? "<span class=\"chip queue\">zurückgestellt</span>" 
+                    : isLater(m) ? "<span class=\"chip\">geplant</span>" : "<span class=\"chip queue\">eingereiht</span>";
             case CANCELLED -> "<span class=\"chip\">nicht gespielt</span>";
             case DONE -> "";
             default -> "<span class=\"chip\">offen</span>";
@@ -1178,7 +1196,8 @@ public final class LiveServer {
         String w = m.winner();
         String chip = switch (m.getStatus()) {
             case ACTIVE, PAUSED -> "<span class=\"chip run\">laufend</span>";
-            case QUEUED -> m.isDeferred() ? "<span class=\"chip queue\">zurückgestellt</span>" : "<span class=\"chip queue\">eingereiht</span>";
+            case QUEUED -> m.isDeferred() ? "<span class=\"chip queue\">zurückgestellt</span>" 
+                    : isLater(m) ? "<span class=\"chip\">geplant</span>" : "<span class=\"chip queue\">eingereiht</span>";
             case DONE -> "<span class=\"chip done\">beendet</span>";
             case CANCELLED -> "<span class=\"chip\">nicht gespielt</span>";
             default -> "<span class=\"chip\">geplant</span>";
