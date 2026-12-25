@@ -81,7 +81,8 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    verändern“); zweiter Bildschirm und PDF bleiben. Entwürfe J1 bis J5 (Redesign ganzes Programm) sind NICHT gewünscht.
 3. **Schweizer System und Badeni: Knöpfe in zwei Zeilen** (#264, Nutzer 25.12.2026; Entwürfe M1/M2 im Canvas, Vorschlag, noch zu bestätigen):
    Zeile 1 Knöpfe zur Phase, rechts „Runde 1 von 5 · 6 Spiele offen“ mit Hinweis (Auslosung, Wertung, Badeni-Regeln); Zeile 2
-   Suche (dynamisch, neu), Weitere Runde, Spieler pausieren, PDF / Drucken; graue Leiste (buildSwiss, setStickyBar) entfällt.
+   Suche (dynamisch, neu), Spieler pausieren, PDF / Drucken; graue Leiste (buildSwiss, setStickyBar) entfällt. „Weitere Runde“
+   erst anzeigen, wenn die letzte eingestellte Runde läuft (Nutzer), dann bis zum Beenden der Klasse; vorher ausgeblendet.
    Tabelle und Spiele möglichst ohne waagerechtes Scrollen. FEHLER mitbeheben: vor dem Start steht „läuft“ an Runde 1.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
