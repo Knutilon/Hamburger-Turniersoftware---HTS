@@ -72,8 +72,9 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 
 1. **Gruppenphase: Reihenfolge der Kriterien frei einstellbar** (Nutzer 25.12.2026, GitHub #245): Spielverhältnis,
    Satzverhältnis, direkter Vergleich, Punktverhältnis und Los modular in eine Reihenfolge bringen, auch nur eine Teilmenge.
-   Vorlagen: „Satz- und Ballverhältnis“ und „Direkter Vergleich“ (beide wie heute), „HWO D 7.8.4“ (Spielverhältnis,
-   Satzverhältnis, direkter Vergleich, Punktverhältnis, Los), „Eigene Reihenfolge“. Direkter Vergleich = nur Spiele unter
+   Vorlagen: „Satz- und Ballverhältnis“ und „Direkter Vergleich“ (beide wie heute), „Nur Los“, „Eigene Reihenfolge“.
+   HWO D 7.8.4 NICHT als eigene Vorlage oder Modus benennen (Nutzer 25.12.2026), muss aber über „Eigene Reihenfolge“ genau
+   abbildbar sein: Spielverhältnis, Satzverhältnis, direkter Vergleich, Punktverhältnis, Los (dafür ein eigener Test). Direkter Vergleich = nur Spiele unter
    den bis dahin noch Gleichen (Spielpunkte, Sätze, Bälle). Los immer am Ende und immer dabei; NUR Los muss möglich
    sein (eigene Vorlage, mit Hinweis, dass Ergebnisse nicht zählen). ENTSCHIEDEN (Nutzer 25.12.2026): Variante A, Vorlage
    in „Modus festlegen“ und eigenes Fenster „Anpassen“ (Entwürfe A1–A4 im Design-Canvas https://claude.ai/artifact/AUL2iT1G6td7mhGFj2Gs6g). Bestehende Turniere behalten ihre Platzierungen (heute zählen nach den Bällen noch die gewonnenen Sätze),
