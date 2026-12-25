@@ -87,7 +87,11 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 4. **Livescoring: Gruppenseite neu** (#265, Nutzer 25.12.2026: „L1 ist genommen“; Entwurf L1 im Canvas): Gruppen als Karten mit ganzer
    Tabelle, Weiterkommende mit grüner Kante, laufende Gruppe mit Tisch und Paarung, Freigestellte in einer Zeile, Kopf in einer
    Zeile (auf allen Turnierseiten), Umschalter Gruppen/KO-Runde/Ergebnis, bis 1200 px mittig. Knopf heißt weiter „Tische“.
-   Neues Server-Paket. L2 bis L5 (KO, Live, Handy, Schweizer System) sind NICHT entschieden und werden nicht umgesetzt.
+   Neues Server-Paket (gemeinsam mit Punkt 5 und 6). VERWORFEN (Nutzer 25.12.2026): L3, L4 (Handy), L5 (Schweizer System).
+5. **Livescoring: KO-Runde neu** (#266, Nutzer: „L2 akzeptiert“): Baum mit Karten, Sätze in Spalten, laufende Spiele grün mit Tisch,
+   „als Nächstes“, „Gewinner Spiel n“, Rundentitel mit Stand, Umschalter Baum/Liste. Am Handy Bedienung wie heute, nur neue Karten.
+6. **Livescoring: Seite „Tische“ neu** (#267, Nutzer: „L6 und L7 akzeptiert“): Umschalter „Nach Tischen“ (L6, Start: Zeile je Tisch,
+   darunter „Als Nächstes“) und „Nach Klassen“ (L7: Karte je Klasse mit Fortschritt, laufenden Spielen, nächstem und letztem Spiel).
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
