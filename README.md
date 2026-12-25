@@ -38,6 +38,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 - **Neu einreihen:** ordnet alle wartenden Spiele neu, auf Knopfdruck und beim Start weiterer Klassen.
 - **Mehrere Ausrichterprofile:** Name, Logo, Live-Server und Schlüssel je Verein oder Verband, je Turnier wählbar. Die
   Schlüssel bleiben verschlüsselt auf dem Rechner und stehen nie in der Turnierdatei.
+- **Live-Seiten zeigen genau die Ergebnisse aus HTS:** HTS schickt Gruppentabellen, Warteschlange und Endergebnisse fertig
+  berechnet mit, der Live-Server rechnet nicht mehr selbst. Dafür den Live-Server einmal auf 1.24.0 bringen.
 - **Behoben:** Nach „Letztes Ergebnis zurücknehmen“ in einer angehaltenen Phase konnte eine Person beim Fortsetzen an zwei
   Tischen stehen. Schlug das Löschen vom Live-Server fehl, fehlte die Meldung dazu. Manche Fenster ragten bei kleinem
   Bildschirm links oder oben hinaus.

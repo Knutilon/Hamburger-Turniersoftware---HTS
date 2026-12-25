@@ -112,7 +112,12 @@ Organizer.all/of/assignTo: erstes Profil = bisherige Dateien, weitere „ausrich
 Profil (Preferences „server-enc-<Kennung>“), PendingDeletes „Turnier;Profil“; fehlt das Profil, wird nie ersatzweise ein
 anderer Schlüssel benutzt. Nebenbei behoben: undoLastResult bei angehaltener Phase (Person an zwei Tischen, durch den
 erweiterten Belastungstest gefunden), Ui.busy kehrt sofort zurück (Meldungen danach kamen nie: neue Fassung mit „danach“),
-DialogSizing.keepOnScreen auch links/oben. 392 Tests, Belastungstest 2.500 Turniere 0 Fehler. Server-Paket mitgeliefert.
+DialogSizing.keepOnScreen auch links/oben. 394 Tests, Belastungstest 0 Fehler. Server-Paket mitgeliefert.
+Nachtrag 25.12.2026 (Nutzer: „neue Server-Logik direkt neu und mit der Version 1.24.0“, #250): tournament/ShownResults –
+TournamentFile.abbreviateFirstNames hängt beim Veröffentlichen „<shown>“ an (Tabellen, Warteschlange, Endergebnisse, aus der
+Kopie mit abgekürzten Vornamen); der Server liest mit readForServer und zeigt sie an, fehlende oder unlesbare Angaben
+berechnet er selbst. Ältere Server übergehen das Element. Upload etwa 2 KB (15 %) größer. Neue Anzeigen auf dem Server, die
+von Regeln abhängen, ebenfalls über ShownResults führen. Die ersten Pakete 1.24.0 vom selben Tag sind damit überholt.
 
 Erledigt aus der Feature-Sammlung 1.24.0 (Text zum Nachlesen):
 

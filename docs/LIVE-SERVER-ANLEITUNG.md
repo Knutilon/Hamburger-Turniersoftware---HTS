@@ -179,6 +179,10 @@ Einstellungen, Schlüssel und Turniere bleiben erhalten; Impressum und Datenschu
 `spenden.html` an; beim Update auf 1.10.0 erhöht es den Arbeitsspeicher des Live-Servers von 512 MB auf 1 GB; seit 1.11.0 richtet es den SSH-Schutz ein (fail2ban: 5 Fehlversuche in 10 Minuten → 1 Tag gesperrt, höchstens 3 Passwortversuche je Verbindung, Firewall-Bremse). Wer sich selbst aussperrt, meldet sich über die Server-Konsole des Anbieters (netcup: SCP) an und gibt `fail2ban-client set sshd unbanip <eigene IP>` ein. Startet die
 neue Version nicht, stellt `update.sh` die vorige automatisch wieder her.
 
+**Seit 1.24.0** zeigt der Server Gruppentabellen, Warteschlange und Endergebnisse so an, wie HTS sie mitschickt. Neue
+Regeln in HTS erfordern dafür kein Server-Update mehr, neue Seiten oder Anzeigen schon. Bei Turnieren aus einem älteren HTS
+rechnet der Server wie bisher selbst.
+
 ## 8. Hilfe bei Problemen
 
 | Problem | Prüfen / Lösung |

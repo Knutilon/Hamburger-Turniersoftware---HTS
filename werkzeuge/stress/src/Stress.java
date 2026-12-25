@@ -131,6 +131,24 @@ public class Stress {
                 String s2 = r2.stream().map(p -> p.placeText() + p.entrant().id()).toList().toString();
                 if (!s1.equals(s2)) bug(seed, where, "Laden: Endergebnis " + c.getName() + " abweichend");
             }
+            // 1.24.0 (#250): der Live-Server zeigt die mitgeschickten Ergebnisse, und die sind genau die von HTS
+            Tournament srv = TournamentFile.readForServer(new ByteArrayInputStream(TournamentFile.abbreviateFirstNames(out.toByteArray())));
+            if (!ShownResults.queue(srv).stream().map(Match::getId).toList().equals(t.queue().stream().map(Match::getId).toList())) bug(seed, where, "Server: Warteschlange anders als in HTS");
+            for (PlayingClass c : t.getClasses()) for (int g = 0; g < c.getGroups().size(); g++) {
+                PlayingClass sc = srv.findClass(c.getName()).orElseThrow();
+                java.util.function.Function<GroupStanding.Row, String> f = x -> x.place() + x.entrant().id() + " " + x.played() + x.won() + x.lost() + " " + x.setsWon() + ":" + x.setsLost();
+                if (!ShownResults.table(srv, sc, g).stream().map(f).toList().equals(t.standings(c, g).stream().map(f).toList())) bug(seed, where, "Server: Tabelle anders als in HTS");
+            }
+            for (PlayingClass c : t.rootClasses()) {
+                var x = ShownResults.result(srv, srv.findClass(c.getName()).orElseThrow());
+                var y = ShownResults.compute(t, c);
+                java.util.function.Function<ShownResults.Result, String> f = r -> r.complete() + r.sections().stream().map(q -> q.title() + q.rows().stream().map(p -> p.placeText() + p.entrant().id()).toList()).toList().toString();
+                if (!f.apply(x).equals(f.apply(y))) bug(seed, where, "Server: Endergebnis anders als in HTS");
+                ShownResults keep = srv.getShownResults();
+                srv.setShownResults(null);
+                if (!x.equals(ShownResults.result(srv, srv.findClass(c.getName()).orElseThrow()))) bug(seed, where, "Server: mitgeschicktes Endergebnis unvollständig");
+                srv.setShownResults(keep);
+            }
         } catch (Throwable e) {
             bug(seed, where + " Speichern/Laden", e);
         }

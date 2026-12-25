@@ -16,6 +16,7 @@ import de.hts.tournament.GroupStanding;
 import de.hts.tournament.Match;
 import de.hts.tournament.MatchStatus;
 import de.hts.tournament.PlayingClass;
+import de.hts.tournament.ShownResults;
 import de.hts.tournament.Tournament;
 import de.hts.tournament.TournamentMode;
 
@@ -582,7 +583,7 @@ public final class LiveServer {
         }
         b.append("</div>");
         if (shown == 0) b.append("<p class=\"muted\">Keine Tische.</p>");
-        List<Match> queue = t.queue();
+        List<Match> queue = ShownResults.queue(t);
         b.append("<h2>Als Nächstes</h2>");
         if (queue.isEmpty()) b.append("<p class=\"muted\">Keine eingereihten Spiele.</p>");
         else {
@@ -595,7 +596,7 @@ public final class LiveServer {
 
     private String standingsTable(PlayingClass c, int g, String highlightPerson) {
         StringBuilder b = new StringBuilder("<table><tr><th>Pl.</th><th>Name</th><th class=\"n\">Sp</th><th class=\"n\">S:N</th><th class=\"n\">Sätze</th></tr>");
-        for (GroupStanding.Row r : t.standings(c, g)) {
+        for (GroupStanding.Row r : ShownResults.table(t, c, g)) {
             boolean mine = highlightPerson != null && involves(r.entrant(), highlightPerson);
             b.append("<tr").append(mine ? " class=\"win\"" : "").append("><td>").append(r.place()).append("</td><td>").append(esc(r.entrant().name()))
                     .append(r.entrant().detail() != null ? "<div class=\"muted\">" + esc(r.entrant().detail()) + "</div>" : "")
@@ -987,7 +988,7 @@ public final class LiveServer {
         String status = !phase.isStarted() ? "<span class=\"chip wait\">wartet</span>"
                 : counted > 0 && done == counted ? "<span class=\"chip done\">beendet</span>"
                 : running || done > 0 ? "<span class=\"chip run\">läuft</span>" : "<span class=\"chip wait\">wartet</span>";
-        List<GroupStanding.Row> rows = t.standings(phase, g);
+        List<GroupStanding.Row> rows = ShownResults.table(t, phase, g);
         String lead = rows.isEmpty() || done == 0 ? "noch keine Ergebnisse" : "1. " + esc(rows.get(0).entrant().name());
         int pct = counted == 0 ? 0 : (int) Math.round(100.0 * done / counted);
         StringBuilder b = new StringBuilder("<div class=\"tile\" data-key=\"").append(esc(phase.getName())).append('|').append(g).append("\">")
@@ -1004,11 +1005,10 @@ public final class LiveServer {
     }
 
     private String resultBody(PlayingClass root) {
-        Tournament.FinalResult r = t.finalResult(root);
-        if (r.rows().isEmpty()) return "<p class=\"muted\">Noch keine Platzierungen.</p>";
+        ShownResults.Result r = ShownResults.result(t, root);                    // 1.24.0 (#250): wie in HTS
+        if (r.isEmpty()) return "<p class=\"muted\">Noch keine Platzierungen.</p>";
         StringBuilder b = new StringBuilder();
-        List<Tournament.ResultSection> secs = t.finalResultSections(root);
-        for (Tournament.ResultSection sec : secs.size() > 1 ? secs : List.of(new Tournament.ResultSection("", r.rows()))) {
+        for (Tournament.ResultSection sec : r.sections()) {
             if (!sec.title().isEmpty()) b.append("<h3>").append(esc(sec.title())).append("</h3>");
             b.append("<div class=\"card\"><table><tr><th>Platz</th><th>Name</th><th>Ermittelt durch</th></tr>");
             for (Tournament.Placing p : sec.rows()) {
@@ -1102,7 +1102,7 @@ public final class LiveServer {
                 + "Spiele mit einem Tippen wieder da.<br><a class=\"btn light\" href=\"#\" data-share=\"1\">Link kopieren</a></div>");
         List<Match> now = mine.stream().filter(m -> m.getStatus().atTable()).toList();
         java.util.Map<Match, Integer> qpos = new java.util.HashMap<>();             // 1.17.0: Reihenfolge wie die Warteschlange in HTS
-        List<Match> q = t.queue();
+        List<Match> q = ShownResults.queue(t);
         for (int i = 0; i < q.size(); i++) qpos.put(q.get(i), i);
         List<Match> next = mine.stream().filter(m -> m.getStatus() == MatchStatus.QUEUED || m.getStatus() == MatchStatus.PLANNED)
                 .sorted(Comparator.comparingInt((Match m) -> m.getStatus() == MatchStatus.QUEUED ? 0 : 1)

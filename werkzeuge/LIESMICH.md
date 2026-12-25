@@ -8,7 +8,7 @@ Diese Skripte benutzt Claude beim „kompilieren“. Sie gehören nicht zum Prog
 2. `werkzeuge/einrichten.sh` starten. Es holt die Pakete der neuesten Veröffentlichung von GitHub (`gh`), entnimmt daraus
    Java-Laufzeiten und Bibliotheken (Maven Central ist meist gesperrt) und legt alles nach `/home/claude/work`.
    Voraussetzungen: JDK 21, `gh`, `unzip`, `zip`, für Bilder und Bedientests `xvfb-run`.
-3. Probe: `/home/claude/work/build.sh` – alle Tests müssen bestehen (Stand 1.24.0: 392).
+3. Probe: `/home/claude/work/build.sh` – alle Tests müssen bestehen (Stand 1.24.0: 394).
 
 Andere Orte: Umgebungsvariablen `WERK`, `HTS`, `HSP` und `ZIEL` (Ordner der fertigen Pakete, Vorgabe `/home/claude`).
 Skripte immer hier im Repository ändern und danach nach `/home/claude/work` kopieren.

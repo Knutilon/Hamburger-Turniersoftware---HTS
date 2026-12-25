@@ -405,6 +405,11 @@ public final class TournamentFile {
     }
 
     public static void write(OutputStream out, Content content) throws IOException {
+        write(out, content, null);
+    }
+
+    /** @param shown Turnier, dessen fertige Ergebnisse für den Live-Server mitgeschrieben werden, oder {@code null} */
+    private static void write(OutputStream out, Content content, Tournament shown) throws IOException {
         try {
             Document doc = newBuilder().newDocument();
             Element root = doc.createElement(ROOT);
@@ -622,6 +627,13 @@ public final class TournamentFile {
                 pairsEl.appendChild(el);
             }
 
+            if (shown != null) {
+                try {
+                    root.appendChild(shownElement(doc, shown));
+                } catch (RuntimeException e) {
+                    de.hts.Log.warn("Fertige Ergebnisse nicht mitgeschickt, der Live-Server rechnet selbst: " + e);
+                }
+            }
             Transformer t = TransformerFactory.newInstance().newTransformer();
             t.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
             t.setOutputProperty(OutputKeys.INDENT, "yes");
@@ -698,6 +710,18 @@ public final class TournamentFile {
     }
 
     public static Content read(InputStream in) throws IOException {
+        return read(parse(in));
+    }
+
+    /** 1.24.0 (#250): für den Live-Server – mit den von HTS mitgeschickten fertigen Ergebnissen. */
+    public static Tournament readForServer(InputStream in) throws IOException {
+        Element root = parse(in);
+        Tournament t = read(root).toTournament();
+        t.setShownResults(readShown(root, t));
+        return t;
+    }
+
+    private static Element parse(InputStream in) throws IOException {
         Document doc;
         try {
             doc = newBuilder().parse(in);
@@ -708,6 +732,10 @@ public final class TournamentFile {
         if (!ROOT.equals(root.getTagName())) {
             throw new IOException("Die Datei ist keine HTS-Turnierdatei (Wurzelelement <" + root.getTagName() + ">).");
         }
+        return root;
+    }
+
+    private static Content read(Element root) throws IOException {
         Integer version = intAttr(root, "format-version");
         if (version != null && version > FORMAT_VERSION) {
             throw new IOException("Die Datei stammt aus einer neueren HTS-Version (Format " + version
@@ -1250,7 +1278,8 @@ public final class TournamentFile {
     }
 
     /**
-     * 1.5.0 (#138): Datenschutz – in einer Kopie des Turnierstands die Vornamen abkürzen („Max“ → „M.“); darf im
+     * Turnierstand für den Live-Server fertig machen. 1.24.0 (#250): Tabellen, Warteschlange und Endergebnisse stehen fertig
+     * darin (berechnet aus der Kopie, also ebenfalls mit abgekürzten Vornamen). 1.5.0 (#138): Datenschutz – in einer Kopie des Turnierstands die Vornamen abkürzen („Max“ → „M.“); darf im
      * Hintergrund laufen, das Turnier selbst bleibt unverändert.
      */
     public static byte[] abbreviateFirstNames(byte[] data) {
@@ -1261,10 +1290,123 @@ public final class TournamentFile {
                 if (f != null && !f.isBlank()) p.setFirstname(f.strip().substring(0, 1) + ".");
             }
             java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
-            write(out, Content.of(copy));
+            write(out, Content.of(copy), copy);                // 1.24.0 (#250): fertige Ergebnisse mitschicken
             return out.toByteArray();
         } catch (java.io.IOException e) {
             throw new java.io.UncheckedIOException(e);
         }
+    }
+
+    // --- 1.24.0 (#250): fertige Ergebnisse für den Live-Server ---------------------------------------------------
+    // Eigene Elementnamen („shown…“, „r“): ältere Server suchen nur nach „player“, „pair“, „match“ usw. und übergehen sie.
+
+    private static Element shownElement(Document doc, Tournament t) {
+        Element top = doc.createElement("shown");
+        for (PlayingClass c : t.getClasses()) {
+            if (!c.isDrawn()) continue;
+            for (int g = 0; g < c.getGroups().size(); g++) {
+                Element el = doc.createElement("shown-group");
+                el.setAttribute("class", c.getName());
+                el.setAttribute("group", String.valueOf(g));
+                for (var r : t.standings(c, g)) {
+                    Element x = doc.createElement("r");
+                    x.setAttribute("e", r.entrant().id());
+                    x.setAttribute("v", r.place() + " " + r.played() + " " + r.won() + " " + r.lost() + " " + r.setsWon() + " " + r.setsLost());
+                    el.appendChild(x);
+                }
+                top.appendChild(el);
+            }
+        }
+        Element q = doc.createElement("shown-queue");
+        for (var m : t.queue()) {
+            Element x = doc.createElement("r");
+            x.setAttribute("m", m.getId());
+            q.appendChild(x);
+        }
+        top.appendChild(q);
+        for (PlayingClass c : t.rootClasses()) {
+            var res = de.hts.tournament.ShownResults.compute(t, c);
+            Element el = doc.createElement("shown-result");
+            el.setAttribute("class", c.getName());
+            el.setAttribute("complete", String.valueOf(res.complete()));
+            for (var sec : res.sections()) {
+                Element se = doc.createElement("shown-section");
+                se.setAttribute("title", sec.title());
+                for (var p : sec.rows()) {
+                    Element x = doc.createElement("r");
+                    x.setAttribute("e", p.entrant().id());
+                    x.setAttribute("v", p.from() + " " + p.to());
+                    if (p.info() != null) x.setAttribute("i", p.info());
+                    se.appendChild(x);
+                }
+                el.appendChild(se);
+            }
+            top.appendChild(el);
+        }
+        return top;
+    }
+
+    /** Einzelne unlesbare Angaben fehlen im Ergebnis – dann rechnet der Server an dieser Stelle selbst. */
+    private static de.hts.tournament.ShownResults readShown(Element root, Tournament t) {
+        List<Element> tops = children(root, "shown");
+        if (tops.isEmpty()) return null;
+        Element top = tops.get(0);
+        Map<String, de.hts.tournament.Entrant> who = new java.util.HashMap<>();
+        for (Player p : t.getPlayers()) who.put(p.getId(), de.hts.tournament.Entrant.of(p));
+        t.getPairs().forEach(p -> who.put("pair:" + p.getId(), de.hts.tournament.Entrant.of(p)));
+        for (PlayingClass c : t.getClasses()) for (var e : t.entrantsOf(c)) who.put(e.id(), e);
+        var out = new de.hts.tournament.ShownResults();
+        for (Element el : children(top, "shown-group")) {
+            try {
+                List<de.hts.tournament.GroupStanding.Row> rows = new ArrayList<>();
+                for (Element x : children(el, "r")) {
+                    int[] v = numbers(x, 6);
+                    rows.add(new de.hts.tournament.GroupStanding.Row(v[0], known(who, x.getAttribute("e")), v[1], v[2], v[3], v[4], v[5], 0, 0));
+                }
+                out.putTable(el.getAttribute("class"), Integer.parseInt(el.getAttribute("group")), rows);
+            } catch (RuntimeException ignored) {
+                // diese Tabelle berechnet der Server selbst
+            }
+        }
+        try {
+            Map<String, de.hts.tournament.Match> byId = new java.util.HashMap<>();
+            t.getMatches().forEach(m -> byId.put(m.getId(), m));
+            for (Element el : children(top, "shown-queue")) {
+                List<de.hts.tournament.Match> q = new ArrayList<>();
+                for (Element x : children(el, "r")) q.add(known(byId, x.getAttribute("m")));
+                out.setQueue(q);
+            }
+        } catch (RuntimeException ignored) {
+            // Warteschlange berechnet der Server selbst
+        }
+        for (Element el : children(top, "shown-result")) {
+            try {
+                List<Tournament.ResultSection> secs = new ArrayList<>();
+                for (Element se : children(el, "shown-section")) {
+                    List<Tournament.Placing> rows = new ArrayList<>();
+                    for (Element x : children(se, "r")) {
+                        int[] v = numbers(x, 2);
+                        rows.add(new Tournament.Placing(v[0], v[1], known(who, x.getAttribute("e")), x.hasAttribute("i") ? x.getAttribute("i") : null));
+                    }
+                    secs.add(new Tournament.ResultSection(se.getAttribute("title"), rows));
+                }
+                out.putResult(el.getAttribute("class"), new de.hts.tournament.ShownResults.Result("true".equals(el.getAttribute("complete")), secs));
+            } catch (RuntimeException ignored) {
+                // dieses Endergebnis berechnet der Server selbst
+            }
+        }
+        return out;
+    }
+
+    private static int[] numbers(Element x, int n) {
+        int[] v = java.util.Arrays.stream(x.getAttribute("v").split(" ")).mapToInt(Integer::parseInt).toArray();
+        if (v.length < n) throw new IllegalArgumentException("zu wenige Werte");
+        return v;
+    }
+
+    private static <T> T known(Map<String, T> map, String id) {
+        T x = map.get(id);
+        if (x == null) throw new IllegalArgumentException("unbekannt: " + id);
+        return x;
     }
 }

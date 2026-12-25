@@ -992,7 +992,7 @@ Der Live-Server zeigt auch Mannschaftsspieltage aus dem **Hamburger Spieltags-Pr
 - Die Seite aktualisiert sich alle 3 Sekunden von selbst.
 - Wird ein Spieltag in HSP gelöscht, verschwindet er auch vom Live-Server. Spätestens 90 Tage nach der letzten Änderung löscht der Server ihn von selbst.
 
-Den Live-Server richtet sein Betreiber ein; für Ausrichterinnen und Ausrichter genügt der Schlüssel. Die technische Anleitung für Betreiber liegt dem Server-Paket bei.
+HTS schickt Gruppentabellen, Warteschlange und Endergebnisse fertig berechnet mit; der Live-Server zeigt sie genau so an, auch wenn er noch eine ältere Version hat (ab 1.24.0). Den Live-Server richtet sein Betreiber ein; für Ausrichterinnen und Ausrichter genügt der Schlüssel. Die technische Anleitung für Betreiber liegt dem Server-Paket bei.
 
 ## 12. Online-Anmeldung am Turniertag
 

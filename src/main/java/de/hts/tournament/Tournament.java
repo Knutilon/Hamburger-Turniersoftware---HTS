@@ -6881,6 +6881,13 @@ public final class Tournament {
     // --- 1.8.0 ------------------------------------------------------------------------------------------
 
     /** 1.24.0 (#249): Ausrichterprofil dieses Turniers (Kennung und Name; {@code null} = erstes Profil des Rechners). Nie ein Schlüssel. */
+    /** 1.24.0 (#250): nur auf dem Live-Server – von HTS mitgeschickte Tabellen, Warteschlange und Endergebnisse. */
+    private transient ShownResults shownResults;
+
+    public ShownResults getShownResults() { return shownResults; }
+
+    public void setShownResults(ShownResults s) { shownResults = s; }
+
     private String organizerId, organizerName;
 
     public String getOrganizerId() { return organizerId; }

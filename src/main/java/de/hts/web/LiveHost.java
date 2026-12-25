@@ -545,7 +545,7 @@ public final class LiveHost {
         }
         Tournament t;
         try {
-            t = TournamentFile.read(new ByteArrayInputStream(body)).toTournament();
+            t = TournamentFile.readForServer(new ByteArrayInputStream(body));
         } catch (IOException | RuntimeException e) {
             text(ex, 400, "Keine gültige HTS-Turnierdatei");
             return;
@@ -891,7 +891,7 @@ public final class LiveHost {
             if (e.view != null) return e.view;
             Path f = turniere.resolve(e.id).resolve("turnier.hts");
             try (InputStream in = Files.newInputStream(f)) {
-                e.view = makeView(e, TournamentFile.read(in).toTournament());
+                e.view = makeView(e, TournamentFile.readForServer(in));
             } catch (IOException | RuntimeException ex) {
                 System.err.println("Turnier " + e.id + " nicht lesbar: " + ex.getMessage());
                 return null;

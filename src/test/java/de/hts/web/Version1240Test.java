@@ -11,6 +11,8 @@ package de.hts.web;
 import de.hts.persistence.Organizer;
 import de.hts.persistence.ProgramFolder;
 import de.hts.persistence.TournamentFile;
+import de.hts.player.Player;
+import de.hts.tournament.*;
 import de.hts.tournament.Tournament;
 import org.junit.jupiter.api.Test;
 
@@ -144,5 +146,75 @@ class Version1240Test {
             assertEquals("TTV Elbufer", Organizer.defaultProfile().getName());
             assertTrue(Files.isRegularFile(shared.resolve("ausrichter-" + two.keySlot() + ".properties")), "gemeinsame Ablage");
         });
+    }
+
+    // --- #250: der Live-Server zeigt die fertigen Ergebnisse aus HTS -------------------------------------------
+
+    private static Tournament running() {
+        Tournament t = new Tournament();
+        t.setName("Pokal");
+        t.setDate(java.time.LocalDate.now());
+        t.setTableCount(1);
+        List<Player> l = new java.util.ArrayList<>();
+        for (String n : List.of("Ahorn", "Birke", "Clematis", "Distel")) {
+            Player p = new Player("Maximiliane", n);
+            p.setInternalNr("N" + n);
+            l.add(p);
+        }
+        t.merge(l);
+        PlayingClass c = t.addClass(new PlayingClass("Herren C"));
+        for (Player p : List.copyOf(t.getPlayers())) t.assign(p, c);
+        t.start();
+        c.setGroupsBySize(false);
+        c.setGroupCount(1);
+        t.drawGroups(c, true, new java.util.Random(2));
+        t.startClass(c);
+        for (int i = 0; i < 3; i++) t.recordResult(t.activeMatchAt(1).orElseThrow(), 3, i);
+        return t;
+    }
+
+    private static Tournament onServer(byte[] file) throws Exception {
+        return TournamentFile.readForServer(new ByteArrayInputStream(file));
+    }
+
+    @Test
+    void serverZeigtWasHtsMitschickt() throws Exception {
+        Tournament t = running();
+        t.pullMatch(t.queue().get(t.queue().size() - 1));
+        String xml = new String(TournamentFile.abbreviateFirstNames(TournamentFile.publishBytes(t)), StandardCharsets.UTF_8);
+        assertFalse(xml.contains("Maximiliane"), "auch in den Ergebnissen abgekürzt");
+        Tournament s = onServer(xml.getBytes(StandardCharsets.UTF_8));
+        PlayingClass sc = s.findClass("Herren C").orElseThrow();
+        assertEquals(t.queue().stream().map(Match::getId).toList(), ShownResults.queue(s).stream().map(Match::getId).toList());
+        // ein Server, der die Regel nicht kennt bzw. anders rechnet: Reihenfolge aus HTS gilt trotzdem
+        List<String> hts = t.standings(t.findClass("Herren C").orElseThrow(), 0).stream().map(r -> r.entrant().id()).toList();
+        String andere = xml.replaceFirst("(<shown-group [^>]*>\\s*)(<r [^>]*/>)(\\s*)(<r [^>]*/>)", "$1$4$3$2");
+        assertNotEquals(xml, andere);
+        Tournament x = onServer(andere.getBytes(StandardCharsets.UTF_8));
+        List<String> gezeigt = ShownResults.table(x, x.findClass("Herren C").orElseThrow(), 0).stream().map(r -> r.entrant().id()).toList();
+        assertEquals(List.of(hts.get(1), hts.get(0), hts.get(2), hts.get(3)), gezeigt, "der Server rechnet nicht selbst");
+        assertEquals(hts, ShownResults.table(s, sc, 0).stream().map(r -> r.entrant().id()).toList());
+        assertEquals("M.", s.getPlayers().get(0).getFirstname());
+    }
+
+    @Test
+    void ohneOderMitUnlesbarenAngabenRechnetDerServerSelbst() throws Exception {
+        Tournament t = running();
+        byte[] alt = TournamentFile.publishBytes(t);                       // wie von einem HTS vor 1.24.0
+        assertNull(onServer(alt).getShownResults());
+        String xml = new String(TournamentFile.abbreviateFirstNames(alt), StandardCharsets.UTF_8);
+        int i = xml.indexOf("<shown>");
+        String kaputt = xml.substring(0, i) + xml.substring(i).replaceAll(" v=\"[^\"]*\"", " v=\"x\"").replaceAll(" m=\"[^\"]*\"", " m=\"weg\"");
+        for (Tournament s : List.of(onServer(alt), onServer(kaputt.getBytes(StandardCharsets.UTF_8)))) {
+            PlayingClass c = s.findClass("Herren C").orElseThrow();
+            assertEquals(s.standings(c, 0), ShownResults.table(s, c, 0));
+            assertEquals(s.queue(), ShownResults.queue(s));
+            assertEquals(ShownResults.compute(s, c), ShownResults.result(s, c));
+        }
+        // HTS selbst und ältere Server lesen die Datei wie bisher
+        Tournament normal = TournamentFile.read(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8))).toTournament();
+        assertNull(normal.getShownResults());
+        assertEquals(t.getMatches().size(), normal.getMatches().size());
+        assertEquals(4, normal.getPlayers().size());
     }
 }
