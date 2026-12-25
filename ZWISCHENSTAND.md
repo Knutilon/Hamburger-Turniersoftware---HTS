@@ -86,6 +86,8 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    laufende Klassen gleicher Priorität, höhere Priorität geht weiter vor. ENTSCHIEDEN (Nutzer 25.12.2026): anteilig
    nach offenen Spielen, damit die Klassen etwa gleichzeitig fertig werden. Wer gerade spielt (auch in einer anderen Klasse), wird wie bisher
    übersprungen; neu steht am wartenden Spiel, wer an welchem Tisch in welcher Klasse spielt.
+   Priorität (Nutzer 25.12.2026): eingestellt = streng wie bisher (Tisch bleibt frei); ohne Priorität bleibt kein Tisch
+   frei, solange irgendein Spiel möglich ist – in allen vier Arten der Einreihung.
 3. **Warteschlange: Spiele vorziehen** (Nutzer 25.12.2026, GitHub #247): „Vorziehen“ am wartenden Spiel (kommt als Nächstes
    dran, gekennzeichnet, rücknehmbar), auch vor höherer Priorität; spielt jemand daraus noch, wartet es vorn. Bekommt anders
    als „zurückgezogen“ automatisch einen Tisch. Live-Seiten und zweiter Bildschirm zeigen dieselbe Reihenfolge.
