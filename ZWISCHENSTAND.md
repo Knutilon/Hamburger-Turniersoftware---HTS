@@ -80,8 +80,12 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    leere Fläche oder Klassenliste und die Tabulatortaste lassen es offen, nochmal „⋮“ öffnet ein zweites. Ursache: Ui.showMenu
    nimmt die ganze Ansicht als Besitzer (JavaFX schließt bei Klicks darin nicht); ebenso „⋮“ in der Teilnehmertabelle prüfen.
    Schriftvererbung (deshalb der Besitzer) beim Beheben erhalten. Test mit echten Klicks, auch Tablet.
-3. **Endergebnis-PDF in das Menü „⋮“ der Klasse** (#253, Nutzer 25.12.2026): „Als PDF anzeigen / drucken“ dort einsortieren, ohne
-   Platzierungen grau mit Begründung. OFFEN: grünen Knopf im Reiter „Endergebnis“ behalten (Vorschlag) oder verschieben.
+3. **Endergebnis-PDF in das Menü „⋮“ der Klasse verschieben** (#253, Nutzer 25.12.2026, Entwurf A3 „top“): Eintrag „Endergebnis als
+   PDF / drucken“ ganz oben, durch Linie abgesetzt, ohne Platzierungen grau mit Begründung; grüner Knopf im Reiter entfällt.
+4. **Endergebnis übersichtlicher** (#254, Nutzer 25.12.2026, Variante A „A1 und A3 sind top“; Canvas
+   https://claude.ai/artifact/Dc2SJR21Rb2Ju6z1TKezai): Überschrift weg, eine Infozeile mit Suche, bei Gruppen Zwischenzeilen „Platz
+   1–8 · Gruppenerste“ und Spalten Gruppe/Name/Verein/TTR/Spiele/Sätze, Namen dunkel und fett; nach KO wie A2 (Platz 1–3
+   farbig). Zwischenstand, getrennte Wertungen und Qualifikationsstufen bleiben.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
