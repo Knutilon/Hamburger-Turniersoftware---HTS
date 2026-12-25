@@ -471,15 +471,30 @@ public final class WorkspaceView {
     private javafx.animation.Timeline publishTimer;
     private final Label publishState = new Label();
 
+    // 1.24.0 (#249): Zugang, Name und Logo immer vom Ausrichterprofil dieses Turniers
+    private de.hts.web.WebSettings.Access web() {
+        return de.hts.web.WebSettings.of(tournament);
+    }
+
+    private byte[] organizerLogo() {
+        de.hts.persistence.Organizer o = de.hts.persistence.Organizer.of(tournament);
+        return o == null ? null : o.logoPng();
+    }
+
+    private String organizerName() {
+        de.hts.persistence.Organizer o = de.hts.persistence.Organizer.of(tournament);
+        return o != null ? o.getName() : tournament.getOrganizerName() == null ? "" : tournament.getOrganizerName();
+    }
+
     /** Startet bzw. beendet das Hochladen je nach Schalter des Turniers und Programmeinstellung. */
     private void updatePublisher() {
-        boolean on = tournament.isPublish() && de.hts.web.WebSettings.configured();
+        boolean on = tournament.isPublish() && web().configured();
         if (on && publisher == null) {
-            publisher = new de.hts.web.Publisher(de.hts.web.WebSettings.server(), de.hts.web.WebSettings.key(), tournament.getId(),
+            publisher = new de.hts.web.Publisher(web().server(), web().key(), tournament.getId(),
                     Platform::runLater, () -> de.hts.persistence.TournamentFile.publishBytes(tournament),
-                    () -> de.hts.persistence.Organizer.get().logoPng());
+                    () -> organizerLogo());
             publisher.setTransform(de.hts.persistence.TournamentFile::abbreviateFirstNames);     // 1.8.0 (#156): immer abgekürzt
-            publisher.setOrganizer(() -> de.hts.persistence.Organizer.get().getName());          // 1.8.0 (#150)
+            publisher.setOrganizer(() -> organizerName());          // 1.8.0 (#150)
             publisher.setCheckinPoll(this::checkinPollActive, this::applyOnlineReports);         // 1.9.0 (#164)
             publisher.setResultPoll(tournament::isResultEntry, this::applyResultReports);        // 1.20.0 (#228)
             de.hts.web.PendingDeletes.retryLater();                                              // 1.8.0 (#154)
@@ -588,8 +603,14 @@ public final class WorkspaceView {
                 + "und – wenn eingeschaltet – Ergebnisse vom Tisch.");
         intro.setWrapText(true);
         intro.setMinHeight(Region.USE_PREF_SIZE);
-        if (!de.hts.web.WebSettings.configured()) {
-            Label need = new Label("Noch kein Webserver eingetragen: in der Turnierübersicht unter „Webserver“ Adresse und Schlüssel eintragen.");
+        if (!web().configured()) {
+            de.hts.persistence.Organizer org = de.hts.persistence.Organizer.of(tournament);      // 1.24.0 (#249)
+            boolean several = de.hts.persistence.Organizer.all().size() > 1;
+            Label need = new Label(org == null ? "Das Ausrichterprofil dieses Turniers („" + organizerName() + "“) gibt es auf diesem Rechner nicht. "
+                    + "Bitte in der Turnierübersicht unter „Bearbeiten“ den Ausrichter wählen."
+                    : several ? "Für den Ausrichter „" + org + "“ ist noch kein Webserver eingetragen: in der Turnierübersicht unter „Webserver“ "
+                    + "das Profil wählen und Adresse und Schlüssel eintragen."
+                    : "Noch kein Webserver eingetragen: in der Turnierübersicht unter „Webserver“ Adresse und Schlüssel eintragen.");
             need.getStyleClass().add("warning");
             need.setWrapText(true);
             need.setMinHeight(Region.USE_PREF_SIZE);
@@ -599,7 +620,7 @@ public final class WorkspaceView {
         }
         javafx.scene.control.CheckBox on = Ui.schalter(new javafx.scene.control.CheckBox());
         on.setSelected(tournament.isPublish());
-        on.setDisable(!de.hts.web.WebSettings.configured());
+        on.setDisable(!web().configured());
         Label onText = new Label("Dieses Turnier veröffentlichen");
         onText.getStyleClass().add("class-name");
         on.selectedProperty().addListener((o, a, b) -> {
@@ -624,8 +645,8 @@ public final class WorkspaceView {
             wh.setMinHeight(Region.USE_PREF_SIZE);
             box.getChildren().addAll(wl, wh);
         }
-        if (de.hts.web.WebSettings.configured()) {
-            String url = de.hts.web.Publisher.publicUrl(de.hts.web.WebSettings.server(), tournament.getName(), tournament.getDate());
+        if (web().configured()) {
+            String url = de.hts.web.Publisher.publicUrl(web().server(), tournament.getName(), tournament.getDate());
             Label urlLbl = new Label("Adresse für Zuschauer: " + url);
             urlLbl.setWrapText(true);
             urlLbl.setMinHeight(Region.USE_PREF_SIZE);
@@ -656,8 +677,8 @@ public final class WorkspaceView {
         Button fin = new Button("Nur Endergebnis behalten");
         fin.getStyleClass().add("pill");
         fin.setMinWidth(Region.USE_PREF_SIZE);
-        del.setDisable(!de.hts.web.WebSettings.configured());
-        fin.setDisable(!de.hts.web.WebSettings.configured());
+        del.setDisable(!web().configured());
+        fin.setDisable(!web().configured());
         del.setOnAction(e -> serverCommand(true));
         fin.setOnAction(e -> serverCommand(false));
         Label privHint = new Label("„Live-Daten löschen“ entfernt das Turnier vom Server (das Veröffentlichen wird ausgeschaltet). „Nur Endergebnis "
@@ -682,7 +703,7 @@ public final class WorkspaceView {
         javafx.scene.control.CheckBox on = Ui.schalter(new javafx.scene.control.CheckBox("Ergebniseingabe am Tisch (QR-Code auf dem Spielzettel)"));
         on.setWrapText(true);
         on.setSelected(tournament.isResultEntry());
-        on.setDisable(!de.hts.web.WebSettings.configured());
+        on.setDisable(!web().configured());
         Label hint = new Label("Mit dem Zettel-Design „Spielzettel mit QR-Code“ (Seite „Tische“) trägt man das Ergebnis am Tisch per Handy ein. "
                 + "Jede Partie bekommt einen eigenen, zufälligen Link. Eingaben kommen als Vorschlag auf der Tischkarte an und zählen erst, "
                 + "wenn die Turnierleitung sie bestätigt. Funktioniert nur, solange das Turnier veröffentlicht ist.");
@@ -731,14 +752,14 @@ public final class WorkspaceView {
             b.setMinWidth(Region.USE_PREF_SIZE);
         }
         Runnable show = () -> {
-            boolean web = de.hts.web.WebSettings.configured();
-            String url = web ? de.hts.web.Publisher.normalize(de.hts.web.WebSettings.server()) + "/anmeldung/" + tournament.getCheckinToken() : "";
-            link.setText(web ? "Anmelde-Link: " + url : "Noch kein Webserver eingetragen (Turnierübersicht → „Webserver“).");
-            boolean ready = web && tournament.getCheckinUntil() != null;
+            boolean webReady = web().configured();
+            String url = webReady ? de.hts.web.Publisher.normalize(web().server()) + "/anmeldung/" + tournament.getCheckinToken() : "";
+            link.setText(webReady ? "Anmelde-Link: " + url : "Noch kein Webserver eingetragen (Turnierübersicht → „Webserver“).");
+            boolean ready = webReady && tournament.getCheckinUntil() != null;
             on.setDisable(!ready && !on.isSelected());
-            copy.setDisable(!web);
-            poster.setDisable(!web);
-            renew.setDisable(!web);
+            copy.setDisable(!webReady);
+            poster.setDisable(!webReady);
+            renew.setDisable(!webReady);
             String state;
             if (tournament.getCheckinUntil() == null) state = "Bitte zuerst die Uhrzeit eintragen.";
             else if (!tournament.isOnlineCheckin()) state = "Ausgeschaltet – online ist keine An- oder Abmeldung möglich.";
@@ -773,15 +794,15 @@ public final class WorkspaceView {
         until.setOnAction(e -> on.requestFocus());
         copy.setOnAction(e -> {
             javafx.scene.input.ClipboardContent cc = new javafx.scene.input.ClipboardContent();
-            cc.putString(de.hts.web.Publisher.normalize(de.hts.web.WebSettings.server()) + "/anmeldung/" + tournament.getCheckinToken());
+            cc.putString(de.hts.web.Publisher.normalize(web().server()) + "/anmeldung/" + tournament.getCheckinToken());
             javafx.scene.input.Clipboard.getSystemClipboard().setContent(cc);
             setStatus("Anmelde-Link kopiert.");
         });
         poster.setOnAction(e -> {
-            String url = de.hts.web.Publisher.normalize(de.hts.web.WebSettings.server()) + "/anmeldung/" + tournament.getCheckinToken();
+            String url = de.hts.web.Publisher.normalize(web().server()) + "/anmeldung/" + tournament.getCheckinToken();
             String name = "Online-Anmeldung " + (tournament.getName() == null ? "Turnier" : tournament.getName());
             PdfViewer.show(stage, tournament, name, de.hts.report.PdfReports.checkinQrPoster(tournament, url,
-                    de.hts.persistence.Organizer.get().logoPng()), name.replaceAll("[\\\\/:*?\"<>|]", "_") + ".pdf", this::setStatus);
+                    organizerLogo()), name.replaceAll("[\\\\/:*?\"<>|]", "_") + ".pdf", this::setStatus);
         });
         renew.setOnAction(e -> {
             if (!confirm("Neuen Anmelde-Link erzeugen", "Der bisherige Link und schon ausgedruckte QR-Codes werden sofort ungültig. Weiter?")) return;
@@ -814,13 +835,14 @@ public final class WorkspaceView {
         if (a.showAndWait().orElse(null) != yes) return;
         tournament.setPublish(false);
         updatePublisher();
-        de.hts.web.Publisher p = new de.hts.web.Publisher(de.hts.web.WebSettings.server(), de.hts.web.WebSettings.key(), tournament.getId(),
+        de.hts.web.Publisher p = new de.hts.web.Publisher(web().server(), web().key(), tournament.getId(),
                 r -> { }, () -> new byte[0], () -> null, Long.MAX_VALUE, Long.MAX_VALUE);
         Thread th = new Thread(() -> {
             String msg;
             try {
                 if (delete) p.deleteOnServer();
                 else p.keepOnlyFinalResults();
+                if (delete) javafx.application.Platform.runLater(() -> tournament.setPublishedOnce(false));   // 1.24.0 (#249)
                 msg = delete ? "Live-Daten auf dem Webserver gelöscht." : "Auf dem Webserver stehen nur noch die Endergebnisse.";
             } catch (java.io.IOException | InterruptedException ex) {
                 msg = "Webserver: " + (ex.getMessage() == null ? "nicht erreichbar" : ex.getMessage());
@@ -997,7 +1019,7 @@ public final class WorkspaceView {
                 Label name = new Label(d.getLabel());
                 name.setStyle("-fx-font-weight: bold;");
                 // 1.20.0 (#228): QR-Wahl nur, wenn veröffentlicht und „Ergebniseingabe am Tisch“ an
-                boolean locked = d == de.hts.tournament.SlipDesign.PLAYER_QR && !(tournament.isQrSlipPossible() && de.hts.web.WebSettings.configured());
+                boolean locked = d == de.hts.tournament.SlipDesign.PLAYER_QR && !(tournament.isQrSlipPossible() && web().configured());
                 setDisable(locked);
                 Label desc = new Label(locked ? d.getDescription() + " – erst wählbar, wenn das Turnier unter „Live im Internet“ "
                         + "veröffentlicht und „Ergebniseingabe am Tisch“ eingeschaltet ist." : d.getDescription());
@@ -1017,7 +1039,7 @@ public final class WorkspaceView {
             }
         });
         box.valueProperty().addListener((o, a, b) -> {
-            if (b == de.hts.tournament.SlipDesign.PLAYER_QR && !(tournament.isQrSlipPossible() && de.hts.web.WebSettings.configured())) {
+            if (b == de.hts.tournament.SlipDesign.PLAYER_QR && !(tournament.isQrSlipPossible() && web().configured())) {
                 javafx.application.Platform.runLater(() -> box.setValue(a));
                 setStatus("„Spielzettel mit QR-Code“ erst unter „Live im Internet“ einschalten (veröffentlichen und „Ergebniseingabe am Tisch“).");
                 return;
@@ -1325,7 +1347,7 @@ public final class WorkspaceView {
 
     /** 1.7.0 (#148): beim Turnierstart mit „Live im Internet“ den QR-Code-Aushang anbieten. */
     private void offerLivePoster() {
-        if (!tournament.isPublish() || !de.hts.web.WebSettings.configured()) return;
+        if (!tournament.isPublish() || !web().configured()) return;
         Alert a = new Alert(Alert.AlertType.CONFIRMATION, "Für die Halle: ein A4-Aushang mit QR-Code zur Live-Seite dieses Turniers.",
                 ButtonType.YES, ButtonType.NO);
         a.initOwner(stage);
@@ -1337,14 +1359,14 @@ public final class WorkspaceView {
 
     /** 1.7.0 (#148): Aushang mit QR-Code zur Live-Seite als PDF (Druck über die PDF-Ansicht). */
     private void showLivePoster() {
-        if (!de.hts.web.WebSettings.configured()) {
+        if (!web().configured()) {
             error("QR-Code-Aushang", "Der Webserver ist noch nicht eingerichtet (Turnierübersicht → Webserver).");
             return;
         }
-        String url = de.hts.web.Publisher.publicUrl(de.hts.web.WebSettings.server(), tournament.getName(), tournament.getDate());
+        String url = de.hts.web.Publisher.publicUrl(web().server(), tournament.getName(), tournament.getDate());
         String name = "Live-Aushang " + (tournament.getName() == null ? "Turnier" : tournament.getName());
         PdfViewer.show(stage, tournament, name, de.hts.report.PdfReports.liveQrPoster(tournament, url,
-                de.hts.persistence.Organizer.get().logoPng()), name.replaceAll("[\\\\/:*?\"<>|]", "_") + ".pdf", this::setStatus);
+                organizerLogo()), name.replaceAll("[\\\\/:*?\"<>|]", "_") + ".pdf", this::setStatus);
     }
 
     private static String names(List<PlayingClass> list) {

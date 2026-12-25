@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.23.0 (24.12.2026)
+# Zwischenstand HTS 1.24.0 (25.12.2026)
 
 NEUE SITZUNG: Werkzeuge liegen seit 24.12.2026 im Ordner `werkzeuge/` (Anleitung und Checkliste: `werkzeuge/LIESMICH.md`,
 Einrichten: `werkzeuge/einrichten.sh`). Ältere Pfade weiter unten ($S/…, /home/claude/work/shot…) sind nur noch Verlauf.
@@ -65,10 +65,56 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 - click-TT-Upload der Ergebnisdatei: Praxistest erfolgreich (Nutzer 15.11.2026); Einschränkung unter „Bekannte
   Grenzen“ in der Doku gestrichen (mit 1.1.0 ausgeliefert).
 
-## Feature-Sammlung für 1.24.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
+## Feature-Sammlung für 1.25.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
 
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
-Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.23.x)
+Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.24.x)
+
+(noch leer)
+
+## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
+
+- TABLET: TEST AUF ECHTEM GERÄT (Issue #133, offen aus 1.5.0): Die Tablet-Funktionen von 1.5.0 auf einem echten
+  Windows-Tablet prüfen (Bildschirmtastatur/TabTip, Antippen, Zoom, Hochformat) – kann nur der Nutzer bzw. jemand mit
+  Gerät; Ergebnisse als Bug/Feature melden.
+- OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
+  zu bestätigen) – erst auf Zuruf.
+- ENGLISCHE OBERFLÄCHE (Issue #227, Nutzer 16.12.2026): Deutsch/Englisch für HTS (Reiter „Programm“) und Live-Seite
+  (Sprachwahl, Standard nach Browser); Texte in Sprachdateien; PDFs in der gewählten Sprache; Begriffe nach ITTF.
+- (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
+
+## Entfallen (Nutzer 18.11.2026: Ansatz über gemieteten Hetzner-Server CX23 statt dessen)
+
+1. WIEDER ZURÜCKGESTELLT (15.11.2026: statt dessen Punkt 5 – Reiter „Mobile Einstellungen“ ausblenden; NICHT in
+   1.0.0 umsetzen, erst wenn die Handy-Funktionen später ausgebaut werden): WLAN-QR-CODE AUF DEM
+   AUSHANG (Issue #34): In HTS einmal WLAN-Name und Passwort eintragen; der Aushang
+   „QR-Codes drucken“ bekommt einen dritten QR-Code „1. WLAN verbinden“ (Format WIFI:T:WPA;S:…;P:…;;), darunter
+   „2. Live-Anzeige“ und „3. Anmeldung am Turniertag“. So bleibt das WLAN geschützt, die Teilnehmenden tippen nichts
+   ab. Vorschlag (Rückfrage gestellt): Eingabe in einem kleinen Dialog beim Klick auf „QR-Codes drucken“, gespeichert
+   als Programmeinstellung auf dem Laptop (gleicher Router für alle Turniere), nicht in der Turnierdatei; Name und
+   Passwort zusätzlich als Text unter dem QR-Code; Verschlüsselung WPA/WPA2 (Standard); Feld leer = kein WLAN-QR-Code
+   (wie bisher Felder zum Ausfüllen).
+- (#92) HTS ALS ANDROID-APP (Nutzer 15.11.2026, Issue #92): „Als echte App anstreben, aber als GitHub-APK-Datei“ – Android
+   zuerst, Bau über GitHub Actions (GluonFX/GraalVM + Android-SDK), APK als Datei im Release, kein Play Store; iPad
+   zurückgestellt (Apple-Konto, Mac). Vor der Umsetzung klären: Umfang der App (ganzes HTS oder Teil), Bedienung auf
+   Tablet/Handy, Dateien (.hts/XML/PDF) auf dem Gerät, Drucken. NICHT kompilieren bis „… kompilieren“.
+
+
+## Umgesetzt
+
+1.24.0 (25.12.2026, Commit „HTS 1.24.0“): #245 tournament/GroupRanking (Kriterien, Vorlagen), GroupStanding.compute mit
+Reihenfolge, PlayingClass.ranking („ranking“ in der Datei nur bei eigener Reihenfolge bzw. nur Los; „tiebreak“ bleibt für
+ältere Programme), ui/RankingDialog und RankingPicker; HWO D 7.8.4 ist über „Eigene Reihenfolge“ abbildbar (Test), wird in
+der Oberfläche aber NICHT genannt (Nutzer). #246/#248 Tournament.QueueMode, orderQueue schreibt die Reihenfolge in
+queueOrder – der Live-Server zeigt sie auch in alter Fassung richtig; Anteil über PlayingClass.queueBase; „Pro Phase“ hängt
+im Betrieb hinten an wie bisher, erst „Neu einreihen“ zieht KO-Spiele zu ihrem Block. #247 Match.pulledAt. #249
+Organizer.all/of/assignTo: erstes Profil = bisherige Dateien, weitere „ausrichter-<Kennung>.properties/.png“; WebSettings je
+Profil (Preferences „server-enc-<Kennung>“), PendingDeletes „Turnier;Profil“; fehlt das Profil, wird nie ersatzweise ein
+anderer Schlüssel benutzt. Nebenbei behoben: undoLastResult bei angehaltener Phase (Person an zwei Tischen, durch den
+erweiterten Belastungstest gefunden), Ui.busy kehrt sofort zurück (Meldungen danach kamen nie: neue Fassung mit „danach“),
+DialogSizing.keepOnScreen auch links/oben. 392 Tests, Belastungstest 2.500 Turniere 0 Fehler. Server-Paket mitgeliefert.
+
+Erledigt aus der Feature-Sammlung 1.24.0 (Text zum Nachlesen):
 
 1. **Gruppenphase: Reihenfolge der Kriterien frei einstellbar** (Nutzer 25.12.2026, GitHub #245): Spielverhältnis,
    Satzverhältnis, direkter Vergleich, Punktverhältnis und Los modular in eine Reihenfolge bringen, auch nur eine Teilmenge.
@@ -100,36 +146,6 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    Live-Servers, Ausrichter-Schlüssel; anlegen, bearbeiten, löschen, eines als Vorgabe. Heutige Angaben werden das erste
    Profil. ENTSCHIEDEN (Nutzer 25.12.2026): Profil je Turnier wählen, im Fenster „Neues Turnier“ (beide Reiter)
    und unter „Bearbeiten“; Auswahl nur sichtbar, wenn es mehr als ein Profil gibt. Schlüssel nur auf dem Rechner, nie in der Turnierdatei; veröffentlichte Turniere nie mit fremdem Schlüssel hochladen; fehlendes Profil melden.
-
-## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
-
-- TABLET: TEST AUF ECHTEM GERÄT (Issue #133, offen aus 1.5.0): Die Tablet-Funktionen von 1.5.0 auf einem echten
-  Windows-Tablet prüfen (Bildschirmtastatur/TabTip, Antippen, Zoom, Hochformat) – kann nur der Nutzer bzw. jemand mit
-  Gerät; Ergebnisse als Bug/Feature melden.
-- OFFEN AUS #189: Nutzungsbedingungen bzw. Bedingungen zur Auftragsverarbeitung für Ausrichter formulieren (beim Antrag
-  zu bestätigen) – erst auf Zuruf.
-- ENGLISCHE OBERFLÄCHE (Issue #227, Nutzer 16.12.2026): Deutsch/Englisch für HTS (Reiter „Programm“) und Live-Seite
-  (Sprachwahl, Standard nach Browser); Texte in Sprachdateien; PDFs in der gewählten Sprache; Begriffe nach ITTF.
-- (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
-
-## Entfallen (Nutzer 18.11.2026: Ansatz über gemieteten Hetzner-Server CX23 statt dessen)
-
-1. WIEDER ZURÜCKGESTELLT (15.11.2026: statt dessen Punkt 5 – Reiter „Mobile Einstellungen“ ausblenden; NICHT in
-   1.0.0 umsetzen, erst wenn die Handy-Funktionen später ausgebaut werden): WLAN-QR-CODE AUF DEM
-   AUSHANG (Issue #34): In HTS einmal WLAN-Name und Passwort eintragen; der Aushang
-   „QR-Codes drucken“ bekommt einen dritten QR-Code „1. WLAN verbinden“ (Format WIFI:T:WPA;S:…;P:…;;), darunter
-   „2. Live-Anzeige“ und „3. Anmeldung am Turniertag“. So bleibt das WLAN geschützt, die Teilnehmenden tippen nichts
-   ab. Vorschlag (Rückfrage gestellt): Eingabe in einem kleinen Dialog beim Klick auf „QR-Codes drucken“, gespeichert
-   als Programmeinstellung auf dem Laptop (gleicher Router für alle Turniere), nicht in der Turnierdatei; Name und
-   Passwort zusätzlich als Text unter dem QR-Code; Verschlüsselung WPA/WPA2 (Standard); Feld leer = kein WLAN-QR-Code
-   (wie bisher Felder zum Ausfüllen).
-- (#92) HTS ALS ANDROID-APP (Nutzer 15.11.2026, Issue #92): „Als echte App anstreben, aber als GitHub-APK-Datei“ – Android
-   zuerst, Bau über GitHub Actions (GluonFX/GraalVM + Android-SDK), APK als Datei im Release, kein Play Store; iPad
-   zurückgestellt (Apple-Konto, Mac). Vor der Umsetzung klären: Umfang der App (ganzes HTS oder Teil), Bedienung auf
-   Tablet/Handy, Dateien (.hts/XML/PDF) auf dem Gerät, Drucken. NICHT kompilieren bis „… kompilieren“.
-
-
-## Umgesetzt
 
 1.23.0 (24.12.2026, Commit „HTS 1.23.0“): #242 Tournament.importedAt („imported-at“ in der Turnierdatei, gesetzt in
 TournamentStore.importFinished, Summary.importedAt), Chip in eigener Zeile (OverviewView.importText). #243 NewTournamentPane

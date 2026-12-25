@@ -121,7 +121,9 @@ public class Stress {
                     break;
                 }
             }
+            if (!t.queue().stream().map(Match::getId).toList().equals(u.queue().stream().map(Match::getId).toList())) bug(seed, where, "Laden: Warteschlange in anderer Reihenfolge");
             for (PlayingClass c : t.getClasses()) {
+                if (!c.getRanking().equals(u.findClass(c.getName()).orElseThrow().getRanking())) bug(seed, where, "Laden: Gruppenranking abweichend");
                 if (t.rootOf(c) != c) continue;
                 var r1 = t.finalResult(c).rows();
                 var r2 = u.finalResult(u.findClass(c.getName()).orElseThrow()).rows();
@@ -212,7 +214,9 @@ public class Stress {
     /** Zufällige Bedienschritte wie am Turniertag, nach jedem Schritt Invarianten. */
     static void chaos(long seed, Tournament t, Random r) {
         int steps = 50 + r.nextInt(250);
+        Random q = new Random(seed * 31 + 7);                       // 1.24.0: eigene Zufallsfolge, damit alte Läufe vergleichbar bleiben
         for (int i = 0; i < steps; i++) {
+            if (q.nextInt(8) == 0) queueOps(seed, t, q);
             List<Match> active = t.getMatches().stream().filter(m -> m.getStatus() == MatchStatus.ACTIVE && m.isReady()).toList();
             List<Match> open = t.getMatches().stream().filter(m -> (m.getStatus() == MatchStatus.ACTIVE || m.getStatus() == MatchStatus.QUEUED) && m.isReady()).toList();
             List<Match> done = t.getMatches().stream().filter(m -> m.getStatus() == MatchStatus.DONE && m.getA() != null && m.getB() != null).toList();
@@ -276,6 +280,44 @@ public class Stress {
         for (PlayingClass c : t.getClasses()) if (c.isPaused()) step(seed, "fortsetzen", () -> t.resumeClass(c));
         for (int tb = 1; tb <= t.getTableCount(); tb++) if (t.isTableDisabled(tb)) { int x = tb; step(seed, "Tisch an", () -> t.setTableDisabled(x, false)); }
         t.dispatch();
+    }
+
+    /** 1.24.0 (#245–#248): Einreihung, neu einreihen, vorziehen, Gruppenranking. */
+    static void queueOps(long seed, Tournament t, Random q) {
+        switch (q.nextInt(5)) {
+            case 0 -> step(seed, "Art der Einreihung", () -> t.setQueueMode(Tournament.QueueMode.values()[q.nextInt(4)]));
+            case 1 -> step(seed, "neu einreihen", t::reorderQueue);
+            case 2, 3 -> {
+                List<Match> l = t.queue();
+                if (l.isEmpty()) return;
+                Match m = l.get(q.nextInt(l.size()));
+                step(seed, m.isPulled() ? "nicht mehr vorziehen" : "vorziehen", () -> { if (m.isPulled()) t.unpullMatch(m); else t.pullMatch(m); });
+            }
+            default -> {
+                List<PlayingClass> l = t.getClasses().stream().filter(c -> c.getMode() == TournamentMode.GROUPS && c.getFollowUpClass() == null && !t.rootOf(c).isFinished()).toList();
+                if (l.isEmpty()) return;
+                List<GroupRanking.Criterion> o = new ArrayList<>(List.of(GroupRanking.Criterion.values()));
+                Collections.shuffle(o, q);
+                PlayingClass c = l.get(q.nextInt(l.size()));
+                List<GroupRanking.Criterion> part = List.copyOf(o.subList(0, q.nextInt(5)));
+                step(seed, "Gruppenranking", () -> c.setRanking(part));
+            }
+        }
+        checkQueue(seed, t, "nach „" + lastOp + "“");
+    }
+
+    /** Jedes eingereihte Spiel genau einmal; ohne Prioritäten bleibt kein Tisch frei, solange ein Spiel möglich ist. */
+    static void checkQueue(long seed, Tournament t, String where) {
+        List<Match> l = t.queue();
+        if (new HashSet<>(l).size() != l.size()) bug(seed, where, "Warteschlange: Spiel doppelt");
+        for (Match m : l) if (m.getStatus() != MatchStatus.QUEUED) bug(seed, where, "Warteschlange: Spiel im Status " + m.getStatus());
+        if (t.pendingDeferAsk() != null || !t.priorityRanks().isEmpty()) return;
+        step(seed, "verteilen", t::dispatch);
+        Set<String> busy = t.personsAtTables().keySet();
+        for (Match m : t.queue()) {
+            if (m.isDeferred() || !m.isReady() || !Collections.disjoint(busy, t.personsOf(m))) continue;
+            for (int tb : t.freeTables()) if (t.tableAccepts(tb, m)) { bug(seed, where, "Tisch " + tb + " bleibt frei, obwohl Spiel " + m.getClassName() + " #" + m.getNumber() + " möglich ist"); return; }
+        }
     }
 
     static java.util.function.Consumer<Tournament> hook = x -> {};

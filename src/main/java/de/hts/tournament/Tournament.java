@@ -1581,6 +1581,7 @@ public final class Tournament {
         if (c.getMode() == TournamentMode.KNOCKOUT) resolveKnockout(c);
         else if (c.getMode() == TournamentMode.PLAN) resolvePlan(c);
         else queueReady(c);
+        if (queueMode != QueueMode.PHASE) orderQueue(true);        // 1.24.0 (#248): neu gestartete Klasse gleich berücksichtigen
         dispatch();
         markModified();
     }
@@ -1616,7 +1617,16 @@ public final class Tournament {
         StartReport r = previewStart();
         for (PlayingClass c : r.started()) requireHandicapStartable(c);      // erst alles prüfen, dann starten
         if (!isStarted()) startedAt.set(LocalDateTime.now().withNano(0));
-        for (PlayingClass c : r.started()) startClass(c);
+        // 1.24.0 (#246): erst alle Klassen einreihen, dann die Tische belegen – sonst nähme die erste Klasse alle Tische
+        holdDispatch = r.started().size() > 1 && (queueMode == QueueMode.ROUND || queueMode == QueueMode.MATCH);
+        try {
+            for (PlayingClass c : r.started()) startClass(c);
+        } finally {
+            if (holdDispatch) {
+                holdDispatch = false;
+                dispatch();
+            }
+        }
         markModified();
         return r;
     }
@@ -1633,16 +1643,185 @@ public final class Tournament {
         if (sched && c.getScheduleAnchor() == null) c.setScheduleAnchor(LocalDateTime.now().withNano(0));
         List<Match> ms = matchesOf(c);
         roundCache = sched ? ms : null;                 // 1.2: Runden nicht je Spiel neu aus allen Spielen suchen
+        boolean added = false;
         try {
             for (Match m : queueOrderOf(c, ms)) {
                 if (m.getStatus() == MatchStatus.PLANNED && m.isReady() && (!sched || roundOpen(c, m))) {
                     m.setStatus(MatchStatus.QUEUED);
+                    added = true;
                     if (m.getQueueOrder() == 0) m.setQueueOrder(++queueCounter);   // nach Anhalten: alter Platz bleibt
                 }
             }
         } finally {
             roundCache = null;
         }
+        // 1.24.0 (#246): Spiele, die später dazukommen (z. B. nächste KO-Runde), gleich an ihren Platz; „Pro Phase“ hängt wie bisher hinten an
+        if (added && queueMode != QueueMode.PHASE) orderQueue(false);
+    }
+
+    // --- 1.24.0 (#246/#248): Art der Einreihung -----------------------------------------------------------
+
+    /** Wonach die Warteschlange geordnet ist (Prioritäten der Klassen und vorgezogene Spiele gehen immer vor). */
+    public enum QueueMode {
+        CLASS("Pro Klasse", "eine Klasse nach der anderen, mit allen Phasen"),
+        PHASE("Pro Phase einer Klasse", "eine Phase nach der anderen, danach die nächste Klasse"),
+        ROUND("Pro Runde in einer Gruppe", "Runde für Runde, die Klassen wechseln sich anteilig ab"),
+        MATCH("Sobald ein Spiel möglich ist", "Spiel für Spiel, alle Klassen anteilig gemischt");
+
+        private final String label, info;
+
+        QueueMode(String label, String info) {
+            this.label = label;
+            this.info = info;
+        }
+
+        public String getLabel() { return label; }
+
+        public String getInfo() { return info; }
+    }
+
+    private QueueMode queueMode = QueueMode.PHASE;
+
+    public QueueMode getQueueMode() { return queueMode; }
+
+    /** Beim Laden: nur merken, die Reihenfolge steht in der Datei. */
+    public void restoreQueueMode(QueueMode m) { queueMode = m == null ? QueueMode.PHASE : m; }
+
+    /** Art der Einreihung ändern – auch während des Turniers; die wartenden Spiele werden gleich neu geordnet. */
+    public void setQueueMode(QueueMode m) {
+        if (m == null || m == queueMode) return;
+        queueMode = m;
+        reorderQueue();
+    }
+
+    /**
+     * „Neu einreihen“: ordnet alle wartenden Spiele nach der eingestellten Art, neu gestartete Klassen eingeschlossen. Spiele an
+     * den Tischen, zurückgezogene und vorgezogene Spiele sowie Prioritäten bleiben unberührt.
+     */
+    public void reorderQueue() {
+        orderQueue(true);
+        dispatch();
+        markModified();
+    }
+
+    /** Ein wartendes Spiel mit seinem Platz innerhalb der Klasse. */
+    private record Waiting(Match match, int root, double key, LocalDateTime phaseStart, int seq) { }
+
+    /**
+     * Anteilig mischen: Jede Klasse beginnt beim Neu-Einreihen bei 0 und ist bei 1 fertig ({@code queueBase} = damals offene
+     * Spiele). Vorn steht das Spiel der Klasse, die am wenigsten weit ist – so werden alle etwa gleichzeitig fertig, und eine
+     * Klasse mit dreimal so vielen offenen Spielen kommt dreimal so oft dran.
+     */
+    private void orderQueue(boolean restart) {
+        java.util.Map<PlayingClass, List<Match>> byRoot = new java.util.LinkedHashMap<>();
+        java.util.Map<PlayingClass, Integer> open = new java.util.HashMap<>();
+        java.util.Map<String, PlayingClass> phase = new java.util.HashMap<>();
+        for (Match m : matches) {
+            if (m.getStatus() != MatchStatus.QUEUED && m.getStatus() != MatchStatus.PLANNED) continue;
+            PlayingClass c = phase.computeIfAbsent(m.getClassName(), n -> findClass(n).orElse(null));
+            if (c == null || c.isSideClass() && c.isDeactivated()) continue;
+            PlayingClass r = rootOf(c);
+            open.merge(r, 1, Integer::sum);
+            if (m.getStatus() == MatchStatus.QUEUED && !m.isDeferred()) byRoot.computeIfAbsent(r, x -> new java.util.ArrayList<>()).add(m);
+        }
+        for (PlayingClass r : byRoot.keySet()) if (r.getQueueBase() < open.get(r)) restart = true;       // neue Klasse oder neue Phase
+        if (restart) for (PlayingClass r : byRoot.keySet()) r.setQueueBase(open.get(r));
+
+        List<PlayingClass> roots = new java.util.ArrayList<>(byRoot.keySet());
+        roots.sort(java.util.Comparator.comparing(PlayingClass::getStartedAt, java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder()))
+                .thenComparingInt(classes::indexOf));
+        List<Waiting> all = new java.util.ArrayList<>();
+        for (int ri = 0; ri < roots.size(); ri++) {
+            PlayingClass root = roots.get(ri);
+            List<PlayingClass> chain = phasesOf(root);
+            java.util.Map<Match, Integer> pos = new java.util.HashMap<>(), slot = new java.util.HashMap<>();
+            java.util.Map<String, Integer> begun = new java.util.HashMap<>();                              // je Runde schon gespielt oder am Tisch
+            for (String name : byRoot.get(root).stream().map(Match::getClassName).distinct().toList()) {
+                PlayingClass c = phase.get(name);
+                roundCache = matchesOf(c);
+                try {
+                    int p = 0;
+                    for (Match m : queueOrderOf(c, roundCache)) {
+                        pos.put(m, p++);
+                        int sl = queueMode == QueueMode.PHASE ? 0 : slotOf(c, m);
+                        slot.put(m, sl);
+                        if (m.getStatus() != MatchStatus.QUEUED && m.getStatus() != MatchStatus.PLANNED && !m.isCarried()) {
+                            begun.merge(name + "#" + sl, 1, Integer::sum);
+                        }
+                    }
+                } finally {
+                    roundCache = null;
+                }
+            }
+            List<Match> mine = byRoot.get(root);
+            mine.sort(java.util.Comparator.comparingInt((Match m) -> chain.indexOf(phase.get(m.getClassName())))
+                    .thenComparingInt(slot::get).thenComparingInt(pos::get));
+            double base = Math.max(1, root.getQueueBase());
+            int served = root.getQueueBase() - open.get(root);
+            String unit = null;
+            double unitKey = 0;
+            for (int k = 0; k < mine.size(); k++) {
+                Match m = mine.get(k);
+                String u = m.getClassName() + "#" + slot.get(m);
+                if (!u.equals(unit)) {
+                    unit = u;
+                    unitKey = (served + k - begun.getOrDefault(u, 0)) / base;
+                }
+                double key = queueMode == QueueMode.MATCH ? (served + k + 0.5) / base : queueMode == QueueMode.ROUND ? unitKey : 0;
+                all.add(new Waiting(m, ri, key, queueMode == QueueMode.PHASE ? phase.get(m.getClassName()).getStartedAt() : null, k));
+            }
+        }
+        all.sort(java.util.Comparator.comparingDouble(Waiting::key)
+                .thenComparing(Waiting::phaseStart, java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder()))
+                .thenComparingInt(Waiting::root).thenComparingInt(Waiting::seq));
+        for (Waiting w : all) if (w.match().getQueueOrder() == 0) w.match().setQueueOrder(++queueCounter);
+        long[] places = all.stream().mapToLong(w -> w.match().getQueueOrder()).sorted().toArray();        // dieselben Plätze, neu verteilt
+        for (int i = 0; i < places.length; i++) all.get(i).match().setQueueOrder(places[i]);
+    }
+
+    // --- 1.24.0 (#247): Spiele vorziehen --------------------------------------------------------------------
+
+    /** Wartendes Spiel vorziehen: kommt als Nächstes dran, auch vor Klassen mit höherer Priorität. */
+    public void pullMatch(Match m) {
+        if (m.getStatus() != MatchStatus.QUEUED) throw new IllegalStateException("Nur wartende Spiele können vorgezogen werden.");
+        if (isOutsourced(m)) throw new IllegalStateException(OUTSOURCED_MSG);
+        m.setDeferredAt(null);
+        m.setPulledAt(LocalDateTime.now());
+        dispatch();
+        markModified();
+    }
+
+    /** „Nicht mehr vorziehen“: zurück an den alten Platz. */
+    public void unpullMatch(Match m) {
+        if (m.getPulledAt() == null) return;
+        m.setPulledAt(null);
+        dispatch();
+        markModified();
+    }
+
+    /** Personen, die gerade an einem Tisch stehen, mit ihrem Spiel (#246). */
+    public java.util.Map<String, Match> personsAtTables() {
+        java.util.Map<String, Match> at = new java.util.HashMap<>();
+        for (Match m : matches) if (m.getStatus().atTable()) for (String p : personsOf(m)) at.put(p, m);
+        return at;
+    }
+
+    /** Wer aus diesem wartenden Spiel gerade wo spielt, z. B. „Kim Beispiel spielt an Tisch 4 (Jugend 15 Einzel)“. */
+    public List<String> busyNotes(Match m, java.util.Map<String, Match> atTables) {
+        List<String> out = new java.util.ArrayList<>();
+        for (String p : personsOf(m)) {
+            Match x = atTables.get(p);
+            if (x == null || x == m) continue;
+            String who = players.stream().filter(q -> q.getId().equals(p)).findFirst()
+                    .map(q -> (q.getFirstname() + " " + q.getLastname()).strip()).orElse("Eine Person");
+            out.add(who + " spielt an " + tableAt(x.getTable()) + " (" + rootNameOf(x) + ")");
+        }
+        java.util.Collections.sort(out);
+        return out;
+    }
+
+    private String tableAt(int table) {
+        return tableNames.containsKey(table) ? "„" + tableName(table) + "“" : tableName(table);
     }
 
     /**
@@ -2076,6 +2255,7 @@ public final class Tournament {
      * Priorität warten auf alle Prioritäten.
      */
     public PlayingClass priorityBlocker(Match m) {
+        if (m.isPulled()) return null;                            // 1.24.0 (#247)
         java.util.Map<String, Integer> rank = priorityRanks();
         if (rank.isEmpty()) return null;
         int mine = rank.getOrDefault(rootNameOf(m), Integer.MAX_VALUE);
@@ -2298,15 +2478,21 @@ public final class Tournament {
                 .sorted(java.util.Comparator.comparingInt((Match m) -> m.isDeferred() ? 0 : 1)
                         .thenComparing(m -> m.isDeferred() ? m.getDeferredAt() : null,
                                 java.util.Comparator.nullsLast(java.util.Comparator.<LocalDateTime>reverseOrder()))
+                        // 1.24.0 (#247): vorgezogene Spiele vor allen Prioritäten, das zuerst vorgezogene zuerst
+                        .thenComparing(m -> m.isDeferred() ? null : m.getPulledAt(),
+                                java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder()))
                         .thenComparingInt(m -> rank.isEmpty() ? 0 : rank.getOrDefault(rootNameOf(m), Integer.MAX_VALUE))
                         .thenComparingLong(Match::getQueueOrder)).toList();
     }
+
+    private boolean holdDispatch;
 
     /**
      * Belegt freie Tische mit eingereihten Spielen (in Reihenfolge der Warteschlange). Ein Spiel wird
      * übersprungen, solange eine beteiligte Person gerade an einem anderen Tisch spielt.
      */
     public void dispatch() {
+        if (holdDispatch) return;
         List<Integer> free = new java.util.ArrayList<>(freeTables());
         if (deferAsk != null) free.remove(Integer.valueOf(deferAsk.table()));      // 1.17.0 (#213): Tisch für die Rückfrage frei halten
         if (free.isEmpty()) return;
@@ -2322,7 +2508,7 @@ public final class Tournament {
         for (Match m : queue()) {
             if (free.isEmpty()) break;
             if (m.isDeferred()) continue;                                           // 1.17.0 (#213): nur nach Rückfrage / „an Tisch“
-            if (!rank.isEmpty() && rank.getOrDefault(rootNameOf(m), Integer.MAX_VALUE) > minRunning) continue;   // #214: höhere Priorität läuft noch
+            if (!m.isPulled() && !rank.isEmpty() && rank.getOrDefault(rootNameOf(m), Integer.MAX_VALUE) > minRunning) continue;   // #214: höhere Priorität läuft noch
             if (isOutsourced(m)) continue;                                          // 1.17.0 (#218): Klasse ist ausgelagert
             java.util.Set<String> persons = personsOf(m);
             if (persons.stream().anyMatch(busy::contains)) continue;
@@ -2331,6 +2517,7 @@ public final class Tournament {
             if (table == null) continue;
             free.remove(table);
             m.setStatus(MatchStatus.ACTIVE);
+            m.setPulledAt(null);
             m.setTable(table);
             m.setStartedAt(LocalDateTime.now().withNano(0));
             busy.addAll(persons);
@@ -2411,6 +2598,7 @@ public final class Tournament {
             }
             if (isOutsourced(m)) throw new IllegalStateException("Die Klasse ist an einen anderen Laptop ausgelagert.");
             m.setStatus(MatchStatus.ACTIVE);
+            m.setPulledAt(null);
             m.setTable(table);
             m.setStartedAt(LocalDateTime.now().withNano(0));
             if (deferAsk != null && deferAsk.table() == table) deferAsk = null;
@@ -2466,7 +2654,7 @@ public final class Tournament {
             List<GroupStanding.Row> rows = SwissSystem.standings(groups.get(groupIndex), gm, c.getSwissByes(), lot);
             return c.isBadeni() ? BadeniSystem.standings(rows) : rows;
         }
-        return GroupStanding.compute(groups.get(groupIndex), gm, c.getTiebreak(), lot);
+        return GroupStanding.compute(groups.get(groupIndex), gm, c.getRanking(), lot);
     }
 
     /** Alle Gruppenspiele abgeschlossen? */
@@ -2653,6 +2841,7 @@ public final class Tournament {
             if (m.isCarried()) continue;
             m.clearScore();
             m.setQueueOrder(0);
+            m.setPulledAt(null);
         }
         for (String id : new java.util.ArrayList<>(phase.getWithdrawn())) phase.removeWithdrawn(id);
         phase.setEndedEarly(false);
@@ -2839,7 +3028,7 @@ public final class Tournament {
         next.setSourceClass(c.getName());      // vor addClass: erscheint so nicht in der Klassenliste
         addClass(next);
         next.setLotSeed(random.nextLong() | 1L);
-        next.setTiebreak(c.getTiebreak());
+        next.setRanking(c.getRanking());
         next.setGroupsBySize(true);
         next.setGroupSize(c.getGroupSize());
 
@@ -4146,7 +4335,7 @@ public final class Tournament {
         next.setSourceClass(c.getName());
         addClass(next);
         next.setLotSeed(random.nextLong() | 1L);
-        next.setTiebreak(c.getTiebreak());
+        next.setRanking(c.getRanking());
         next.setGroupsBySize(true);
         next.setGroupSize(c.getGroupSize());
         return next;
@@ -5244,10 +5433,11 @@ public final class Tournament {
         undoRequeued = new java.util.ArrayList<>();
         java.util.Set<String> mine = personsOf(m);
         for (Match x : matches) {
-            if (x == m || x.getStatus() != MatchStatus.ACTIVE || java.util.Collections.disjoint(personsOf(x), mine)) continue;
+            if (x == m || !x.getStatus().atTable() || java.util.Collections.disjoint(personsOf(x), mine)) continue;
             x.setTable(null);
             x.setStartedAt(null);
-            x.setStatus(MatchStatus.QUEUED);
+            // 1.24.0: auch pausierte Spiele einer angehaltenen Phase – die reiht das Fortsetzen wieder ein
+            x.setStatus(findClass(x.getClassName()).map(PlayingClass::isPaused).orElse(false) ? MatchStatus.PLANNED : MatchStatus.QUEUED);
             if (x.getQueueOrder() == 0) x.setQueueOrder(++queueCounter);
             undoRequeued.add(x);
         }
@@ -6690,6 +6880,19 @@ public final class Tournament {
 
     // --- 1.8.0 ------------------------------------------------------------------------------------------
 
+    /** 1.24.0 (#249): Ausrichterprofil dieses Turniers (Kennung und Name; {@code null} = erstes Profil des Rechners). Nie ein Schlüssel. */
+    private String organizerId, organizerName;
+
+    public String getOrganizerId() { return organizerId; }
+    public String getOrganizerName() { return organizerName; }
+
+    public void setOrganizer(String id, String name) {
+        if (java.util.Objects.equals(id, organizerId) && java.util.Objects.equals(name, organizerName)) return;
+        organizerId = id;
+        organizerName = name;
+        markModified();
+    }
+
     private boolean publishedOnce;
     private String worldUrl = "";
     private boolean flatLayout;
@@ -7148,7 +7351,7 @@ public final class Tournament {
         next.setSourceClass(c.getName());
         addClass(next);
         next.setWinningSets(c.getWinningSets());
-        next.setTiebreak(c.getTiebreak());
+        next.setRanking(c.getRanking());
         if (exempt != null && !exempt.isEmpty()) {
             c.setExempt(exempt);
             c.setExemptPlaces(exempt.size());

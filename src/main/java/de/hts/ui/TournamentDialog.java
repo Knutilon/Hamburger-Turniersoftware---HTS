@@ -97,6 +97,28 @@ public final class TournamentDialog extends Dialog<TournamentDialog.Result> {
         return c == null ? 0 : c;
     }
 
+    // 1.24.0 (#249): Ausrichter – nur sichtbar, wenn es mehrere Profile gibt oder das Profil des Turniers fehlt
+    private final javafx.scene.control.ComboBox<de.hts.persistence.Organizer> organizerBox = new javafx.scene.control.ComboBox<>();
+    private final Label organizerHint = hintLabel("");
+    private final javafx.beans.property.BooleanProperty organizerShown = new javafx.beans.property.SimpleBooleanProperty();
+
+    /** Gewählter Ausrichter; {@code null} = nichts zu wählen bzw. unverändert. */
+    public de.hts.persistence.Organizer organizer() {
+        return organizerShown.get() && !organizerBox.isDisable() ? organizerBox.getValue() : null;
+    }
+
+    public TournamentDialog withOrganizerOf(de.hts.tournament.Tournament t) {
+        de.hts.persistence.Organizer o = de.hts.persistence.Organizer.of(t);
+        organizerShown.set(organizerBox.getItems().size() > 1 || o == null);
+        organizerBox.setValue(o);
+        boolean live = o != null && (t.isPublish() || t.isPublishedOnce());
+        organizerBox.setDisable(live);
+        organizerHint.setText(o == null ? "Das Profil „" + (t.getOrganizerName() == null ? "" : t.getOrganizerName())
+                + "“ gibt es auf diesem Rechner nicht. Bitte wählen; bis dahin wird das Turnier nicht veröffentlicht."
+                : live ? "Das Turnier liegt auf dem Live-Server. Zum Wechseln dort zuerst löschen („Live im Internet“)." : "");
+        return this;
+    }
+
     /** 1.23.0 (#243): Reiter „Aus click-TT-Datei (XML)“ / „Von Hand“ – nur beim Anlegen. */
     private NewTournamentPane pane;
 
@@ -324,13 +346,24 @@ public final class TournamentDialog extends Dialog<TournamentDialog.Result> {
                 hintLabel("optional – Uhrzeit am Turniertag, bis zu der die Online-Anmeldung über den QR-Code möglich ist (einschalten unter „Live im Internet“)"));
         untilBox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         grid.addRow(10, new Label("Online-Anmeldung bis:"), untilBox);
-        grid.add(error, 0, 11, 2, 1);
+        organizerBox.getItems().setAll(de.hts.persistence.Organizer.all());                  // 1.24.0 (#249)
+        organizerBox.setValue(de.hts.persistence.Organizer.defaultProfile());
+        organizerShown.set(organizerBox.getItems().size() > 1);
+        organizerHint.managedProperty().bind(organizerHint.textProperty().isNotEmpty());
+        Label organizerLabel = new Label("Ausrichter:");
+        javafx.scene.layout.VBox organizerCell = new javafx.scene.layout.VBox(4, organizerBox, organizerHint);
+        organizerLabel.visibleProperty().bind(organizerShown);
+        organizerLabel.managedProperty().bind(organizerShown);
+        organizerCell.visibleProperty().bind(organizerShown);
+        organizerCell.managedProperty().bind(organizerShown);
+        grid.addRow(11, organizerLabel, organizerCell);
+        grid.add(error, 0, 12, 2, 1);
         ButtonType ok = new ButtonType(isNew ? "Anlegen" : "Übernehmen", ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(ok, ButtonType.CANCEL);
         if (isNew) {                                                    // 1.23.0 (#243): zwei Reiter, XML oder von Hand
             pane = new NewTournamentPane(this, new NewTournamentPane.Fields(nameField, datePicker, tablesField, worldField,
                     lateFeeField, untilField, testBox, handicapBox, source.getItems().isEmpty() ? null : source, copyMode,
-                    where, browse, worldWarn, error), (Button) getDialogPane().lookupButton(ok));
+                    where, browse, worldWarn, error, organizerShown.get() ? organizerBox : null), (Button) getDialogPane().lookupButton(ok));
             setHeaderText(null);
             getDialogPane().setHeader(pane.header());
             getDialogPane().setContent(pane.content());

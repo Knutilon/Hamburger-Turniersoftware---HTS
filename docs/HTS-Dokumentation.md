@@ -6,7 +6,7 @@
 
 # HTS – Hamburger Turniersoftware: Handbuch
 
-Stand: Programmversion **1.23.0**
+Stand: Programmversion **1.24.0**
 
 ## 1. Überblick
 
@@ -57,7 +57,7 @@ HTS bleibt auch bei sehr großen Turnieren flüssig: 1500 Teilnehmende, 40 Tisch
 
 **An die Taskleiste anheften (Windows):** HTS legt beim Start im Startmenü den Eintrag **„HTS – Hamburger Turniersoftware“** an. Startmenü öffnen → Eintrag suchen (Windows 11: unter „Alle“) → Rechtsklick → **„An Taskleiste anheften“**. Bitte nicht das laufende Fenster anheften – das wäre nur die Java-Laufzeit. In der Turnierübersicht legt im Reiter **Programm** der Knopf **Verknüpfung auf dem Desktop anlegen** zusätzlich eine Desktop-Verknüpfung an. Nach dem Entpacken einer neuen Version zeigen Startmenü-Eintrag, Desktop-Verknüpfung und angeheftetes Symbol beim ersten Start automatisch auf die neue Version. Die Titelleiste nennt die laufende Version.
 
-**Neue Version:** Die neue Datei genauso entpacken. Die Turniere liegen getrennt vom Programm und bleiben erhalten; Name und Logo des Ausrichters übernimmt die neue Version beim ersten Start von selbst. Weitere Programmeinstellungen (Dunkelmodus, Drucker, Speicherorte) holt der Knopf **Einstellungen aus älterer Version übernehmen** im Reiter **Programm**.
+**Neue Version:** Die neue Datei genauso entpacken. Die Turniere liegen getrennt vom Programm und bleiben erhalten; Name und Logo des Ausrichters übernimmt die neue Version beim ersten Start von selbst, auch bei mehreren Ausrichterprofilen. Weitere Programmeinstellungen (Dunkelmodus, Drucker, Speicherorte) holt der Knopf **Einstellungen aus älterer Version übernehmen** im Reiter **Programm**.
 
 Meldet die Startdatei „keine Java-Laufzeit gefunden“, fehlt neben `hts.jar` der Ordner `jre` – meist wurde aus der ZIP-Datei heraus gestartet oder die Startdatei verschoben. Für den Desktop bitte nur eine Verknüpfung anlegen, die Startdatei selbst im Ordner lassen.
 
@@ -88,11 +88,20 @@ Die Turnierübersicht hat diese Reiter:
 | --- | --- |
 | Turniere | alle Turniere, deren Datum höchstens 14 Tage zurückliegt (auch künftige und solche ohne Datum), das neueste zuerst |
 | Archivierte Turniere | ältere Turniere; Öffnen, Bearbeiten und Löschen funktionieren hier genauso. Ändert man das Datum, wandert ein Turnier entsprechend. |
-| Ausrichter | Name des Verbands bzw. Vereins und Logo (siehe unten) |
+| Ausrichter | Name des Verbands bzw. Vereins und Logo, auf Wunsch mehrere Profile (siehe unten) |
 | Webserver | Adresse und Schlüssel für „Live im Internet“, Liste „Meine Live-Turniere“ (Abschnitt 11) |
 | Programm | Dunkelmodus, Drucker, Bedienung (Tablet-Modus), Speicherorte, Programmordner, Protokoll |
 
-**Ausrichter:** Name des Verbands bzw. Vereins und ein Logo – **Logo hochladen** (PNG, JPG oder SVG), **Standard-Logo (HaTTV)** oder **Kein Logo**. Das Logo steht oben rechts auf dem Schiedsrichterzettel und auf den Live-Seiten im Internet, der Name auf der Startseite der Live-Seiten. Die Angaben gelten für alle Turniere auf diesem Rechner.
+**Ausrichter:** Name des Verbands bzw. Vereins und ein Logo – **Logo hochladen** (PNG, JPG oder SVG), **Standard-Logo (HaTTV)** oder **Kein Logo**. Das Logo steht oben rechts auf dem Schiedsrichterzettel und auf den Live-Seiten im Internet, der Name auf der Startseite der Live-Seiten. Die Angaben gelten für alle Turniere auf diesem Rechner, solange es nur ein Profil gibt.
+
+**Mehrere Ausrichterprofile:** Richtet man auf demselben Rechner Turniere für verschiedene Vereine oder Verbände aus, bekommt jeder ein eigenes Profil mit Name, Logo, Adresse des Live-Servers und Ausrichter-Schlüssel.
+
+- **Neues Profil** (Reiter **Ausrichter**) fragt nach dem Namen; danach das Logo auf derselben Seite wählen und im Reiter **Webserver** bei gewähltem Profil Adresse und Schlüssel eintragen.
+- **Vorgabe für neue Turniere** legt fest, welches Profil beim Anlegen vorausgewählt ist.
+- **Je Turnier wählen:** Sobald es mehr als ein Profil gibt, steht im Fenster „Neues Turnier“ und unter **Bearbeiten** die Auswahl **Ausrichter**. Logo auf dem Schiedsrichterzettel, Name und Logo auf den Live-Seiten und der Schlüssel kommen dann aus diesem Profil. Turniere ohne Angabe gehören zum ersten Profil.
+- **Wechseln:** Liegt ein Turnier schon auf dem Live-Server, ist die Auswahl gesperrt. Erst die Live-Daten löschen („Live im Internet“), dann den Ausrichter wechseln.
+- **Profil löschen** nennt vorher die Turniere, die es benutzen. Das erste Profil lässt sich ändern, aber nicht löschen.
+- **Anderer Rechner:** In der Turnierdatei steht nur der Name des Ausrichters, nie Adresse oder Schlüssel. Gibt es dort ein Profil mit demselben Namen, nimmt HTS dieses; sonst wird das Turnier nicht veröffentlicht, bis unter **Bearbeiten** ein Ausrichter gewählt ist. HTS veröffentlicht nie mit dem Schlüssel eines anderen Ausrichters.
 
 **Programm:**
 
@@ -296,7 +305,7 @@ Mit Prioritäten legt die Turnierleitung fest, welche Klassen zuerst Tische beko
 - **Wirkung:** Spiele einer Klasse mit Priorität bekommen Tische vor Klassen mit niedrigerer Priorität (größere Zahl) oder ohne Priorität. Hat eine Klasse höherer Priorität eingereihte oder laufende Spiele, wartet ein freier Tisch auf sie – auch wenn ein Spiel einer niedrigeren Priorität schon möglich wäre. So steht ein Tisch lieber kurz frei, als dass die wichtige Klasse warten muss. Die Tischkarte zeigt dann „wartet auf Priorität n“ und den Grund; mit „Spiel x trotzdem hier spielen“ entscheidet man im Einzelfall anders.
 - **Verfallen:** Ist die Runde unter „gilt bis“ fertig, verfällt die Priorität. Sie verfällt auch, wenn die Klasse diese Runde gar nicht hat (z. B. „Achtelfinale“ bei 8 Teilnehmenden), wenn die Klasse beendet oder ausgelagert ist.
 - **Nachrücken:** Verfällt eine Priorität, rücken die anderen nach – ist Priorität 1 fertig, wird Priorität 2 zur neuen Priorität 1.
-- **Ohne Priorität:** Klassen ohne Priorität kommen nach allen Klassen mit Priorität dran. Sind gar keine Prioritäten vergeben, sind alle Klassen gleichwertig und werden eingereiht, sobald ein Spiel möglich ist.
+- **Ohne Priorität:** Klassen ohne Priorität kommen nach allen Klassen mit Priorität dran. Sind gar keine Prioritäten vergeben, sind alle Klassen gleichwertig und werden nach der **Art der Einreihung** gespielt (Abschnitt 6). Dann bleibt kein Tisch frei, solange irgendein Spiel möglich ist.
 - Eine Klasse, die noch nicht gestartet, angehalten oder zwischen zwei Phasen ist (keine eingereihten oder laufenden Spiele), hält niemanden auf.
 
 **Prioritäten der Klassen (Knopf auf der Seite „Klassen“):** zeigt die Reihenfolge aller Klassen auf einen Blick. Mit ▲ ▼ ändert man die Reihenfolge, je Klasse lässt sich „gilt bis“ wählen, daneben steht der Stand (z. B. „noch 7 Spiele“ oder „noch nicht ausgelost“). Verfallene Prioritäten sind durchgestrichen und nennen den Grund (z. B. „verfallen: KO hat kein Achtelfinale“); **entfernen** nimmt einer Klasse die Priorität, **+ Prio** setzt eine Klasse ohne Priorität ans Ende der Reihenfolge. **Speichern** übernimmt alles.
@@ -348,14 +357,14 @@ Stehen die Teilnehmenden fest, öffnet **Teilnehmende fertig – Modus festlegen
 | Setzung | KO, Schweizer System | nach Setzung (TTR) oder zufällig |
 | Setzung | Gruppen | TTR Setzung (Schlange), TTR Setzung (Stärkegruppen), Gruppenkopf gesetzt oder zufällig |
 | Gruppen | Gruppen | Gruppengröße oder Anzahl Gruppen |
-| Bei gleichem Spielverhältnis | Gruppen | Satz- und Ballverhältnis oder direkter Vergleich |
+| Gruppenranking | Gruppen | Vorlage oder eigene Reihenfolge der Kriterien (Abschnitt 8, „Gruppentabellen“); darunter steht die vollständige Reihenfolge |
 | Anzahl Runden | Schweizer System | Vorschlag: Runden eines KO-Systems + 1; nach Badeni 5 |
 | Gewinnsätze | alle | 1, 2, 3 oder 4 (Best of 1/3/5/7; Standard 3) – gilt für alle Phasen der Klasse |
 | Vereinsgleichheit beachten | KO, Gruppen | an (Standard) oder aus |
 
 Doppel werden nach dem Doppel-TTR gesetzt (Abschnitt 4).
 
-**Werkzeugzeile im Phasen-Reiter:** Suche, „Gleichstand: … ▾“ (nur Gruppen), dann die Knöpfe **Auslosung verwerfen** (bzw. in Phase 2 **Zurück zu Phase 1**), **Neu auslosen**, **bereit**, **starten**, nach dem Start stattdessen die Phasen-Knöpfe (Phase anhalten/fortsetzen, Phase neu starten, Phase vorzeitig beenden, Phase abschließen …), zuletzt **PDF / Drucken ▾** – und am Ende die Infozeile, z. B. „3 Gruppen · 23 Spiele offen“. Die Zeile bricht nur um, wenn der Platz nicht reicht.
+**Werkzeugzeile im Phasen-Reiter:** Suche, „Gruppenranking: … ▾“ (nur Gruppen), dann die Knöpfe **Auslosung verwerfen** (bzw. in Phase 2 **Zurück zu Phase 1**), **Neu auslosen**, **bereit**, **starten**, nach dem Start stattdessen die Phasen-Knöpfe (Phase anhalten/fortsetzen, Phase neu starten, Phase vorzeitig beenden, Phase abschließen …), zuletzt **PDF / Drucken ▾** – und am Ende die Infozeile, z. B. „3 Gruppen · 23 Spiele offen“. Die Zeile bricht nur um, wenn der Platz nicht reicht.
 
 - **Neu auslosen** lost mit denselben Einstellungen neu. Bei TTR-Setzung kommt dieselbe Einteilung heraus, außer wo der Zufall mitentscheidet: bei gleichem TTR, bei Personen ohne TTR und – selten – bei der Auflösung von Vereinsgleichheiten. Tauschaktionen per Drag & Drop gehen verloren.
 - **Auslosung verwerfen** (Phase 1) bzw. **Zurück zu Phase 1** (Phase 2 wird gelöscht) geht, solange in der letzten Phase noch kein Ergebnis eingetragen ist – auch nach dem Start. Mit Sicherheitsabfrage; Spiele an Tischen werden zurückgerufen, die Tische sind sofort frei.
@@ -468,7 +477,7 @@ Die Spiele werden dabei neu angelegt.
 - Ein Klick auf eine abgeschlossene Spielzeile klappt die Satzergebnisse auf bzw. zu; Doppelklick korrigiert das Ergebnis.
 - **Drucken** auf einer Gruppenkarte erzeugt das PDF nur dieser Gruppe; **PDF / Drucken ▾** bietet „Alle Gruppen“ und jede einzelne Gruppe.
 - Die **Suche** zeigt nur die Gruppen mit Treffern; **Enter** springt zum nächsten Treffer, **Umschalt+Enter** zum vorherigen („Treffer 2 von 5“).
-- **Gleichstand: … ▾** stellt ein, was bei gleichem Spielverhältnis zählt.
+- **Gruppenranking: … ▾** stellt ein, nach welchen Kriterien platziert wird. Das Menü zeigt oben die geltende Reihenfolge; ändern lässt sie sich, bis die Phase abgeschlossen ist.
 - **Aufsteiger-Chips:** Sobald Phase 2 angelegt ist, liegt der Gruppenplatz der Weiterkommenden in einem runden Chip: **dunkelblau** = Phase 2, Hauptrunde bzw. direkt qualifiziert; **hellblau** = Trostrunde bzw. KO-Qualifikation; **grau** = Nachrücker im Qualifikationsmodus. Ein Tooltip nennt die Bedeutung.
 
 ### KO-Baum in HTS
@@ -516,6 +525,31 @@ stateDiagram-v2
 - Kann eine Klasse gerade kein Spiel stellen, bekommen andere gestartete Klassen den Tisch – außer eine Klasse mit höherer **Priorität** wartet (Abschnitt 4).
 - Ist ein Ergebnis eingetragen, wird der Tisch frei und sofort neu belegt.
 - Die Seite „Tische“ zeigt oben **„Belegt (n)“** – belegte Tische als volle Karten in bis zu drei Spalten –, darunter **„Frei (n)“** mit freien und deaktivierten Tischen als kompakte Karten, rechts die **Warteschlange**. Die Trennlinie zwischen Tischen und Warteschlange lässt sich mit der Maus verschieben; HTS merkt sich die Breite, ein Doppelklick auf die Linie stellt die Standardbreite wieder her. Die Anzahl der Tische lässt sich oben ändern.
+- Kann ein wartendes Spiel noch nicht beginnen, steht darunter, wer gerade wo spielt, z. B. „Kim Beispiel spielt an Tisch 4 (Jugend 15 Einzel)“.
+
+### Art der Einreihung
+
+Über der Warteschlange stellt man ein, in welcher Reihenfolge die Spiele der gestarteten Klassen drankommen. Die Einstellung gilt für das Turnier und lässt sich jederzeit ändern; die wartenden Spiele werden sofort neu geordnet.
+
+| Art | Reihenfolge |
+| --- | --- |
+| Pro Klasse | eine Klasse nach der anderen, mit allen ihren Phasen |
+| Pro Phase einer Klasse (Vorgabe) | eine Phase nach der anderen, in der Reihenfolge des Starts |
+| Pro Runde in einer Gruppe | eine Runde als Block, dann wechselt die Klasse |
+| Sobald ein Spiel möglich ist | Spiel für Spiel, alle Klassen gemischt |
+
+- Die letzten beiden Arten mischen **anteilig nach offenen Spielen**: Hat eine Klasse 60 und eine andere 20 offene Spiele, kommen auf drei Spiele der einen etwa eines der anderen. So werden alle Klassen ungefähr gleichzeitig fertig.
+- **Prioritäten gehen vor:** Gemischt wird nur unter Klassen mit gleicher Priorität bzw. ohne Priorität.
+- **Neu einreihen** ordnet die wartenden Spiele nach der gewählten Art neu. Beim Start einer weiteren Klasse geschieht das von selbst; nur bei „Pro Phase einer Klasse“ kommen neue Spiele hinten an, bis man **Neu einreihen** drückt. Spiele an Tischen, vorgezogene und zurückgezogene Spiele, Prioritäten und der Zeitplan bleiben unverändert.
+- Live-Seiten und zweiter Bildschirm zeigen dieselbe Reihenfolge.
+
+### Spiele vorziehen
+
+**Vorziehen** an einem wartenden Spiel setzt es ganz nach vorn, auch vor Klassen mit höherer Priorität.
+
+- Das Spiel ist als **„vorgezogen“** gekennzeichnet und bekommt automatisch den nächsten passenden Tisch. Spielt noch jemand daraus, wartet es vorn, und andere Spiele bekommen so lange die freien Tische.
+- Mehrere vorgezogene Spiele kommen in der Reihenfolge dran, in der sie vorgezogen wurden. Die Zuordnung der Tische zu den Klassen gilt weiter.
+- **Nicht mehr vorziehen** stellt es an seinen normalen Platz zurück. Auch zurückgezogene Spiele lassen sich vorziehen.
 
 ### Zurückgezogene Spiele
 
@@ -543,7 +577,7 @@ stateDiagram-v2
 | fortsetzen | nur bei pausierten Spielen: das Spiel läuft am Tisch weiter |
 | Tisch deaktivieren / aktivieren | nur bei freien bzw. deaktivierten Tischen |
 
-In der Warteschlange holt **an Tisch** jedes Spiel sofort an einen freien Tisch.
+In der Warteschlange holt **an Tisch** jedes Spiel sofort an einen freien Tisch; **Vorziehen** gibt ihm den nächsten passenden.
 
 ### Tische benennen
 
@@ -686,11 +720,13 @@ flowchart LR
 
 ### Gruppentabellen
 
-Jede Gruppe zeigt Platz, Name, Verein, TTR, Spiele, Siege:Niederlagen, Sätze und Bälle. Gewertet wird zuerst nach dem Spielverhältnis, bei Gleichstand je nach Einstellung:
+Jede Gruppe zeigt Platz, Name, Verein, TTR, Spiele, Siege:Niederlagen, Sätze und Bälle. Welche Kriterien in welcher Reihenfolge zählen, legt das **Gruppenranking** fest – beim Festlegen des Modus oder über **Gruppenranking: … ▾** im Phasen-Reiter. Vorlagen:
 
-- **Satz- und Ballverhältnis:** Satzdifferenz, dann Balldifferenz, dann gewonnene Sätze.
-- **Direkter Vergleich:** eine Tabelle nur aus den Spielen der Gleichplatzierten untereinander, danach Satz- und Balldifferenz aller Spiele.
-- **Letztes Mittel – das Los:** Ist danach immer noch alles gleich, entscheidet ein festes Los, das einmal je Gruppe bestimmt und gespeichert wird. Solange in einer Gruppe noch kein Spiel beendet ist, bleibt die Reihenfolge der Auslosung stehen.
+- **Satz- und Ballverhältnis:** Spielverhältnis, dann Satzdifferenz, Balldifferenz, gewonnene Sätze.
+- **Direkter Vergleich:** Spielverhältnis, dann eine Tabelle nur aus den Spielen der Gleichplatzierten untereinander, danach Satz- und Balldifferenz aller Spiele.
+- **Nur Los:** Die Ergebnisse der Spiele zählen für die Platzierung nicht.
+- **Eigene Reihenfolge:** **Anpassen** bzw. **Eigene Reihenfolge festlegen** öffnet das Fenster „Gruppenranking festlegen“. Dort schaltet man Spielverhältnis, Satzverhältnis, Direkter Vergleich und Punktverhältnis einzeln ein oder aus und ordnet sie mit den Pfeilen. Bei gleichem Stand entscheidet das nächste Kriterium; der direkte Vergleich zählt nur die Spiele unter denen, die dann noch gleich sind. Folgephasen übernehmen die Einstellung.
+- **Letztes Mittel – das Los** (steht immer am Ende): Ist danach immer noch alles gleich, entscheidet ein festes Los, das einmal je Gruppe bestimmt und gespeichert wird. Solange in einer Gruppe noch kein Spiel beendet ist, bleibt die Reihenfolge der Auslosung stehen.
 
 **Schweizer System:** Die Tabelle zeigt zusätzlich Punkte (Siege + Freilos), **BHZ** (Buchholz: Summe der Punkte aller Gegner) und **FBHZ** (Feinbuchholz). Reihenfolge: Punkte, Buchholz, Feinbuchholz, Satzdifferenz, Balldifferenz, gewonnene Sätze, festes Los.
 
@@ -887,7 +923,7 @@ HTS zeigt den Turnierstand auf Wunsch live im Internet – für Zuschauerinnen u
 
 1. **Ausrichter-Schlüssel beantragen:** In der Turnierübersicht → Reiter **Webserver** öffnet der Link **Ausrichter-Schlüssel beantragen (im Browser)** die Antragsseite des Live-Servers. Dort Verein bzw. Verband, Vor- und Nachname und E-Mail eintragen und die beiden Bestätigungen anhaken. Der Schlüssel wird **nur einmal** angezeigt (Knopf **Kopieren**) – bitte sicher aufbewahren; geht er verloren, einfach neu beantragen. Er gilt erst, wenn der Betreiber des Servers ihn freigegeben hat.
 2. **Eintragen:** Im Reiter **Webserver** Adresse (z. B. `https://hts-livescoring.de`) und Schlüssel eintragen, **Speichern**, dann **Verbindung testen**. Die Meldung sagt, ob alles passt oder ob der Schlüssel noch „auf Freigabe wartet“, „gesperrt“ oder „abgelehnt“ ist.
-3. Jeder Verein bzw. Verband hat einen eigenen Schlüssel; mehrere Rechner desselben Vereins dürfen ihn teilen. Mit dem Schlüssel lassen sich nur die eigenen Turniere hochladen, ändern und löschen; der Ausrichtername auf den Live-Seiten kommt aus dem Schlüssel.
+3. Jeder Verein bzw. Verband hat einen eigenen Schlüssel; mehrere Rechner desselben Vereins dürfen ihn teilen. Gibt es mehrere Ausrichterprofile, wählt man oben auf der Seite, für welches Adresse und Schlüssel gelten. Mit dem Schlüssel lassen sich nur die eigenen Turniere hochladen, ändern und löschen; der Ausrichtername auf den Live-Seiten kommt aus dem Schlüssel.
 
 Adresse und Schlüssel liegen verschlüsselt auf diesem Rechner und unter diesem Benutzerkonto. Auf einem anderen Rechner müssen sie neu eingetragen werden.
 
@@ -1053,7 +1089,7 @@ Ist die Datei verloren, hebt **„Sperre aufheben“** (statt „Klasse auslager
 | `Ergebnisse - <Name> - TT_MM_JJJJ.xml` | Export-Ordner | click-TT-Ergebnisdatei |
 | `Anmeldungen …xml`, `Klasse …xml` | Export-Ordner bzw. selbst gewählt | HTS-Austauschdatei (Abschnitt 14) |
 | PDF-Dateien | Export-Ordner (Name beginnt mit Turniername und Datum) | aus dem PDF-Viewer gespeichert |
-| Ausrichter, Programmeinstellungen, Ordner „Protokoll“ | Programmordner (dort, wo „HTS starten“ liegt) | Name und Logo des Ausrichters, Dunkelmodus, Drucker, Speicherorte, Protokolle |
+| Ausrichter, Programmeinstellungen, Ordner „Protokoll“ | Programmordner (dort, wo „HTS starten“ liegt) | Name und Logo der Ausrichterprofile, Dunkelmodus, Drucker, Speicherorte, Protokolle |
 
 **Automatische Sicherung:** Solange ein Turnier geöffnet ist, sichert HTS es alle 5 Minuten (nur wenn sich etwas geändert hat; die letzten 20 Stände bleiben), zusätzlich einmal je Stunde und jeweils vor Auslosung, nächster Phase und Import. Die Sicherungen liegen komprimiert im Programmordner unter `Sicherungen` und brauchen je Turnier meist nur wenige Megabyte. Nach dem Turniertag bleibt nur die letzte Sicherung, nach 30 Tagen räumt HTS sie ganz weg. **Wiederherstellen:** In der Turnierübersicht auf der Karte des Turniers das Uhr-Symbol (**Sicherung wiederherstellen …**) – Stand auswählen, **Wiederherstellen**. Der aktuelle Stand wird vorher selbst gesichert, das Wiederherstellen lässt sich also rückgängig machen.
 
@@ -1094,6 +1130,7 @@ Ist die Datei verloren, hebt **„Sperre aufheben“** (statt „Klasse auslager
 | Anmelde-Laptop | zweiter Laptop, auf dem am Halleneingang angemeldet wird |
 | ausgelagert | Klasse, die gerade auf einem anderen Laptop gespielt wird und hier gesperrt ist |
 | Online-Anmeldung | An- und Abmeldung am Turniertag per QR-Code über den Live-Server |
+| Ausrichterprofil | Name, Logo, Live-Server und Schlüssel eines Vereins bzw. Verbands; je Turnier wählbar |
 | Ausrichter-Schlüssel | persönlicher Schlüssel eines Vereins bzw. Verbands für „Live im Internet“ |
 | Vorgabeturnier | Turnier mit Punktevorsprung nach TTR-Unterschied |
 | nicht gespielt | Status offener Spiele nach „Phase vorzeitig beenden“; zählt nicht, kein Export |
@@ -1109,5 +1146,6 @@ Ist die Datei verloren, hebt **„Sperre aufheben“** (statt „Klasse auslager
 | Spielverhältnis | gewonnene zu verlorenen Spielen |
 | Buchholz (BHZ) | Summe der Punkte aller Gegner im Schweizer System |
 | Vereinsgleichheit | zwei Parteien aus demselben Verein in einer Gruppe bzw. in einem Erstrundenspiel |
+| vorgezogen | wartendes Spiel, das als Nächstes einen Tisch bekommt |
 | Warteschlange | eingereihte Spiele, die auf einen freien Tisch warten |
 | Aufgabe | eine Partei gibt während eines Spiels auf; ihre offenen Spiele der Phase gelten als verloren |

@@ -34,13 +34,16 @@ public final class PendingDeletes {
         return de.hts.persistence.ProgramFolder.dir().resolve(FILE);
     }
 
-    /** Offene Aufträge. */
-    public static Set<String> list() {
+    /** Offene Aufträge: Turnier → Kennung des Ausrichterprofils („“ = erstes; 1.24.0, #249). */
+    private static java.util.Map<String, String> entries() {
         synchronized (LOCK) {
-            Set<String> s = new LinkedHashSet<>();
+            java.util.Map<String, String> s = new java.util.LinkedHashMap<>();
             try {
                 if (Files.isRegularFile(file())) {
-                    for (String l : Files.readAllLines(file(), StandardCharsets.UTF_8)) if (ID.matcher(l.strip()).matches()) s.add(l.strip());
+                    for (String l : Files.readAllLines(file(), StandardCharsets.UTF_8)) {
+                        String[] p = l.strip().split(";", 2);
+                        if (ID.matcher(p[0]).matches()) s.put(p[0], p.length > 1 && p[1].matches("[0-9a-f]{12}") ? p[1] : "");
+                    }
                 }
             } catch (IOException ignored) {
                 // unlesbar: keine Aufträge
@@ -49,43 +52,60 @@ public final class PendingDeletes {
         }
     }
 
+    public static Set<String> list() {
+        return new LinkedHashSet<>(entries().keySet());
+    }
+
     /** Auftrag merken (nur gültige Kennungen). */
     public static void add(String id) {
+        add(id, null);
+    }
+
+    private static void add(String id, de.hts.persistence.Organizer o) {
         if (id == null || !ID.matcher(id).matches()) return;
         synchronized (LOCK) {
-            Set<String> s = list();
-            if (s.add(id)) write(s);
+            java.util.Map<String, String> s = entries();
+            String slot = o == null || o.keySlot() == null ? "" : o.keySlot();
+            if (!slot.equals(s.put(id, slot))) write(s);
         }
         de.hts.Log.info("Webserver: Löschauftrag gemerkt (Turnier " + id + ")");
     }
 
     static void remove(String id) {
         synchronized (LOCK) {
-            Set<String> s = list();
-            if (s.remove(id)) write(s);
+            java.util.Map<String, String> s = entries();
+            if (s.remove(id) != null) write(s);
         }
     }
 
-    private static void write(Set<String> s) {
+    private static void write(java.util.Map<String, String> s) {
         try {
             if (s.isEmpty()) Files.deleteIfExists(file());
-            else Files.write(file(), String.join(System.lineSeparator(), s).concat(System.lineSeparator()).getBytes(StandardCharsets.UTF_8));
+            else Files.write(file(), s.entrySet().stream().map(e -> e.getValue().isEmpty() ? e.getKey() : e.getKey() + ";" + e.getValue()).toList(),
+                    StandardCharsets.UTF_8);
         } catch (IOException e) {
             de.hts.Log.warn("Löschaufträge nicht gespeichert: " + e.getMessage());
         }
     }
 
+    /** Turnier des ersten Profils sofort vom Webserver löschen. */
+    public static String deleteNow(String id) {
+        return deleteNow(id, de.hts.persistence.Organizer.get());
+    }
+
     /**
-     * Turnier sofort vom Webserver löschen.
+     * Turnier sofort vom Webserver löschen – mit dem Schlüssel seines Ausrichterprofils.
      *
      * @return {@code null} bei Erfolg, sonst der Grund (der Auftrag ist dann gemerkt)
      */
-    public static String deleteNow(String id) {
-        if (!WebSettings.configured()) {
-            add(id);
+    public static String deleteNow(String id, de.hts.persistence.Organizer o) {
+        if (o == null) return "das Ausrichterprofil des Turniers gibt es auf diesem Rechner nicht";
+        WebSettings.Access web = WebSettings.of(o);
+        if (!web.configured()) {
+            add(id, o);
             return "Webserver nicht eingerichtet bzw. Einstellungen nicht lesbar";
         }
-        Publisher p = new Publisher(WebSettings.server(), WebSettings.key(), id, r -> { }, () -> new byte[0], () -> null,
+        Publisher p = new Publisher(web.server(), web.key(), id, r -> { }, () -> new byte[0], () -> null,
                 Long.MAX_VALUE, Long.MAX_VALUE);
         try {
             p.deleteOnServer();
@@ -94,7 +114,7 @@ public final class PendingDeletes {
             return null;
         } catch (IOException | InterruptedException e) {
             if (e instanceof InterruptedException) Thread.currentThread().interrupt();
-            add(id);
+            add(id, o);
             return e.getMessage() == null ? "nicht erreichbar" : e.getMessage();
         } finally {
             p.close();
@@ -110,8 +130,12 @@ public final class PendingDeletes {
             } catch (InterruptedException e) {
                 return;
             }
-            if (!WebSettings.configured()) return;
-            for (String id : list()) deleteNow(id);
+            java.util.Map<String, de.hts.persistence.Organizer> known = new java.util.HashMap<>();
+            for (de.hts.persistence.Organizer o : de.hts.persistence.Organizer.all()) known.put(o.keySlot() == null ? "" : o.keySlot(), o);
+            entries().forEach((id, slot) -> {
+                de.hts.persistence.Organizer o = known.get(slot);
+                if (o != null && WebSettings.of(o).configured()) deleteNow(id, o);
+            });
         }, "HTS-Loeschauftraege");
         th.setDaemon(true);
         th.start();

@@ -149,8 +149,9 @@ public final class PdfReports {
      */
     public static String qrUrl(Tournament t, Match m) {
         if (t.getSlipDesign() != SlipDesign.PLAYER_QR || !t.isQrSlipPossible() || t.isTeamMatch(m)) return null;
-        if (!de.hts.web.WebSettings.configured()) return null;
-        return de.hts.web.Publisher.normalize(de.hts.web.WebSettings.server()) + "/ergebnis/" + t.resultLinkToken(m);
+        de.hts.web.WebSettings.Access web = de.hts.web.WebSettings.of(t);        // 1.24.0 (#249): Ausrichter des Turniers
+        if (!web.configured()) return null;
+        return de.hts.web.Publisher.normalize(web.server()) + "/ergebnis/" + t.resultLinkToken(m);
     }
 
     /** Spielerzettel (A6): schlicht, mit Satztabelle, Ergebnis in Boxen und „Gewinner/in“ (seit 1.4.0 ohne „Wahl“ und Unterschrift). */
@@ -343,7 +344,8 @@ public final class PdfReports {
         c.text(px(16), px(44), "Tischtennis · " + (single ? "Einzel" : "Doppel"), REGULAR, px(9), px(260), PdfCanvas.Align.LEFT, 0.17f);
         // 1.5.0: oben rechts das Logo des Hamburger Tisch-Tennis-Verbands (Entwurf des Nutzers), die HTS-Marke steht unten
         // 1.5.0 (#139): Logo des Ausrichters (Reiter „Ausrichter“; Vorgabe: Hamburger Tisch-Tennis-Verband)
-        c.image(de.hts.persistence.Organizer.get().logoPng(), px(381 - 90), px(14), px(90), px(38));
+        de.hts.persistence.Organizer org = de.hts.persistence.Organizer.of(t);                   // 1.24.0 (#249): je Turnier
+        c.image(org == null ? null : org.logoPng(), px(381 - 90), px(14), px(90), px(38));
         // Spiel-Nr., Zeit, Tisch
         String time = m.getStartedAt() != null ? m.getStartedAt().format(HM) : LocalDateTime.now().format(HM);
         String tn = m.getTable() == null ? "Tisch ____" : t.tableName(m.getTable());

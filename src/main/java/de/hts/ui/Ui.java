@@ -246,6 +246,25 @@ public final class Ui {
     }
 
     /**
+     * 1.24.0: wie {@link #busy(javafx.stage.Window, String, Runnable)}, danach {@code after} (darf Fenster öffnen). {@code busy}
+     * kehrt sofort zurück – was vom Ergebnis abhängt, gehört hierher.
+     */
+    public static void busy(javafx.stage.Window owner, String text, Runnable work, Runnable after) {
+        if (owner == null || owner.getScene() == null || !owner.isShowing()) {
+            work.run();
+            after.run();
+            return;
+        }
+        busy(owner, text, () -> {
+            try {
+                work.run();
+            } finally {
+                javafx.application.Platform.runLater(after);
+            }
+        });
+    }
+
+    /**
      * 1.5.0 (#130): Längere Vorgänge (Phase anlegen, großes PDF): zuerst einen deutlichen Hinweis „Bitte warten“ über dem
      * Fenster zeigen (und die Sanduhr), dann die Arbeit erledigen – damit niemand mehrfach klickt bzw. tippt.
      */

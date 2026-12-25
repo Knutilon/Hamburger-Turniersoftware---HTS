@@ -107,7 +107,7 @@ public final class TournamentFile {
             if (root.hasAttribute(k)) m.put(k, root.getAttribute(k));
         }
         for (String k : List.of("cert-top", "cert-tab", "cert-asked", "cert-printed", "publish", "publish-abbrev",
-                "published-once", "turnierwelt", "flat", "cert-space", "cert-space-cm", "result-entry", "result-token", "cert-name", "imported-at")) {
+                "published-once", "turnierwelt", "flat", "cert-space", "cert-space-cm", "result-entry", "result-token", "cert-name", "imported-at", "queue-mode", "organizer", "organizer-name")) {
             if (root.hasAttribute(k)) m.put(k, root.getAttribute(k));
         }
         if (!m.containsKey("model")) m.put("legacy", "true");         // Datei vor 0.35 → beim Laden umstellen
@@ -192,6 +192,9 @@ public final class TournamentFile {
             if (t.isTest()) m.put("test", "true");
             if (t.isImportedFinished()) m.put("imported", "true");
             if (t.getImportedAt() != null) m.put("imported-at", t.getImportedAt().toString());     // 1.23.0 (#242)
+            if (t.getQueueMode() != Tournament.QueueMode.PHASE) m.put("queue-mode", t.getQueueMode().name());     // 1.24.0 (#246)
+            if (t.getOrganizerId() != null) m.put("organizer", t.getOrganizerId());                               // 1.24.0 (#249)
+            if (t.getOrganizerName() != null) m.put("organizer-name", t.getOrganizerName());
             m.put("model", "35");                       // 0.35: Anwesenheit / „In der Klasse“ erst nach Übernahme
             m.put("checkin-token", t.getCheckinToken());
             if (t.isOnlineCheckin()) m.put("online-checkin", "true");                     // 1.9.0 (#164)
@@ -274,6 +277,8 @@ public final class TournamentFile {
                 t.setHandicap("true".equals(folders.get("handicap")));
                 t.setImportedFinished("true".equals(folders.get("imported")));
                 if (t.isImportedFinished()) t.setImportedAt(time(folders.get("imported-at")));
+                for (Tournament.QueueMode q : Tournament.QueueMode.values()) if (q.name().equals(folders.get("queue-mode"))) t.restoreQueueMode(q);
+                t.setOrganizer(folders.get("organizer"), folders.get("organizer-name"));
                 java.time.LocalTime until = null;                                         // 1.9.0 (#164)
                 try {
                     if (folders.get("checkin-until") != null) until = java.time.LocalTime.parse(folders.get("checkin-until"));
@@ -451,6 +456,8 @@ public final class TournamentFile {
                 set(el, "fee-cents", c.getFeeCents());                    // 1.0 (#82)
                 if (c.isReady()) el.setAttribute("ready", "true");
                 el.setAttribute("tiebreak", c.getTiebreak().name());
+                set(el, "ranking", c.rankingCode());                               // 1.24.0 (#245)
+                if (c.getQueueBase() > 0) el.setAttribute("queue-base", String.valueOf(c.getQueueBase()));   // 1.24.0 (#246)
                 el.setAttribute("next-phase", c.getNextPhase().name());
                 el.setAttribute("qualifiers", String.valueOf(c.getQualifiers()));
                 if (!c.getQualifierPlaces().isEmpty()) {
@@ -598,6 +605,7 @@ public final class TournamentFile {
                 if (m.isExportExcluded()) el.setAttribute("export", "false");
                 set(el, "retirement-of", m.getRetirementOf());
                 if (m.isWithoutMatch()) el.setAttribute("without-match", "true");                // 1.19.0 (#222)
+                set(el, "pulled-at", m.getPulledAt());                                         // 1.24.0 (#247)
                 set(el, "deferred-at", m.getDeferredAt());                                     // 1.17.0 (#213)
                 matchesEl.appendChild(el);
             }
@@ -729,8 +737,10 @@ public final class TournamentFile {
             pc.setMixed("true".equals(attr(el, "mixed")));                               // 1.22.0 (#240)
             pc.setFeeCents(intAttr(el, "fee-cents"));
             pc.setReady("true".equals(attr(el, "ready")));
+            pc.setQueueBase(intAttr(el, "queue-base") == null ? 0 : intAttr(el, "queue-base"));
             try {
                 if (attr(el, "tiebreak") != null) pc.setTiebreak(de.hts.tournament.GroupStanding.Tiebreak.valueOf(attr(el, "tiebreak")));
+                pc.setRankingCode(attr(el, "ranking"));
                 if (attr(el, "next-phase") != null) pc.setNextPhase(TournamentMode.valueOf(attr(el, "next-phase")));
             } catch (IllegalArgumentException ignored) {
                 // unbekannter Wert: Standard behalten
@@ -937,6 +947,7 @@ public final class TournamentFile {
             m.restorePhaseInfo(intOr(el, "placement", 0), "true".equals(attr(el, "carried")));
             m.restoreExport("false".equals(attr(el, "export")), attr(el, "retirement-of"));
             m.setWithoutMatch("true".equals(attr(el, "without-match")));                         // 1.19.0 (#222)
+            if (attr(el, "pulled-at") != null) m.setPulledAt(dateTime(attr(el, "pulled-at")));
             if (attr(el, "deferred-at") != null) m.setDeferredAt(dateTime(attr(el, "deferred-at")));
             String la = attr(el, "lineup-a"), lb = attr(el, "lineup-b");
             m.setLineups(la == null || la.isEmpty() ? List.of() : List.of(la.split(",")),

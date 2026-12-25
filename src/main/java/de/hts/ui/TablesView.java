@@ -65,6 +65,9 @@ public final class TablesView {
     private int lastCols = -1;
     private final VBox queueList = new VBox(6);
     private final Label queueTitle = new Label();
+    private final javafx.scene.control.ComboBox<Tournament.QueueMode> queueMode = new javafx.scene.control.ComboBox<>();
+    private final Button reorder = new Button("Neu einreihen", Icons.of(Icons.REFRESH, 14));
+    private final Tooltip modeInfo = new Tooltip();
     private final Spinner<Integer> tableCount = new Spinner<>(1, 200, 1);
     private boolean updating;
 
@@ -148,10 +151,41 @@ public final class TablesView {
         ScrollPane qs = new ScrollPane(queueList);
         qs.setFitToWidth(true);
         qs.getStyleClass().add("bracket-scroll");
-        VBox right = new VBox(10, queueTitle, qs);
+        // 1.24.0 (#246/#248): Art der Einreihung und „Neu einreihen“
+        queueMode.getItems().setAll(Tournament.QueueMode.values());
+        queueMode.setConverter(new javafx.util.StringConverter<>() {
+            @Override public String toString(Tournament.QueueMode m) { return m == null ? "" : m.getLabel(); }
+
+            @Override public Tournament.QueueMode fromString(String s) { return null; }
+        });
+        queueMode.setMinWidth(Region.USE_PREF_SIZE);
+        queueMode.setAccessibleText("Art der Einreihung");
+        queueMode.valueProperty().addListener((o, a, b) -> {
+            if (updating || b == null || b == tournament.getQueueMode()) return;
+            tournament.setQueueMode(b);
+            status.accept("Art der Einreihung: " + b.getLabel() + ". Die Warteschlange ist neu geordnet.");
+            changed();
+        });
+        reorder.getStyleClass().addAll("pill", "small-pill");
+        reorder.setMinWidth(Region.USE_PREF_SIZE);
+        reorder.setTooltip(new Tooltip("Wartende Spiele nach der Art der Einreihung neu ordnen. Spiele an Tischen, vorgezogene und "
+                + "zurückgezogene Spiele, Prioritäten und Zeitplan bleiben."));
+        reorder.setOnAction(e -> {
+            tournament.reorderQueue();
+            status.accept("Warteschlange neu geordnet: " + tournament.getQueueMode().getLabel() + ".");
+            changed();
+        });
+        Label modeLabel = new Label("Art der Einreihung");
+        modeLabel.getStyleClass().add("field-label");
+        queueMode.setTooltip(modeInfo);
+        javafx.scene.layout.FlowPane titleRow = new javafx.scene.layout.FlowPane(10, 6, queueTitle, reorder);
+        titleRow.setRowValignment(javafx.geometry.VPos.CENTER);
+        VBox right = new VBox(8, titleRow, new VBox(4, modeLabel, queueMode), qs);
         VBox.setVgrow(qs, Priority.ALWAYS);
         right.getStyleClass().add("card");
         right.setMinWidth(QUEUE_MIN);
+        right.setMinHeight(0);                                   // 1.24.0: die Liste scrollt, die Karte wächst nie über das Fenster
+        left.setMinHeight(0);
         left.setMinWidth(300);
 
         leftPart = left;
@@ -181,7 +215,7 @@ public final class TablesView {
     /** 1.14.0 (#197): hält den (schwach angemeldeten) Zoom-Beobachter am Leben, solange die Ansicht lebt. */
     private javafx.beans.InvalidationListener zoomListener;
 
-    static final double QUEUE_MIN = 240, QUEUE_DEFAULT = 380;
+    static final double QUEUE_MIN = 270, QUEUE_DEFAULT = 380;
     static final String KEY_QUEUE_WIDTH = "tables-queue-width";
 
     /** Gemerkte Breite der Warteschlange (Programmeinstellung), sonst 380. */
@@ -283,6 +317,13 @@ public final class TablesView {
         layoutCards();
         List<Match> queue = tournament.queue();
         queueTitle.setText("Warteschlange (" + queue.size() + ")");
+        boolean wasUpdating = updating;
+        updating = true;
+        queueMode.setValue(tournament.getQueueMode());
+        updating = wasUpdating;
+        modeInfo.setText("Art der Einreihung: " + tournament.getQueueMode().getInfo());
+        reorder.setDisable(queue.size() < 2);
+        java.util.Map<String, Match> playing = tournament.personsAtTables();
         queueList.getChildren().clear();
         if (queue.isEmpty()) {
             Label l = new Label(tournament.isRunning() ? "Keine eingereihten Spiele." : "Noch keine Klasse gestartet.");
@@ -295,7 +336,7 @@ public final class TablesView {
         boolean lastDeferred = false;
         for (Match m : queue) {
             // 1.17.0 (#214): Warteschlange nach Priorität gruppiert (zurückgestellte Spiele stehen davor)
-            if (!ranks.isEmpty() && !m.isDeferred() && pos <= QUEUE_SHOWN) {
+            if (!ranks.isEmpty() && !m.isDeferred() && !m.isPulled() && pos <= QUEUE_SHOWN) {
                 Integer r = ranks.get(tournament.rootNameOfMatch(m));
                 if (!java.util.Objects.equals(r, lastRank) || lastDeferred) {
                     lastRank = r;
@@ -347,8 +388,35 @@ public final class TablesView {
             who.setMinHeight(Region.USE_PREF_SIZE);
             VBox texts = new VBox(1, who, what);
             texts.setMinWidth(0);
+            // 1.24.0 (#246): wer aus dem Spiel gerade wo spielt
+            for (String s : tournament.busyNotes(m, playing)) {
+                Label busy = new Label(s);
+                busy.getStyleClass().add("queue-busy");
+                busy.setWrapText(true);
+                busy.setMinHeight(Region.USE_PREF_SIZE);
+                texts.getChildren().add(busy);
+            }
+            // 1.24.0 (#247): vorziehen – auch zurückgezogene Spiele
+            Button pull = new Button(m.isPulled() ? "Nicht mehr vorziehen" : "Vorziehen");
+            pull.getStyleClass().addAll("pill", "small-pill");
+            pull.setMinWidth(Region.USE_PREF_SIZE);
+            pull.setTooltip(new Tooltip(m.isPulled() ? "Spiel wieder an seinem normalen Platz einreihen"
+                    : "Dieses Spiel als nächstes an einen Tisch holen, auch vor höherer Priorität. Spielt noch jemand, wartet es vorn."));
+            pull.setOnAction(e -> {
+                boolean was = m.isPulled();
+                if (was) tournament.unpullMatch(m);
+                else tournament.pullMatch(m);
+                status.accept("Spiel " + m.getNumber() + (was ? " steht wieder an seinem normalen Platz."
+                        : m.getStatus() == de.hts.tournament.MatchStatus.QUEUED ? " ist vorgezogen und bekommt den nächsten passenden Tisch." : " ist vorgezogen und hat einen Tisch."));
+                changed();
+            });
             HBox.setHgrow(texts, Priority.ALWAYS);
-            HBox row = new HBox(8, nr, texts, qsp, call);
+            VBox side = new VBox(4, call, pull);
+            call.setMaxWidth(Double.MAX_VALUE);
+            pull.setMaxWidth(Double.MAX_VALUE);
+            side.setMinWidth(Region.USE_PREF_SIZE);
+            side.setAlignment(Pos.CENTER);
+            HBox row = new HBox(8, nr, texts, qsp, side);
             if (m.isDeferred()) {
                 // 1.17.0 (#213): zurückgestellt – Markierung mit Uhrzeit, „wieder normal einreihen“
                 Label dchip = new Label("zurückgezogen " + m.getDeferredAt().toLocalTime().withSecond(0).toString());
@@ -365,10 +433,18 @@ public final class TablesView {
                     status.accept("Spiel " + m.getNumber() + " ist wieder normal eingereiht.");
                     changed();
                 });
-                javafx.scene.layout.FlowPane btns = new javafx.scene.layout.FlowPane(6, 4, call, normal);
+                javafx.scene.layout.FlowPane btns = new javafx.scene.layout.FlowPane(6, 4, call, pull, normal);
                 texts.getChildren().add(btns);
                 row.getChildren().setAll(nr, texts);
                 row.getStyleClass().add("queue-deferred");
+            } else if (m.isPulled()) {
+                Label chip = new Label("vorgezogen");
+                chip.getStyleClass().addAll("chip", "chip-pulled");
+                chip.setMinWidth(Region.USE_PREF_SIZE);
+                texts.getChildren().add(0, chip);
+                texts.getChildren().add(new javafx.scene.layout.FlowPane(6, 4, call, pull));
+                row.getChildren().setAll(nr, texts);
+                row.getStyleClass().add("queue-pulled");
             } else if (!ranks.isEmpty() && tournament.priorityBlocker(m) != null) {
                 row.getStyleClass().add("queue-waiting");
             }

@@ -52,7 +52,7 @@ final class NewTournamentPane {
     /** Die Eingabefelder; Prüfung und Ergebnis bleiben im {@link TournamentDialog}. {@code source} = {@code null}: nichts zu kopieren. */
     record Fields(TextField name, DatePicker date, TextField tables, TextField world, TextField lateFee, TextField until,
                   CheckBox test, CheckBox handicap, ComboBox<TournamentStore.Summary> source, ComboBox<TournamentStore.CopyMode> copyMode,
-                  Label where, Button browse, Label worldWarn, Label error) {
+                  Label where, Button browse, Label worldWarn, Label error, ComboBox<?> organizer) {
     }
 
     private static final DateTimeFormatter START = DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm 'Uhr'");
@@ -100,6 +100,10 @@ final class NewTournamentPane {
         buildDrop();
         buildStrip();
         required.getChildren().add(columns(field("Name *", f.name()), field("Datum *", f.date()), field("Spieltische *", f.tables())));
+        if (f.organizer() != null) {                                   // 1.24.0 (#249): mehrere Ausrichterprofile
+            required.setSpacing(10);
+            required.getChildren().add(field("Ausrichter", f.organizer()));
+        }
         handicapCard = card(option(f.handicap(), "Vorgabeturnier", "Punktevorsprung nach TTR, nur beim Anlegen wählbar"));
         buildCopy();
         more.getStyleClass().add("more-options");

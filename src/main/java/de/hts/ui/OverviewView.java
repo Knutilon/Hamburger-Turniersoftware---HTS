@@ -198,18 +198,24 @@ public final class OverviewView {
         if (listCenter == null) listCenter = root.getCenter();
         appHeader.select("organizer");
         title.setText("Ausrichter");
-        subtitle.setText("Gilt für alle Turniere – Logo auf dem Schiedsrichterzettel und auf den Live-Seiten");
+        boolean several = de.hts.persistence.Organizer.all().size() > 1;
+        subtitle.setText(several ? "Name, Logo und Live-Server je Ausrichter – das Profil wählt man je Turnier"
+                : "Gilt für alle Turniere – Logo auf dem Schiedsrichterzettel und auf den Live-Seiten");
         for (Button b : new Button[]{create, importFile, importResults}) {
             b.setVisible(false);
             b.setManaged(false);
         }
-        de.hts.persistence.Organizer org = de.hts.persistence.Organizer.get();
+        de.hts.persistence.Organizer org = shownProfile();
         Label nameLbl = new Label("Name des Ausrichters (Verband oder Verein)");
         nameLbl.getStyleClass().add("class-name");
         javafx.scene.control.TextField name = new javafx.scene.control.TextField(org.getName());
         name.setPrefColumnCount(30);
         name.setMaxWidth(520);
-        name.textProperty().addListener((o, a, b) -> org.setName(b));
+        javafx.scene.control.ComboBox<de.hts.persistence.Organizer> chooser = profileChoice(org, this::showOrganizer);
+        name.textProperty().addListener((o, a, b) -> {
+            org.setName(b);
+            chooser.setButtonCell(profileCell());                    // geänderten Namen gleich anzeigen
+        });
         Label logoLbl = new Label("Logo");
         logoLbl.getStyleClass().add("class-name");
         javafx.scene.image.ImageView preview = new javafx.scene.image.ImageView();
@@ -267,7 +273,9 @@ public final class OverviewView {
         for (Button b : new Button[]{upload, std, none}) b.setMinWidth(Region.USE_PREF_SIZE);
         javafx.scene.layout.FlowPane buttons = new javafx.scene.layout.FlowPane(8, 8, upload, std, none);
         Label hint = new Label("Das Logo erscheint auf dem Schiedsrichterzettel oben rechts und auf den Live-Seiten. Name und "
-                + "Logo gelten für alle Turniere auf diesem Rechner und liegen im Programmordner (dort, wo „HTS starten“ liegt).");
+                + (several ? "Logo gelten für alle Turniere dieses Ausrichters. Adresse und Schlüssel seines Live-Servers stehen auf der "
+                + "Seite „Webserver“. Bereits gelaufene Turniere ohne Ausrichter gehören zum ersten Profil."
+                : "Logo gelten für alle Turniere auf diesem Rechner und liegen im Programmordner (dort, wo „HTS starten“ liegt)."));
         hint.getStyleClass().add("hint");
         hint.setWrapText(true);
         hint.setMaxWidth(620);
@@ -278,13 +286,149 @@ public final class OverviewView {
         form.getStyleClass().add("card");
         form.setPadding(new Insets(18, 20, 18, 20));
         form.setMaxWidth(760);
-        VBox page = new VBox(form);
+        VBox page = new VBox(16, organizerBar(org, chooser), form);    // 1.24.0 (#249)
         page.setPadding(new Insets(0, 24, 16, 24));
         javafx.scene.control.ScrollPane sp = new javafx.scene.control.ScrollPane(page);
         sp.setFitToWidth(true);
         sp.getStyleClass().add("page-scroll");
         show.run();
         root.setCenter(sp);
+    }
+
+    // --- 1.24.0 (#249): mehrere Ausrichterprofile ------------------------------------------------------------
+
+    /** Auf den Seiten „Ausrichter“ und „Webserver“ gezeigtes Profil; {@code null} = Vorgabe. */
+    private de.hts.persistence.Organizer profile;
+
+    private de.hts.persistence.Organizer shownProfile() {
+        for (de.hts.persistence.Organizer o : de.hts.persistence.Organizer.all()) if (o.equals(profile)) return o;
+        return de.hts.persistence.Organizer.defaultProfile();
+    }
+
+    private static javafx.scene.control.ListCell<de.hts.persistence.Organizer> profileCell() {
+        return new javafx.scene.control.ListCell<>() {
+            @Override protected void updateItem(de.hts.persistence.Organizer o, boolean empty) {
+                super.updateItem(o, empty);
+                setText(empty || o == null ? null : o.toString());
+            }
+        };
+    }
+
+    private javafx.scene.control.ComboBox<de.hts.persistence.Organizer> profileChoice(de.hts.persistence.Organizer shown, Runnable reload) {
+        javafx.scene.control.ComboBox<de.hts.persistence.Organizer> box = new javafx.scene.control.ComboBox<>();
+        for (de.hts.persistence.Organizer o : de.hts.persistence.Organizer.all()) box.getItems().add(o.equals(shown) ? shown : o);
+        box.setValue(shown);
+        box.setButtonCell(profileCell());
+        box.setAccessibleText("Ausrichterprofil");
+        box.valueProperty().addListener((o, a, b) -> {
+            if (b == null || b.equals(shown)) return;
+            profile = b;
+            javafx.application.Platform.runLater(reload);
+        });
+        return box;
+    }
+
+    /** Leiste über der Seite „Ausrichter“: Profil wählen, anlegen, löschen, als Vorgabe setzen. */
+    private javafx.scene.Node organizerBar(de.hts.persistence.Organizer org, javafx.scene.control.ComboBox<de.hts.persistence.Organizer> chooser) {
+        boolean several = chooser.getItems().size() > 1;
+        Label l = new Label("Ausrichterprofil");
+        l.getStyleClass().add("field-label");
+        l.setMinWidth(Region.USE_PREF_SIZE);
+        Button add = new Button("Neues Profil", Icons.of(Icons.PLUS, 14));
+        add.getStyleClass().add("pill");
+        add.setOnAction(e -> addProfile());
+        javafx.scene.layout.FlowPane bar = new javafx.scene.layout.FlowPane(10, 8);
+        bar.setRowValignment(javafx.geometry.VPos.CENTER);
+        if (several) {
+            javafx.scene.control.CheckBox std = Ui.schalter(new javafx.scene.control.CheckBox("Vorgabe für neue Turniere"));
+            boolean isDefault = de.hts.persistence.Organizer.defaultProfile().equals(org);
+            std.setSelected(isDefault);
+            std.setDisable(isDefault);                                 // eines ist immer Vorgabe: beim anderen einschalten
+            std.setMinWidth(Region.USE_PREF_SIZE);
+            std.setOnAction(e -> {
+                org.makeDefault();
+                showOrganizer();
+            });
+            Button del = new Button("Profil löschen", Icons.of(Icons.TRASH, 14));
+            del.getStyleClass().add("pill");
+            del.setMinWidth(Region.USE_PREF_SIZE);
+            del.setVisible(!org.isFirst());
+            del.setManaged(!org.isFirst());
+            del.setOnAction(e -> deleteProfile(org));
+            bar.getChildren().addAll(l, chooser, std, add, del);
+        } else {
+            Label one = new Label("Veröffentlicht dieser Rechner für mehrere Vereine oder Verbände? Dann für jeden ein Profil anlegen.");
+            one.getStyleClass().add("hint");
+            one.setWrapText(true);
+            bar.getChildren().addAll(add, one);
+        }
+        add.setMinWidth(Region.USE_PREF_SIZE);
+        bar.getStyleClass().add("profile-bar");
+        bar.setMaxWidth(760);
+        return bar;
+    }
+
+    private void addProfile() {
+        javafx.scene.control.TextInputDialog d = new javafx.scene.control.TextInputDialog();
+        d.initOwner(stage);
+        d.setTitle("Neues Ausrichterprofil");
+        d.setHeaderText("Name des Ausrichters (Verein oder Verband)");
+        d.setContentText("Name:");
+        d.getEditor().setPrefColumnCount(28);
+        javafx.scene.Node ok = d.getDialogPane().lookupButton(ButtonType.OK);
+        ok.setDisable(true);
+        d.getEditor().textProperty().addListener((o, a, b) -> ok.setDisable(b.isBlank() || de.hts.persistence.Organizer.all().stream()
+                .anyMatch(x -> x.getName().equalsIgnoreCase(b.strip()))));
+        DialogSizing.fit(d);
+        d.showAndWait().ifPresent(n -> {
+            try {
+                profile = de.hts.persistence.Organizer.create(n.strip());
+            } catch (RuntimeException ex) {
+                showError("Profil konnte nicht angelegt werden: " + ex.getMessage());
+            }
+            showOrganizer();
+        });
+    }
+
+    private void deleteProfile(de.hts.persistence.Organizer org) {
+        java.util.List<String> used = new java.util.ArrayList<>();
+        Ui.busy(stage, "Turniere werden geprüft", () -> {
+            try {
+                for (TournamentStore.Summary s : store.list()) if (org.equals(profileOf(s))) used.add("„" + s.name() + "“");
+            } catch (IOException e) {
+                de.hts.Log.warn("Turniere nicht prüfbar: " + e.getMessage());
+            }
+        }, () -> deleteProfile(org, used));
+    }
+
+    private void deleteProfile(de.hts.persistence.Organizer org, java.util.List<String> used) {
+        String text = "Ausrichterprofil „" + org + "“ mit Name, Logo, Adresse und Schlüssel löschen?";
+        if (!used.isEmpty()) {
+            text += "\n\n" + (used.size() == 1 ? "Ein Turnier benutzt" : used.size() + " Turniere benutzen") + " dieses Profil: "
+                    + String.join(", ", used.subList(0, Math.min(8, used.size())))
+                    + (used.size() > 8 ? " und " + (used.size() - 8) + " weitere" : "")
+                    + (used.size() == 1 ? ".\nEs wird" : ".\nSie werden") + " danach nicht mehr veröffentlicht, bis unter „Bearbeiten“ ein anderer Ausrichter gewählt ist. "
+                    + "Was schon auf dem Live-Server liegt, bleibt dort.";
+        }
+        if (!confirm("Ausrichterprofil löschen", text)) return;
+        try {
+            org.delete();
+            de.hts.web.WebSettings.forget(org);
+            profile = null;
+        } catch (RuntimeException ex) {
+            showError("Profil konnte nicht gelöscht werden: " + ex.getMessage());
+        }
+        showOrganizer();
+    }
+
+    /** Profil eines Turniers aus der Übersicht ({@code null} = gibt es auf diesem Rechner nicht). */
+    private static de.hts.persistence.Organizer profileOf(TournamentStore.Summary s) {
+        try {
+            var f = de.hts.persistence.TournamentFile.load(s.file()).folders();
+            return f == null ? de.hts.persistence.Organizer.get() : de.hts.persistence.Organizer.find(f.get("organizer"), f.get("organizer-name"));
+        } catch (IOException e) {
+            return null;
+        }
     }
 
     private Label folderLabel;
@@ -567,7 +711,9 @@ public final class OverviewView {
         if (listCenter == null) listCenter = root.getCenter();
         appHeader.select("webserver");
         title.setText("Webserver");
-        subtitle.setText("Ergebnisse im Internet einsehen – Adresse und Schlüssel gelten für alle Turniere auf diesem Rechner");
+        subtitle.setText(de.hts.persistence.Organizer.all().size() > 1
+                ? "Ergebnisse im Internet einsehen – Adresse und Schlüssel gehören zum gewählten Ausrichter"
+                : "Ergebnisse im Internet einsehen – Adresse und Schlüssel gelten für alle Turniere auf diesem Rechner");
         for (Button b : new Button[]{create, importFile, importResults}) {
             b.setVisible(false);
             b.setManaged(false);
@@ -580,7 +726,9 @@ public final class OverviewView {
      * Verein bzw. Verband hat seinen eigenen Ausrichter-Schlüssel (#189); mehrere Rechner dürfen sich einen teilen.
      */
     private void showWebserverForm() {
-        de.hts.web.WebSettings.State st = de.hts.web.WebSettings.state();
+        de.hts.persistence.Organizer org = shownProfile();              // 1.24.0 (#249)
+        de.hts.web.WebSettings.Access web = de.hts.web.WebSettings.of(org);
+        de.hts.web.WebSettings.State st = web.state();
         Label aLbl = new Label("Adresse des Webservers");
         aLbl.getStyleClass().add("class-name");
         Label kLbl = new Label("Geheimer Schlüssel");
@@ -604,8 +752,8 @@ public final class OverviewView {
         javafx.scene.control.TextField keyShown = new javafx.scene.control.TextField();
         addrShown.textProperty().bindBidirectional(addrHidden.textProperty());
         keyShown.textProperty().bindBidirectional(keyHidden.textProperty());
-        addrHidden.setText(de.hts.web.WebSettings.server());
-        keyHidden.setText(de.hts.web.WebSettings.key());
+        addrHidden.setText(web.server());
+        keyHidden.setText(web.key());
         addrShown.setPromptText("z. B. https://hts-livescoring.de");
         addrHidden.setPromptText("z. B. https://hts-livescoring.de");
         for (javafx.scene.control.TextField f : new javafx.scene.control.TextField[]{addrHidden, addrShown, keyHidden, keyShown}) {
@@ -632,7 +780,7 @@ public final class OverviewView {
         saveBtn.setMinWidth(Region.USE_PREF_SIZE);
         saveBtn.setOnAction(e -> {
             try {
-                de.hts.web.WebSettings.set(addrHidden.getText(), keyHidden.getText());
+                de.hts.web.WebSettings.set(org, addrHidden.getText(), keyHidden.getText());
                 result.setText("Gespeichert (verschlüsselt).");
             } catch (IllegalStateException ex) {
                 result.setText(ex.getMessage());
@@ -678,7 +826,17 @@ public final class OverviewView {
         form.getStyleClass().add("card");
         form.setPadding(new Insets(18, 20, 18, 20));
         form.setMaxWidth(760);
-        VBox page = new VBox(16, form, liveListCard(addrHidden, keyHidden));    // 1.18.0 (#219)
+        VBox page = new VBox(16, form, liveListCard(addrHidden, keyHidden, org));    // 1.18.0 (#219)
+        javafx.scene.control.ComboBox<de.hts.persistence.Organizer> chooser = profileChoice(org, this::showWebserver);
+        if (chooser.getItems().size() > 1) {
+            Label cl = new Label("Ausrichterprofil");
+            cl.getStyleClass().add("field-label");
+            javafx.scene.layout.FlowPane bar = new javafx.scene.layout.FlowPane(10, 8, cl, chooser);
+            bar.setRowValignment(javafx.geometry.VPos.CENTER);
+            bar.getStyleClass().add("profile-bar");
+            bar.setMaxWidth(760);
+            page.getChildren().add(0, bar);
+        }
         page.setPadding(new Insets(0, 24, 16, 24));
         javafx.scene.control.ScrollPane sp = new javafx.scene.control.ScrollPane(page);
         sp.setFitToWidth(true);
@@ -691,7 +849,8 @@ public final class OverviewView {
      * auf diesem Rechner (noch) gibt, und „Vom Live-Server löschen“. Nichts wird automatisch gelöscht, weil sich mehrere
      * Rechner eines Vereins einen Schlüssel teilen können.
      */
-    private VBox liveListCard(javafx.scene.control.TextField addr, javafx.scene.control.TextField key) {
+    private VBox liveListCard(javafx.scene.control.TextField addr, javafx.scene.control.TextField key,
+                              de.hts.persistence.Organizer org) {
         Label head = new Label("Meine Live-Turniere");
         head.getStyleClass().add("card-heading");
         Label info = new Label("Alle Turniere, die mit diesem Schlüssel auf dem Live-Server liegen – auch solche, die auf diesem Rechner "
@@ -749,18 +908,19 @@ public final class OverviewView {
                     state.setText(fl.isEmpty() ? "Mit diesem Schlüssel liegen keine Turniere auf dem Live-Server."
                             : fl.size() + (fl.size() == 1 ? " Turnier" : " Turniere") + " auf dem Live-Server"
                             + (orphan == 0 ? ", alle auf diesem Rechner." : ", davon " + orphan + " nicht auf diesem Rechner."));
-                    for (de.hts.web.Publisher.LiveEntry x : fl) rows.getChildren().add(liveRow(x, local.contains(x.id()), a, reload[0]));
+                    for (de.hts.web.Publisher.LiveEntry x : fl) rows.getChildren().add(liveRow(x, local.contains(x.id()), a, org, reload[0]));
                 });
             }, "HTS-Live-Turniere");
             th.setDaemon(true);
             th.start();
         };
         load.setOnAction(e -> reload[0].run());
-        if (de.hts.web.WebSettings.configured()) reload[0].run();
+        if (de.hts.web.WebSettings.of(org).configured()) reload[0].run();
         return card;
     }
 
-    private javafx.scene.Node liveRow(de.hts.web.Publisher.LiveEntry x, boolean local, String base, Runnable reload) {
+    private javafx.scene.Node liveRow(de.hts.web.Publisher.LiveEntry x, boolean local, String base, de.hts.persistence.Organizer org,
+                                       Runnable reload) {
         Label name = new Label(x.name());
         name.getStyleClass().add("class-name");
         name.setWrapText(true);
@@ -793,10 +953,11 @@ public final class OverviewView {
                     + "Es verschwindet sofort von der Live-Seite."
                     + (local ? "\nAuf diesem Rechner bleibt es erhalten; das Veröffentlichen wird dort ausgeschaltet." : ""))) return;
             String[] problem = {null};
-            Ui.busy(stage, "Wird vom Live-Server gelöscht", () -> problem[0] = de.hts.web.PendingDeletes.deleteNow(x.id()));
-            if (local) unpublishLocal(x.id());
-            if (problem[0] != null) showError("Löschen nicht möglich: " + problem[0] + ". HTS holt es beim nächsten Start nach.");
-            reload.run();
+            Ui.busy(stage, "Wird vom Live-Server gelöscht", () -> problem[0] = de.hts.web.PendingDeletes.deleteNow(x.id(), org), () -> {
+                if (local) unpublishLocal(x.id(), problem[0] == null);
+                if (problem[0] != null) showError("Löschen nicht möglich: " + problem[0] + ". HTS holt es beim nächsten Start nach.");
+                reload.run();
+            });
         });
         HBox top = new HBox(10, name, chip);
         top.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
@@ -807,11 +968,12 @@ public final class OverviewView {
     }
 
     /** 1.18.0 (#219): nach „Vom Live-Server löschen“ das Veröffentlichen des Turniers auf diesem Rechner ausschalten. */
-    private void unpublishLocal(String id) {
+    private void unpublishLocal(String id, boolean gone) {
         try {
             de.hts.tournament.Tournament t = store.load(id);
-            if (t.isPublish()) {
+            if (t.isPublish() || gone && t.isPublishedOnce()) {
                 t.setPublish(false);
+                if (gone) t.setPublishedOnce(false);                       // 1.24.0 (#249): der Ausrichter ist wieder wählbar
                 store.save(t);
             }
         } catch (IOException | RuntimeException ex) {
@@ -853,7 +1015,8 @@ public final class OverviewView {
                 Tournament t = r.copyFrom() != null
                         ? store.copy(r.copyFrom(), r.copyMode(), r.name(), r.date(), r.tables(), r.test(), r.fileDir())
                         : store.create(r.name(), r.date(), r.tables(), r.fileDir(), r.test(), r.handicap());
-                if (dlg.lateFeeCents() > 0 || !dlg.worldUrl().isEmpty() || dlg.checkinUntil() != null) {
+                if (dlg.lateFeeCents() > 0 || !dlg.worldUrl().isEmpty() || dlg.checkinUntil() != null || dlg.organizer() != null) {
+                    if (dlg.organizer() != null) dlg.organizer().assignTo(t);   // 1.24.0 (#249)
                     t.setLateFeeCents(dlg.lateFeeCents());               // 1.0 (#82)
                     t.setWorldUrl(dlg.worldUrl());                       // 1.8.0 (#151)
                     t.setCheckinUntil(dlg.checkinUntil());               // 1.9.0 (#164)
@@ -903,7 +1066,7 @@ public final class OverviewView {
         }
         TournamentDialog dlg = new TournamentDialog(stage, s.name(), s.date(), s.tables(), false, s.file(), s.test(), List.of(), s.handicap())
                 .withLateFee(loaded.getLateFeeCents()).withWorldUrl(loaded.getWorldUrl())
-                .withCheckinUntil(loaded.getCheckinUntil());
+                .withCheckinUntil(loaded.getCheckinUntil()).withOrganizerOf(loaded);
         dlg.showAndWait().ifPresent(r -> {
             try {
                 Tournament t = loaded;
@@ -911,6 +1074,7 @@ public final class OverviewView {
                 t.setLateFeeCents(dlg.lateFeeCents());                   // 1.0 (#82)
                 t.setWorldUrl(dlg.worldUrl());                           // 1.8.0 (#151)
                 t.setCheckinUntil(dlg.checkinUntil());                   // 1.9.0 (#164)
+                if (dlg.organizer() != null) dlg.organizer().assignTo(t);   // 1.24.0 (#249)
                 t.setTest(r.test());
                 t.setName(r.name());
                 t.setDate(r.date());
@@ -989,6 +1153,7 @@ public final class OverviewView {
     private void delete(TournamentStore.Summary s) {
         if (!confirm("Turnier löschen", "Turnier „" + s.name() + "“ mit " + s.participants() + " Teilnehmenden und "
                 + s.classes() + " Klassen endgültig löschen?" + (wasPublished(s) ? "\nEs wird auch von der Live-Seite im Internet entfernt." : ""))) return;
+        de.hts.persistence.Organizer org = profileOf(s);          // 1.24.0 (#249): vor dem Löschen der Datei lesen
         boolean fromServer = wasPublished(s);                     // 1.18.0 (#219): veröffentlichte Turniere immer auch live löschen
         try {
             store.delete(s);
@@ -999,17 +1164,19 @@ public final class OverviewView {
         }
         if (fromServer) {
             String[] problem = {null};
-            Ui.busy(stage, "Live-Daten werden vom Webserver gelöscht", () -> problem[0] = de.hts.web.PendingDeletes.deleteNow(s.id()));
+            Ui.busy(stage, "Live-Daten werden vom Webserver gelöscht", () -> problem[0] = de.hts.web.PendingDeletes.deleteNow(s.id(), org), () -> {
             if (problem[0] != null) {
                 Alert a = new Alert(Alert.AlertType.INFORMATION);
                 a.initOwner(stage);
                 a.setTitle("Live-Daten löschen");
-                a.setHeaderText("Webserver gerade nicht erreichbar");
-                a.setContentText("Das Turnier ist hier gelöscht. Vom Webserver löscht HTS es beim nächsten Start bzw. beim nächsten "
+                a.setHeaderText(org == null ? "Live-Daten bleiben auf dem Webserver" : "Webserver gerade nicht erreichbar");
+                a.setContentText(org == null ? "Das Turnier ist hier gelöscht. Vom Webserver kann HTS es nicht löschen: " + problem[0] + "."
+                        : "Das Turnier ist hier gelöscht. Vom Webserver löscht HTS es beim nächsten Start bzw. beim nächsten "
                         + "Veröffentlichen (" + problem[0] + ").");
                 DialogSizing.fit(a);
                 a.showAndWait();
             }
+            });
         }
     }
 
@@ -1035,6 +1202,7 @@ public final class OverviewView {
         if (f == null) return;
         try {
             var r = new de.hts.importer.clicktt.ClickTtResultImporter().importFile(f.toPath());
+            de.hts.persistence.Organizer.assignDefault(r.tournament());        // 1.24.0 (#249)
             Tournament t = store.importFinished(r.tournament());
             refresh();
             StringBuilder sb = new StringBuilder("„" + t.getName() + "“ wurde als abgeschlossenes Turnier angelegt: "

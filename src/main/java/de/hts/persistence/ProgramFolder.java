@@ -136,7 +136,9 @@ public final class ProgramFolder {
         if (Files.exists(d.resolve("ausrichter.properties"))) return;
         Path best = newestOrganizer(d, oldStoreDir);
         if (best == null) return;
-        for (String n : List.of("ausrichter.properties", "ausrichter-logo.png")) {
+        List<String> names = new ArrayList<>(List.of("ausrichter.properties", "ausrichter-logo.png"));
+        names.addAll(profileFiles(best));                        // 1.24.0 (#249)
+        for (String n : names) {
             Path src = best.resolve(n);
             try {
                 if (Files.isRegularFile(src)) Files.copy(src, d.resolve(n), StandardCopyOption.COPY_ATTRIBUTES);
@@ -144,6 +146,20 @@ public final class ProgramFolder {
                 // nicht kritisch
             }
         }
+    }
+
+    /** 1.24.0 (#249): Dateien weiterer Ausrichterprofile in einem Ordner. */
+    private static List<String> profileFiles(Path folder) {
+        List<String> l = new ArrayList<>();
+        try (var ds = Files.newDirectoryStream(folder, "ausrichter-*")) {
+            for (Path f : ds) {
+                String n = f.getFileName().toString();
+                if (Organizer.PROFILE_FILE.matcher(n.replaceAll("\\.png$", ".properties")).matches()) l.add(n);
+            }
+        } catch (IOException | java.nio.file.DirectoryIteratorException e) {
+            // ohne weitere Profile
+        }
+        return l;
     }
 
     /** Ordner mit der jüngsten {@code ausrichter.properties} (ohne den Programmordner selbst) oder {@code null}. */
@@ -192,7 +208,9 @@ public final class ProgramFolder {
         List<String> done = new ArrayList<>();
         Path d = dir();
         if (older == null || older.toAbsolutePath().normalize().equals(d.toAbsolutePath().normalize())) return done;
-        for (String n : CARRY_OVER) {
+        List<String> names = new ArrayList<>(CARRY_OVER);
+        names.addAll(profileFiles(older));                       // 1.24.0 (#249)
+        for (String n : names) {
             Path src = older.resolve(n);
             if (Files.isRegularFile(src)) {
                 Files.copy(src, d.resolve(n), StandardCopyOption.REPLACE_EXISTING);

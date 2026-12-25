@@ -227,7 +227,8 @@ public final class PlayingClass {
 
     // --- Gruppenphase: Platzierung und Folgephase -----------------------------
 
-    private GroupStanding.Tiebreak tiebreak = GroupStanding.Tiebreak.SETS_POINTS;
+    /** 1.24.0 (#245): Reihenfolge der Kriterien für das Gruppenranking. */
+    private java.util.List<GroupRanking.Criterion> ranking = GroupRanking.Preset.SETS_POINTS.getOrder();
     /** Was nach der Gruppenphase folgt: NONE, KNOCKOUT oder GROUPS. */
     private TournamentMode nextPhase = TournamentMode.NONE;
     /** Wie viele je Gruppe in die nächste Phase einziehen. */
@@ -236,8 +237,35 @@ public final class PlayingClass {
     private String followUpClass;
     private String sourceClass;
 
-    public GroupStanding.Tiebreak getTiebreak() { return tiebreak; }
-    public void setTiebreak(GroupStanding.Tiebreak t) { tiebreak = t == null ? GroupStanding.Tiebreak.SETS_POINTS : t; }
+    public java.util.List<GroupRanking.Criterion> getRanking() { return ranking; }
+
+    public void setRanking(java.util.List<GroupRanking.Criterion> order) {
+        ranking = order == null ? GroupRanking.Preset.SETS_POINTS.getOrder() : java.util.List.copyOf(new java.util.LinkedHashSet<>(order));
+    }
+
+    /** Für die Turnierdatei ({@code null}, wenn „tiebreak“ allein genügt). */
+    public String rankingCode() {
+        return ranking.equals(getTiebreak().getOrder()) ? null : GroupRanking.encode(ranking);
+    }
+
+    public void setRankingCode(String code) {
+        java.util.List<GroupRanking.Criterion> l = GroupRanking.decode(code);
+        if (l != null) ranking = l;
+    }
+
+    /** Ähnlichste Regel von vor 1.24.0 – steht zusätzlich in der Datei, damit ältere Versionen sie noch öffnen können. */
+    public GroupStanding.Tiebreak getTiebreak() {
+        int d = ranking.indexOf(GroupRanking.Criterion.DIRECT), s = ranking.indexOf(GroupRanking.Criterion.SETS);
+        return d >= 0 && (s < 0 || d < s) ? GroupStanding.Tiebreak.HEAD_TO_HEAD : GroupStanding.Tiebreak.SETS_POINTS;
+    }
+
+    public void setTiebreak(GroupStanding.Tiebreak t) { setRanking(t == null ? null : t.getOrder()); }
+
+    /** 1.24.0 (#246): offene Spiele der Klasse, als zuletzt neu eingereiht wurde – Grundlage des anteiligen Mischens (0 = noch nie). */
+    private int queueBase;
+
+    public int getQueueBase() { return queueBase; }
+    public void setQueueBase(int n) { queueBase = Math.max(0, n); }
     public TournamentMode getNextPhase() { return nextPhase; }
     public void setNextPhase(TournamentMode m) { nextPhase = m == null ? TournamentMode.NONE : m; }
     public int getQualifiers() { return qualifiers; }

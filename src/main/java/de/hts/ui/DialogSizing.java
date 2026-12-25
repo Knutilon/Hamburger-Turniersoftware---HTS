@@ -81,6 +81,8 @@ final class DialogSizing {
         if (w.getWidth() > screen.getWidth()) w.setWidth(screen.getWidth());
         if (w.getX() + w.getWidth() > screen.getMaxX()) w.setX(Math.max(screen.getMinX(), screen.getMaxX() - w.getWidth()));
         if (w.getY() + w.getHeight() > screen.getMaxY()) w.setY(Math.max(screen.getMinY(), screen.getMaxY() - w.getHeight()));
+        if (w.getX() < screen.getMinX()) w.setX(screen.getMinX());        // 1.24.0: auch links und oben nicht hinaus
+        if (w.getY() < screen.getMinY()) w.setY(screen.getMinY());
     }
 
     private static void resize(DialogPane pane, boolean[] state) {

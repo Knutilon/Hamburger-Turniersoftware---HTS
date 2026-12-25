@@ -9,7 +9,7 @@
 package de.hts.ui;
 
 import de.hts.tournament.GroupDraw;
-import de.hts.tournament.GroupStanding;
+import de.hts.tournament.GroupRanking;
 import de.hts.tournament.PlayingClass;
 import de.hts.tournament.SwissSystem;
 import de.hts.tournament.Tournament;
@@ -35,7 +35,7 @@ import java.util.Random;
 
 /**
  * „Modus festlegen“ – sobald die Teilnehmenden der Klasse feststehen: Modus und Optionen für Phase 1
- * (Setzung, Gruppen, Vereinsgleichheit, Gleichstand, Runden) und gleich auslosen.
+ * (Setzung, Gruppen, Vereinsgleichheit, Gruppenranking, Runden) und gleich auslosen.
  */
 final class ModeDialog extends Dialog<Boolean> {
 
@@ -142,12 +142,7 @@ final class ModeDialog extends Dialog<Boolean> {
         size.setPrefWidth(80);
         count.setPrefWidth(80);
 
-        ToggleGroup tb = new ToggleGroup();
-        RadioButton tbSets = new RadioButton("Satz- und Ballverhältnis");
-        RadioButton tbH2h = new RadioButton("direkter Vergleich");
-        tbSets.setToggleGroup(tb);
-        tbH2h.setToggleGroup(tb);
-        (c.getTiebreak() == GroupStanding.Tiebreak.HEAD_TO_HEAD ? tbH2h : tbSets).setSelected(true);
+        RankingPicker tbBox = new RankingPicker(c.getRanking());            // 1.24.0 (#245)
 
         Spinner<Integer> rounds = new Spinner<>(1, SwissSystem.maxRounds(Math.max(2, n)),
                 c.getSwissRounds() > 0 ? Math.min(c.getSwissRounds(), SwissSystem.maxRounds(Math.max(2, n))) : SwissSystem.defaultRounds(n));
@@ -264,7 +259,7 @@ final class ModeDialog extends Dialog<Boolean> {
         grid.setHgap(10);
         grid.setVgap(10);
         Label lMode = new Label("Modus:"), lSeed = new Label("Setzung:"), lGroups = new Label("Gruppen:"),
-                lTb = new Label("Bei gleichem Spielverhältnis:"), lRounds = new Label("Anzahl Runden:"),
+                lTb = new Label("Gruppenranking:"), lRounds = new Label("Anzahl Runden:"),
                 lSets = new Label("Gewinnsätze:"), lClubs = new Label("Vereinsgleichheit beachten:");
         for (Label l : new Label[]{lMode, lSeed, lGroups, lTb, lRounds, lSets, lClubs, lExempt, lAdv}) l.getStyleClass().add("class-name");
         lExempt.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
@@ -276,13 +271,14 @@ final class ModeDialog extends Dialog<Boolean> {
         }
         HBox groupsBox = new HBox(8, bySize, size, new Label("oder"), byCount, count);
         groupsBox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
-        HBox tbBox = new HBox(12, tbSets, tbH2h);
         VBox modeBox = new VBox(8, mode, lateInfo);          // 1.13.0 (#191)
         grid.addRow(0, lMode, modeBox);
         grid.addRow(1, lSeed, seed);
         grid.addRow(2, lGroups, groupsBox);
         grid.addRow(3, lClubs, clubs);
         grid.addRow(4, lTb, tbBox);
+        javafx.scene.layout.GridPane.setValignment(lTb, javafx.geometry.VPos.TOP);
+        lTb.setPadding(new Insets(6, 0, 0, 0));
         grid.addRow(5, lRounds, rounds);
         grid.addRow(6, lSets, sets);
         grid.addRow(7, lExempt, exemptBox);
@@ -474,7 +470,7 @@ final class ModeDialog extends Dialog<Boolean> {
                 e.consume();
                 return;
             }
-            c.setTiebreak(tbH2h.isSelected() && !c.isTeam() ? GroupStanding.Tiebreak.HEAD_TO_HEAD : GroupStanding.Tiebreak.SETS_POINTS);
+            c.setRanking(c.isTeam() ? GroupRanking.Preset.SETS_POINTS.getOrder() : tbBox.order());
             c.setSwissRounds(rounds.getValue());
             boolean seeded = s != Seed.RANDOM;
             try {

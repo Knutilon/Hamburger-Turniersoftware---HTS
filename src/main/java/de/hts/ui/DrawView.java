@@ -14,6 +14,7 @@ import de.hts.tournament.KnockoutBracket;
 import de.hts.tournament.KnockoutDraw;
 import de.hts.tournament.Match;
 import de.hts.tournament.MatchStatus;
+import de.hts.tournament.GroupRanking;
 import de.hts.tournament.PlayingClass;
 import de.hts.tournament.Tournament;
 import de.hts.tournament.TournamentMode;
@@ -99,9 +100,6 @@ public final class DrawView {
     private final Spinner<Integer> countSpinner = new Spinner<>(1, 64, 2);
     private final Label groupPreview = new Label();
     private final HBox groupRow;
-    private final ToggleGroup tiebreakGroup = new ToggleGroup();
-    private final RadioButton tbSets = new RadioButton("Satz- und Ballverhältnis");
-    private final RadioButton tbH2h = new RadioButton("direkter Vergleich");
     private final HBox phaseRow;
     private final Label followLabel = new Label();
     private final Button followBtn = new Button("Phase abschließen", Icons.of(Icons.START, 14));
@@ -116,9 +114,9 @@ public final class DrawView {
     private java.util.Set<String> clashIds = java.util.Set.of();
     /** 0.38 (#56): „PDF / Drucken ▾“ – Gruppenauswahl im Menü statt Text „alle Gruppen“. */
     private final javafx.scene.control.MenuButton printBtn = new javafx.scene.control.MenuButton("PDF / Drucken");
-    /** 0.38 (#56): Gleichstand als Auswahl statt zweier Optionsfelder. */
-    private final javafx.scene.control.ComboBox<String> tiebreakBox = new javafx.scene.control.ComboBox<>();
-    private static final String TB_SETS = "Gleichstand: Satz- und Ballverhältnis", TB_H2H = "Gleichstand: direkter Vergleich";
+    /** 0.38 (#56), 1.24.0 (#245): Gruppenranking – Vorlagen und „Eigene Reihenfolge festlegen“ im Menü. */
+    private final javafx.scene.control.MenuButton rankingBtn = new javafx.scene.control.MenuButton();
+    private final Tooltip rankingTip = new Tooltip();
     /** 0.38 (#51, #58) */
     private final Button endEarlyBtn = new Button("Phase vorzeitig beenden");
     private final Button undoEndBtn = new Button("Beenden zurücknehmen");
@@ -126,7 +124,6 @@ public final class DrawView {
     private final Spinner<Integer> roundsSpinner = new Spinner<>(1, 99, 3);
     private final Label swissPreview = new Label();
     private final HBox swissRow;
-    private final Label tbLabel = new Label("Bei gleichem Spielverhältnis:");
     private final Button finishBtn = new Button("Klasse beenden");
     private final VBox overviewBox = new VBox(12);
     private final javafx.scene.transform.Scale zoomScale = new javafx.scene.transform.Scale(1, 1, 0, 0);
@@ -311,25 +308,14 @@ public final class DrawView {
         groupRow.setAlignment(Pos.CENTER_LEFT);
         groupRow.managedProperty().bind(groupRow.visibleProperty());
 
-        // Platzierung bei gleichem Spielverhältnis + Folgephase
-        tbSets.setToggleGroup(tiebreakGroup);
-        tbH2h.setToggleGroup(tiebreakGroup);
-        tiebreakGroup.selectedToggleProperty().addListener((o, a, b) -> onPhaseSettingsChanged());
-        tbLabel.getStyleClass().add("class-name");
-        for (Node n : new Node[]{tbLabel, tbSets, tbH2h}) n.managedProperty().bind(n.visibleProperty());
-        printBtn.getStyleClass().add("action-menu");                // 0.39 (#65): wie „Gleichstand“
+        printBtn.getStyleClass().add("action-menu");                // 0.39 (#65)
         printBtn.setTooltip(new Tooltip("PDF dieser Phase anzeigen (speichern/drucken): je Gruppe eine A4-Seite mit Tabelle und Spielplan"));
         printBtn.managedProperty().bind(printBtn.visibleProperty());
         printBtn.setMinWidth(Region.USE_PREF_SIZE);
-        tiebreakBox.getItems().setAll(TB_SETS, TB_H2H);
-        tiebreakBox.getStyleClass().add("pill-combo");
-        tiebreakBox.setMinWidth(Region.USE_PREF_SIZE);
-        tiebreakBox.managedProperty().bind(tiebreakBox.visibleProperty());
-        tiebreakBox.setTooltip(new Tooltip("Platzierung bei gleichem Spielverhältnis"));
-        tiebreakBox.valueProperty().addListener((o, a, b) -> {
-            if (updating || b == null) return;
-            (TB_H2H.equals(b) ? tbH2h : tbSets).setSelected(true);      // wie bisher über die (ausgeblendeten) Optionsfelder
-        });
+        rankingBtn.getStyleClass().add("action-menu");
+        rankingBtn.setMinWidth(Region.USE_PREF_SIZE);
+        rankingBtn.managedProperty().bind(rankingBtn.visibleProperty());
+        rankingBtn.setTooltip(rankingTip);
         endEarlyBtn.getStyleClass().add("pill");
         endEarlyBtn.managedProperty().bind(endEarlyBtn.visibleProperty());
         endEarlyBtn.setMinWidth(Region.USE_PREF_SIZE);
@@ -378,7 +364,7 @@ public final class DrawView {
         finishBtn.setVisible(false);
         finishBtn.managedProperty().bind(finishBtn.visibleProperty());
         followBtn.managedProperty().bind(followBtn.visibleProperty());
-        phaseRow = new HBox(10, tbLabel, tbSets, tbH2h);
+        phaseRow = new HBox(10);
         phaseRow.setAlignment(Pos.CENTER_LEFT);
         phaseRow.managedProperty().bind(phaseRow.visibleProperty());
         followBtn.getStyleClass().add("navy-pill");
@@ -462,11 +448,11 @@ public final class DrawView {
         searchRow = new HBox(8, groupSearch, clearSearch, searchInfo);
         searchRow.setAlignment(Pos.CENTER_LEFT);
         searchRow.managedProperty().bind(searchRow.visibleProperty());
-        // 0.38 (#56): Zeile 1 Suche · Gleichstand · rechts Infozeile; Zeile 2 alle Knöpfe (umbrechend)
+        // 0.38 (#56): Zeile 1 Suche · Gruppenranking · rechts Infozeile; Zeile 2 alle Knöpfe (umbrechend)
         phaseRow.setVisible(false);
         settingsSummary.setMinWidth(0);
-        // 0.39 (#65): alles in EINER Zeile – Suche, Gleichstand, Knöpfe; rechts die Infozeile; Umbruch nur, wenn es nicht passt
-        actionRow.getChildren().add(0, tiebreakBox);
+        // 0.39 (#65): alles in EINER Zeile – Suche, Gruppenranking, Knöpfe; rechts die Infozeile; Umbruch nur, wenn es nicht passt
+        actionRow.getChildren().add(0, rankingBtn);
         actionRow.getChildren().add(0, searchRow);
         Ui.oneLineWhenPossible(actionRow);
         HBox.setHgrow(actionRow, Priority.ALWAYS);
@@ -693,15 +679,12 @@ public final class DrawView {
                     .setMax(de.hts.tournament.SwissSystem.maxRounds(Math.max(2, n)));
             roundsSpinner.getValueFactory().setValue(tournament.swissRounds(c));
             updateSwissPreview(c);
-            tiebreakBox.setVisible(m == TournamentMode.GROUPS);
+            rankingBtn.setVisible(m == TournamentMode.GROUPS && !c.isTeam());
             printBtn.setVisible(c.isDrawn());
             fillPrintMenu(c);
-            (c.getTiebreak() == de.hts.tournament.GroupStanding.Tiebreak.HEAD_TO_HEAD ? tbH2h : tbSets).setSelected(true);
-            tiebreakBox.setValue(c.getTiebreak() == de.hts.tournament.GroupStanding.Tiebreak.HEAD_TO_HEAD ? TB_H2H : TB_SETS);
+            fillRankingMenu(c);
             boolean fixed = c.getFollowUpClass() != null || first.isFinished();
-            tbSets.setDisable(fixed);
-            tbH2h.setDisable(fixed);
-            tiebreakBox.setDisable(fixed);
+            rankingBtn.setDisable(fixed);
             updateFollowRow(c);
 
             if (c.isDrawn()) seeded.setSelected(c.isDrawSeeded());
@@ -1065,11 +1048,42 @@ public final class DrawView {
         return root.getScene() == null ? null : root.getScene().getWindow();
     }
 
-    private void onPhaseSettingsChanged() {
+    /** 1.24.0 (#245): Vorlagen zur Auswahl, oben im Menü die geltende Reihenfolge; „Eigene Reihenfolge festlegen“ öffnet das Fenster. */
+    private void fillRankingMenu(PlayingClass c) {
+        List<GroupRanking.Criterion> order = c.getRanking();
+        String now = GroupRanking.label(order);
+        rankingBtn.setText("Gruppenranking: " + now);
+        rankingTip.setText("Reihenfolge: " + GroupRanking.text(order));
+        Label text = new Label("Es zählt: " + GroupRanking.text(order));
+        text.getStyleClass().add("hint");
+        text.setWrapText(true);
+        text.setMaxWidth(340);
+        text.setMinHeight(Region.USE_PREF_SIZE);
+        javafx.scene.control.CustomMenuItem head = new javafx.scene.control.CustomMenuItem(text, false);
+        head.getStyleClass().add("menu-note");
+        rankingBtn.getItems().setAll(head, new javafx.scene.control.SeparatorMenuItem());
+        ToggleGroup g = new ToggleGroup();
+        for (GroupRanking.Preset p : GroupRanking.Preset.values()) {
+            javafx.scene.control.RadioMenuItem i = new javafx.scene.control.RadioMenuItem(p.getLabel());
+            i.setToggleGroup(g);
+            i.setSelected(p.getLabel().equals(now));
+            i.setOnAction(e -> setRanking(p.getOrder()));
+            rankingBtn.getItems().add(i);
+        }
+        javafx.scene.control.RadioMenuItem own = new javafx.scene.control.RadioMenuItem("Eigene Reihenfolge festlegen");
+        own.setToggleGroup(g);
+        own.setSelected(GroupRanking.CUSTOM.equals(now));
+        own.setOnAction(e -> {
+            new RankingDialog(window(), order).showAndWait().ifPresent(this::setRanking);
+            if (current != null) fillRankingMenu(current);              // abgebrochen: Markierung zurück
+        });
+        rankingBtn.getItems().add(own);
+    }
+
+    private void setRanking(List<GroupRanking.Criterion> order) {
         PlayingClass c = current;
-        if (updating || c == null) return;
-        c.setTiebreak(tbH2h.isSelected() ? de.hts.tournament.GroupStanding.Tiebreak.HEAD_TO_HEAD
-                : de.hts.tournament.GroupStanding.Tiebreak.SETS_POINTS);
+        if (updating || c == null || order.equals(c.getRanking())) return;
+        c.setRanking(order);
         tournament.markModified();
         show(c);
     }
@@ -1085,7 +1099,8 @@ public final class DrawView {
             if (!b.managedProperty().isBound()) b.setManaged(false);
         }
         thirdBtn.setDisable(true);
-        tiebreakBox.setDisable(true);
+        fillRankingMenu(c);
+        rankingBtn.setDisable(true);
         PlayingClass running = tournament.correctedPhase(c);
         PlayingClass source = c.getSourceClass() == null ? null : tournament.findClass(c.getSourceClass()).orElse(null);
         int n = source == null ? 2 : tournament.phaseNumber(source) + 1;

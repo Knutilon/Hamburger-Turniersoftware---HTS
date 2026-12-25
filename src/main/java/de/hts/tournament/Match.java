@@ -181,6 +181,13 @@ public final class Match {
     /** auch zum Laden */
     public void setDeferredAt(LocalDateTime t) { deferredAt = t; }
 
+    /** 1.24.0 (#247): vorgezogen seit ({@code null} = nicht vorgezogen). */
+    private LocalDateTime pulledAt;
+
+    public LocalDateTime getPulledAt() { return pulledAt; }
+    public void setPulledAt(LocalDateTime t) { pulledAt = t; }
+    public boolean isPulled() { return pulledAt != null && deferredAt == null && status == MatchStatus.QUEUED; }
+
     void clearScore() {
         deferredAt = null;
         lineupA = java.util.List.of();

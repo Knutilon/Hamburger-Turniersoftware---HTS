@@ -1399,3 +1399,13 @@
 .xml-class-row .check-box { -fx-font-weight: bold; }
 .button.more-options { -fx-background-color: white; -fx-background-radius: 12; -fx-border-color: -hts-line; -fx-border-radius: 12; -fx-padding: 8 14 8 14; -fx-alignment: CENTER_LEFT; }
 .more-options .hint { -fx-font-weight: normal; }
+
+/* 1.24.0 (#245): Gruppenranking festlegen */
+.option-card.ranking-off .class-name { -fx-text-fill: -hts-muted; -fx-font-weight: normal; }
+.option-card.ranking-lot { -fx-background-color: -hts-row; -fx-border-color: transparent; }
+/* 1.24.0 (#246/#247): Warteschlange */
+.chip-pulled { -fx-background-color: #005e3f; -fx-text-fill: white; -fx-font-weight: bold; }
+.queue-row.queue-pulled { -fx-background-color: #ecfaf4; -fx-border-color: #3f9b74; -fx-border-width: 2; -fx-border-radius: 12; }
+.queue-busy { -fx-font-size: 12px; -fx-text-fill: #8a5a00; }
+/* 1.24.0 (#249): Ausrichterprofile */
+.profile-bar { -fx-background-color: white; -fx-border-color: -hts-line; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 10 14 10 14; }

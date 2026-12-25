@@ -25,6 +25,23 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.24.0
+
+- **Gruppenranking frei einstellbar:** Spielverhältnis, Satzverhältnis, direkter Vergleich und Punktverhältnis lassen sich
+  einzeln ein- und ausschalten und in jede Reihenfolge bringen; das Los steht immer am Ende. Vorlagen: „Satz- und
+  Ballverhältnis“, „Direkter Vergleich“ (beide wie bisher) und „Nur Los“. Bestehende Turniere behalten ihre Platzierungen.
+- **Klassen in der Warteschlange mischen:** Auf der Seite „Tische“ wählt man die Art der Einreihung: pro Klasse, pro Phase
+  einer Klasse (wie bisher), pro Runde in einer Gruppe oder sobald ein Spiel möglich ist. Die letzten beiden mischen die
+  Klassen anteilig nach offenen Spielen.
+- **Wer spielt gerade wo?** Am wartenden Spiel steht, wer daraus noch an welchem Tisch spielt.
+- **Spiele vorziehen:** „Vorziehen“ gibt einem wartenden Spiel den nächsten passenden Tisch, auch vor höherer Priorität.
+- **Neu einreihen:** ordnet alle wartenden Spiele neu, auf Knopfdruck und beim Start weiterer Klassen.
+- **Mehrere Ausrichterprofile:** Name, Logo, Live-Server und Schlüssel je Verein oder Verband, je Turnier wählbar. Die
+  Schlüssel bleiben verschlüsselt auf dem Rechner und stehen nie in der Turnierdatei.
+- **Behoben:** Nach „Letztes Ergebnis zurücknehmen“ in einer angehaltenen Phase konnte eine Person beim Fortsetzen an zwei
+  Tischen stehen. Schlug das Löschen vom Live-Server fehl, fehlte die Meldung dazu. Manche Fenster ragten bei kleinem
+  Bildschirm links oder oben hinaus.
+
 ## Neu in 1.23.0
 
 - **Neues Turnier aus der click-TT-Datei:** „Neues Turnier“ hat zwei Reiter. Unter „Aus click-TT-Datei (XML)“ zieht man
