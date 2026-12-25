@@ -98,6 +98,9 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    wie „Alle/Einzel/Doppel“ unverändert. E1/E2 (D2 auch im Hauptmenü) sind damit überholt.
    Klassen: Zeile 1 Auslosung verwerfen, Phase anhalten, Phase vorzeitig beenden (Infozeile rechts), Zeile 2 Suche,
    Gruppenranking, PDF / Drucken.
+8. **Präsentationsansicht: Kopfzeile übersichtlicher** (#258, Nutzer 25.12.2026): Knöpfe rechts neben dem Titel, beim Laufen „Anzeige
+   beenden“ (rot) statt „starten“, Statuszeile in der Karte mit Wechselzeit und Reihenfolge. OFFEN: G1/G2 (Vorschlag) oder G3
+   (Steuerkarte) im selben Canvas.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
