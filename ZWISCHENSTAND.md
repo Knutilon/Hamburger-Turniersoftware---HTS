@@ -73,6 +73,11 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 1. **Klassen: „Spiel um Platz 3“ in Zeile 1, Suche dynamisch in Zeile 2** (#262, Nutzer 25.12.2026): Zeile 1 alle Knöpfe zur Phase,
    Zeile 2 Suche (füllt den Platz), Gruppenranking, PDF / Drucken. Ursache des Umbruchs: settingsSummary in DrawView (firstRow)
    hat eine Mindestbreite bis 45 %. Knöpfe bekommen Vorrang, die Infozeile nur den Rest (umbrechen, notfalls unter die Knöpfe).
+2. **KO-Baum übersichtlicher, Sätze an der ausgehenden Linie** (#263, Nutzer 25.12.2026: „K3 passt – auch auf Einzel-KO-Phasen anwenden“;
+   Entwurf K3 im Canvas): Sätze auf der ausgehenden Linie (drei darauf, weitere darunter), Satzverhältnis in der Karte, Karten so
+   hoch wie der Inhalt, Freilose als schmale graue Zeilen, laufende Spiele grün umrandet mit Tisch, Rundentitel mit Stand,
+   kurzer Infotext. Gilt für Einzel und Doppel in allen KO-Phasen. Sonst nichts verändern (Nutzer: „den Rest bitte nicht
+   verändern“); zweiter Bildschirm und PDF bleiben. Entwürfe J1 bis J5 (Redesign ganzes Programm) sind NICHT gewünscht.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
