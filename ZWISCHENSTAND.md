@@ -70,7 +70,9 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
 Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.24.x)
 
-Zurzeit leer.
+1. **Klassen: „Spiel um Platz 3“ in Zeile 1, Suche dynamisch in Zeile 2** (#262, Nutzer 25.12.2026): Zeile 1 alle Knöpfe zur Phase,
+   Zeile 2 Suche (füllt den Platz), Gruppenranking, PDF / Drucken. Ursache des Umbruchs: settingsSummary in DrawView (firstRow)
+   hat eine Mindestbreite bis 45 %. Knöpfe bekommen Vorrang, die Infozeile nur den Rest (umbrechen, notfalls unter die Knöpfe).
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
