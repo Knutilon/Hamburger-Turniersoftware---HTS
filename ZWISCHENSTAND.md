@@ -74,8 +74,9 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    Satzverhältnis, direkter Vergleich, Punktverhältnis und Los modular in eine Reihenfolge bringen, auch nur eine Teilmenge.
    Vorlagen: „Satz- und Ballverhältnis“ und „Direkter Vergleich“ (beide wie heute), „HWO D 7.8.4“ (Spielverhältnis,
    Satzverhältnis, direkter Vergleich, Punktverhältnis, Los), „Eigene Reihenfolge“. Direkter Vergleich = nur Spiele unter
-   den bis dahin noch Gleichen (Spielpunkte, Sätze, Bälle). Los immer am Ende und immer letztes Mittel, auch wenn nicht
-   gewählt. Bestehende Turniere behalten ihre Platzierungen (heute zählen nach den Bällen noch die gewonnenen Sätze),
+   den bis dahin noch Gleichen (Spielpunkte, Sätze, Bälle). Los immer am Ende und immer dabei; NUR Los muss möglich
+   sein (eigene Vorlage, mit Hinweis, dass Ergebnisse nicht zählen). VARIANTE NOCH OFFEN, vor der Umsetzung fragen: A eigenes
+   Fenster zum Anpassen, B direkt in „Modus festlegen“ (Design-Canvas https://claude.ai/artifact/AUL2iT1G6td7mhGFj2Gs6g). Bestehende Turniere behalten ihre Platzierungen (heute zählen nach den Bällen noch die gewonnenen Sätze),
    Voreinstellung unverändert. „Modus festlegen“ und Auswahl „Gleichstand“; prüfen, ob der Live-Server die Reihenfolge
    kennen muss; Handbuch „Gruppentabellen“ ergänzen.
 
