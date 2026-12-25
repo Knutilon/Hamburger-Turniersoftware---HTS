@@ -89,6 +89,9 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 5. **Teilnehmende sauber ausrichten** (#255, Nutzer 25.12.2026: „generelles Design passt, noch etwas alignen“, „C1 passt“; Entwurf C1 im selben
    Canvas): eine linke Kante für Suche, Filter und Kästchen, Spaltentitel genau über den Werten, Suchfeld so breit wie der
    Anwesenheits-Filter, Auswahlen gleich hoch, gleich breit und einheitlich grau, 10 px Abstand.
+6. **Spiele: Gruppenfilter erst nach Auswahl einer Klasse** (#256, Nutzer 25.12.2026): bei „Alle Klassen“ gesperrt mit „Erst Klasse
+   wählen“ (heute mischt „Gruppe A“ alle Klassen); mit Klasse nur deren Gruppen und KO-Runden, Beschriftung „Gruppe/Runde:“;
+   Klassenwechsel setzt auf „Alle“ zurück.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
