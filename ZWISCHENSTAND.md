@@ -98,8 +98,8 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    Start einer Klasse.
 5. **Mehrere Ausrichterprofile auf einem Rechner** (Nutzer 25.12.2026, GitHub #249): Profil = Name, Logo, Adresse des
    Live-Servers, Ausrichter-Schlüssel; anlegen, bearbeiten, löschen, eines als Vorgabe. Heutige Angaben werden das erste
-   Profil. NOCH OFFEN, vor der Umsetzung fragen: Profil je Turnier wählen oder programmweit umschalten. Schlüssel nur auf dem
-   Rechner, nie in der Turnierdatei; veröffentlichte Turniere nie mit fremdem Schlüssel hochladen; fehlendes Profil melden.
+   Profil. ENTSCHIEDEN (Nutzer 25.12.2026): Profil je Turnier wählen, im Fenster „Neues Turnier“ (beide Reiter)
+   und unter „Bearbeiten“; Auswahl nur sichtbar, wenn es mehr als ein Profil gibt. Schlüssel nur auf dem Rechner, nie in der Turnierdatei; veröffentlichte Turniere nie mit fremdem Schlüssel hochladen; fehlendes Profil melden.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
