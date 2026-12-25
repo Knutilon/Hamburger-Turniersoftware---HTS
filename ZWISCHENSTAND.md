@@ -80,8 +80,8 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    Voreinstellung unverändert. „Modus festlegen“ und Auswahl „Gleichstand“; prüfen, ob der Live-Server die Reihenfolge
    kennen muss; Handbuch „Gruppentabellen“ ergänzen.
 2. **Warteschlange: Klassen mischen** (Nutzer 25.12.2026, GitHub #246): Für das Turnier einstellbar, aus = wie bisher; mischt
-   laufende Klassen gleicher Priorität, höhere Priorität geht weiter vor. NOCH OFFEN, vor der Umsetzung fragen: anteilig
-   nach offenen Spielen oder streng abwechselnd. Wer gerade spielt (auch in einer anderen Klasse), wird wie bisher
+   laufende Klassen gleicher Priorität, höhere Priorität geht weiter vor. ENTSCHIEDEN (Nutzer 25.12.2026): anteilig
+   nach offenen Spielen, damit die Klassen etwa gleichzeitig fertig werden. Wer gerade spielt (auch in einer anderen Klasse), wird wie bisher
    übersprungen; neu steht am wartenden Spiel, wer an welchem Tisch in welcher Klasse spielt.
 3. **Warteschlange: Spiele vorziehen** (Nutzer 25.12.2026, GitHub #247): „Vorziehen“ am wartenden Spiel (kommt als Nächstes
    dran, gekennzeichnet, rücknehmbar), auch vor höherer Priorität; spielt jemand daraus noch, wartet es vorn. Bekommt anders
