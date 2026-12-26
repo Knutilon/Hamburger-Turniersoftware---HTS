@@ -76,7 +76,7 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    alle Spiele der Partei nicht, sie steht auf dem letzten Platz und spielt auch in Folgephasen nicht mehr; Abbruch behält die gespielten
    Sätze (X:11, Rest 0:11), „nicht angetreten“ getrennt wählbar; click-TT mit den richtigen Sätzen. Nur neu ausgeloste Klassen.
 3. **Schweizer System: Rest von Regel 7.6** (#272): Reihenfolge Siege, Buchholz, Feinbuchholz, direkter Vergleich, Los (Nutzer: „Feinbuchholzzahl
-   gehört zur Buchholzzahl. Sätze und bälle müssen aber durch ‚los‘ ersetzt werden“), im Endstand bestätigt, Spalte FBHZ bleibt; nach einer Aufgabe je Runde
+   gehört zur Buchholzzahl. Sätze und bälle müssen aber durch ‚los‘ ersetzt werden“), im Endstand bestätigt, Spalte FBHZ bleibt, Freilos zählt in der FBHZ nicht (kein Gegner); nach einer Aufgabe je Runde
    eine kampflose Niederlage. Neuer Regelstand (SwissSystem.RULES 2), Badeni und ältere Klassen davon unberührt.
 4. **Gruppenranking: zwei regelgerechte Vorlagen** (#273): Spiele, Sätze, Bälle, direkter Vergleich (neuer Standard für neue Klassen) und Spiele,
    Sätze, direkter Vergleich, Bälle; danach sofort das Los. Keine Paragrafen als Namen in der Oberfläche.
