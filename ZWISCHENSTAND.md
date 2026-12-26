@@ -75,8 +75,9 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 2. **Aufgabe und Nichtantreten regelgerecht** (#271, Nutzer 26.12.2026: „auf die featureliste nehmen“; Regeln 7.9, 7.10, 7.12): In Gruppen zählen
    alle Spiele der Partei nicht, sie steht auf dem letzten Platz und spielt auch in Folgephasen nicht mehr; Abbruch behält die gespielten
    Sätze (X:11, Rest 0:11), „nicht angetreten“ getrennt wählbar; click-TT mit den richtigen Sätzen. Nur neu ausgeloste Klassen.
-3. **Schweizer System: Rest von Regel 7.6** (#272): nach dem direkten Vergleich entscheidet das Los (kein Feinbuchholz, keine Sätze/Bälle);
-   nach einer Aufgabe je Runde eine kampflose Niederlage. Neuer Regelstand (SwissSystem.RULES 2), Badeni und ältere Klassen davon unberührt.
+3. **Schweizer System: Rest von Regel 7.6** (#272): Reihenfolge Siege, Buchholz, Feinbuchholz, direkter Vergleich, Los (Nutzer: „Feinbuchholzzahl
+   gehört zur Buchholzzahl. Sätze und bälle müssen aber durch ‚los‘ ersetzt werden“), Spalte FBHZ bleibt; nach einer Aufgabe je Runde
+   eine kampflose Niederlage. Neuer Regelstand (SwissSystem.RULES 2), Badeni und ältere Klassen davon unberührt.
 4. **Gruppenranking: zwei regelgerechte Vorlagen** (#273): Spiele, Sätze, Bälle, direkter Vergleich (neuer Standard für neue Klassen) und Spiele,
    Sätze, direkter Vergleich, Bälle; danach sofort das Los. Keine Paragrafen als Namen in der Oberfläche.
 5. **Fortgesetztes KO und Trostrunde ab Phase 1** (#274, Nutzer 26.12.2026): für Einzel und Doppel, Bedienung wie die Pläne in Phase 2.
