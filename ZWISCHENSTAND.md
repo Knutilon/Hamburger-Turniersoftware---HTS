@@ -72,6 +72,16 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 
 1. **FEHLER Aufgabe im KO** (#270, gefunden 26.12.2026): Wer im KO, doppelten KO oder Platzierungsplan aufgibt, wird für später entstehende
    Spiele (Platz 3, Trostrunde) wieder aufgerufen. Soll: alle weiteren Spiele der Phase kampflos für die Gegner (`applyRetirement`).
+2. **Aufgabe und Nichtantreten regelgerecht** (#271, Nutzer 26.12.2026: „auf die featureliste nehmen“; Regeln 7.9, 7.10, 7.12): In Gruppen zählen
+   alle Spiele der Partei nicht, sie steht auf dem letzten Platz und spielt auch in Folgephasen nicht mehr; Abbruch behält die gespielten
+   Sätze (X:11, Rest 0:11), „nicht angetreten“ getrennt wählbar; click-TT mit den richtigen Sätzen. Nur neu ausgeloste Klassen.
+3. **Schweizer System: Rest von Regel 7.6** (#272): nach dem direkten Vergleich entscheidet das Los (kein Feinbuchholz, keine Sätze/Bälle);
+   nach einer Aufgabe je Runde eine kampflose Niederlage. Neuer Regelstand (SwissSystem.RULES 2), Badeni und ältere Klassen unverändert.
+4. **Gruppenranking: zwei regelgerechte Vorlagen** (#273): Spiele, Sätze, Bälle, direkter Vergleich (neuer Standard für neue Klassen) und Spiele,
+   Sätze, direkter Vergleich, Bälle; danach sofort das Los. Keine Paragrafen als Namen in der Oberfläche.
+
+NICHT eingetragen (Nutzer hat dazu nichts gewählt, 26.12.2026): Schweizer System für Doppel, Trostrunde und fortgesetztes KO ab Phase 1,
+mehrtägige Turniere.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
