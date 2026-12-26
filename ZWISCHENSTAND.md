@@ -92,6 +92,8 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    „als Nächstes“, „Gewinner Spiel n“, Rundentitel mit Stand, Umschalter Baum/Liste. Am Handy Bedienung wie heute, nur neue Karten.
 6. **Livescoring: Seite „Tische“ neu** (#267, Nutzer: „L6 und L7 akzeptiert“): Umschalter „Nach Tischen“ (L6, Start: Zeile je Tisch,
    darunter „Als Nächstes“) und „Nach Klassen“ (L7: Karte je Klasse mit Fortschritt, laufenden Spielen, nächstem und letztem Spiel).
+7. **FEHLER Schweizer System/Badeni** (#268, gefunden 26.12.2026): Wertet eine Korrektur auf „Aufgabe“ das letzte offene Spiel der Runde
+   kampflos, wird die nächste Runde nicht ausgelost (`correctResult` ohne `advanceSwiss`).
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
