@@ -90,8 +90,9 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    SwissPairing, „Erster gegen Letzten“ bleibt. Nur für neu ausgeloste Klassen.
 9. **Badeni: Rundenvorschlag** (#278, Nutzer: „können wir so machen“): bis 19 Personen 5, ab 20 Personen 6 Runden; ab 43 Personen Hinweis
    auf „Weitere Runde“ und „Spieler pausieren“. Schon ausgeloste Klassen behalten 5.
-10. **FEHLER KO nach Gruppenphase** (#279, gefunden 26.12.2026): Erster und Zweiter einer Gruppe immer in verschiedene Hälften, je Hälfte
-    bester Sieger gegen schwächsten Zweiten. Nutzer: „nur für KO Phasen anwenden NACH Gruppenphasen“. OFFEN: wer die Freilose bekommt.
+10. **Neuer Modus „Hamburger Meisterschaft“** (#279, Nutzer 26.12.2026: „als eigenen MODUS einführen“, „nicht generell für alle so ändern“):
+    Gruppenphase und KO; Sieger nach Gruppennummer gesetzt, Erster und Zweiter einer Gruppe in verschiedenen Hälften, Vereine getrennt mit
+    25-%-Regel. Übrige Modi unverändert, dort nur den Satz im Handbuch berichtigen. Annahme: Freilose an die Gruppensieger (Bestätigung offen).
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
