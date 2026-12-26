@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.25.1 (25.12.2026)
+# Zwischenstand HTS 1.26.0 (26.12.2026)
 
 NEUE SITZUNG: Werkzeuge liegen seit 24.12.2026 im Ordner `werkzeuge/` (Anleitung und Checkliste: `werkzeuge/LIESMICH.md`,
 Einrichten: `werkzeuge/einrichten.sh`). Ältere Pfade weiter unten ($S/…, /home/claude/work/shot…) sind nur noch Verlauf.
@@ -65,41 +65,12 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 - click-TT-Upload der Ergebnisdatei: Praxistest erfolgreich (Nutzer 15.11.2026); Einschränkung unter „Bekannte
   Grenzen“ in der Doku gestrichen (mit 1.1.0 ausgeliefert).
 
-## Feature-Sammlung für 1.26.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
+## Feature-Sammlung für 1.27.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
 
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
-Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.24.x)
+Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.26.x)
 
-1. **Klassen: „Spiel um Platz 3“ in Zeile 1, Suche dynamisch in Zeile 2** (#262, Nutzer 25.12.2026): Zeile 1 alle Knöpfe zur Phase,
-   Zeile 2 Suche (füllt den Platz), Gruppenranking, PDF / Drucken. Ursache des Umbruchs: settingsSummary in DrawView (firstRow)
-   hat eine Mindestbreite bis 45 %. Knöpfe bekommen Vorrang, die Infozeile nur den Rest (umbrechen, notfalls unter die Knöpfe).
-2. **KO-Baum übersichtlicher, Karten wie im Livescoring** (#263, Nutzer 25.12.2026: „HTS Livescoring zeigt … gerne auch so in der
-   Software umsetzen“; Entwürfe K4 Doppel, K5 Einzel, lösen K3 ab): Sätze in Spalten je Seite, gewonnene fett, Satzverhältnis
-   nach einem Strich, gewinnende Seite grün hinterlegt, „Spiel n“ unten, Karten so hoch wie der Inhalt, Freilose als schmale
-   graue Zeilen, laufende Spiele grün umrandet mit Tisch, Rundentitel mit Stand,
-   kurzer Infotext. Gilt für Einzel und Doppel in allen KO-Phasen. Sonst nichts verändern (Nutzer: „den Rest bitte nicht
-   verändern“); zweiter Bildschirm und PDF bleiben. Entwürfe J1 bis J5 (Redesign ganzes Programm) sind NICHT gewünscht.
-3. **Schweizer System und Badeni: Knöpfe in zwei Zeilen** (#264, Nutzer 25.12.2026; entschieden: Entwürfe M1 bis M3 im Canvas):
-   Zeile 1 Knöpfe zur Phase, rechts „Runde 1 von 5 · 6 Spiele offen“ mit Hinweis (Auslosung, Wertung, Badeni-Regeln); Zeile 2
-   Suche (dynamisch, neu), Spieler pausieren, PDF / Drucken; graue Leiste (buildSwiss, setStickyBar) entfällt. „Weitere Runde“
-   erst anzeigen, wenn die letzte eingestellte Runde läuft (Nutzer), dann bis zum Beenden der Klasse; vorher ausgeblendet.
-   Tabelle und Spiele möglichst ohne waagerechtes Scrollen. FEHLER mitbeheben: vor dem Start steht „läuft“ an Runde 1.
-4. **Livescoring: Gruppenseite neu** (#265, Nutzer 25.12.2026: „L1 ist genommen“; Entwurf L1 im Canvas): Gruppen als Karten mit ganzer
-   Tabelle, Weiterkommende mit grüner Kante, laufende Gruppe mit Tisch und Paarung, Freigestellte in einer Zeile, Kopf in einer
-   Zeile (auf allen Turnierseiten), Umschalter Gruppen/KO-Runde/Ergebnis, bis 1200 px mittig. Knopf heißt weiter „Tische“.
-   Neues Server-Paket (gemeinsam mit Punkt 5 und 6). VERWORFEN (Nutzer 25.12.2026): L3, L4 (Handy), L5 (Schweizer System).
-5. **Livescoring: KO-Runde neu** (#266, Nutzer: „L2 akzeptiert“): Baum mit Karten, Sätze in Spalten, laufende Spiele grün mit Tisch,
-   „als Nächstes“, „Gewinner Spiel n“, Rundentitel mit Stand, Umschalter Baum/Liste. Am Handy Bedienung wie heute, nur neue Karten.
-6. **Livescoring: Seite „Tische“ neu** (#267, Nutzer: „L6 und L7 akzeptiert“): Umschalter „Nach Tischen“ (L6, Start: Zeile je Tisch,
-   darunter „Als Nächstes“) und „Nach Klassen“ (L7: Karte je Klasse mit Fortschritt, laufenden Spielen, nächstem und letztem Spiel).
-7. **FEHLER Schweizer System/Badeni** (#268, gefunden 26.12.2026): Wertet eine Korrektur auf „Aufgabe“ das letzte offene Spiel der Runde
-   kampflos, wird die nächste Runde nicht ausgelost (`correctResult` ohne `advanceSwiss`).
-8. **Schweizer System genau nach Regel** (#269, Nutzer 26.12.2026: „ja eintragen“): (1) Tabelle Siege, Buchholz, DIREKTER VERGLEICH, dann
-   Feinbuchholz/Sätze/Bälle; (2) Freilos zählt in der Buchholzzahl mit den Siegen des Tabellenletzten; (3) Paarungen von oben nach
-   unten mit möglichst gleicher Siegzahl; (4) Vorschlag KO-Runden + 2, Hinweis unter KO-Rundenzahl; (5) Runde 1: bessere Hälfte
-   gesetzt, Rest zugelost, übrige gesetzte Person hat Freilos; (6) vorausschauend paaren, damit
-   es auch bei der höchstmöglichen Rundenzahl keine Wiederholung gibt (Nutzer 26.12.2026: „ja bitte“). NUR für neu ausgeloste Klassen (Regel in der .hts gespeichert),
-   Badeni unverändert. Testfall mit erwarteter Schlusstabelle im Issue.
+(noch leer)
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
@@ -130,6 +101,45 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 
 
 ## Umgesetzt
+
+- 1.26.0 umgesetzt (26.12.2026, Nutzer: „kompilieren“): #262 bis #269, NEUES SERVER-PAKET. Technik: SwissPairing (gewichtete
+  Paarung nach Edmonds, Vorausschau: bis 10 Plätze vollständig, darüber Näherung mit Zeitgrenze), SwissSystem.RULES/PlayingClass.swissRules
+  (Attribut swiss-rules in der .hts; 0 = Klassen vor 1.26 behalten Tabelle, Auslosung und Rundenvorschlag), correctResult ruft
+  advanceSwiss/advanceQualification. Oberfläche: ActionInfoRow (Knöpfe vor Infotext), DrawView.buildKoTree/koCard/koPlanCard (nur im
+  Programm, buildBracket/matchCard bleiben für den zweiten Bildschirm), buildSwiss/swissRoundList/swissMatchRow, SearchToolRow.setExtra.
+  Live: LiveServer groupCard, roundBar, tablesPage(byClass), classCard; neuer Kopf nur auf Turnierseiten (body.t, header.th1).
+  Prüfung: Version1260Test (tournament und web), Shot1260, werkzeuge/bilder/live.sh (Live-Seiten), Stress prüft Wiederholungen.
+  Umgesetzte Punkte (Wortlaut der Feature-Sammlung):
+   1. **Klassen: „Spiel um Platz 3“ in Zeile 1, Suche dynamisch in Zeile 2** (#262, Nutzer 25.12.2026): Zeile 1 alle Knöpfe zur Phase,
+      Zeile 2 Suche (füllt den Platz), Gruppenranking, PDF / Drucken. Ursache des Umbruchs: settingsSummary in DrawView (firstRow)
+      hat eine Mindestbreite bis 45 %. Knöpfe bekommen Vorrang, die Infozeile nur den Rest (umbrechen, notfalls unter die Knöpfe).
+   2. **KO-Baum übersichtlicher, Karten wie im Livescoring** (#263, Nutzer 25.12.2026: „HTS Livescoring zeigt … gerne auch so in der
+      Software umsetzen“; Entwürfe K4 Doppel, K5 Einzel, lösen K3 ab): Sätze in Spalten je Seite, gewonnene fett, Satzverhältnis
+      nach einem Strich, gewinnende Seite grün hinterlegt, „Spiel n“ unten, Karten so hoch wie der Inhalt, Freilose als schmale
+      graue Zeilen, laufende Spiele grün umrandet mit Tisch, Rundentitel mit Stand,
+      kurzer Infotext. Gilt für Einzel und Doppel in allen KO-Phasen. Sonst nichts verändern (Nutzer: „den Rest bitte nicht
+      verändern“); zweiter Bildschirm und PDF bleiben. Entwürfe J1 bis J5 (Redesign ganzes Programm) sind NICHT gewünscht.
+   3. **Schweizer System und Badeni: Knöpfe in zwei Zeilen** (#264, Nutzer 25.12.2026; entschieden: Entwürfe M1 bis M3 im Canvas):
+      Zeile 1 Knöpfe zur Phase, rechts „Runde 1 von 5 · 6 Spiele offen“ mit Hinweis (Auslosung, Wertung, Badeni-Regeln); Zeile 2
+      Suche (dynamisch, neu), Spieler pausieren, PDF / Drucken; graue Leiste (buildSwiss, setStickyBar) entfällt. „Weitere Runde“
+      erst anzeigen, wenn die letzte eingestellte Runde läuft (Nutzer), dann bis zum Beenden der Klasse; vorher ausgeblendet.
+      Tabelle und Spiele möglichst ohne waagerechtes Scrollen. FEHLER mitbeheben: vor dem Start steht „läuft“ an Runde 1.
+   4. **Livescoring: Gruppenseite neu** (#265, Nutzer 25.12.2026: „L1 ist genommen“; Entwurf L1 im Canvas): Gruppen als Karten mit ganzer
+      Tabelle, Weiterkommende mit grüner Kante, laufende Gruppe mit Tisch und Paarung, Freigestellte in einer Zeile, Kopf in einer
+      Zeile (auf allen Turnierseiten), Umschalter Gruppen/KO-Runde/Ergebnis, bis 1200 px mittig. Knopf heißt weiter „Tische“.
+      Neues Server-Paket (gemeinsam mit Punkt 5 und 6). VERWORFEN (Nutzer 25.12.2026): L3, L4 (Handy), L5 (Schweizer System).
+   5. **Livescoring: KO-Runde neu** (#266, Nutzer: „L2 akzeptiert“): Baum mit Karten, Sätze in Spalten, laufende Spiele grün mit Tisch,
+      „als Nächstes“, „Gewinner Spiel n“, Rundentitel mit Stand, Umschalter Baum/Liste. Am Handy Bedienung wie heute, nur neue Karten.
+   6. **Livescoring: Seite „Tische“ neu** (#267, Nutzer: „L6 und L7 akzeptiert“): Umschalter „Nach Tischen“ (L6, Start: Zeile je Tisch,
+      darunter „Als Nächstes“) und „Nach Klassen“ (L7: Karte je Klasse mit Fortschritt, laufenden Spielen, nächstem und letztem Spiel).
+   7. **FEHLER Schweizer System/Badeni** (#268, gefunden 26.12.2026): Wertet eine Korrektur auf „Aufgabe“ das letzte offene Spiel der Runde
+      kampflos, wird die nächste Runde nicht ausgelost (`correctResult` ohne `advanceSwiss`).
+   8. **Schweizer System genau nach Regel** (#269, Nutzer 26.12.2026: „ja eintragen“): (1) Tabelle Siege, Buchholz, DIREKTER VERGLEICH, dann
+      Feinbuchholz/Sätze/Bälle; (2) Freilos zählt in der Buchholzzahl mit den Siegen des Tabellenletzten; (3) Paarungen von oben nach
+      unten mit möglichst gleicher Siegzahl; (4) Vorschlag KO-Runden + 2, Hinweis unter KO-Rundenzahl; (5) Runde 1: bessere Hälfte
+      gesetzt, Rest zugelost, übrige gesetzte Person hat Freilos; (6) vorausschauend paaren, damit
+      es auch bei der höchstmöglichen Rundenzahl keine Wiederholung gibt (Nutzer 26.12.2026: „ja bitte“). NUR für neu ausgeloste Klassen (Regel in der .hts gespeichert),
+      Badeni unverändert. Testfall mit erwarteter Schlusstabelle im Issue.
 
 1.25.1 (25.12.2026, Commit „HTS 1.25.1“, Nutzer: „warum gibt es 3 Zeilen Button?“, „Suchzeile dynamisch in der Breite“): #261
 ui/SearchToolRow ersetzt den FlowPane der zweiten Zeile in den Klassen (Rundung bei Skalierung). Merken: nie die Breite so

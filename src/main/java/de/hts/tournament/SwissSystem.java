@@ -31,8 +31,14 @@ import java.util.Set;
  *   <li>Tabelle: Punkte (Siege + Freilos), Buchholz (Summe der Punkte der Gegner), Feinbuchholz (Summe der
  *       Buchholzzahlen der Gegner), Satzdifferenz, Balldifferenz, gewonnene Sätze.</li>
  * </ul>
+ * Seit 1.26 (#269) gilt für neu ausgeloste Klassen {@link #RULES}: Freilos zählt in der Buchholzzahl mit den Siegen des
+ * Tabellenletzten, nach Siegen und Buchholz entscheidet der direkte Vergleich, Paarungen nach {@link SwissPairing}, in der
+ * 1. Runde werden den Gesetzten (bessere Hälfte) die Übrigen zugelost. Ältere Klassen behalten die Regeln oben.
  */
 public final class SwissSystem {
+
+    /** 1.26 (#269): aktueller Stand der Regeln; wird je Klasse gespeichert (0 = bis 1.25). */
+    public static final int RULES = 1;
 
     private SwissSystem() {
     }
@@ -41,11 +47,20 @@ public final class SwissSystem {
     public record Round(List<String[]> pairs, String bye) {
     }
 
-    /** Vorschlag: Runden eines KO-Systems + 1, höchstens so viele, dass niemand doppelt spielen muss. */
+    /** Runden eines KO-Systems mit n Personen – so viele sollten es mindestens sein. */
+    public static int koRounds(int n) {
+        return n < 2 ? 1 : 32 - Integer.numberOfLeadingZeros(n - 1);
+    }
+
+    /** Vorschlag: Runden eines KO-Systems + 2, höchstens so viele, dass niemand doppelt spielen muss. */
     public static int defaultRounds(int n) {
+        return defaultRounds(n, RULES);
+    }
+
+    /** Bis 1.25 waren es die Runden eines KO-Systems + 1. */
+    public static int defaultRounds(int n, int rules) {
         if (n < 2) return 1;
-        int ko = 32 - Integer.numberOfLeadingZeros(n - 1);
-        return Math.max(1, Math.min(ko + 1, maxRounds(n)));
+        return Math.max(1, Math.min(koRounds(n) + (rules >= 1 ? 2 : 1), maxRounds(n)));
     }
 
     /** Mehr Runden gehen nicht ohne Wiederholungen (= jeder gegen jeden). */
@@ -61,24 +76,39 @@ public final class SwissSystem {
         } else {
             Collections.shuffle(list, random);
         }
+        if (seeded) {                                             // 1.26 (#269): den Gesetzten werden die Übrigen zugelost
+            int half = (list.size() + 1) / 2;
+            List<Entrant> others = new ArrayList<>(list.subList(half, list.size()));
+            Collections.shuffle(others, random);
+            int without = list.size() % 2 == 1 ? random.nextInt(half) : -1;     // eine gesetzte Person bleibt übrig: Freilos
+            List<String[]> pairs = new ArrayList<>();
+            for (int i = 0, k = 0; i < half; i++) if (i != without) pairs.add(new String[]{list.get(i).id(), others.get(k++).id()});
+            return new Round(pairs, without < 0 ? null : list.get(without).id());
+        }
         String bye = null;
         if (list.size() % 2 == 1) {
-            // Freilos per Los aus der unteren Hälfte (nach Setzung) bzw. zufällig
-            int from = seeded ? list.size() / 2 : 0;
-            Entrant b = list.remove(from + random.nextInt(list.size() - from));
+            // Freilos per Los aus allen
+            Entrant b = list.remove(random.nextInt(list.size()));
             bye = b.id();
         }
         List<String[]> pairs = new ArrayList<>();
         int half = list.size() / 2;
-        for (int i = 0; i < half; i++) {
-            if (seeded) pairs.add(new String[]{list.get(i).id(), list.get(i + half).id()});
-            else pairs.add(new String[]{list.get(2 * i).id(), list.get(2 * i + 1).id()});
-        }
+        for (int i = 0; i < half; i++) pairs.add(new String[]{list.get(2 * i).id(), list.get(2 * i + 1).id()});
         return new Round(pairs, bye);
     }
 
     /**
-     * Folgerunde.
+     * Folgerunde nach den Regeln seit 1.26 (#269).
+     *
+     * @param wins       Siege je ID (Freilos zählt als Sieg)
+     * @param roundsLeft wie viele Runden nach dieser noch kommen (zum Vorausschauen)
+     */
+    public static Round nextRound(List<String> ranked, Map<String, Integer> wins, Set<String> played, Set<String> hadBye, int roundsLeft) {
+        return SwissPairing.pair(ranked, wins, played, hadBye, roundsLeft);
+    }
+
+    /**
+     * Folgerunde nach den Regeln bis 1.25.
      *
      * @param ranked  Entrant-IDs nach aktueller Tabelle (Erster zuerst)
      * @param played  bereits gespielte Paarungen (Schlüssel aus {@link #key})
@@ -138,6 +168,7 @@ public final class SwissSystem {
         final int seed;
         int played, won, lost, byes, sw, sl, pw, pl;
         final List<String> opponents = new ArrayList<>();
+        final List<String> beaten = new ArrayList<>();
         int buchholz, fine;
 
         Stat(Entrant e, int seed) {
@@ -162,6 +193,12 @@ public final class SwissSystem {
     /** @param lot fest gespeichertes Los je Teilnehmer-ID als letztes Kriterium ({@code null} = Reihenfolge) */
     public static List<GroupStanding.Row> standings(List<Entrant> members, List<Match> matches, List<String> byes,
                                                     java.util.function.ToIntFunction<String> lot) {
+        return standings(members, matches, byes, lot, 0);
+    }
+
+    /** @param rules {@link #RULES} oder 0 für Klassen, die vor 1.26 ausgelost wurden */
+    public static List<GroupStanding.Row> standings(List<Entrant> members, List<Match> matches, List<String> byes,
+                                                    java.util.function.ToIntFunction<String> lot, int rules) {
         Map<String, Stat> stats = new LinkedHashMap<>();
         for (int i = 0; i < members.size(); i++) {
             stats.put(members.get(i).id(), new Stat(members.get(i), lot == null ? i : lot.applyAsInt(members.get(i).id())));
@@ -191,22 +228,35 @@ public final class SwissSystem {
             b.pl += m.pointsA();
             a.opponents.add(b.e.id());
             b.opponents.add(a.e.id());
+            (aWon ? a : b).beaten.add((aWon ? b : a).e.id());
         }
         Map<String, Integer> points = new HashMap<>();
         stats.values().forEach(s -> points.put(s.e.id(), s.points()));
         for (Stat s : stats.values()) s.buchholz = s.opponents.stream().mapToInt(o -> points.getOrDefault(o, 0)).sum();
+        if (rules >= 1) {                                          // Freilos zählt wie ein Gegner mit den Siegen des Tabellenletzten
+            int last = points.values().stream().mapToInt(Integer::intValue).min().orElse(0);
+            for (Stat s : stats.values()) s.buchholz += s.byes * last;
+        }
         Map<String, Integer> bh = new HashMap<>();
         stats.values().forEach(s -> bh.put(s.e.id(), s.buchholz));
         for (Stat s : stats.values()) s.fine = s.opponents.stream().mapToInt(o -> bh.getOrDefault(o, 0)).sum();
 
         List<Stat> list = new ArrayList<>(stats.values());
-        list.sort(Comparator.comparingInt(Stat::points).reversed()
-                .thenComparing(Comparator.comparingInt((Stat s) -> s.buchholz).reversed())
-                .thenComparing(Comparator.comparingInt((Stat s) -> s.fine).reversed())
+        Comparator<Stat> first = Comparator.comparingInt(Stat::points).reversed()
+                .thenComparing(Comparator.comparingInt((Stat s) -> s.buchholz).reversed());
+        list.sort(first.thenComparing(Comparator.comparingInt((Stat s) -> s.fine).reversed())
                 .thenComparing(Comparator.comparingInt((Stat s) -> s.sw - s.sl).reversed())
                 .thenComparing(Comparator.comparingInt((Stat s) -> s.pw - s.pl).reversed())
                 .thenComparing(Comparator.comparingInt((Stat s) -> s.sw).reversed())
                 .thenComparingInt(s -> s.seed));
+        if (rules >= 1) {
+            for (int i = 0; i < list.size(); ) {
+                int k = i + 1;
+                while (k < list.size() && first.compare(list.get(i), list.get(k)) == 0) k++;
+                directComparison(list.subList(i, k));
+                i = k;
+            }
+        }
         List<GroupStanding.Row> rows = new ArrayList<>();
         for (int k = 0; k < list.size(); k++) {
             Stat s = list.get(k);
@@ -214,6 +264,25 @@ public final class SwissSystem {
                     s.byes, s.buchholz, s.fine));
         }
         return rows;
+    }
+
+    /**
+     * 1.26 (#269): Gleiche nach den Siegen untereinander ordnen; bleiben davon einige gleich, zählen wieder nur deren Spiele.
+     * Ergibt sich nichts, bleibt die Reihenfolge der weiteren Kriterien stehen.
+     */
+    private static void directComparison(List<Stat> tied) {
+        if (tied.size() < 2) return;
+        Set<String> ids = new HashSet<>();
+        for (Stat s : tied) ids.add(s.e.id());
+        Map<Stat, Integer> wins = new HashMap<>();
+        for (Stat s : tied) wins.put(s, (int) s.beaten.stream().filter(ids::contains).count());
+        tied.sort(Comparator.comparingInt((Stat s) -> wins.get(s)).reversed());
+        for (int i = 0; i < tied.size(); ) {
+            int k = i + 1;
+            while (k < tied.size() && wins.get(tied.get(i)).equals(wins.get(tied.get(k)))) k++;
+            if (k - i < tied.size()) directComparison(tied.subList(i, k));
+            i = k;
+        }
     }
 
     /** Bereits gespielte (bzw. angesetzte) Paarungen. */

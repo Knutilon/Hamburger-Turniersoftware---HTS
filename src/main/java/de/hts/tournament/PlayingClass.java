@@ -292,6 +292,12 @@ public final class PlayingClass {
     private java.util.List<String> swissByes = new java.util.ArrayList<>();
 
     public int getSwissRounds() { return swissRounds; }
+
+    /** 1.26 (#269): Regelstand, mit dem ausgelost wurde ({@link SwissSystem#RULES}); 0 = vor 1.26, bleibt für diese Klasse so. */
+    private int swissRules;
+    public int getSwissRules() { return swissRules; }
+    public void setSwissRules(int r) { swissRules = Math.max(0, r); }
+
     public void setSwissRounds(int r) { swissRounds = Math.max(0, r); }
     public java.util.List<String> getSwissByes() { return java.util.Collections.unmodifiableList(swissByes); }
     public void setSwissByes(java.util.List<String> byes) { swissByes = new java.util.ArrayList<>(byes == null ? java.util.List.of() : byes); }

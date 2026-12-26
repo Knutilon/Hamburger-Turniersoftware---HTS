@@ -190,8 +190,8 @@ class Version1100Test {
         assertTrue(h.contains("<i>7</i><i class=\"g\">11</i><i>5</i><i class=\"g\">11</i><i>9</i><b>2</b>"));
         assertFalse(h.substring(h.indexOf("class=\"ktw\""), h.indexOf("class=\"k3\"")).contains("chip res"), "keine Ergebnis-Plakette mehr im Baum");
         assertTrue(h.contains("class=\"k3\"") && h.contains("Spiel um Platz 3"), "Platz 3 unter dem Baum");
-        assertTrue(h.contains("chip run\">laufend · "), "laufend mit Tisch, ohne Zwischenstand");
-        assertTrue(h.contains("class=\"chip\">offen</span>"));
+        assertTrue(h.contains("chip run dot\">Tisch "), "laufend mit Tisch, ohne Zwischenstand");
+        assertTrue(h.contains("Gewinner Spiel 2") && h.contains("<span>offen</span>"), "offene Partien mit Herkunft (1.26.0)");
     }
 
     @Test

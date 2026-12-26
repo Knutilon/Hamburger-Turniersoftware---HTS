@@ -13,10 +13,10 @@ public class LiveServerProbe {
   public static void render(Tournament t) throws Exception {
     LiveServer v = LiveServer.forTest(t);
     if (cp == null) { cp = LiveServer.class.getDeclaredMethod("classPage", String.class, String.class); cp.setAccessible(true);
-      tp = LiveServer.class.getDeclaredMethod("tablesPage"); tp.setAccessible(true);
+      tp = LiveServer.class.getDeclaredMethod("tablesPage", boolean.class); tp.setAccessible(true);
       mp = LiveServer.class.getDeclaredMethod("mePage", String.class); mp.setAccessible(true);
       call = LiveServer.class.getDeclaredMethod("call", Callable.class); call.setAccessible(true); }
-    via(v, () -> tp.invoke(v));
+    via(v, () -> tp.invoke(v, false)); via(v, () -> tp.invoke(v, true));
     for (PlayingClass c : t.getClasses()) if (t.rootOf(c) == c) { via(v, () -> cp.invoke(v, c.getName(), null)); via(v, () -> cp.invoke(v, c.getName(), "e")); }
     if (!t.getPlayers().isEmpty()) via(v, () -> mp.invoke(v, t.getPlayers().get(0).getInternalNr()));
   }

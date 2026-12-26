@@ -378,3 +378,18 @@
 .hyperlink.cert-reset { -fx-text-fill: #8fe3c9; }
 .chip-live { -fx-background-color: #1f3d33; -fx-text-fill: #8fe3c9; }
 .chip-warn { -fx-background-color: #43341a; -fx-text-fill: #ffd28a; }
+
+/* --- 1.26.0 (#263, #264): KO-Karten und Schweizer System --- */
+.match-card.ko-card { -fx-background-color: #232a32; -fx-border-color: #48525d; }
+.match-card.ko-card.card-running { -fx-background-color: #1f3d33; -fx-border-color: #5fd3a8; }
+.match-card.ko-card.card-paused { -fx-background-color: #3a3220; -fx-border-color: #d79a1b; }
+.match-card.ko-card.card-cancelled { -fx-border-color: #48525d; }
+.match-card.ko-card.ko-bye { -fx-background-color: -hts-row; -fx-border-color: transparent; }
+.match-card.ko-card.drop-hover { -fx-border-color: #5fd3a8; }
+.ko-side.ko-winner { -fx-background-color: #1f4a3a; }
+.ko-side.ko-winner .card-club { -fx-text-fill: #b8c7c0; }
+.ko-total { -fx-border-color: transparent transparent transparent #56616d; }
+.ko-winner .ko-total, .card-running .ko-foot, .card-running .ko-foot-row > .ko-foot:last-child, .swiss-table { -fx-text-fill: #8fe3c9; }
+.group-match-row.swiss-running { -fx-background-color: #5fd3a8, #1f3d33; }
+.group-match-row.swiss-paused { -fx-background-color: #d79a1b, #3a3220; }
+.seed { -fx-background-color: #dfe5ea; -fx-text-fill: #1f2933; }

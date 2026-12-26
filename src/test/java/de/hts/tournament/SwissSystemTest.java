@@ -60,9 +60,11 @@ class SwissSystemTest {
         List<Match> r1 = t.matchesOf(c);
         assertEquals(4, r1.size());
         assertEquals(1, t.swissRound(c));
-        // nach Setzung: 1–5, 2–6, 3–7, 4–8
-        assertEquals("N1, S1", t.entrantName(r1.get(0), r1.get(0).getA()));
-        assertEquals("N5, S5", t.entrantName(r1.get(0), r1.get(0).getB()));
+        // 1.26.0 (#269): 1 bis 4 gesetzt, 5 bis 8 werden ihnen zugelost
+        for (int i = 0; i < 4; i++) {
+            assertEquals("N" + (i + 1) + ", S" + (i + 1), t.entrantName(r1.get(i), r1.get(i).getA()));
+            assertTrue(t.entrant(r1.get(i), r1.get(i).getB()).ttr() < 1960);
+        }
     }
 
     @Test
@@ -98,11 +100,12 @@ class SwissSystemTest {
         assertEquals("N1, S1", rows.get(0).entrant().name(), "der Stärkste gewinnt alles");
         assertEquals(5, rows.get(0).score());
         for (var r : rows) assertEquals(5, r.played() + r.byes(), r.entrant().name());
-        // Buchholz = Summe der Punkte der Gegner
+        // Buchholz = Summe der Siege der Gegner; ein Freilos zählt mit den Siegen des Tabellenletzten (#269)
+        int last = rows.get(rows.size() - 1).score();
         var byId = new java.util.HashMap<String, Integer>();
         rows.forEach(r -> byId.put(r.entrant().id(), r.score()));
         for (var r : rows) {
-            int bh = 0;
+            int bh = last * r.byes();
             for (Match m : t.matchesOf(c)) {
                 if (m.getA().equals(r.entrant().id())) bh += byId.get(m.getB());
                 if (m.getB().equals(r.entrant().id())) bh += byId.get(m.getA());

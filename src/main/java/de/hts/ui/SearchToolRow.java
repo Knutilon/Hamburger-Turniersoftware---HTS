@@ -24,6 +24,8 @@ final class SearchToolRow extends Region {
     private static final double GAP = 10, VGAP = 8;
     private final Region search;
     private final double minSearch;
+    /** 1.26.0: was in der Suchzeile neben dem Feld steht (Zurücksetzen, „3 Treffer“) – kommt zum Mindestmaß dazu, sonst würde es gekürzt */
+    private java.util.function.DoubleSupplier extra = () -> 0;
 
     SearchToolRow(Region search, double minSearch, Node... tools) {
         this.search = search;
@@ -33,6 +35,14 @@ final class SearchToolRow extends Region {
         for (Node n : getChildren()) n.managedProperty().addListener((o, a, b) -> requestLayout());
         setMinWidth(0);
         setMinHeight(USE_PREF_SIZE);
+    }
+
+    void setExtra(java.util.function.DoubleSupplier s) {
+        extra = s;
+    }
+
+    private double min() {
+        return minSearch + extra.getAsDouble();
     }
 
     @Override
@@ -54,7 +64,7 @@ final class SearchToolRow extends Region {
 
     @Override
     protected double computePrefWidth(double h) {
-        double w = search.isManaged() ? minSearch : 0;
+        double w = search.isManaged() ? min() : 0;
         for (Node n : tools()) w += width(n) + GAP;
         return w;
     }
@@ -79,7 +89,7 @@ final class SearchToolRow extends Region {
         }
         double x = 0, y = 0;
         if (search.isManaged()) {
-            boolean one = w - sum >= minSearch;
+            boolean one = w - sum >= min();
             double sw = one ? w - sum : w, sh = one ? line : height(search);
             if (move) put(search, 0, 0, sw, sh);
             if (one) x = sw + GAP;

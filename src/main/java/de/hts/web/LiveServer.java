@@ -166,7 +166,7 @@ public final class LiveServer {
             }
             String html = switch (path) {
                 case "/live" -> cached(path, this::overview);
-                case "/live/tische" -> cached(path, this::tablesPage);
+                case "/live/tische" -> cached(path + "|" + "klassen".equals(q.get("a")), () -> tablesPage("klassen".equals(q.get("a"))));
                 case "/live/klasse" -> cached(path + "|" + q.get("k") + "|" + q.get("p"), () -> classPage(q.get("k"), q.get("p")));
                 case "/live/ergebnis" -> cached(path + "|" + q.get("k"), () -> classPage(q.get("k"), "e"));
                 case "/live/suche" -> cached(path, this::searchPage);
@@ -371,6 +371,48 @@ public final class LiveServer {
             .km .s.w .sc b{color:#187250;font-weight:800}
             .km .meta{font-size:11px;color:#6b7280;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:3px 6px 0}
             .km .adv{color:#187250;font-size:12px;font-weight:700}.km .fl{color:#6b7280}.km.run{border-color:#5fd3a8}.km.mine{background:#fff;border-color:#187250;box-shadow:0 0 0 1px #187250}
+            body.t main,body.t #sr{max-width:1224px}body.t footer.src{max-width:1224px;margin:0 auto}
+            header.th1{border-bottom-width:1px;border-bottom-color:#d5d9e0;padding:12px 12px 10px}
+            .th1 .hi{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+            .th1 .bk{flex:none;width:44px;height:44px;border-radius:50%;background:#f0f0f0;color:#1f2933;display:flex;align-items:center;justify-content:center;text-decoration:none}
+            .th1 .ti{flex:3 1 180px;min-width:0}.th1 .ti a.nm{display:block;font-size:20px;line-height:25px;font-weight:700;color:#1f2933;text-decoration:none;overflow-wrap:anywhere}
+            .th1 .ti .sub{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;font-size:14px;color:#5f6874}.th1 .sub a{font-weight:600}.th1 .sub i{font-style:normal}
+            .th1 .org{gap:6px}.th1 .org span{font-size:14px;color:#5f6874;max-width:none;text-align:left}.th1 .org img{height:26px;max-width:70px}
+            .th1 .sbox{margin:0;flex:1 1 244px;min-width:244px;max-width:330px}.th1 .sbox input{height:42px;border-color:transparent;background:#f0f0f0;border-radius:999px;padding:0 18px;font-size:16px}
+            .th1 .stp{flex:none;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:#e4f7ef;color:#125c40}
+            .dot::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#1fb574;margin-right:6px;vertical-align:1px}
+            .th1 nav.chips{max-width:1200px;gap:8px;padding:12px 0 0}.th1 nav.chips a{padding:8px 15px;font-size:14px;font-weight:600}.th1 nav.chips a.on.dot::before{background:#fff}
+            @media(max-width:699px){.th1 .ti{flex-basis:calc(100% - 60px)}.th1 .sbox{order:3;flex:1 1 100%;max-width:none}.th1 .stp{padding:0;background:none;color:#5f6874;font-weight:400;margin-left:58px;margin-top:-10px}.th1 .stp::before{display:none}.th1 .bk{align-self:flex-start}.th1.nh .stp{margin-left:0}}
+            .hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:6px 0 12px}.hd .rt{color:#5f6874;font-size:14px}
+            .hd .rt.adv::before{content:"";display:inline-block;width:3px;height:13px;background:#1fb574;margin-right:7px;vertical-align:-2px}
+            .seg{display:inline-flex;max-width:100%;overflow-x:auto;scrollbar-width:none;background:#ececee;border-radius:999px;padding:3px}
+            .seg a{flex:none;min-height:36px;display:flex;align-items:center;padding:0 17px;border-radius:999px;color:#4d5661;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}.seg a.on{background:#fff;color:#125c40}
+            .ex{display:flex;flex-wrap:wrap;gap:4px 18px;padding:11px 14px}.ex em{font-style:normal;font-weight:700;color:#125c40}.ex small,.gc small,.tr small,.kk small{color:#5f6874;font-size:12px}
+            .g3{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+            @media(min-width:640px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:980px){.g3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+            .gc{background:#fff;border:1px solid #e4e6ea;border-radius:14px;overflow:hidden}.gc.run2{border-color:#1fb574}
+            .gh{display:flex;align-items:center;gap:8px;padding:10px 14px 4px}.gh b{flex:1;font-size:16px}.gc .chip{font-size:12px;font-weight:600;padding:3px 10px}
+            .gc table{font-size:14px}.gc td,.gc th{padding:7px 6px;border-bottom:0;border-top:1px solid #e4e6ea}.gc th{border-top:0;font-size:12px;padding:2px 6px 5px}
+            .gc td:first-child{width:34px;padding-left:14px;font-weight:700;color:#5f6874;border-left:3px solid transparent}.gc td:last-child,.gc th:last-child{padding-right:14px}
+            .gc tr.up td:first-child{border-left-color:#1fb574;color:#125c40}.gc td.n{white-space:nowrap}.gc td.sz{color:#5f6874}.gc td b{overflow-wrap:anywhere}
+            .gf{display:flex;align-items:center;gap:8px;border-top:1px solid #e4e6ea;padding:3px 6px 3px 14px;font-size:13px}.gf .nw{flex:1;min-width:0}.gf .nw b{color:#125c40;margin-right:4px}.run2 .gf{background:#e4f7ef}
+            .gf button{flex:none;margin:0;min-height:40px;padding:0 10px;background:none;color:#125c40;font-size:13px;font-weight:700}.gf button::after{content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 2px 3px 8px}
+            .gc.games .gf button::after{transform:rotate(225deg);margin-bottom:-1px}.gc .ml{display:none;border-top:1px solid #e4e6ea;padding:2px 14px 6px}.gc.games .ml{display:block}
+            .kr{display:flex;justify-content:space-between;gap:14px;align-items:center;margin:0 0 6px;padding:6px 14px;border:1px solid #e4e6ea;border-radius:999px;background:#fff;white-space:nowrap}.kr h3{margin:0;color:#1f2933;font-size:14px;font-weight:700}.kr span{color:#5f6874;font-size:13px}
+            .km.bye{background:#f0f0f0;border-color:transparent;padding:2px}.km.run{border-color:#1fb574;border-width:2px;padding:3px 3px 4px}.km .s.w{background:#d6f3e6}
+            .km .s .op{color:#5f6874}.vt.seg{border:0;margin:0}.gc td small{display:inline-block}body.t button,body.t input{font-family:inherit}
+            .kl .kc:not(:last-child) .kcm{display:grid;grid-auto-rows:1fr}.kl .kp.j{display:grid;grid-template-rows:1fr 1fr}
+            .tb1{background:#fff;border:1px solid #e4e6ea;border-radius:16px;overflow:hidden}.tb1 .tt1{display:flex;align-items:center;gap:8px;padding:11px 16px}.tb1 h2,.tn h2{margin:0;flex:1;font-size:18px}
+            .tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) minmax(130px,230px);align-items:center;gap:6px 18px;min-height:58px;padding:6px 16px;border-top:1px solid #e4e6ea;color:inherit;text-decoration:none}
+            .tr .nr{min-width:44px;height:44px;padding:0 6px;border-radius:11px;background:#187250;color:#fff;font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center}.tr .nr.lg{font-size:13px;max-width:130px;height:auto;min-height:44px;padding:4px 10px;text-align:center}
+            .tr.fr .nr{background:#f0f0f0;color:#5f6874}.tr.fr{grid-template-columns:auto 1fr;color:#5f6874}.tr .p b{display:block;font-size:17px;line-height:21px;overflow-wrap:anywhere}.tr .p small,.tr .c small{display:block}.tr .p.a,.tr .c{text-align:right}.tr .vs1{color:#5f6874;font-size:14px}.tr .c{font-size:14px;font-weight:700}.tr .c small{font-weight:400;font-size:13px}
+            @media(max-width:699px){.tr{grid-template-columns:auto minmax(0,1fr);gap:0 12px;padding:8px 12px}.tr .nr{min-width:40px;height:40px;font-size:19px;grid-row:1/4}.tr .p.a,.tr .c{text-align:left}.tr .p b{font-size:15px;line-height:19px}.tr .p small,.tr .vs1{display:none}.tr .c,.tr .c small{font-size:12px;font-weight:400;color:#5f6874;display:inline}.tr .c small::before{content:" · "}.tr.fr .nr{grid-row:auto}}
+            .tn{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:18px 0 8px}.tn h2{flex:none}.tn span{color:#5f6874;font-size:14px}
+            .g4{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:10px}.nk{display:flex;gap:12px;background:#fff;border:1px solid #e4e6ea;border-radius:12px;padding:10px 14px;color:inherit;text-decoration:none}.nk em{font-style:normal;font-weight:700;font-size:18px;line-height:21px;color:#125c40}.nk b{display:block;overflow-wrap:anywhere}.nk small{color:#5f6874;font-size:12px}
+            .kk{position:relative;background:#fff;border:1px solid #e4e6ea;border-radius:16px;padding:13px 15px 10px}.kk .kh{display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none}.kk .kh::after{content:"";position:absolute;inset:0;border-radius:16px}.kk .kh b{flex:1;font-size:17px;overflow-wrap:anywhere}.kk .kh i{flex:none;width:8px;height:8px;border:solid #125c40;border-width:0 2px 2px 0;transform:rotate(-45deg);margin-right:4px}
+            .kk .ks{display:flex;justify-content:space-between;gap:10px;color:#5f6874;font-size:13px;margin:2px 0 7px}.kk .bar{height:6px;margin:0 0 9px;border-radius:3px}.kk .bar i{height:6px;border-radius:3px;background:#1fb574}
+            .kk a.kn{position:relative;z-index:1;display:flex;align-items:center;gap:11px;background:#e4f7ef;border-radius:10px;padding:7px 10px;margin-bottom:6px;color:inherit;text-decoration:none;font-weight:700}.kk .kn span{flex:none;min-width:32px;height:32px;padding:0 6px;border-radius:9px;background:#187250;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}.kk .kn span.lg{font-size:12px;max-width:96px;height:auto;min-height:32px;text-align:center}
+            .kk a.kz{position:relative;z-index:1;display:flex;gap:8px;align-items:baseline;padding:5px 0;color:inherit;text-decoration:none;font-size:14px}.kk .kz small{flex:none;width:84px}.kk .kz span{flex:1;min-width:0}.kk .kz b.e{color:#125c40}
             """ + LiveServer.DARK_CSS;
 
     /**
@@ -392,7 +434,13 @@ public final class LiveServer {
             .gm,.btn.light,button.light,.homebtn{background:#262d35;color:#e3e8ec;border-color:#46505b}.vt{border-color:#46505b}.vt a{color:#e3e8ec}
             .note{background:#173d30;border-color:#2f6b55}.warn{color:#f5a97a}label.pl{border-bottom-color:#2f363e}
             .km .sc i.g{color:#f3f5f7}.km .sc b{color:#c3cbd3;border-left-color:#46505b}.km.mine{background:#1f252c;border-color:#5fd3a8;box-shadow:0 0 0 1px #5fd3a8}
-            .kl .kp.j::after,.kl .kx.o::after,.kl .kx.i::before{border-color:#5a6470}}
+            .kl .kp.j::after,.kl .kx.o::after,.kl .kx.i::before{border-color:#5a6470}
+            header.th1{border-bottom-color:#3a424c}.th1 .bk,.th1 .sbox input{background:#2a3139;color:#e3e8ec;border-color:transparent}.th1 .ti a.nm{color:#f3f5f7}.th1 .ti .sub,.th1 .org span,.hd .rt,.kr span,.tr .vs1,.tn span,.kk .ks,.km .s .op,.gc td:first-child,.gc td.sz,.tr.fr{color:#a3adb8}
+            .ex small,.gc small,.tr small,.kk small,.nk small{color:#a3adb8}.th1 .stp{background:#173d30;color:#9fe5c7}.seg{background:#2a3139}.seg a{color:#c3cbd3}.seg a.on{background:#46505b;color:#f3f5f7}
+            .gc,.kr,.tb1,.nk,.kk{background:#1f252c;border-color:#3a424c}.gc.run2,.km.run{border-color:#5fd3a8}.km.run{background:#1f252c;color:#e3e8ec}.gc td,.gc th,.gf,.gc .ml,.tr{border-top-color:#2f363e}.kr h3{color:#f3f5f7}
+            .run2 .gf,.kk a.kn{background:#173d30}.km .s.w{background:#1f4a3a}.km.bye{background:#2a3139;border-color:transparent}.tr.fr .nr{background:#2a3139;color:#a3adb8}
+            .ex em,.gc tr.up td:first-child,.gf .nw b,.gf button,.nk em,.kk .kz b.e{color:#8fe3c9}.gf button{background:none}.kk .kh i{border-color:#8fe3c9}.tr .nr,.kk .kn span{background:#1f8560}
+            @media(max-width:699px){.th1 .stp{background:none;color:#a3adb8}.tr .c,.tr .c small{color:#a3adb8}}}
             """;
 
     /**
@@ -403,10 +451,12 @@ public final class LiveServer {
             <script>(function(){var s={},view='tree';
             function ap(){document.querySelectorAll('.tile[data-key]').forEach(function(t){var v=s[t.dataset.key]||0;
             t.classList.toggle('open',v>=1);t.classList.toggle('games',v>=2);var b=t.querySelector('.gm');if(b)b.textContent=v>=2?'Spiele ausblenden':b.dataset.l;});
+            document.querySelectorAll('.gc[data-key]').forEach(function(t){t.classList.toggle('games',!!s[t.dataset.key]);var b=t.querySelector('.gf button');if(b)b.setAttribute('aria-expanded',s[t.dataset.key]?'true':'false');});
             document.querySelectorAll('.vt a').forEach(function(a){a.classList.toggle('on',a.dataset.v===view);});
             document.querySelectorAll('.ktw').forEach(function(x){x.style.display=view==='tree'?'':'none';});
             document.querySelectorAll('.klst').forEach(function(x){x.style.display=view==='tree'?'none':'';});}
             document.addEventListener('click',function(e){var a=e.target.closest('.vt a');if(a){e.preventDefault();view=a.dataset.v;ap();return;}
+            var g=e.target.closest('.gf button');if(g){var c=g.closest('.gc');s[c.dataset.key]=s[c.dataset.key]?0:1;ap();return;}
             var t=e.target.closest('.tile[data-key]');if(!t)return;var v=s[t.dataset.key]||0;
             if(e.target.closest('.gm'))v=v>=2?1:2;else if(e.target.closest('.tb')||e.target.closest('.ml'))return;else v=v>=1?0:1;
             s[t.dataset.key]=v;ap();});window.htsApply=ap;ap();})();</script>
@@ -484,20 +534,25 @@ public final class LiveServer {
         String name = t.getName() == null || t.getName().isBlank() ? "Turnier" : t.getName();
         StringBuilder h = new StringBuilder("<!doctype html><html lang=\"de\"><head><meta charset=\"utf-8\">"
                 + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + esc(title) + " – " + esc(name)
-                + "</title>" + extraHead + "<style>" + CSS + "</style></head><body><header>"
-                + (homeHref.get() == null ? "" : "<div class=\"hrow\"><a class=\"homebtn\" href=\"" + esc(homeHref.get()) + "\">← Alle Turniere</a></div>")
-                + "<div class=\"hb\"><a class=\"brand\" href=\"/live\">"
-                + "<img src=\"/live/hts-logo.png?v=" + de.hts.HtsApp.VERSION + "\" alt=\"HTS\"><span><b>" + esc(name) + "</b><small>"
-                + (t.getDate() == null ? "" : "Turnier " + DAY.format(t.getDate()) + " · ") + "<span id=\"stamp\">"
-                + standText(stampSource.getAsLong(), t.getDate() != null && t.getDate().equals(java.time.LocalDate.now(HM.getZone())) ? t.getDate() : null) + "</span></small></span></a>" + organizerBadge() + "</div>");
+                + "</title>" + extraHead + "<style>" + CSS + "</style></head><body class=\"t\"><header class=\"th1" + (homeHref.get() == null ? " nh" : "")
+                + "\"><div class=\"hi\">"
+                // 1.26.0 (#265): Kopf in einer Zeile – zurück, Turnier mit Datum/Ausrichter/Turnierwelt, Suche, Stand
+                + (homeHref.get() == null ? "" : "<a class=\"bk\" href=\"" + esc(homeHref.get()) + "\" aria-label=\"← Alle Turniere\" title=\"Alle Turniere\">"
+                + "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19 12H5M11 18l-6-6 6-6\"/></svg></a>")
+                + "<div class=\"ti\"><a class=\"nm\" href=\"/live\">" + esc(name) + "</a><div class=\"sub\">");
+        List<String> sub = new ArrayList<>();
+        if (t.getDate() != null) sub.add("<span>" + DAY.format(t.getDate()) + "</span>");
+        String org = organizerBadge();
+        if (!org.isEmpty()) sub.add(org);
         String world = Tournament.validWorldUrl(t.getWorldUrl());          // 1.8.0 (#151)
-        if (world != null) {
-            h.append("<a class=\"tw\" href=\"").append(esc(world)).append("\" target=\"_blank\" rel=\"noopener\">zur Turnierwelt ↗</a>");
-        }
+        if (world != null) sub.add("<a class=\"tw2\" href=\"" + esc(world) + "\" target=\"_blank\" rel=\"noopener\">zur Turnierwelt</a>");
+        h.append(String.join("<i>·</i>", sub)).append("</div></div>");
+        if (nav && !finalOnly) h.append("<div class=\"sbox\"><input type=\"search\" id=\"q\" placeholder=\"Spieler oder Verein suchen\" autocomplete=\"off\" aria-label=\"Spieler oder Verein suchen\"></div>");
+        h.append("<span class=\"stp dot\" id=\"stamp\">").append(standText(stampSource.getAsLong(),
+                t.getDate() != null && t.getDate().equals(java.time.LocalDate.now(HM.getZone())) ? t.getDate() : null)).append("</span></div>");
         if (nav) {
-            if (!finalOnly) h.append("<div class=\"sbox\"><input type=\"search\" id=\"q\" placeholder=\"Spieler oder Verein suchen\" autocomplete=\"off\" aria-label=\"Spieler oder Verein suchen\"></div>");
             h.append("<nav class=\"chips\">");
-            if (!finalOnly) h.append("<a href=\"/live/tische\"").append("tische".equals(active) ? " class=\"on\"" : "").append(">Tische</a>");
+            if (!finalOnly) h.append("<a href=\"/live/tische\"").append("tische".equals(active) ? " class=\"dot on\"" : " class=\"dot\"").append(">Tische</a>");
             for (PlayingClass c : t.rootClasses()) {
                 h.append("<a href=\"/live/").append(finalOnly ? "ergebnis" : "klasse").append("?k=").append(enc(c.getName())).append("\"")
                         .append(c.getName().equals(active) ? " class=\"on\"" : "").append(">").append(esc(c.getName())).append("</a>");
@@ -531,16 +586,23 @@ public final class LiveServer {
         return page("Live-Anzeige", sel.getName(), classBody(sel, null), true, true);
     }
 
-    private java.util.Set<Match> later;
+    private java.util.Set<Match> later, soon;
     private Tournament laterOf;
 
     /** 1.25.0 (#251): Gruppenspiel einer späteren Runde? */
     private boolean isLater(Match m) {
         if (later == null || laterOf != t) {
-            later = new java.util.HashSet<>(ShownResults.queueView(t).later());
+            de.hts.tournament.Tournament.QueueView v = ShownResults.queueView(t);
+            later = new java.util.HashSet<>(v.later());
+            soon = new java.util.HashSet<>(v.next());
             laterOf = t;
         }
         return later.contains(m);
+    }
+
+    /** 1.26.0 (#266): eines der nächsten Spiele, die an einen Tisch kommen? (nicht „wartend“) */
+    private boolean isNext(Match m) {
+        return !isLater(m) && soon.contains(m);
     }
 
     private String matchLine(Match m, String highlightPerson) {
@@ -576,39 +638,145 @@ public final class LiveServer {
         return root.getName() + (c.isPhase() ? " · Phase " + t.phaseNumber(c) : "");
     }
 
-    private String tablesPage() {
-        StringBuilder b = new StringBuilder("<h2>An den Tischen</h2><div class=\"grid\">");
-        int shown = 0;
+    /** 1.26.0 (#267): Seite „Tische“ – je Tisch eine Zeile (Vorgabe) oder nach Klassen; die Auswahl steht in der Adresse. */
+    private String tablesPage(boolean byClass) {
+        de.hts.tournament.Tournament.QueueView view = ShownResults.queueView(t);
+        String seg = "<div class=\"hd\"><div class=\"seg\"><a href=\"/live/tische\"" + (byClass ? "" : " class=\"on\"") + ">Nach Tischen</a>"
+                + "<a href=\"/live/tische?a=klassen\"" + (byClass ? " class=\"on\"" : "") + ">Nach Klassen</a></div></div>";
+        return page("Tische", "tische", seg + (byClass ? classCards(view) : tableRows(view)), true, true);
+    }
+
+    /** „6“ für „Tisch 6“, sonst der eigene Name des Tischs. */
+    private String tableBadge(String tag, int nr) {
+        String n = t.tableName(nr);
+        boolean plain = n.equals("Tisch " + nr);
+        return "<" + tag + (plain ? " class=\"nr\" aria-label=\"Tisch " + nr + "\">" + nr : " class=\"nr lg\">" + esc(n)) + "</" + tag + ">";
+    }
+
+    private String nameOf(Match m, String id) {
+        String n = id == null ? null : t.entrantName(m, id);
+        return n == null ? "–" : esc(n);
+    }
+
+    private String clubOf(Match m, String id) {
+        String d = id == null ? null : entrantDetail(m, id);
+        return d == null || d.isBlank() ? "" : "<small>" + esc(d) + "</small>";
+    }
+
+    private String tableRows(de.hts.tournament.Tournament.QueueView view) {
+        List<Match> next = view.next();
+        StringBuilder rows = new StringBuilder();
+        int shown = 0, used = 0;
         for (int nr = 1; nr <= t.getTableCount(); nr++) {
             if (t.isTableDisabled(nr)) continue;
             shown++;
             Match m = t.activeMatchAt(nr).orElse(null);
-            b.append(m == null ? "<div class=\"tile\" style=\"cursor:default\">" : "<a class=\"tile\" href=\"" + matchHref(m) + "\">")
-                    .append("<div class=\"th\"><b>").append(esc(t.tableName(nr))).append("</b>")
-                    .append(m == null ? "<span class=\"chip\">frei</span>" : "<span class=\"chip run\">laufend</span>").append("</div>");
-            if (m != null) {
-                String a = t.entrantName(m, m.getA()), bb = t.entrantName(m, m.getB());
-                b.append("<div class=\"lead\">").append(esc(a == null ? "–" : a)).append("<br>").append(esc(bb == null ? "–" : bb))
-                        .append("</div><div class=\"muted\">").append(esc(className(m))).append(" · ").append(esc(m.getStage()))
-                        .append(" · Spiel ").append(m.getNumber()).append("</div>");
+            if (m == null) {
+                rows.append("<div class=\"tr fr\">").append(tableBadge("span", nr)).append("<span>")
+                        .append(next.isEmpty() ? "frei" : "frei, bekommt gleich das nächste Spiel").append("</span></div>");
+                continue;
             }
-            b.append(m == null ? "</div>" : "</a>");
+            used++;
+            rows.append("<a class=\"tr\" href=\"").append(matchHref(m)).append("\">").append(tableBadge("span", nr))
+                    .append("<span class=\"p a\"><b>").append(nameOf(m, m.getA())).append("</b>").append(clubOf(m, m.getA())).append("</span>")
+                    .append("<span class=\"vs1\">gegen</span><span class=\"p\"><b>").append(nameOf(m, m.getB())).append("</b>").append(clubOf(m, m.getB()))
+                    .append("</span><span class=\"c\">").append(esc(rootName(m))).append("<small>").append(esc(stageOf(m))).append("</small></span></a>");
         }
-        b.append("</div>");
-        if (shown == 0) b.append("<p class=\"muted\">Keine Tische.</p>");
-        de.hts.tournament.Tournament.QueueView view = ShownResults.queueView(t);
-        List<Match> queue = view.next();
-        b.append("<h2>Als Nächstes</h2>");
-        if (queue.isEmpty()) b.append("<p class=\"muted\">").append(view.isEmpty() ? "Keine eingereihten Spiele."
-                : "Die nächsten Spiele folgen, sobald ein Spiel beendet ist.").append("</p>");
-        else {
-            b.append("<div class=\"card\">");
-            for (Match m : queue.subList(0, Math.min(20, queue.size()))) b.append(matchLine(m, null));
+        StringBuilder b = new StringBuilder("<div class=\"tb1\"><div class=\"tt1\"><h2>Jetzt an den Tischen</h2>");
+        if (shown > 0) b.append("<span class=\"chip").append(used > 0 ? " run dot" : "").append("\">").append(used).append(" von ").append(shown).append(" belegt</span>");
+        b.append("</div>").append(rows).append(shown == 0 ? "<div class=\"tr fr\"><span>Keine Tische.</span></div>" : "").append("</div>");
+        // 1.25.0 (#251): wartende Spiele und spätere Runden nur als Anzahl
+        b.append("<div class=\"tn\"><h2>Als Nächstes</h2><span>").append(next.isEmpty() ? view.isEmpty() ? "Keine eingereihten Spiele."
+                : "Die nächsten Spiele folgen, sobald ein Spiel beendet ist." : "in dieser Reihenfolge")
+                .append(view.restText().isEmpty() ? "" : " · " + esc(view.restText())).append("</span></div>");
+        if (!next.isEmpty()) {
+            b.append("<div class=\"g4\">");
+            int i = 0;
+            for (Match m : next.subList(0, Math.min(20, next.size()))) {
+                b.append("<a class=\"nk\" href=\"").append(matchHref(m)).append("\"><em>").append(++i).append("</em><span><b>").append(nameOf(m, m.getA()))
+                        .append("</b><b>").append(nameOf(m, m.getB())).append("</b><small>").append(esc(rootName(m))).append(" · ").append(esc(stageOf(m)))
+                        .append("</small></span></a>");
+            }
             b.append("</div>");
         }
-        // 1.25.0 (#251): wartende Spiele und spätere Runden nur als Anzahl
-        if (!view.restText().isEmpty()) b.append("<p class=\"muted\">").append(esc(view.restText())).append("</p>");
-        return page("Tische", "tische", b.toString(), true, true);
+        return b.toString();
+    }
+
+    private String rootName(Match m) {
+        PlayingClass c = t.findClass(m.getClassName()).orElse(null);
+        return c == null ? m.getClassName() : t.rootOf(c).getName();
+    }
+
+    /** „Gruppe B“, „Viertelfinale“, „Runde 4“. */
+    private String stageOf(Match m) {
+        PlayingClass c = t.findClass(m.getClassName()).orElse(null);
+        if (c != null && c.getMode() == TournamentMode.GROUPS && m.getGroupIndex() >= 0) return "Gruppe " + t.groupLabel(c, m.getGroupIndex());
+        return m.getStage() == null ? "" : m.getStage();
+    }
+
+    /** Alle Spiele, die in der Phase insgesamt anfallen (KO und Schweizer System auch die noch nicht angesetzten). */
+    private long expected(PlayingClass c, List<Match> ms) {
+        long n = ms.stream().filter(m -> m.getStatus() != MatchStatus.CANCELLED).count();
+        try {
+            if (c.getMode() == TournamentMode.KNOCKOUT && !c.getDraw().isEmpty()) {
+                n = Math.max(n, new de.hts.tournament.KnockoutBracket(t.drawSlots(c)).playedMatches() + (t.thirdPlaceMatch(c) != null ? 1 : 0));
+            } else if (c.getMode() == TournamentMode.SWISS && !c.getGroups().isEmpty()) {
+                int round = t.swissRound(c), rounds = t.swissRounds(c);
+                if (rounds > round) n += (long) (rounds - round) * (c.getGroups().get(0).size() / 2);
+            }
+        } catch (RuntimeException e) {
+            return n;                                             // unvollständige Datei: nur die angesetzten Spiele
+        }
+        return n;
+    }
+
+    private String classCards(de.hts.tournament.Tournament.QueueView view) {
+        List<PlayingClass> roots = new ArrayList<>(t.rootClasses());
+        if (roots.isEmpty()) return emptyCard(false, "Klassen werden angelegt", "Sobald die Klassen feststehen, erscheinen sie hier.");
+        roots.sort(Comparator.comparingInt(c -> c.isFinished() ? 3 : c.isStarted() ? 0 : c.isDrawn() ? 1 : 2));       // sonst Reihenfolge wie im Turnier
+        StringBuilder b = new StringBuilder("<div class=\"g3\">");
+        for (PlayingClass root : roots) b.append(classCard(root, view));
+        return b.append("</div>").toString();
+    }
+
+    /** 1.26.0 (#267): Klasse mit Fortschritt, laufenden Spielen, nächstem Spiel und letztem Ergebnis. */
+    private String classCard(PlayingClass root, de.hts.tournament.Tournament.QueueView view) {
+        List<PlayingClass> phases = t.phasesOf(root).stream().filter(PlayingClass::isDrawn).toList();
+        StringBuilder b = new StringBuilder("<div class=\"kk\"><a class=\"kh\" href=\"/live/klasse?k=").append(enc(root.getName())).append("\"><b>")
+                .append(esc(root.getName())).append("</b>").append(root.isFinished() ? "<span class=\"chip done\">beendet</span>" : "<i></i>").append("</a>");
+        if (phases.isEmpty()) return b.append("<div class=\"ks\"><span>noch nicht ausgelost</span></div></div>").toString();
+        PlayingClass c = phases.stream().filter(PlayingClass::isStarted).reduce((x, y) -> y).orElse(phases.get(phases.size() - 1));
+        List<Match> all = new ArrayList<>();
+        for (PlayingClass p : phases) for (Match m : t.matchesOf(p)) if (!t.isInactiveMatch(m)) all.add(m);
+        List<Match> ms = all.stream().filter(m -> m.getClassName().equals(c.getName())).toList();
+        long done = ms.stream().filter(m -> m.getStatus() == MatchStatus.DONE).count(), total = Math.max(done, expected(c, ms));
+        String where = root.isFinished() ? "Endergebnis steht fest" : !c.isStarted() ? modeName(c) + ", noch nicht gestartet"
+                : c.getMode() == TournamentMode.SWISS ? "Runde " + t.swissRound(c) + " von " + t.swissRounds(c)
+                : c.getMode() == TournamentMode.GROUPS ? modeName(c) : ms.stream().filter(m -> m.getStatus() != MatchStatus.DONE && m.getStatus() != MatchStatus.CANCELLED)
+                .min(Comparator.comparingInt((Match m) -> m.getStatus().atTable() ? 0 : 1).thenComparingInt(m -> Math.max(0, m.getKoRound())).thenComparingInt(Match::getNumber))
+                .map(Match::getStage).orElse(modeName(c));
+        b.append("<div class=\"ks\"><span>").append(esc(where)).append("</span>").append(root.isFinished() ? "" : "<span>" + done + " von " + total + " Spielen</span>")
+                .append("</div><div class=\"bar\"><i style=\"width:").append(root.isFinished() ? 100 : total == 0 ? 0 : Math.round(100.0 * done / total)).append("%\"></i></div>");
+        for (Match m : all) {
+            if (!m.getStatus().atTable() || m.getTable() == null) continue;
+            b.append("<a class=\"kn\" href=\"").append(matchHref(m)).append("\">").append(tableBadge("span", m.getTable())).append("<div>").append(nameOf(m, m.getA()))
+                    .append(" – ").append(nameOf(m, m.getB())).append("</div></a>");
+        }
+        if (!root.isFinished()) {
+            view.next().stream().filter(m -> rootName(m).equals(root.getName())).findFirst().ifPresent(m -> b.append("<a class=\"kz\" href=\"").append(matchHref(m))
+                    .append("\"><small>Als Nächstes</small><span>").append(nameOf(m, m.getA())).append(" – ").append(nameOf(m, m.getB())).append("</span></a>"));
+        }
+        java.util.Optional<Match> fin = !root.isFinished() ? java.util.Optional.empty() : ms.stream().filter(m -> m.getKoRound() >= 0 && m.getStatus() == MatchStatus.DONE
+                && m.winner() != null).max(Comparator.comparingInt(Match::getKoRound)).filter(m -> "Finale".equals(m.getStage()));
+        Match last = fin.orElseGet(() -> all.stream().filter(m -> m.getStatus() == MatchStatus.DONE && m.winner() != null && m.getRetirementOf() == null && !m.isCarried())
+                .max(Comparator.comparing((Match m) -> m.getFinishedAt() == null ? java.time.LocalDateTime.MIN : m.getFinishedAt()).thenComparingInt(Match::getNumber)).orElse(null));
+        if (last != null) {
+            boolean a = last.winner().equals(last.getA());
+            b.append("<a class=\"kz\" href=\"").append(matchHref(last)).append("\"><small>").append(fin.isPresent() ? "Finale" : "Zuletzt").append("</small><span><b>")
+                    .append(nameOf(last, a ? last.getA() : last.getB())).append("</b> – ").append(nameOf(last, a ? last.getB() : last.getA())).append("</span><b class=\"e\">")
+                    .append(a ? last.getSetsA() : last.getSetsB()).append(':').append(a ? last.getSetsB() : last.getSetsA()).append("</b></a>");
+        }
+        return b.append("</div>").toString();
     }
 
     private String standingsTable(PlayingClass c, int g, String highlightPerson) {
@@ -655,22 +823,23 @@ public final class LiveServer {
             }
             if (sel < 0) result = root.isFinished();
         }
-        StringBuilder b = new StringBuilder("<div class=\"tabs\">");
+        StringBuilder b = new StringBuilder("<div class=\"hd\"><div class=\"seg\">");
         String base = "/live/klasse?k=" + enc(root.getName());
         if (phases.isEmpty() && !finalOnly) {
             // 1.15.0 (#208): vor der Auslosung – Gemeldete bzw. feststehende Doppelpaarungen
-            b.append("<a href=\"").append(base).append("\" class=\"on\">Gemeldet<small>noch nicht ausgelost</small></a></div>");
+            b.append("<a href=\"").append(base).append("\" class=\"on\">Gemeldet</a></div><span class=\"rt\">noch nicht ausgelost</span></div>");
             b.append(preDrawBody(root));
             return b.toString();
         }
         if (!finalOnly) {
             for (int i = 0; i < phases.size(); i++) {
                 b.append("<a href=\"").append(base).append("&amp;p=").append(i + 1).append("\"").append(!result && i == sel ? " class=\"on\"" : "")
-                        .append(">Phase ").append(i + 1).append("<small>").append(esc(modeName(phases.get(i)))).append("</small></a>");
+                        .append(">").append(esc(phaseName(phases, i))).append("</a>");
             }
         }
         b.append("<a href=\"").append(base).append("&amp;p=e\"").append(result ? " class=\"on\"" : "").append(">")
-                .append(root.isFinished() ? "Ergebnis<small>Endergebnis</small>" : "Ergebnis<small>Zwischenstand</small>").append("</a></div>");
+                .append("Ergebnis</a></div>").append(result ? "<span class=\"rt\">" + (root.isFinished() ? "Endergebnis" : "Zwischenstand") + "</span>"
+                : sel < 0 ? "" : phaseRight(phases.get(sel))).append("</div>");
         if (result) {
             b.append(resultBody(root));
         } else if (sel < 0) {
@@ -679,6 +848,54 @@ public final class LiveServer {
             phaseBody(b, phases.get(sel), null);
         }
         return b.toString();
+    }
+
+    /** 1.26.0 (#265): „Gruppen“, „KO-Runde“; kommt eine Art mehrfach vor, mit Nummer („Gruppen 1“, „Gruppen 2“). */
+    private static String phaseName(List<PlayingClass> phases, int i) {
+        String n = modeName(phases.get(i));
+        int nr = 0, count = 0;
+        for (int k = 0; k < phases.size(); k++) {
+            if (!modeName(phases.get(k)).equals(n)) continue;
+            count++;
+            if (k <= i) nr++;
+        }
+        return count > 1 ? n + " " + nr : n;
+    }
+
+    /** Rechts neben dem Umschalter: „Platz 1 und 2 kommen weiter“ bzw. „Baum / Liste“. */
+    private String phaseRight(PlayingClass phase) {
+        if (phase.getMode() == TournamentMode.GROUPS) {
+            java.util.TreeSet<Integer> places = new java.util.TreeSet<>(advancingPlaces(phase));
+            Map<String, Integer> marks = t.advanceMarks(phase);
+            if (!marks.isEmpty()) {
+                List<java.util.TreeSet<Integer>> perGroup = new ArrayList<>();
+                for (int g = 0; g < phase.getGroups().size(); g++) {
+                    java.util.TreeSet<Integer> x = new java.util.TreeSet<>();
+                    for (GroupStanding.Row r : ShownResults.table(t, phase, g)) if (Integer.valueOf(1).equals(marks.get(r.entrant().id()))) x.add(r.place());
+                    perGroup.add(x);
+                }
+                if (perGroup.stream().distinct().count() != 1) return "<span class=\"rt adv\">kommt weiter</span>";
+                places = perGroup.get(0);
+            }
+            if (places.isEmpty()) return "";
+            List<String> l = places.stream().map(String::valueOf).toList();
+            return "<span class=\"rt adv\">Platz " + (l.size() == 1 ? l.get(0) + " kommt weiter" : String.join(", ", l.subList(0, l.size() - 1)) + " und "
+                    + l.get(l.size() - 1) + " kommen weiter") + "</span>";
+        }
+        if (phase.getMode() == TournamentMode.SWISS || phase.getMode() == TournamentMode.PLACEMENT) return "";
+        List<Match> ms = new ArrayList<>(t.matchesOf(phase));
+        ms.removeIf(t::isInactiveMatch);
+        return ms.stream().noneMatch(m -> m.getA() != null || m.getB() != null) || !isTree(ms) ? ""
+                : "<div class=\"vt seg\"><a data-v=\"tree\" class=\"on\">Baum</a><a data-v=\"list\">Liste</a></div>";
+    }
+
+    /** Gruppenplätze, die nach den Einstellungen der Klasse weiterkommen; leer, wenn noch nichts festgelegt ist. */
+    private static java.util.Set<Integer> advancingPlaces(PlayingClass c) {
+        java.util.Set<Integer> out = new java.util.TreeSet<>();
+        if (c.getMode() != TournamentMode.GROUPS) return out;
+        if (c.getNextPhase() == TournamentMode.KNOCKOUT && !c.getQualifierPlaces().isEmpty()) out.addAll(c.getQualifierPlaces());
+        else if (c.getNextPhase() == TournamentMode.KNOCKOUT || c.getNextPhase() == TournamentMode.GROUPS) for (int i = 1; i <= c.getQualifiers(); i++) out.add(i);
+        return out;
     }
 
     /** 1.15.0 (#208): leere Seite („Klassen werden angelegt“, „Teilnehmende werden angelegt“). */
@@ -762,12 +979,13 @@ public final class LiveServer {
         TournamentMode mode = phase.getMode();
         if (mode == TournamentMode.GROUPS || mode == TournamentMode.PLACEMENT || mode == TournamentMode.SWISS) {
             if (mode == TournamentMode.GROUPS) b.append(exemptCard(phase, person));            // 1.9.0 (#161)
-            b.append("<div class=\"grid\">");
+            b.append(mode == TournamentMode.SWISS ? "<div class=\"grid\">" : "<div class=\"g3\">");
+            Map<String, Integer> marks = t.advanceMarks(phase);
             int groups = mode == TournamentMode.SWISS ? Math.min(1, phase.getGroups().size()) : phase.getGroups().size();
             for (int g = 0; g < groups; g++) {
                 final int gi = g;
                 List<Match> gm = mode == TournamentMode.SWISS ? ms : ms.stream().filter(m -> m.getGroupIndex() == gi).toList();
-                b.append(groupTile(phase, g, mode == TournamentMode.SWISS ? "Tabelle" : "Gruppe " + t.groupLabel(phase, g), gm, person));
+                b.append(mode == TournamentMode.SWISS ? groupTile(phase, g, "Tabelle", gm, person) : groupCard(phase, g, gm, marks, person));
             }
             b.append("</div>");
             if (mode == TournamentMode.PLACEMENT) {
@@ -788,8 +1006,7 @@ public final class LiveServer {
             }
             String tree = koTree(ms, person);                       // 1.9.0 (#162): KO-Baum, Liste umschaltbar
             if (tree != null) {
-                b.append("<div class=\"vt\"><a data-v=\"tree\" class=\"on\">Baum</a><a data-v=\"list\">Liste</a></div>").append(tree)
-                        .append("<div class=\"klst\" style=\"display:none\">");
+                b.append(tree).append("<div class=\"klst\" style=\"display:none\">");
             }
             byStage.forEach((stage, list) -> {
                 b.append("<h3>").append(esc(stage)).append("</h3><div class=\"card\">");
@@ -809,6 +1026,17 @@ public final class LiveServer {
      * Folgespiel genau mittig zwischen seinen beiden Vorgängern. Linien als Klammer (Strich aus jeder Karte, senkrechte
      * Verbindung des Paars, Strich zum Folgespiel), wenn sich die Spiele je Runde halbieren; Spiel um Platz 3 darunter.
      */
+    private static boolean isTree(List<Match> ms) {
+        java.util.Set<Integer> rounds = new java.util.HashSet<>();
+        boolean third = false;
+        for (Match m : ms) {
+            if (m.getKoRound() >= 0) rounds.add(m.getKoRound());
+            else if (m.getPlacement() == 3 && Tournament.THIRD_PLACE_STAGE.equals(m.getStage())) third = true;
+            else return false;
+        }
+        return rounds.size() >= 2 || third;
+    }
+
     private String koTree(List<Match> ms, String person) {
         java.util.TreeMap<Integer, List<Match>> rounds = new java.util.TreeMap<>();
         Match third = null;
@@ -840,9 +1068,9 @@ public final class LiveServer {
             List<Match> list = rs.get(r);
             boolean last = r == n - 1;
             String cls = "kx" + (last ? "" : " o") + (r == 0 ? "" : " i");
-            b.append("<div class=\"kc\"><h3>").append(esc(list.get(0).getStage())).append("</h3><div class=\"kcm\">");
+            b.append("<div class=\"kc\">").append(roundBar(list, lines ? slots[r] - (r == 0 ? slots[r] - list.size() : 0) : list.size())).append("<div class=\"kcm\">");
             // 1.11.0: Spiel um Platz 3 in der Spalte des Finales, darunter; ein unsichtbarer Zwilling darüber hält das Finale mittig
-            String p3 = last && third != null ? "<h3>" + esc(third.getStage()) + "</h3><div style=\"display:flex\">" + koCard(third, person) + "</div>" : null;
+            String p3 = last && third != null ? roundBar(List.of(third), 1) + "<div style=\"display:flex\">" + koCard(third, person) + "</div>" : null;
             if (p3 != null) b.append("<div class=\"k3 ghost\" aria-hidden=\"true\">").append(p3).append("</div>");
             if (!lines) {
                 for (Match m : list) b.append("<div class=\"kp\"><div class=\"").append(cls).append("\">").append(koCard(m, person)).append("</div></div>");
@@ -867,6 +1095,24 @@ public final class LiveServer {
         }
         b.append("</div>");
         return b.append("</div>").toString();
+    }
+
+    /** 1.26.0 (#266): Rundentitel mit Stand. */
+    private static String roundBar(List<Match> list, int expected) {
+        long done = list.stream().filter(m -> m.getStatus() == MatchStatus.DONE).count(), running = list.stream().filter(m -> m.getStatus().atTable()).count();
+        String s = running > 0 ? running + (running == 1 ? " läuft" : " laufen") : done > 0 && done >= expected ? "beendet"
+                : done > 0 ? done + " von " + expected + " beendet" : "offen";
+        return "<div class=\"kr\"><h3>" + esc(list.get(0).getStage()) + "</h3><span>" + s + "</span></div>";
+    }
+
+    /** 1.26.0 (#266): „Gewinner Spiel 4“, solange die Partei noch nicht feststeht. */
+    private String openSide(Match m, int side) {
+        PlayingClass c = t.findClass(m.getClassName()).orElse(null);
+        if (c == null) return "offen";
+        if (m.getKoRound() < 0 && m.getPlacement() == 3) return t.thirdPlaceLabel(c, side).replace("Verlierer/in", "Verlierer");
+        if (m.getKoRound() < 1) return m.getKoRound() == 0 ? "Freilos" : "offen";
+        for (Match x : t.matchesOf(c)) if (x.getKoRound() == m.getKoRound() - 1 && x.getKoIndex() == 2 * m.getKoIndex() + side) return "Gewinner Spiel " + x.getNumber();
+        return "offen";
     }
 
     /**
@@ -900,12 +1146,9 @@ public final class LiveServer {
         String name = id == null ? null : t.entrantName(next, id);
         String detail = id == null ? null : entrantDetail(next, id);
         String org = id == null ? null : t.originLabel(next, id);       // Freilos steht in der ersten Runde: Herkunft zeigen
-        return "<div class=\"km bye\"><div class=\"s" + (name == null ? "" : " w") + "\"><span>"
-                + (org == null ? "" : "<span class=\"muted\">" + esc(org) + "</span> ")
+        return "<div class=\"km bye\"><div class=\"s\"><span>" + (org == null ? "" : "<span class=\"muted\">" + esc(org) + "</span> ")   // 1.26.0 (#266): eine Zeile
                 + (name == null ? "<span class=\"muted\">offen</span>" : "<b>" + esc(name) + "</b>")
-                + (detail == null || detail.isBlank() ? "" : "<small>" + esc(detail) + "</small>") + "</span>"
-                + (name == null ? "" : "<span class=\"adv\">weiter</span>") + "</div>"
-                + "<div class=\"s\"><span class=\"fl\">Freilos</span></div></div>";
+                + (detail == null || detail.isBlank() ? "" : "<small>" + esc(detail) + "</small>") + "</span><span class=\"fl\">Freilos</span></div></div>";
     }
 
     /**
@@ -916,13 +1159,11 @@ public final class LiveServer {
         String w = m.winner();
         boolean done = m.getStatus() == MatchStatus.DONE && w != null;
         boolean walkover = done && m.getSetsText() != null && m.getSetsText().startsWith("kampflos");
-        String status = switch (m.getStatus()) {
-            case ACTIVE, PAUSED -> "<span class=\"chip run\">laufend" + (m.getTable() == null ? "" : " · " + esc(t.tableName(m.getTable()))) + "</span>";
-            case QUEUED -> m.isDeferred() ? "<span class=\"chip queue\">zurückgestellt</span>" 
-                    : isLater(m) ? "<span class=\"chip\">geplant</span>" : "<span class=\"chip queue\">eingereiht</span>";
-            case CANCELLED -> "<span class=\"chip\">nicht gespielt</span>";
-            case DONE -> "";
-            default -> "<span class=\"chip\">offen</span>";
+        String status = m.getStatus().atTable() ? "<span class=\"chip run dot\">" + (m.getTable() == null ? "laufend" : esc(t.tableName(m.getTable()))) + "</span>" : "";
+        String state = switch (m.getStatus()) {                    // 1.26.0 (#266): Rest als Text hinter „Spiel n“
+            case QUEUED -> m.isDeferred() ? " · zurückgestellt" : isLater(m) ? "" : isNext(m) ? " · als Nächstes" : " · eingereiht";
+            case CANCELLED -> " · nicht gespielt";
+            default -> "";
         };
         boolean mine = person != null && t.personsOf(m).contains(person);
         StringBuilder b = new StringBuilder("<a class=\"km").append(m.getStatus().atTable() ? " run" : "").append(mine ? " mine" : "")
@@ -936,8 +1177,8 @@ public final class LiveServer {
             boolean win = done && id != null && id.equals(w);
             b.append("<div class=\"s").append(win ? " w" : "").append("\"><span>")
                     .append(origin == null ? "" : "<span class=\"muted\">" + esc(origin) + "</span> ")
-                    .append(name == null ? "<span class=\"muted\">" + (m.getKoRound() == 0 ? "Freilos" : "offen") + "</span>"
-                            : win ? "<b>" + esc(name) + "</b>" : esc(name))
+                    .append(name == null ? "<span class=\"op\">" + esc(openSide(m, i)) + "</span>"
+                            : win || !done ? "<b>" + esc(name) + "</b>" : esc(name))
                     .append(detail == null || detail.isBlank() ? "" : "<small>" + esc(detail) + "</small>").append("</span>");
             if (done) {
                 b.append("<span class=\"sc\">");
@@ -950,7 +1191,7 @@ public final class LiveServer {
             b.append("</div>");
         }
         String note = walkover ? " · kampflos" : done && m.getRetired() != 0 ? " · Aufgabe" : "";
-        b.append("<div class=\"meta\"><span>Spiel ").append(m.getNumber()).append(note).append("</span>").append(status).append("</div></a>");
+        b.append("<div class=\"meta\"><span>Spiel ").append(m.getNumber()).append(note).append(state).append("</span>").append(status).append("</div></a>");
         return b.toString();
     }
 
@@ -983,7 +1224,7 @@ public final class LiveServer {
     private String exemptCard(PlayingClass phase, String person) {
         List<String> ex = phase.getExempt();
         if (ex.isEmpty()) return "";
-        StringBuilder b = new StringBuilder("<div class=\"card exempt\"><div class=\"row\"><b>Freigestellt</b><span class=\"muted\">direkt in der KO-Runde</span></div>");
+        StringBuilder b = new StringBuilder("<div class=\"card ex\"><b>Direkt in der KO-Runde</b>");       // 1.26.0 (#265): Freigestellte in einer Zeile
         int i = 0;
         for (String id : ex) {
             i++;
@@ -991,14 +1232,48 @@ public final class LiveServer {
             String name = e != null ? e.name() : t.getPlayers().stream().filter(p -> p.getId().equals(id)).map(Player::getDisplayName).findFirst().orElse(id);
             String detail = e != null ? e.detail() : null;
             boolean mine = person != null && (id.equals(person) || (e != null && involves(e, person)));
-            b.append("<div class=\"row").append(mine ? " win" : "").append("\"><span><span class=\"muted\">S").append(i).append("</span> ")
-                    .append(esc(name)).append(detail == null || detail.isBlank() ? "" : " <span class=\"muted\">" + esc(detail) + "</span>")
-                    .append("</span></div>");
+            b.append("<span").append(mine ? " class=\"win\"" : "").append("><em>S").append(i).append("</em> ").append(esc(name))
+                    .append(detail == null || detail.isBlank() ? "" : " <small>" + esc(detail) + "</small>").append("</span>");
         }
         return b.append("</div>").toString();
     }
 
-    /** Kachel einer Gruppe: zu → Status, Fortschritt, Erster; 1× antippen → Tabelle; „Spiele anzeigen“ → Spiele. */
+    /** 1.26.0 (#265): Gruppe als Karte mit ganzer Tabelle, unten das laufende Spiel; „Spiele“ klappt die Spiele auf. */
+    private String groupCard(PlayingClass phase, int g, List<Match> gm, Map<String, Integer> marks, String person) {
+        long counted = gm.stream().filter(m -> m.getStatus() != MatchStatus.CANCELLED).count();
+        long done = gm.stream().filter(m -> m.getStatus() == MatchStatus.DONE).count();
+        List<Match> now = gm.stream().filter(m -> m.getStatus().atTable()).toList();
+        boolean finished = counted > 0 && done == counted;
+        String chip = finished ? "<span class=\"chip done\">beendet</span>" : !phase.isStarted() || (now.isEmpty() && done == 0)
+                ? "<span class=\"chip\">" + counted + (counted == 1 ? " Spiel" : " Spiele") + "</span>"
+                : "<span class=\"chip run" + (now.isEmpty() ? "" : " dot") + "\">" + done + " von " + counted + "</span>";
+        java.util.Set<Integer> places = advancingPlaces(phase);
+        StringBuilder b = new StringBuilder("<div class=\"gc").append(now.isEmpty() ? "" : " run2").append("\" data-key=\"").append(esc(phase.getName())).append('|').append(g)
+                .append("\"><div class=\"gh\"><b>Gruppe ").append(esc(t.groupLabel(phase, g))).append("</b>").append(chip).append("</div>")
+                .append("<table><tr><th></th><th></th><th class=\"n\">Spiele</th><th class=\"n\">Sätze</th></tr>");
+        for (GroupStanding.Row r : ShownResults.table(t, phase, g)) {
+            boolean up = marks.isEmpty() ? done > 0 && places.contains(r.place()) : Integer.valueOf(1).equals(marks.get(r.entrant().id()));
+            boolean mine = person != null && involves(r.entrant(), person);
+            b.append("<tr class=\"").append(up ? "up" : "").append(mine ? " mine" : "").append("\"><td>").append(r.place()).append("</td><td><b>").append(esc(r.entrant().name()))
+                    .append("</b>").append(r.entrant().detail() == null || r.entrant().detail().isBlank() ? "" : " <small>" + esc(r.entrant().detail()) + "</small>")
+                    .append("</td><td class=\"n\"><b>").append(r.won()).append(':').append(r.lost()).append("</b></td><td class=\"n sz\">").append(r.setsWon()).append(':')
+                    .append(r.setsLost()).append("</td></tr>");
+        }
+        b.append("</table><div class=\"gf\"><div class=\"nw\">");
+        if (now.isEmpty()) {
+            b.append(finished ? counted == 1 ? "Das Spiel ist gespielt" : "Alle " + counted + " Spiele gespielt" : !phase.isStarted() ? "noch nicht gestartet"
+                    : done == 0 ? "noch keine Ergebnisse" : "noch " + (counted - done) + (counted - done == 1 ? " Spiel offen" : " Spiele offen"));
+        }
+        for (Match m : now) {
+            b.append("<div>").append(m.getTable() == null ? "" : "<b>" + esc(t.tableName(m.getTable())) + "</b> ").append(nameOf(m, m.getA())).append(" – ")
+                    .append(nameOf(m, m.getB())).append("</div>");
+        }
+        b.append("</div><button type=\"button\" aria-expanded=\"false\">Spiele</button></div><div class=\"ml\">");
+        for (Match m : gm) b.append(matchLine(m, person));
+        return b.append("</div></div>").toString();
+    }
+
+    /** Kachel (Schweizer System): zu → Status, Fortschritt, Erster; 1× antippen → Tabelle; „Spiele anzeigen“ → Spiele. */
     private String groupTile(PlayingClass phase, int g, String title, List<Match> gm, String person) {
         long counted = gm.stream().filter(m -> m.getStatus() != MatchStatus.CANCELLED).count();
         long done = gm.stream().filter(m -> m.getStatus() == MatchStatus.DONE).count();

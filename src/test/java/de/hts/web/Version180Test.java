@@ -140,7 +140,7 @@ class Version180Test {
             assertTrue(ov.contains("TTC Altona e.V. &amp; Freunde") && ov.contains("zur Turnierwelt"), "Kopf der Turnierseite");
 
             // #149: Logo-Adressen mit Version, Zwischenspeicher passend
-            assertTrue(start.contains("/favicon.png?v=" + de.hts.HtsApp.VERSION) && ov.contains("hts-logo.png?v=" + de.hts.HtsApp.VERSION));
+            assertTrue(start.contains("/favicon.png?v=" + de.hts.HtsApp.VERSION));          // 1.26.0 (#265): kein HTS-Logo mehr im Kopf der Turnierseiten
             assertEquals("max-age=604800", get(s.base() + "/favicon.png?v=" + de.hts.HtsApp.VERSION).headers().firstValue("Cache-Control").orElse(""));
             assertEquals("max-age=3600", get(s.base() + "/favicon.png").headers().firstValue("Cache-Control").orElse(""));
 

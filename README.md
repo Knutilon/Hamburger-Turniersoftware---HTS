@@ -25,6 +25,24 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.26.0
+
+- **Schweizer System genau nach Regel:** Bei gleichen Siegen und gleicher Buchholzzahl entscheidet der direkte Vergleich. Ein
+  Freilos zählt in der Buchholzzahl mit den Siegen des Tabellenletzten. In Runde 1 ist die bessere Hälfte gesetzt, die übrigen
+  werden zugelost. Danach paart HTS möglichst bei gleicher Siegzahl und schaut voraus, damit niemand zweimal gegen denselben
+  Gegner spielt. Der Vorschlag ist eine Runde länger (Runden eines KO-Systems + 2). Bereits ausgeloste Klassen bleiben, wie sie
+  sind; Badeni ist unverändert.
+- **Schweizer System übersichtlicher:** Tabelle und Spiele nebeneinander, Suche nach Personen, Knöpfe in zwei Zeilen. „Weitere
+  Runde“ erscheint erst, wenn die letzte eingestellte Runde läuft.
+- **KO-Baum mit neuen Karten:** Sätze in Spalten, Satzverhältnis rechts, Gewinnerseite grün, laufende Spiele mit Tisch, Freilose
+  als schmale Zeile. Der Rundentitel zeigt den Stand. Gilt für Einzel, Doppel und Trostrunden.
+- **Klassen:** Alle Knöpfe zur Phase, auch „Spiel um Platz 3“, stehen in der ersten Zeile, Suche und Drucken in der zweiten.
+- **Livescoring neu gestaltet:** Gruppen zeigen sofort die ganze Tabelle und das laufende Spiel, der KO-Baum den Stand jeder Runde.
+  Die Seite „Tische“ lässt sich zwischen „Nach Tischen“ und „Nach Klassen“ umschalten. Dafür muss der Live-Server auf 1.26.0
+  aktualisiert werden.
+- **Behoben:** Wurde ein früheres Ergebnis im Schweizer System auf „Aufgabe“ korrigiert, konnte die Auslosung der nächsten Runde
+  ausbleiben. Vor dem Start stand an Runde 1 „läuft“. Im Dunkelmodus waren die Setznummern im KO-Baum schlecht lesbar.
+
 ## Neu in 1.25.1
 
 - **Behoben:** In der Gruppenübersicht rutschte „PDF / Drucken“ bei Windows-Skalierung in eine eigene, dritte Zeile. Die

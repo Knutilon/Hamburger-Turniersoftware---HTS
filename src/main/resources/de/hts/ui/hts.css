@@ -1481,3 +1481,35 @@
 .hyperlink.cert-reset { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -hts-primary-dark; -fx-padding: 0; -fx-border-width: 0; }
 .chip-live { -fx-background-color: #ddf4ea; -fx-text-fill: #0f4d37; }
 .chip-warn { -fx-background-color: #fff1d6; -fx-text-fill: #7a4b00; }
+
+/* --- 1.26.0 (#263): KO-Baum mit Karten wie auf den Live-Seiten --- */
+.match-card.ko-card {
+    -fx-background-color: white; -fx-background-radius: 9; -fx-border-radius: 9; -fx-padding: 4;
+    -fx-border-width: 1; -fx-border-color: #cfd4da;
+}
+.match-card.ko-card.card-running { -fx-background-color: -hts-turquoise-light; -fx-border-color: #187250; -fx-border-width: 1.6; }
+.match-card.ko-card.card-paused { -fx-background-color: #fff8e6; -fx-border-color: #d79a1b; }
+.match-card.ko-card.card-cancelled { -fx-border-color: #cfd4da; }
+.match-card.ko-card.ko-bye { -fx-background-color: -hts-row; -fx-border-color: transparent; }
+.match-card.ko-card.drop-hover { -fx-border-color: #187250; -fx-border-width: 2; }
+.ko-side { -fx-padding: 0 4 0 6; -fx-background-radius: 6; }
+.ko-side.ko-winner { -fx-background-color: #d6f3e6; }
+.ko-side.drop-hover { -fx-background-color: -hts-turquoise-light; }
+.match-name.ko-won { -fx-text-fill: -hts-navy; }
+.match-name.ko-lost { -fx-font-weight: normal; -fx-text-fill: -hts-text; }
+.ko-side .card-club { -fx-text-fill: -hts-muted; }
+.ko-side.ko-winner .card-club { -fx-text-fill: #4d5a66; }
+.ko-open { -fx-text-fill: -hts-muted; }
+.ko-set { -fx-text-fill: -hts-muted; }
+.ko-set-won { -fx-font-weight: bold; -fx-text-fill: -hts-navy; }
+.ko-total { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: -hts-muted; -fx-border-color: transparent transparent transparent #c5ccd3; -fx-border-width: 0 0 0 1; }
+.ko-winner .ko-total { -fx-text-fill: #125c40; }
+.ko-foot { -fx-font-size: 11px; -fx-text-fill: -hts-muted; }
+.ko-foot-row { -fx-padding: 0 8 0 8; }
+.card-running .ko-foot { -fx-text-fill: #125c40; }
+.card-running .ko-foot-row > .ko-foot:last-child, .swiss-table { -fx-font-weight: bold; -fx-text-fill: #125c40; }
+.ko-round { -fx-background-color: -hts-row; -fx-background-radius: 9; -fx-padding: 0 12 0 12; }
+.ko-round-name { -fx-font-weight: bold; -fx-text-fill: -hts-navy; }
+/* --- 1.26.0 (#264): laufende Spiele im Schweizer System --- */
+.group-match-row.swiss-running { -fx-background-color: #187250, -hts-turquoise-light; -fx-background-insets: 0, 1; }
+.group-match-row.swiss-paused { -fx-background-color: #d79a1b, #fff8e6; -fx-background-insets: 0, 1; }

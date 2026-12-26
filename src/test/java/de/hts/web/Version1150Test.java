@@ -132,11 +132,11 @@ class Version1150Test {
         t.setAttendance(ps.get(4), Attendance.WITHDRAWN);
         String h = classHtml(LiveServer.forTest(t), e.getName());
         assertTrue(h.contains("Gemeldete Teilnehmende") && h.contains("4 gemeldet"), "ohne endgültig Abgemeldete");
-        assertTrue(h.contains("Gemeldet<small>noch nicht ausgelost"));
+        assertTrue(h.contains(">Gemeldet</a>") && h.contains("noch nicht ausgelost</span>"));
         assertTrue(h.indexOf(ps.get(1).getDisplayName()) < h.indexOf(ps.get(0).getDisplayName()), "nach QTTR absteigend");
         assertTrue(h.indexOf(ps.get(0).getDisplayName()) < h.indexOf(ps.get(2).getDisplayName()), "ohne QTTR am Ende");
         assertFalse(h.contains("Noch nicht ausgelost.</p>"));
-        assertTrue(h.contains("Turnier 05.12.2026 · <span id=\"stamp\">Stand "), "Kopf mit Turnier- und Standdatum");
+        assertTrue(h.contains("<span>05.12.2026</span>") && h.contains("id=\"stamp\">Stand "), "Kopf mit Turnier- und Standdatum");
 
         PlayingClass d = t.addClass(new PlayingClass("Jugend 19 Doppel", Discipline.DOUBLES, ClassType.ADULTS, null, null));
         List<Player> qs = players(t, "Q", 4, false);

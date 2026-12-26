@@ -260,6 +260,12 @@ public final class DrawView {
     private int blockFrom, blockSize;
     private javafx.scene.layout.FlowPane actionRow;
     private SearchToolRow toolRow;
+    /** 1.26.0 (#264): Knöpfe des Schweizer Systems in Zeile 2 */
+    private final Button moreRoundBtn = new Button("Weitere Runde"), pausePlayersBtn = new Button("Spieler pausieren");
+    /** 1.26.0 (#264): Schweizer System – Namen in der Tabelle und Spiele für die Suche (nur Hervorhebung) */
+    private GroupEntry swissSearch;
+    /** 1.26.0 (#263): Zeilen je Partei (Doppel 2) und Satzspalten der Karten im KO-Baum */
+    private int koLines = 1, koSets;
 
     /**
      * @param onDiscard nach „Auslosung verwerfen“: zurück zu „Teilnehmende der Klasse“
@@ -277,7 +283,7 @@ public final class DrawView {
         mode.valueProperty().addListener((o, a, b) -> onModeChanged(a, b));
         seeded.setTooltip(new Tooltip("KO: Nr. 1 und Nr. 2 treffen sich frühestens im Finale, Nr. 1/4 und 2/3 frühestens im Halbfinale.\n"
                 + "Gruppen: Gruppenköpfe nach TTR, danach Schlangensystem.\nOhne Setzung: komplett zufällig."));
-        drawBtn.getStyleClass().addAll("navy-pill", "compact");
+        drawBtn.getStyleClass().add("pill");                       // 1.26.0 (#264): nur „starten“ ist grün
         drawBtn.setOnAction(e -> draw());
         discardBtn.getStyleClass().add("pill");
         discardBtn.setOnAction(e -> discard());
@@ -417,8 +423,6 @@ public final class DrawView {
         actionRow.setAlignment(Pos.CENTER_LEFT);
         actionRow.setRowValignment(javafx.geometry.VPos.CENTER);
         settingsSummary.managedProperty().bind(settingsSummary.visibleProperty());
-        settingsSummary.setAlignment(Pos.CENTER_RIGHT);
-        settingsSummary.setTextAlignment(javafx.scene.text.TextAlignment.RIGHT);
         // Suche in der Gruppenphase
         groupSearch.setPromptText("Suchen: Vorname, Nachname, Verein");
         Ui.growingSearch(groupSearch);                     // 0.42 (#74): Platzhalter vollständig, wächst bis 450
@@ -457,16 +461,26 @@ public final class DrawView {
         actionRow.setMinWidth(0);
         settingsSummary.setWrapText(true);                         // lange Infozeile bricht um statt abgeschnitten zu werden
         // 1.25.0 (#257): Zeile 1 Knöpfe zur Phase, rechts die Infozeile; Zeile 2 Suche (füllt den Platz), Gruppenranking, PDF / Drucken
-        HBox firstRow = new HBox(12, actionRow, settingsSummary);
-        firstRow.setAlignment(Pos.CENTER_LEFT);
-        settingsSummary.maxWidthProperty().bind(firstRow.widthProperty().multiply(0.45));
-        settingsSummary.minWidthProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(
-                () -> Math.min(Math.ceil(Ui.textWidth(settingsSummary.getText(), false, 13)) + 8, firstRow.getWidth() * 0.45),
-                settingsSummary.textProperty(), firstRow.widthProperty()));
+        ActionInfoRow firstRow = new ActionInfoRow(actionRow, settingsSummary);   // 1.26.0 (#262): Knöpfe haben Vorrang
+        moreRoundBtn.getStyleClass().add("pill");
+        moreRoundBtn.setTooltip(new Tooltip("Eine Runde mehr ansetzen – sie wird gepaart, sobald die laufende Runde komplett gespielt ist"));
+        moreRoundBtn.setOnAction(e -> moreSwissRound());
+        pausePlayersBtn.getStyleClass().add("pill");
+        pausePlayersBtn.setTooltip(new Tooltip("Wer pausiert, wird ab der nächsten Runde nicht gepaart; der Stand bleibt erhalten"));
+        pausePlayersBtn.setOnAction(e -> pauseSwissPlayers(current, tournament.groupsOf(current).get(0)));
+        for (Button b : List.of(moreRoundBtn, pausePlayersBtn)) {
+            b.setMinWidth(Region.USE_PREF_SIZE);
+            b.managedProperty().bind(b.visibleProperty());
+            b.setVisible(false);
+        }
         groupSearch.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(searchRow, Priority.ALWAYS);
         searchRow.setMinWidth(0);
-        toolRow = new SearchToolRow(searchRow, Math.max(250, groupSearch.getMinWidth()), rankingBtn, printBtn, zoomReset);   // 1.25.1 (#261)
+        toolRow = new SearchToolRow(searchRow, Math.max(250, groupSearch.getMinWidth()), moreRoundBtn, pausePlayersBtn,
+                rankingBtn, printBtn, zoomReset);   // 1.25.1 (#261)
+        toolRow.setExtra(() -> searchInfo.isVisible() ? 8 + searchInfo.prefWidth(-1) + 8 + clearSearch.prefWidth(-1) : 0);
+        searchInfo.setMinWidth(Region.USE_PREF_SIZE);
+        clearSearch.setMinWidth(Region.USE_PREF_SIZE);
         scheduleRow.managedProperty().bind(scheduleRow.visibleProperty());   // 1.0 (#77): wartende Runden (Zeitplan)
         scheduleRow.setVisible(false);
         topRow = new VBox(8, followRow, scheduleRow, firstRow, toolRow);
@@ -614,6 +628,7 @@ public final class DrawView {
         hitNodes.clear();
         koSearch = null;
         groupSearchIndex = null;
+        swissSearch = null;
         searchDelay.stop();
         try {
             overviewBox.getChildren().clear();
@@ -655,11 +670,35 @@ public final class DrawView {
                     + (tournament.phaseNumber(c) - 1) + " (wieder offen)");
             backBtn.setText("Zurück zu Phase " + Math.max(1, tournament.phaseNumber(c) - 1));
             String open = openText(c);
-            settingsSummary.setText((c.getMode() == TournamentMode.GROUPS && c.isDrawn()
+            String state = (c.isAwaitingStart() ? " · noch nicht gestartet" : c.isPaused() ? " · angehalten" : "")
+                    + (c.isEndedEarly() ? " · vorzeitig beendet" : "");
+            settingsSummary.setTooltip(null);
+            settingsSummary.setGraphic(null);
+            if (c.getMode() == TournamentMode.KNOCKOUT && c.isDrawn() && !c.getDraw().isEmpty()) {      // 1.26.0 (#263)
+                long byes = c.getDraw().stream().filter(java.util.Objects::isNull).count();
+                settingsSummary.setText(c.getDraw().size() + "er-Feld" + (byes > 0 ? " · " + byes + (byes == 1 ? " Freilos" : " Freilose") : "")
+                        + open + state);
+                settingsSummary.setTooltip(new Tooltip(summary(c)));
+            } else if (c.getMode() == TournamentMode.SWISS && c.isDrawn()) {                            // 1.26.0 (#264)
+                settingsSummary.setText((c.isStarted() ? "" : "Runde 1 von " + tournament.swissRounds(c)) + (c.isStarted() ? open.substring(3) : open) + state);
+                Node info = Icons.of(Icons.INFO, 14);
+                settingsSummary.setGraphic(info);
+                settingsSummary.setContentDisplay(javafx.scene.control.ContentDisplay.RIGHT);
+                settingsSummary.setGraphicTextGap(7);
+                Tooltip tip = new Tooltip(swissInfo(c));
+                tip.setWrapText(true);
+                tip.setMaxWidth(460);
+                tip.setShowDuration(javafx.util.Duration.seconds(60));
+                settingsSummary.setTooltip(tip);
+            } else settingsSummary.setText((c.getMode() == TournamentMode.GROUPS && c.isDrawn()
                     ? c.getGroups().size() + " Gruppen" + open
-                    : summary(c) + open) + (c.isAwaitingStart() ? " · noch nicht gestartet" : c.isPaused() ? " · angehalten" : "")
-                    + (c.isEndedEarly() ? " · vorzeitig beendet" : ""));
-            searchRow.setVisible(c.isDrawn() && (c.getMode() == TournamentMode.GROUPS
+                    : summary(c) + open) + state);
+            boolean swissOpen = c.getMode() == TournamentMode.SWISS && c.isDrawn() && !presentation && !c.isSideClass() && !first.isFinished();
+            pausePlayersBtn.setVisible(swissOpen);
+            // „Weitere Runde“ erst, wenn die letzte eingestellte Runde läuft (Nutzer 25.12.2026)
+            moreRoundBtn.setVisible(swissOpen && started && !c.isEndedEarly() && tournament.swissRound(c) >= tournament.swissRounds(c)
+                    && tournament.swissRounds(c) < de.hts.tournament.SwissSystem.maxRounds(c.getGroups().get(0).size()));
+            searchRow.setVisible(c.isDrawn() && (c.getMode() == TournamentMode.GROUPS || c.getMode() == TournamentMode.SWISS
                     || (c.getMode() == TournamentMode.KNOCKOUT && !c.getDraw().isEmpty())));
             clashIds = c.isDrawn() ? tournament.clubClashes(c) : java.util.Set.of();
             mode.setDisable(!canChoose || started);
@@ -1113,10 +1152,12 @@ public final class DrawView {
                     + "gespielt, zählt nicht im Endergebnis und kommt nicht in die click-TT-Ergebnisdatei – nur zum Nachsehen.");
             followRow.setVisible(true);
             settingsSummary.setText(summary(c) + " · deaktiviert");
+            settingsSummary.setGraphic(null);
             return;
         }
         followRow.setVisible(false);
         settingsSummary.setText("");
+        settingsSummary.setGraphic(null);
         if (presentation || running == null) return;
         Button discard = new Button("Korrektur verwerfen");
         discard.getStyleClass().add("pill");
@@ -1709,107 +1750,185 @@ public final class DrawView {
                 + ", höchstens " + de.hts.tournament.SwissSystem.maxRounds(n));
     }
 
+    /** 1.26.0 (#264): Erklärung für den Hinweis an der Infozeile (stand bis 1.25 in einer grauen Leiste). */
+    private String swissInfo(PlayingClass c) {
+        String paused = c.getSwissPaused().isEmpty() ? "" : "\nPausiert: " + c.getSwissPaused().size();
+        int games = tournament.matchesOf(c).size();
+        String head = tournament.swissRounds(c) + " Runden, bisher " + Ui.spiele(games) + " angesetzt.\n";
+        if (c.isBadeni()) {
+            return "Schweizer System nach Badeni\n" + head + "Paarung je Siegegruppe: Erster gegen Letzten.\n"
+                    + "Wertung: Siege (Freilos zählt als Sieg), TTR, Satz- und Balldifferenz." + paused;
+        }
+        boolean rule = c.getSwissRules() >= 1;
+        return "Schweizer System\n" + head + (!c.isDrawSeeded() ? "1. Runde zufällig ausgelost.\n" : rule
+                ? "1. Runde: Die bessere Hälfte nach TTR ist gesetzt, die übrigen wurden zugelost.\n" : "1. Runde: obere gegen untere Hälfte der Setzliste.\n")
+                + "Danach spielen Personen mit gleich vielen Siegen gegeneinander, niemand zweimal.\n"
+                + (rule ? "Wertung: Siege (Freilos zählt als Sieg), Buchholz, direkter Vergleich, Feinbuchholz, Satz- und Balldifferenz.\n"
+                + "Buchholz: Summe der Siege aller Gegner; ein Freilos zählt mit den Siegen des Tabellenletzten."
+                : "Wertung: Punkte (Siege + Freilos), Buchholz, Feinbuchholz, Satz- und Balldifferenz.") + paused;
+    }
+
+    private void moreSwissRound() {
+        PlayingClass c = current;
+        try {
+            tournament.addSwissRound(c);
+            status.accept("Eine weitere Runde angesetzt (jetzt " + tournament.swissRounds(c) + " Runden).");
+            onChanged.run();
+        } catch (IllegalStateException ex) {
+            showWarning(ex.getMessage());
+        }
+    }
+
     /**
-     * Schweizer System (auch Badeni): Tabelle, rechts daneben die Spiele – oben die aktuelle Runde, darunter die früheren;
-     * sind alle Runden gespielt, von der letzten zur ersten. 1.3 (#103): Knöpfe und Infotext stehen als feste Leiste über
-     * der scrollenden Ansicht (Knöpfe links, Text rechts, oben/unten eine graue Linie).
+     * Schweizer System (auch Badeni): Tabelle, rechts daneben (bei wenig Platz darunter) die Spiele – oben die aktuelle Runde,
+     * darunter die früheren. 1.26.0 (#264): Knöpfe und Suche stehen in Zeile 2, der Erklärtext im Hinweis der Infozeile.
      */
     private Node buildSwiss(PlayingClass c) {
         List<Match> all = tournament.matchesOf(c);
         List<Entrant> members = tournament.groupsOf(c).get(0);
-        int round = tournament.swissRound(c);
-        HBox row = new HBox(14, groupCard("Tabelle", 0, members, all), swissRoundList(c, all, round));
-        row.setAlignment(Pos.TOP_LEFT);
-        Label summary = new Label("Runde " + round + " von " + tournament.swissRounds(c) + " · " + all.size() + " Spiele · ausgelost "
-                + (c.isDrawSeeded() ? "nach Setzung (1. Runde: obere gegen untere Hälfte)" : "zufällig")
-                + " · Wertung: Punkte (Siege + Freilos), Buchholz, Feinbuchholz, Satz- und Balldifferenz");
-        if (c.isBadeni()) {
-            summary.setText("Badeni · Runde " + round + " von " + tournament.swissRounds(c) + " · " + all.size() + " Spiele · Paarung je "
-                    + "Siegegruppe: Erster gegen Letzten · Wertung: Siege (Freilos zählt als Sieg), TTR, Satz- und Balldifferenz"
-                    + (c.getSwissPaused().isEmpty() ? "" : " · pausiert: " + c.getSwissPaused().size()));
+        GroupEntry entry = new GroupEntry();
+        entry.names = new java.util.ArrayList<>();
+        entry.matches = new java.util.ArrayList<>();
+        nameSink = entry.names;
+        Node table = groupCard("Tabelle", 0, members, all);
+        nameSink = null;
+        matchSink = entry.matches;
+        Node rounds = swissRoundList(c, all, tournament.swissRound(c), members);
+        matchSink = null;
+        javafx.scene.layout.FlowPane row = new javafx.scene.layout.FlowPane(10, 14, table, rounds);
+        row.setRowValignment(javafx.geometry.VPos.TOP);
+        row.prefWrapLengthProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(
+                () -> Math.max(300, bracketScroll.getViewportBounds().getWidth() - 10), bracketScroll.viewportBoundsProperty()));
+        swissSearch = entry;
+        applySwissSearch(searchQuery());
+        return row;
+    }
+
+    /** Suche im Schweizer System: Treffer in Tabelle und Spielen hervorheben, nichts ausblenden. */
+    private void applySwissSearch(String q) {
+        hitNodes.clear();
+        java.util.Set<String> found = new java.util.HashSet<>();
+        for (Map.Entry<String, Label> n : swissSearch.names) {
+            boolean h = !q.isEmpty() && tournament.entrantMatches(n.getKey(), q);
+            styled(n.getValue(), "search-hit", h);
+            styled(n.getValue(), "search-current", false);
+            if (h) {
+                found.add(n.getKey());
+                hitNodes.add(n.getValue());
+            }
         }
-        summary.getStyleClass().add("hint");
-        summary.setWrapText(true);
-        summary.setMinWidth(0);
-        HBox bar = new HBox(16);
-        bar.setAlignment(Pos.CENTER_LEFT);
-        bar.getStyleClass().add("sticky-bar");
-        if (!presentation && !tournament.rootOf(c).isFinished()) {
-            // 1.2 (#95): weitere Runde (z. B. Platzierungsrunde) und Pausieren
-            javafx.scene.control.Button more = new javafx.scene.control.Button("Weitere Runde");
-            more.setTooltip(new Tooltip("Eine Runde mehr ansetzen – sie wird gepaart, sobald die laufende Runde komplett gespielt ist"));
-            more.setDisable(round >= de.hts.tournament.SwissSystem.maxRounds(members.size()));
-            more.setOnAction(e -> {
-                try {
-                    tournament.addSwissRound(c);
-                    status.accept("Eine weitere Runde angesetzt (jetzt " + tournament.swissRounds(c) + " Runden).");
-                    onChanged.run();
-                } catch (IllegalStateException ex) {
-                    showWarning(ex.getMessage());
-                }
-            });
-            javafx.scene.control.Button pause = new javafx.scene.control.Button("Spieler pausieren");
-            pause.setTooltip(new Tooltip("Wer pausiert, wird ab der nächsten Runde nicht gepaart; der Stand bleibt erhalten"));
-            pause.setOnAction(e -> pauseSwissPlayers(c, members));
-            for (javafx.scene.control.Button b : List.of(more, pause)) b.setMinWidth(Region.USE_PREF_SIZE);
-            HBox buttons = new HBox(8, more, pause);
-            buttons.setMinWidth(Region.USE_PREF_SIZE);
-            bar.getChildren().add(buttons);
+        for (MatchEntry m : swissSearch.matches) {
+            if (m.la() != null) styled(m.la(), "search-hit", found.contains(m.a()));
+            if (m.lb() != null) styled(m.lb(), "search-hit", found.contains(m.b()));
         }
-        HBox.setHgrow(summary, Priority.ALWAYS);
-        bar.getChildren().add(summary);
-        // Infotext rechts neben den Knöpfen umbrechen statt mit „…“ abzukürzen (HBox kennt die Höhe sonst nicht)
-        bar.widthProperty().addListener((o, a, b) -> {
-            double used = bar.getInsets().getLeft() + bar.getInsets().getRight();
-            for (Node x : bar.getChildren()) if (x != summary) used += x.prefWidth(-1) + bar.getSpacing();
-            double w = b.doubleValue() - used;
-            if (w > 20) summary.setMinHeight(summary.prefHeight(w));
-        });
-        VBox box = new VBox(12);
-        if (presentation) box.getChildren().add(bar);
-        else setStickyBar(bar);                              // bleibt beim Scrollen stehen
-        box.getChildren().add(row);
-        List<String> byes = c.getSwissByes();
-        for (int i = 0; i < byes.size(); i++) {
-            if (byes.get(i) == null) continue;
-            String id = byes.get(i);
-            String name = members.stream().filter(e -> e.id().equals(id)).map(Entrant::name).findFirst().orElse("?");
-            Label l = new Label("Freilos Runde " + (i + 1) + ": " + name + " (zählt als Sieg)");
-            l.getStyleClass().add("hint");
-            box.getChildren().add(l);
+    }
+
+    /** 1.3 (#103): Spiele je Runde – aktuelle Runde oben, dann absteigend; das Freilos steht am Ende der Runde. */
+    private Node swissRoundList(PlayingClass c, List<Match> all, int current, List<Entrant> members) {
+        VBox box = new VBox(6);
+        double nameWidth = 100;
+        for (Match m : all) for (String id : new String[]{m.getA(), m.getB()}) {
+            nameWidth = Math.max(nameWidth, Ui.textWidth(tournament.entrantName(m, id) + tournament.handicapSuffix(m, id), true, 13) + 5);
+        }
+        for (int r = current; r >= 1; r--) {
+            int rr = r;
+            List<Match> ms = all.stream().filter(m -> m.getRound() == rr).toList();
+            String byeId = c.getSwissByes().size() >= r ? c.getSwissByes().get(r - 1) : null;
+            if (ms.isEmpty() && byeId == null) continue;
+            long done = ms.stream().filter(m -> m.getStatus() == MatchStatus.DONE).count();
+            long running = ms.stream().filter(m -> m.getStatus().atTable()).count();
+            long open = ms.stream().filter(m -> m.getStatus() != MatchStatus.DONE && m.getStatus() != MatchStatus.CANCELLED).count();
+            Label rt = new Label("Runde " + r);
+            rt.getStyleClass().add("round-title");
+            Label hint = new Label(!c.isStarted() ? Ui.spiele(ms.size()) + ", noch nicht gestartet" : open == 0 ? "beendet"
+                    : java.util.stream.Stream.of(running > 0 ? running + (running == 1 ? " läuft" : " laufen") : "", done > 0 ? done + " beendet" : "",
+                    open - running > 0 ? open - running + " offen" : "").filter(x -> !x.isEmpty()).collect(java.util.stream.Collectors.joining(", ")));
+            hint.getStyleClass().add("hint");
+            HBox head = new HBox(8, rt, hint);
+            head.setAlignment(Pos.BASELINE_LEFT);
+            if (r < current) head.setPadding(new Insets(8, 0, 0, 0));
+            box.getChildren().add(head);
+            for (Match m : ms) box.getChildren().add(swissMatchRow(m, nameWidth));
+            if (byeId != null) {
+                Entrant e = members.stream().filter(x -> x.id().equals(byeId)).findFirst().orElse(null);
+                Label who = new Label(e == null ? "?" : e.name());
+                who.getStyleClass().add("hint");
+                Label what = new Label("Freilos, zählt als Sieg");
+                what.getStyleClass().add("hint");
+                Region sp = new Region();
+                HBox.setHgrow(sp, Priority.ALWAYS);
+                HBox row = new HBox(8, who, sp, what);
+                row.setPadding(new Insets(4, 12, 4, 12));
+                box.getChildren().add(row);
+                if (matchSink != null) matchSink.add(new MatchEntry(row, byeId, null, who, null, 0));
+            }
         }
         return box;
     }
 
-    /** 1.3 (#103): Spiele je Runde – aktuelle Runde oben, dann absteigend (alle gespielt: letzte zuerst). */
-    private Node swissRoundList(PlayingClass c, List<Match> all, int current) {
-        VBox box = new VBox(8);
-        Label head = new Label("Spiele");
-        head.getStyleClass().add("round-title");
-        boolean allDone = tournament.isPhaseComplete(c);
-        Label hint = new Label(allDone ? "alle Runden gespielt · letzte Runde zuerst" : "aktuelle Runde zuerst");
-        hint.getStyleClass().add("hint");
-        HBox top = new HBox(10, head, hint);
-        top.setAlignment(Pos.BASELINE_LEFT);
-        box.getChildren().add(top);
-        for (int r = current; r >= 1; r--) {
-            int rr = r;
-            List<Match> ms = all.stream().filter(m -> m.getRound() == rr).toList();
-            if (ms.isEmpty()) continue;
-            long open = ms.stream().filter(m -> m.getStatus() != MatchStatus.DONE && m.getStatus() != MatchStatus.CANCELLED).count();
-            Label rt = new Label("Runde " + r);
-            rt.getStyleClass().add("round-title");
-            HBox rh = new HBox(8, rt);
-            rh.setAlignment(Pos.CENTER_LEFT);
-            if (open > 0) {
-                Label chip = new Label("läuft · " + open + " offen");
-                chip.getStyleClass().addAll("chip", "chip-running");
-                chip.setMinWidth(Region.USE_PREF_SIZE);
-                rh.getChildren().add(chip);
-            }
-            box.getChildren().addAll(rh, groupMatchList(ms));
+    /** Eine schmale Spielzeile: Nummer, beide Personen, rechts Ergebnis, Tisch oder Status; Sätze per Klick. */
+    private Node swissMatchRow(Match m, double nameWidth) {
+        Label nr = new Label(String.valueOf(m.getNumber()));
+        nr.getStyleClass().add("hint");
+        nr.setMinWidth(22);
+        Label a = new Label(tournament.entrantName(m, m.getA())), b = new Label(tournament.entrantName(m, m.getB()));
+        for (Label l : List.of(a, b)) {
+            l.getStyleClass().add("match-name");
+            l.setMinWidth(nameWidth);
+            l.setPrefWidth(nameWidth);
         }
-        return box;
+        handicapBadge(a, tournament, m, m.getA());
+        handicapBadge(b, tournament, m, m.getB());
+        markWinner(m, a, b);
+        Label vs = new Label("–");
+        vs.getStyleClass().add("hint");
+        String at = tournament.startText(m);
+        MatchStatus shown = tournament.shownStatus(m);
+        Label right = new Label(m.getStatus() == MatchStatus.DONE ? m.getResultText() : m.getStatus().atTable()
+                ? (m.getTable() == null ? m.getStatus().getLabel() : tournament.tableName(m.getTable())) + (m.getStatus() == MatchStatus.PAUSED ? " · pausiert" : "")
+                : !at.isEmpty() ? at : shown == MatchStatus.PLANNED ? "offen" : shown.getLabel());
+        right.getStyleClass().add(m.getStatus() == MatchStatus.DONE ? "winner" : m.getStatus().atTable() ? "swiss-table" : "hint");
+        right.setMinWidth(Region.USE_PREF_SIZE);
+        Region sp = new Region();
+        sp.setMinWidth(6);
+        HBox.setHgrow(sp, Priority.ALWAYS);
+        HBox row = new HBox(5, nr, a, vs, b, sp, right);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.getStyleClass().add("group-match-row");
+        if (m.getStatus() == MatchStatus.ACTIVE) row.getStyleClass().add("swiss-running");
+        if (m.getStatus() == MatchStatus.PAUSED) row.getStyleClass().add("swiss-paused");
+        installResultEntry(row, m);
+        Node node = row;
+        if (m.getStatus() == MatchStatus.DONE && !m.getSetsText().isEmpty()) {
+            String st = m.getSetsText();
+            Label sets = new Label(st.startsWith("Aufgabe") || st.startsWith("kampflos") ? st : "Sätze: " + st.replace(", ", "  ·  "));
+            sets.getStyleClass().add("set-details");
+            sets.setWrapText(true);
+            Button fix = new Button("Ergebnis korrigieren");
+            fix.getStyleClass().add("pill");
+            fix.setMinWidth(Region.USE_PREF_SIZE);
+            fix.setOnAction(ev -> {
+                if (ResultEntry.open(window(), tournament, m, status)) onChanged.run();
+            });
+            VBox details = new VBox(4, sets, fix);
+            details.setPadding(new Insets(2, 0, 6, 0));
+            VBox.setMargin(fix, new Insets(0, 0, 0, 36));
+            fix.setVisible(!presentation && ResultEntry.isEditable(m) && !this.current.isSideClass());
+            fix.setManaged(fix.isVisible());
+            sets.setPadding(new Insets(2, 10, 0, 36));
+            details.managedProperty().bind(details.visibleProperty());
+            details.setVisible(openSets.contains(m.getId()));
+            Tooltip.install(row, new Tooltip("Klicken: Satzergebnisse auf-/zuklappen · Doppelklick: Ergebnis korrigieren"));
+            row.getStyleClass().add("toggle-row");
+            row.addEventHandler(javafx.scene.input.MouseEvent.MOUSE_CLICKED, e -> {
+                if (e.getButton() != javafx.scene.input.MouseButton.PRIMARY || e.getClickCount() > 2) return;
+                details.setVisible(!details.isVisible());       // beim Doppelklick wieder zurück
+                if (details.isVisible()) openSets.add(m.getId()); else openSets.remove(m.getId());
+            });
+            node = new VBox(0, row, details);
+        }
+        if (matchSink != null) matchSink.add(new MatchEntry(node, m.getA(), m.getB(), a, b, 0));
+        return node;
     }
 
     /** Feste Leiste über der scrollenden Ansicht (z. B. Schweizer System); {@code null} = keine. */
@@ -1877,6 +1996,10 @@ public final class DrawView {
         }
         boolean dbl = p.getSeeds().stream().anyMatch(x -> x != null && x.startsWith("pair:"));
         cardH = dbl ? 136 : 96;
+        if (!presentation) {
+            measureKoCards(c, p.getSeeds().stream().filter(java.util.Objects::nonNull).map(id -> tournament.entrantIndex(c).get(id)).toList(),
+                    p.getNodes().stream().flatMap(n -> java.util.stream.Stream.of(p.placeholder(n.a()), p.placeholder(n.b()))).toList());
+        }
         boolean seedsEditable = !presentation && !c.isSideClass() && tournament.matchesOf(c).stream()
                 .allMatch(m -> m.getStatus() == MatchStatus.PLANNED || m.getStatus() == MatchStatus.QUEUED) && !tournament.rootOf(c).isFinished();
         Label hint = new Label(switch (p.getKind()) {
@@ -1934,6 +2057,7 @@ public final class DrawView {
         KnockoutBracket.Side a = planSide(c, n.a(), sd == null ? null : sd[0]), b = planSide(c, n.b(), sd == null ? null : sd[1]);
         boolean skipped = st.skipped().contains(n.key());
         KnockoutBracket.Match bm = new KnockoutBracket.Match(n.no(), a, b);
+        if (!presentation) return koPlanCard(c, n, bm, m, seedOf, seedsEditable, skipped);
         VBox card = (VBox) matchCard(bm, m, seedOf, 1, 0);
         if (bm.isBye() || skipped) {
             card.getStyleClass().add("match-bye");
@@ -1952,6 +2076,37 @@ public final class DrawView {
             int ia = de.hts.tournament.Plan.seedIndex(n.a()), ib = de.hts.tournament.Plan.seedIndex(n.b());
             if (ia >= 0) installPlanSeedDnD(card.getChildren().get(1), c, ia);
             if (ib >= 0) installPlanSeedDnD(card.getChildren().get(2), c, ib);
+        }
+        return card;
+    }
+
+    /** 1.26.0 (#263): Karte im Platzierungsplan (Haupt- und Trostrunde usw.) wie im KO-Baum. */
+    private Node koPlanCard(PlayingClass c, de.hts.tournament.Plan.Node n, KnockoutBracket.Match bm, Match m, Map<String, String> seedOf,
+                            boolean seedsEditable, boolean skipped) {
+        VBox card = koCard(bm, m, seedOf, -1, "Spiel " + (m != null ? m.getNumber() : n.no()) + (skipped ? " – entfällt" : ""), skipped);
+        if (skipped) card.getStyleClass().add("ko-bye");
+        String out = tournament.planOutcomeText(c, n);
+        if (!out.isEmpty()) {
+            Label o = new Label(out);
+            o.getStyleClass().add("ko-foot");
+            o.setWrapText(true);
+            o.setPadding(new Insets(0, 8, 3, 8));
+            card.getChildren().add(o);
+            card.setMinHeight(Region.USE_PREF_SIZE);
+            card.setPrefHeight(Region.USE_COMPUTED_SIZE);
+            card.setMaxHeight(Region.USE_PREF_SIZE);
+        }
+        if (seedsEditable) {
+            int ia = de.hts.tournament.Plan.seedIndex(n.a()), ib = de.hts.tournament.Plan.seedIndex(n.b());
+            if (bm.isBye() && !skipped) {                             // eine Zeile: links die Person, rechts „Freilos“
+                HBox row = (HBox) card.getChildren().get(0);
+                int own = bm.b().bye() ? ia : ib, other = bm.b().bye() ? ib : ia;
+                if (own >= 0) installPlanSeedDnD(row, c, own);
+                if (other >= 0) installPlanSeedDnD(row.getChildren().get(row.getChildren().size() - 1), c, other);
+            } else {
+                if (ia >= 0) installPlanSeedDnD(card.getChildren().get(0), c, ia);
+                if (ib >= 0) installPlanSeedDnD(card.getChildren().get(1), c, ib);
+            }
         }
         return card;
     }
@@ -2024,6 +2179,13 @@ public final class DrawView {
         Label head = new Label(title);
         head.getStyleClass().add("round-title");
         Label games = new Label(Ui.spiele(groupMatches.size()));
+        if (!presentation && current.getMode() == TournamentMode.SWISS) {       // 1.26.0 (#264): Stand der laufenden Runde
+            int now = tournament.swissRound(current);
+            List<Match> ms = groupMatches.stream().filter(m -> m.getRound() == now).toList();
+            long done = ms.stream().filter(m -> m.getStatus() == MatchStatus.DONE).count();
+            games.setText(groupMatches.stream().noneMatch(m -> m.getStatus() == MatchStatus.DONE) && !current.isStarted() ? "vor der ersten Runde"
+                    : tournament.isPhaseComplete(current) ? "alle Runden gespielt" : done + " von " + Ui.spieleDat(ms.size()) + " der Runde beendet");
+        }
         games.getStyleClass().add("hint");
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
@@ -2043,6 +2205,7 @@ public final class DrawView {
         table.setVgap(3);
         boolean swissCard = current.getMode() == TournamentMode.SWISS;
         boolean badeniCard = swissCard && current.isBadeni();        // 1.3 (#102): ohne Buchholz
+        if (swissCard && !presentation) table.setHgap(6);
         String[] heads = badeniCard ? new String[]{"Pl.", "Name", "Verein", "TTR", "Sp", "Pkt", "S:N", "Sätze", "Bälle"}
                 : swissCard ? new String[]{"Pl.", "Name", "Verein", "TTR", "Sp", "Pkt", "S:N", "Sätze", "Bälle", "BHZ", "FBHZ"}
                 : new String[]{"Pl.", "Name", "Verein", "TTR", "Sp", "S:N", "Sätze", "Bälle"};
@@ -2097,7 +2260,8 @@ public final class DrawView {
             if (groupEditable()) installMemberDnD(name, row.entrant().id());
             Label club = new Label(row.entrant().detail() == null ? "" : row.entrant().detail());
             club.getStyleClass().add("hint");
-            club.setMaxWidth(140);
+            club.setMaxWidth(swissCard && !presentation ? Math.min(140, Math.max(112, java.util.Arrays.stream(club.getText().split(" "))
+                    .mapToDouble(x -> Ui.textWidth(x, false, 13) + 3).max().orElse(0))) : 140);
             club.setWrapText(true);                         // 1.0.1: lange Vereinsnamen umbrechen statt „…“
             club.setMinHeight(Region.USE_PREF_SIZE);
             if (row.entrant().detail() != null) club.setTooltip(new Tooltip(row.entrant().detail()));
@@ -2116,7 +2280,8 @@ public final class DrawView {
                 score.getStyleClass().addAll("table-num", "match-name");
                 if (row.byes() > 0) score.setTooltip(new Tooltip("inkl. " + row.byes() + " Freilos"));
                 Label bh = new Label(String.valueOf(row.buchholz()));
-                bh.setTooltip(new Tooltip("Buchholz: Summe der Punkte aller Gegner"));
+                bh.setTooltip(new Tooltip("Buchholz: Summe der Siege aller Gegner"
+                        + (current.getSwissRules() >= 1 ? "; ein Freilos zählt mit den Siegen des Tabellenletzten" : "")));
                 Label fbh = new Label(String.valueOf(row.fineBuchholz()));
                 fbh.setTooltip(new Tooltip("Feinbuchholz: Summe der Buchholzzahlen aller Gegner"));
                 bh.getStyleClass().add("table-num");
@@ -2146,8 +2311,12 @@ public final class DrawView {
             chip.getStyleClass().addAll("chip", "chip-clash");
             card.getChildren().add(1, chip);
         }
-        card.setPrefWidth(swissCard ? 700 : 570);
-        card.setMinWidth(swissCard ? 700 : 570);
+        if (swissCard && !presentation) {                       // 1.26.0 (#264): so breit wie der Inhalt, damit die Spiele daneben passen
+            card.setMinWidth(Region.USE_PREF_SIZE);
+        } else {
+            card.setPrefWidth(swissCard ? 700 : 570);
+            card.setMinWidth(swissCard ? 700 : 570);
+        }
         return card;
     }
 
@@ -2387,6 +2556,7 @@ public final class DrawView {
         String q = searchQuery();
         if (groupSearchIndex != null) applyGroupSearch(q);
         else if (koSearch != null) applyKoSearch(q);
+        else if (swissSearch != null) applySwissSearch(q);
         else {
             show(current);
             return;
@@ -2395,6 +2565,7 @@ public final class DrawView {
     }
 
     private Node buildBracket(PlayingClass c) {
+        if (!presentation) return buildKoTree(c);                  // 1.26.0 (#263); der zweite Bildschirm bleibt, wie er ist
         List<Entrant> slots = tournament.drawSlots(c);
         matchWidth = koCardWidth(c, slots);
         KnockoutBracket bracket = new KnockoutBracket(slots);
@@ -2530,6 +2701,361 @@ public final class DrawView {
         VBox box = new VBox(12);
         box.getChildren().add(tree);
         return box;
+    }
+
+    // --- 1.26.0 (#263): KO-Baum mit Karten wie auf den Live-Seiten -------------------
+
+    private static final double KO_ROW = 26, KO_FOOT = 17, KO_GAP = 10;
+
+    /** Breite der Karten, Zeilen je Partei und Satzspalten für alle Spiele der Klasse festlegen. */
+    private void measureKoCards(PlayingClass c, java.util.Collection<Entrant> slots, java.util.Collection<String> placeholders) {
+        koLines = 1;
+        koSets = 0;
+        java.util.Map<String, Entrant> byId = new java.util.LinkedHashMap<>();
+        for (Entrant e : slots) if (e != null) byId.put(e.id(), e);
+        for (Match m : tournament.matchesOf(c)) {
+            for (String id : new String[]{m.getA(), m.getB()}) {
+                if (id != null && !byId.containsKey(id)) {
+                    Entrant e = tournament.entrant(m, id);
+                    if (e != null) byId.put(id, e);
+                }
+            }
+            if (m.getStatus() == MatchStatus.DONE && m.getRetired() == 0) koSets = Math.max(koSets, m.getPoints().size());
+        }
+        double w = 0, vorgabe = 0;
+        for (Entrant e : byId.values()) {
+            List<String[]> persons = persons(e);
+            koLines = Math.max(koLines, persons.size());
+            for (String[] pl : persons) {
+                w = Math.max(w, Ui.textWidth(pl[0], true, 13) + (pl[1] == null || pl[1].isBlank() ? 0 : 6 + Ui.textWidth(pl[1], false, 11)));
+            }
+        }
+        for (Match m : tournament.matchesOf(c)) {
+            for (String id : new String[]{m.getA(), m.getB()}) if (id != null && !tournament.handicapLabel(m, id).isEmpty()) vorgabe = 34;
+        }
+        for (String p : placeholders) w = Math.max(w, Ui.textWidth(koLabel(p), false, 13));
+        double right = Math.max(46, koSets * 23 + 36);                 // Sätze und Satzverhältnis bzw. TTR/„Freilos“
+        matchWidth = Math.max(300, Math.ceil(w + vorgabe + right + 26 + 3 * 8 + 24));
+    }
+
+    private List<String[]> persons(Entrant e) {
+        List<String[]> p = tournament.personLines(e.id());
+        return p == null ? List.<String[]>of(new String[]{e.name(), e.detail()}) : p;
+    }
+
+    private static String koLabel(String s) {
+        return s == null ? "" : s.replace("Sieger/in Spiel", "Gewinner Spiel");
+    }
+
+    private double koRowHeight(KnockoutBracket.Side side, String knownId, Match m) {
+        Entrant e = side.entrant();
+        if (e == null && knownId != null && m != null) e = tournament.entrant(m, knownId);
+        return KO_ROW + (e == null ? 0 : (Math.min(persons(e).size(), koLines) - 1) * 17);
+    }
+
+    /** Eine Spielkarte im KO-Baum bzw. Platzierungsplan: zwei Seiten, darunter „Spiel n“ und Tisch bzw. Status. */
+    private VBox koCard(KnockoutBracket.Match bm, Match m, Map<String, String> seedOf, int posA, String title, boolean skipped) {
+        String ida = m == null ? null : m.getA(), idb = m == null ? null : m.getB();
+        int posB = posA < 0 ? -1 : posA + 1;
+        VBox card;
+        if (bm.isBye() && !skipped) {                                  // Freilos: eine schmale graue Zeile
+            boolean first = bm.b().bye();
+            KnockoutBracket.Side side = first ? bm.a() : bm.b();
+            HBox row = koRow(side, first ? ida : idb, m, seedOf, first, first ? posA : posB);
+            row.getChildren().removeIf(n -> n.getStyleClass().contains("ko-ttr"));
+            Label bye = new Label(title == null ? "Freilos" : title + " · Freilos");
+            bye.getStyleClass().add("ko-foot");
+            bye.setMinWidth(Region.USE_PREF_SIZE);
+            row.getChildren().add(bye);
+            if (posA >= 0 && koEditable()) installSlotDnD(bye, first ? posB : posA);
+            card = new VBox(row);
+            card.getStyleClass().addAll("match-card", "ko-card", "ko-bye");
+        } else {
+            HBox rowA = koRow(bm.a(), ida, m, seedOf, true, posA), rowB = koRow(bm.b(), idb, m, seedOf, false, posB);
+            markCorrection(m, rowA, rowB);
+            Label no = new Label(title != null ? title : "Spiel " + (m != null ? m.getNumber() : bm.number()));
+            no.getStyleClass().add("ko-foot");
+            no.setMinWidth(Region.USE_PREF_SIZE);
+            Region sp = new Region();
+            HBox.setHgrow(sp, Priority.ALWAYS);
+            Label state = new Label(koState(m));
+            state.getStyleClass().add("ko-foot");
+            HBox foot = new HBox(8, no, sp, state);
+            foot.getStyleClass().add("ko-foot-row");
+            foot.setAlignment(Pos.CENTER_LEFT);
+            foot.setMinHeight(KO_FOOT);
+            foot.setPrefHeight(KO_FOOT);
+            card = new VBox(1, rowA, rowB, foot);
+            card.getStyleClass().addAll("match-card", "ko-card", statusStyle(m == null ? null : m.getStatus()));
+            if (posA >= 0 && koEditable()) installPairingDnD(card, no, posA / 2);
+        }
+        if (bm.isBye() && posA >= 0 && koEditable()) installPairingDnD(card, new Label(), posA / 2);
+        if (m != null) {
+            if (corrNewPairs.contains(m)) card.getStyleClass().add("corr-new-pair");
+            installResultEntry(card, m);
+        }
+        double h = bm.isBye() && !skipped ? koRowHeight(bm.b().bye() ? bm.a() : bm.b(), bm.b().bye() ? ida : idb, m) + 8
+                : koRowHeight(bm.a(), ida, m) + koRowHeight(bm.b(), idb, m) + KO_FOOT + 12;
+        card.setMinHeight(h);
+        card.setPrefHeight(h);
+        card.setMaxHeight(h);
+        card.setMinWidth(matchWidth);
+        card.setPrefWidth(matchWidth);
+        card.setMaxWidth(matchWidth);
+        return card;
+    }
+
+    /** Unten rechts auf der Karte: Tisch, „pausiert“, „eingereiht“, Aufgabe/kampflos. */
+    private String koState(Match m) {
+        if (m == null) return "";
+        if (m.getStatus().atTable()) {
+            String t = m.getTable() == null ? "" : tournament.tableName(m.getTable());
+            return m.getStatus() == MatchStatus.PAUSED ? (t.isEmpty() ? "" : t + " · ") + "pausiert" : t.isEmpty() ? m.getStatus().getLabel() : t;
+        }
+        if (m.getStatus() == MatchStatus.DONE) {
+            String s = m.getSetsText();
+            if (m.getRetired() == 0 && !s.startsWith("kampflos")) return "";
+            return s.startsWith("kampflos") ? "kampflos" : "Aufgabe";
+        }
+        MatchStatus s = tournament.shownStatus(m);
+        return s == MatchStatus.PLANNED ? "" : s.getLabel();
+    }
+
+    private HBox koRow(KnockoutBracket.Side side, String knownId, Match m, Map<String, String> seedOf, boolean isA, int pos) {
+        Entrant e = side.entrant();
+        if (e == null && knownId != null && m != null) e = tournament.entrant(m, knownId);
+        Label seed = new Label();
+        seed.setMinWidth(26);
+        VBox names = new VBox(0);
+        names.setAlignment(Pos.CENTER_LEFT);
+        names.setMinWidth(0);
+        HBox.setHgrow(names, Priority.ALWAYS);
+        HBox row = new HBox(8, seed, names);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.getStyleClass().add("ko-side");
+        double h = koRowHeight(side, knownId, m);
+        row.setMinHeight(h);
+        row.setPrefHeight(h);
+        if (e == null) {
+            Label ph = new Label(koLabel(side.label()));
+            ph.getStyleClass().add("ko-open");
+            names.getChildren().add(ph);
+            if (pos >= 0 && koEditable()) installSlotDnD(row, pos);
+            return row;
+        }
+        String s = seedOf.get(e.id());
+        if (s != null) {
+            seed.setText(s);
+            seed.getStyleClass().add("seed");
+            seed.setTooltip(new Tooltip(Character.isDigit(s.charAt(0)) ? "Setzplatz " + s
+                    : "Gruppe " + s.replaceAll("\\d+$", "") + ", Platz " + s.replaceAll("^\\D+", "")));
+        }
+        boolean done = m != null && m.getStatus() == MatchStatus.DONE, won = done && e.id().equals(m.winner());
+        List<String[]> persons = persons(e);
+        boolean firstName = true;
+        for (String[] pl : persons) {
+            Label n = new Label(pl[0]);
+            n.getStyleClass().add("match-name");
+            if (done) n.getStyleClass().add(won ? "ko-won" : "ko-lost");
+            n.setMinWidth(Region.USE_PREF_SIZE);
+            if (firstName) handicapBadge(n, tournament, m, e.id());
+            firstName = false;
+            Label club = new Label(pl[1] == null ? "" : pl[1]);
+            club.getStyleClass().add("card-club");
+            club.setMinWidth(Region.USE_PREF_SIZE);
+            HBox line = new HBox(6, n, club);
+            line.setAlignment(Pos.BASELINE_LEFT);
+            line.setMinWidth(0);
+            names.getChildren().add(line);
+            if (pos >= 0 && clashIds.contains(e.id())) n.getStyleClass().add("club-clash");
+        }
+        boolean dbl = e.id().startsWith("pair:");
+        String tip = String.join("\n", persons.stream().map(pl -> pl[0] + (pl[1] != null ? " (" + pl[1] + ")" : "")).toList())
+                + (e.ttr() != null && !dbl ? "\nTTR " + e.ttr() : "") + (done && !m.getSetsText().isEmpty() ? "\n" + m.getSetsText() : "");
+        if (pos >= 0 && clashIds.contains(e.id())) tip += "\n⚠ Vereinsgleichheit mit dem Erstrundengegner";
+        Tooltip.install(row, new Tooltip(tip));
+        if (done) {
+            row.getStyleClass().add(won ? "ko-winner" : "ko-loser");
+            if (m.getRetired() == 0) {
+                HBox sets = new HBox();
+                sets.setAlignment(Pos.CENTER_RIGHT);
+                for (int[] p : m.getPoints()) {
+                    int own = isA ? p[0] : p[1], other = isA ? p[1] : p[0];
+                    Label l = new Label(String.valueOf(own));
+                    l.getStyleClass().add(own > other ? "ko-set-won" : "ko-set");
+                    l.setMinWidth(23);
+                    l.setAlignment(Pos.CENTER_RIGHT);
+                    sets.getChildren().add(l);
+                }
+                sets.setMinWidth(Region.USE_PREF_SIZE);
+                row.getChildren().add(sets);
+            }
+            Label total = new Label(String.valueOf(isA ? m.getSetsA() : m.getSetsB()));
+            total.getStyleClass().add("ko-total");
+            total.setMinWidth(28);
+            total.setAlignment(Pos.CENTER);
+            row.getChildren().add(total);
+        } else if (e.ttr() != null && !dbl && pos >= 0 && koEditable()) {      // vor dem Start: TTR hilft beim Tauschen
+            Label ttr = new Label(String.valueOf(e.ttr()));
+            ttr.getStyleClass().addAll("hint", "ko-ttr");
+            ttr.setMinWidth(Region.USE_PREF_SIZE);
+            row.getChildren().add(ttr);
+        }
+        if (pos >= 0 && koEditable()) installSlotDnD(row, pos);
+        return row;
+    }
+
+    /** Rundentitel mit Stand: „2 von 4 beendet“, „2 laufen“, „beendet“, „offen“. */
+    private HBox koTitle(String name, List<Match> ms, long expected) {
+        long done = ms.stream().filter(m -> m.getStatus() == MatchStatus.DONE).count();
+        long running = ms.stream().filter(m -> m.getStatus().atTable()).count();
+        String at = ms.stream().map(tournament::startText).filter(x -> !x.isEmpty()).findFirst().orElse("");
+        String state = running > 0 ? running + (running == 1 ? " läuft" : " laufen") : expected > 0 && done >= expected ? "beendet"
+                : done > 0 ? done + " von " + expected + " beendet" : "offen";
+        Label n = new Label(name + (at.isEmpty() ? "" : " · " + at)), st = new Label(state);
+        n.getStyleClass().add("ko-round-name");
+        n.setMinWidth(Region.USE_PREF_SIZE);
+        st.getStyleClass().add("hint");
+        st.setMinWidth(Region.USE_PREF_SIZE);
+        Region sp = new Region();
+        HBox.setHgrow(sp, Priority.ALWAYS);
+        HBox bar = new HBox(8, n, sp, st);
+        bar.setAlignment(Pos.CENTER_LEFT);
+        bar.getStyleClass().add("ko-round");
+        bar.setMinWidth(matchWidth);
+        bar.setPrefWidth(matchWidth);
+        bar.setMinHeight(28);
+        bar.setPrefHeight(28);
+        return bar;
+    }
+
+    /** Platzbedarf eines Teilbaums: Mitte der Karte und Höhe, jeweils ab der Oberkante des Teilbaums. */
+    private double[] koBlock(double[][] h, double[][] cy, int r, int i, double y) {
+        double own = h[r][i];
+        if (r == 0) {
+            cy[0][i] = y + own / 2;
+            return new double[]{y, y + own};
+        }
+        double[] a = koBlock(h, cy, r - 1, 2 * i, y);
+        double[] b = koBlock(h, cy, r - 1, 2 * i + 1, a[1] + KO_GAP + (r > 1 ? 6 : 0));
+        double mid = (cy[r - 1][2 * i] + cy[r - 1][2 * i + 1]) / 2;
+        double lack = y - (mid - own / 2);
+        if (lack > 0) {                                                // Karte höher als ihr Teilbaum: alles nach unten rücken
+            koShift(cy, r - 1, 2 * i, lack);
+            koShift(cy, r - 1, 2 * i + 1, lack);
+            mid += lack;
+            b[1] += lack;
+        }
+        cy[r][i] = mid;
+        return new double[]{y, Math.max(b[1], mid + own / 2)};
+    }
+
+    private void koShift(double[][] cy, int r, int i, double d) {
+        cy[r][i] += d;
+        if (r > 0) {
+            koShift(cy, r - 1, 2 * i, d);
+            koShift(cy, r - 1, 2 * i + 1, d);
+        }
+    }
+
+    private Node buildKoTree(PlayingClass c) {
+        List<Entrant> slots = tournament.drawSlots(c);
+        KnockoutBracket bracket = new KnockoutBracket(slots);
+        List<KnockoutBracket.Round> rounds = bracket.getRounds();
+        measureKoCards(c, slots, List.of("Gewinner Spiel 888"));
+        Map<String, String> seedOf = new HashMap<>();
+        if (!c.getSeedLabels().isEmpty()) {
+            seedOf.putAll(c.getSeedLabels());                          // KO ab Phase 2: Gruppe + Platz, z. B. „A1“
+        } else if (c.isDrawSeeded()) {
+            int[] order = KnockoutDraw.seedOrder(slots.size());
+            for (int i = 0; i < slots.size(); i++) if (slots.get(i) != null) seedOf.put(slots.get(i).id(), String.valueOf(order[i]));
+        }
+        Map<String, Match> byPos = new HashMap<>();
+        for (Match m : tournament.matchesOf(c)) byPos.put(m.getKoRound() + ":" + m.getKoIndex(), m);
+        KoSearch index = new KoSearch();
+        index.ids = new String[rounds.size()][][];
+        VBox[][] cards = new VBox[rounds.size()][];
+        double[][] h = new double[rounds.size()][], cy = new double[rounds.size()][];
+        for (int r = 0; r < rounds.size(); r++) {
+            List<KnockoutBracket.Match> ms = rounds.get(r).matches();
+            index.ids[r] = new String[ms.size()][];
+            cards[r] = new VBox[ms.size()];
+            h[r] = new double[ms.size()];
+            cy[r] = new double[ms.size()];
+            for (int i = 0; i < ms.size(); i++) {
+                KnockoutBracket.Match bm = ms.get(i);
+                Match m = byPos.get(r + ":" + i);
+                index.ids[r][i] = new String[]{bm.a().entrant() == null ? null : bm.a().entrant().id(),
+                        bm.b().entrant() == null ? null : bm.b().entrant().id(), m == null ? null : m.getA(), m == null ? null : m.getB()};
+                cards[r][i] = koCard(bm, m, seedOf, r == 0 ? 2 * i : -1, null, false);
+                h[r][i] = cards[r][i].getPrefHeight();
+            }
+        }
+        final double gap = 34, top = 38;
+        double height = rounds.isEmpty() ? top : koBlock(h, cy, rounds.size() - 1, 0, top)[1];
+        javafx.scene.layout.Pane tree = new javafx.scene.layout.Pane();
+        tree.getStyleClass().add("bracket-tree");
+        javafx.scene.Group connectors = new javafx.scene.Group();
+        connectors.setAutoSizeChildren(false);
+        tree.getChildren().add(connectors);
+        javafx.scene.layout.Pane titleBar = new javafx.scene.layout.Pane();
+        titleBar.getStyleClass().add("bracket-titlebar");
+        for (int r = 0; r < rounds.size(); r++) {
+            int rr = r;
+            double x = r * (matchWidth + gap);
+            HBox title = koTitle(rounds.get(r).name(), tournament.matchesOf(c).stream().filter(m -> m.getKoRound() == rr && m.isKnockout()
+                    && byPos.get(rr + ":" + m.getKoIndex()) == m && m.getKoIndex() < rounds.get(rr).matches().size()).toList(),
+                    rounds.get(r).matches().stream().filter(b -> !b.isBye()).count());
+            title.relocate(x, 2);
+            titleBar.getChildren().add(title);
+            for (int i = 0; i < cards[r].length; i++) {
+                VBox card = cards[r][i];
+                card.relocate(x, Math.round(cy[r][i] - h[r][i] / 2));
+                index.cards.add(new KoCard(card, r, i));
+                tree.getChildren().add(card);
+                if (r + 1 < rounds.size()) {
+                    double x1 = x + matchWidth, xm = x1 + gap / 2, x2 = x1 + gap, y1 = Math.round(cy[r][i]), y2 = Math.round(cy[r + 1][i / 2]);
+                    List<javafx.scene.shape.Line> conn = List.of(bracketLine(x1, y1, xm, y1, "bracket-connector"),
+                            bracketLine(xm, y1, xm, y2, "bracket-connector"), bracketLine(xm, y2, x2, y2, "bracket-connector"));
+                    connectors.getChildren().addAll(conn);
+                    index.conns.add(new KoConn(r, i, conn));
+                }
+            }
+        }
+        Match third = tournament.thirdPlaceMatch(c);
+        if (third != null && !rounds.isEmpty()) {
+            int last = rounds.size() - 1;
+            double x = last * (matchWidth + gap), ty = cy[last][0] + h[last][0] / 2 + 26;
+            HBox title = koTitle(Tournament.THIRD_PLACE_STAGE, List.of(third), 1);
+            title.relocate(x, ty);
+            KnockoutBracket.Match bm = new KnockoutBracket.Match(third.getNumber(),
+                    new KnockoutBracket.Side(null, false, tournament.thirdPlaceLabel(c, 0)), new KnockoutBracket.Side(null, false, tournament.thirdPlaceLabel(c, 1)));
+            VBox card = koCard(bm, third, seedOf, -1, null, false);
+            card.relocate(x, ty + 36);
+            index.third = card;
+            index.thirdIds = new String[]{third.getA(), third.getB()};
+            tree.getChildren().addAll(title, card);
+            height = Math.max(height, ty + 36 + card.getPrefHeight());
+        }
+        double width = rounds.size() * (matchWidth + gap) - gap;
+        titleBar.setMinSize(width + 4, 32);
+        titleBar.setPrefSize(width + 4, 32);
+        titleBar.setMaxSize(width + 4, 32);
+        koSearch = index;
+        applyKoSearch(searchQuery());
+        tree.getChildren().add(titleBar);
+        tree.setPrefSize(width, height + 8);
+        tree.setMinSize(width, height + 8);
+        final double treeH = height;
+        sticky = () -> {                                              // Rundentitel beim Scrollen oben halten
+            if (tree.getScene() == null) return;
+            javafx.geometry.Bounds vb = bracketScroll.getViewportBounds();
+            double contentH = overviewBox.getHeight();
+            double visibleTop = contentH > vb.getHeight() ? bracketScroll.getVvalue() * (contentH - vb.getHeight()) : 0;
+            javafx.geometry.Point2D p = overviewBox.sceneToLocal(tree.localToScene(0, 0));
+            if (p != null) titleBar.setTranslateY(Math.max(0, Math.min(visibleTop - p.getY(), treeH - top)));
+        };
+        return new VBox(tree);
     }
 
     private static javafx.scene.shape.Line bracketLine(double x1, double y1, double x2, double y2, String style) {

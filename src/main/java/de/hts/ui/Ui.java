@@ -12,6 +12,11 @@ package de.hts.ui;
 public final class Ui {
 
     /** „1 Spiel“ / „n Spiele“. */
+    /** „1 Spiel“, „6 Spielen“ */
+    public static String spieleDat(long n) {
+        return n == 1 ? "1 Spiel" : n + " Spielen";
+    }
+
     public static String spiele(long n) {
         return n + (n == 1 ? " Spiel" : " Spiele");
     }

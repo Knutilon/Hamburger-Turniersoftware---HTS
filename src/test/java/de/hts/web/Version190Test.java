@@ -194,7 +194,7 @@ class Version190Test {
         g.drawGroups(gc, true, new Random(4));
         gc.setExempt(List.of(g.getPlayers().get(0).getId(), g.getPlayers().get(1).getId()));
         String gb = classHtml(LiveServer.forTest(g), gc);
-        assertTrue(gb.contains("Freigestellt") && gb.contains("direkt in der KO-Runde") && gb.contains("S1") && gb.contains("S2"), "Freigestellte über den Gruppen");
+        assertTrue(gb.contains("Direkt in der KO-Runde") && gb.contains("<em>S1</em>") && gb.contains("<em>S2</em>"), "Freigestellte über den Gruppen");
     }
 
     private static String classHtml(LiveServer v, PlayingClass c) {

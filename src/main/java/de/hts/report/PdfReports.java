@@ -682,6 +682,8 @@ public final class PdfReports {
             }
             case SWISS -> section(c, t, phase, title, "Runde " + t.swissRound(phase) + " von " + t.swissRounds(phase), 0, all,
                     List.of(phase.isBadeni() ? "Wertung nach Badeni: Siege (Freilos zählt als Sieg), TTR, Satz- und Balldifferenz."
+                            : phase.getSwissRules() >= 1 ? "Wertung: Siege (Freilos zählt als Sieg), Buchholz (BHZ; ein Freilos zählt mit den Siegen des "
+                            + "Tabellenletzten), direkter Vergleich, Feinbuchholz (FBHZ), Satz- und Balldifferenz."
                             : "Wertung: Punkte (Siege + Freilos), Buchholz (BHZ), Feinbuchholz (FBHZ), Satz- und Balldifferenz."));
             case PLAN -> planPages(c, t, phase, title, all);
             case PLACEMENT -> {

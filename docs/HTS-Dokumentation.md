@@ -6,7 +6,7 @@
 
 # HTS – Hamburger Turniersoftware: Handbuch
 
-Stand: Programmversion **1.25.1**
+Stand: Programmversion **1.26.0**
 
 ## 1. Überblick
 
@@ -358,7 +358,7 @@ Stehen die Teilnehmenden fest, öffnet **Teilnehmende fertig – Modus festlegen
 | Setzung | Gruppen | TTR Setzung (Schlange), TTR Setzung (Stärkegruppen), Gruppenkopf gesetzt oder zufällig |
 | Gruppen | Gruppen | Gruppengröße oder Anzahl Gruppen |
 | Gruppenranking | Gruppen | Vorlage oder eigene Reihenfolge der Kriterien (Abschnitt 8, „Gruppentabellen“); darunter steht die vollständige Reihenfolge |
-| Anzahl Runden | Schweizer System | Vorschlag: Runden eines KO-Systems + 1; nach Badeni 5 |
+| Anzahl Runden | Schweizer System | Vorschlag: Runden eines KO-Systems + 2; bei weniger Runden als im KO-System erscheint ein Hinweis; nach Badeni 5 |
 | Gewinnsätze | alle | 1, 2, 3 oder 4 (Best of 1/3/5/7; Standard 3) – gilt für alle Phasen der Klasse |
 | Vereinsgleichheit beachten | KO, Gruppen | an (Standard) oder aus |
 
@@ -424,11 +424,14 @@ Nur im Einzel und ab 10 Teilnehmenden. Die Setzplätze **S1–S4** spielen keine
 
 ### Schweizer System
 
-- Runde 1: nach Setzung spielt die obere gegen die untere Hälfte, sonst zufällig.
-- Jede weitere Runde wird automatisch nach der Tabelle gepaart, sobald die vorige Runde komplett gespielt ist. Niemand spielt zweimal gegen denselben Gegner.
-- Bei ungerader Zahl gibt es je Runde ein Freilos, bevorzugt für Tabellenletzte und höchstens eines je Person. Es zählt als Sieg.
+- **Runde 1:** Nach Setzung ist die bessere Hälfte nach TTR gesetzt (bei 11 Personen die 6 besten), die übrigen werden ihnen zugelost. Bei ungerader Zahl bleibt eine gesetzte Person ohne Gegner und hat das Freilos. Ohne Setzung ist alles zufällig.
+- **Jede weitere Runde** lost HTS automatisch aus, sobald die vorige komplett gespielt ist: Von oben nach unten spielen möglichst Personen mit gleich vielen Siegen gegeneinander, sonst mit der nächstniedrigeren Siegzahl; bei gleicher Siegzahl treffen Tabellennachbarn aufeinander. Niemand spielt zweimal gegen denselben Gegner. HTS schaut dabei voraus, damit das auch in kleinen Feldern mit vielen Runden aufgeht.
+- Bei ungerader Zahl gibt es je Runde ein **Freilos**, ab Runde 2 für die niedrigste Siegzahl und höchstens eines je Person. Es zählt als Sieg.
 - Nach der letzten Runde gibt es nur das Endergebnis, keine weitere Phase.
-- **Ansicht:** Die Knöpfe **Weitere Runde** und **Spieler pausieren** stehen mit dem Infotext in einer festen Leiste über der Tabelle. Rechts neben der Tabelle stehen die Spiele – oben die aktuelle Runde mit „läuft · n offen“, darunter die früheren Runden. Die Plätze 1–3 liegen in runden Chips in Gold, Silber und Bronze.
+- **Ansicht:** Links steht die Tabelle, rechts daneben (bei wenig Platz darunter) stehen die Spiele: oben die aktuelle Runde, darunter die früheren, das Freilos jeweils am Ende der Runde. Laufende Spiele sind grün mit Tisch. Rechts neben den Knöpfen steht z. B. „Runde 2 von 6 · 4 Spiele offen“; das Info-Symbol erklärt Auslosung und Wertung. Die **Suche** hebt eine Person in Tabelle und Spielen hervor. Die Plätze 1–3 liegen in runden Chips in Gold, Silber und Bronze.
+- **Spieler pausieren:** wählt Personen, die ab der nächsten Runde nicht gepaart werden; ihr Stand bleibt erhalten.
+- **Weitere Runde:** Der Knopf erscheint, sobald die letzte eingestellte Runde läuft, und hängt eine Runde an.
+- **Ältere Turniere:** Klassen, die mit einer HTS-Version vor 1.26 ausgelost wurden, behalten ihre damalige Auslosung und Wertung.
 
 ### Schweizer System nach Badeni
 
@@ -439,7 +442,7 @@ Nach der Unterlage des BaTTV (A. Enichlmayr). Alle spielen in einem Feld; je Run
 - **Freilos** (ungerades Feld): der Beste der unteren Hälfte der Reihung, niemand zweimal; es zählt als Sieg.
 - **Keine Wiederholungen:** Wäre eine Paarung schon gespielt, kommt der nächstmögliche Gegner; nur wenn es gar nicht anders geht, wird wiederholt.
 - **Reihung:** Siege, TTR, Satzdifferenz, Balldifferenz, festes Los – ohne Buchholz (in Tabelle, Präsentationsansicht und PDF steht deshalb der TTR).
-- **Runden:** Vorschlag 5. **Weitere Runde** hängt eine Runde an (z. B. als Platzierungsrunde).
+- **Runden:** Vorschlag 5. **Weitere Runde** erscheint, sobald die letzte eingestellte Runde läuft, und hängt eine Runde an (z. B. als Platzierungsrunde).
 - **Spieler pausieren:** wählt Personen, die ab der nächsten Runde nicht gepaart werden; ihr Stand bleibt erhalten.
 
 ### Doppeltes K.-o.-System
@@ -484,12 +487,12 @@ Die Spiele werden dabei neu angelegt.
 
 Der KO-Baum zeigt je Runde eine Spalte („Runde der letzten 128“ … „Achtelfinale“, „Viertelfinale“, „Halbfinale“, „Finale“).
 
-- **Karten:** Kopf „Spiel n“ mit Tisch und Status, darunter beide Parteien mit Kennung (Setznummer bzw. ab Phase 2 die Herkunft wie „A1“), Name ausgeschrieben, Verein klein dahinter und rechts TTR bzw. nach dem Spiel die Sätze; unter einem abgeschlossenen Spiel stehen die Satzergebnisse. Doppel stehen zweizeilig.
-- **Freilose** sind eine normale Karte mit Kopf „Freilos“ und grünem Rand: Wer weiterkommt, steht grün und fett mit „weiter“, die zweite Zeile zeigt „Freilos“.
-- **Noch offene Plätze** heißen „Sieger/in Spiel n“ (im Spiel um Platz 3 „Verlierer/in Spiel n“).
-- **Linker Kartenrand nach Status:** grau = anstehend, türkis = läuft, gelb = pausiert, schwarz = abgeschlossen.
+- **Karten:** je Partei eine Zeile mit Kennung (Setznummer bzw. ab Phase 2 die Herkunft wie „A1“), ausgeschriebenem Namen und Verein; Doppel stehen zweizeilig. Nach dem Spiel folgen die Sätze in Spalten (gewonnene fett) und rechts das Satzverhältnis; die Gewinnerseite ist grün hinterlegt. Unten stehen „Spiel n“ und rechts Tisch oder Status. Vor dem Start zeigt die Karte im Einzel den TTR.
+- **Freilose** sind eine schmale graue Zeile mit dem Namen und „Freilos“.
+- **Noch offene Plätze** heißen „Gewinner Spiel n“ (im Spiel um Platz 3 „Verlierer/in Spiel n“).
+- **Status:** Laufende Spiele sind grün umrandet, pausierte gelb. Der Rundentitel zeigt den Stand, z. B. „2 von 4 beendet“, „2 laufen“ oder „offen“.
 - Linien verbinden jedes Spiel mit seinem Folgespiel; die Rundentitel bleiben beim Scrollen oben stehen.
-- **Infozeile**, z. B. „KO-System · 128er-Feld · 95 Begegnungen · 32 Freilose · zufällig · Vereinsgleichheit beachtet · 12 Spiele offen“.
+- **Infozeile** neben den Knöpfen, z. B. „16er-Feld · 4 Freilose · 9 Spiele offen“; Setzung und Vereinsprüfung stehen im Hinweis, wenn man mit der Maus darauf zeigt.
 - **Suche:** hebt alle Partien der gefundenen Personen samt Pfad hervor und blendet die übrigen ab; **Enter** / **Umschalt+Enter** springen zum nächsten / vorherigen Treffer.
 - **Strg + Mausrad** vergrößert bzw. verkleinert den Baum; Doppelklick auf eine Karte öffnet die Ergebniseingabe.
 
@@ -728,7 +731,7 @@ Jede Gruppe zeigt Platz, Name, Verein, TTR, Spiele, Siege:Niederlagen, Sätze un
 - **Eigene Reihenfolge:** **Anpassen** bzw. **Eigene Reihenfolge festlegen** öffnet das Fenster „Gruppenranking festlegen“. Dort schaltet man Spielverhältnis, Satzverhältnis, Direkter Vergleich und Punktverhältnis einzeln ein oder aus und ordnet sie mit den Pfeilen. Bei gleichem Stand entscheidet das nächste Kriterium; der direkte Vergleich zählt nur die Spiele unter denen, die dann noch gleich sind. Folgephasen übernehmen die Einstellung.
 - **Letztes Mittel – das Los** (steht immer am Ende): Ist danach immer noch alles gleich, entscheidet ein festes Los, das einmal je Gruppe bestimmt und gespeichert wird. Solange in einer Gruppe noch kein Spiel beendet ist, bleibt die Reihenfolge der Auslosung stehen.
 
-**Schweizer System:** Die Tabelle zeigt zusätzlich Punkte (Siege + Freilos), **BHZ** (Buchholz: Summe der Punkte aller Gegner) und **FBHZ** (Feinbuchholz). Reihenfolge: Punkte, Buchholz, Feinbuchholz, Satzdifferenz, Balldifferenz, gewonnene Sätze, festes Los.
+**Schweizer System:** Die Tabelle zeigt zusätzlich Punkte (Siege + Freilos), **BHZ** (Buchholz: Summe der Siege aller Gegner; ein Freilos zählt mit den Siegen des Tabellenletzten) und **FBHZ** (Feinbuchholz: Summe der Buchholzzahlen aller Gegner). Reihenfolge: Siege, Buchholz, direkter Vergleich, Feinbuchholz, Satzdifferenz, Balldifferenz, gewonnene Sätze, festes Los. Beim direkten Vergleich zählen die Siege untereinander; ergibt das keine Reihenfolge, gilt das nächste Kriterium.
 
 ### Phase abschließen
 
@@ -973,15 +976,16 @@ Ist das Ergebnis eingetragen, zeigt der Link nur noch das Ergebnis. Wird die Erg
 
 **Turnierseite:**
 
-- Oben Logo, Turniername, Turniertag und Stand („Turnier 05.12.2026 · Stand 04.12., 18:22 Uhr“, am Turniertag „Stand heute, 18:22 Uhr“), der Knopf **← Alle Turniere** und ein **Suchfeld** (Vor-/Nachname oder Verein über alle Klassen).
-- Die Leiste **Tische** (was läuft wo, was kommt als Nächstes – zurückgestellte Spiele als „zurückgestellt“) und je Klasse ein Knopf.
-- **Je Klasse** ein Reiter je Phase („Phase 1 · Gruppen“, „Phase 2 · KO-Runde“ …; die laufende ist vorgewählt) und der Reiter **Ergebnis** (Zwischenstand bzw. Endergebnis).
+- Oben der Pfeil zurück zu allen Turnieren, Turniername mit Turniertag, Ausrichter (mit Logo) und ggf. **zur Turnierwelt**, ein **Suchfeld** (Vor-/Nachname oder Verein über alle Klassen) und der Stand („Stand 04.12., 18:22 Uhr“, am Turniertag „Stand heute, 18:22 Uhr“).
+- Darunter der Knopf **Tische** und je Klasse ein Knopf.
+- **Tische** zeigt mit dem Umschalter **Nach Tischen** je Tisch eine Zeile (Nummer, beide Seiten mit Verein, Klasse und Runde; freie Tische grau), darunter **Als Nächstes** in der Reihenfolge der Warteschlange. **Nach Klassen** zeigt je Klasse den Fortschritt, die laufenden Spiele mit Tisch, das nächste Spiel und das letzte Ergebnis.
+- **Je Klasse** ein Umschalter mit den Phasen („Gruppen“, „KO-Runde“ usw.; die laufende ist vorgewählt) und **Ergebnis** (Zwischenstand bzw. Endergebnis).
 - **Vor der Auslosung** zeigt eine Einzelklasse die gemeldeten Teilnehmenden nach QTTR mit Verein, eine Doppelklasse die feststehenden Paarungen mit TTR beider und Durchschnitt. Ohne Klassen steht dort „Klassen werden angelegt“, in einer leeren Klasse „Teilnehmende werden angelegt“.
-- **Gruppen** erscheinen als Kacheln mit Status (läuft, beendet, wartet), Fortschritt („5 von 6 Spielen“) und aktuellem Ersten – Antippen zeigt die Tabelle, **Spiele anzeigen** die Spiele der Gruppe. Bei Gruppenphasen mit Freistellung steht darüber die Karte **Freigestellt**.
-- **KO-Phasen** erscheinen als **KO-Baum** (waagerecht wischbar; Siegerzeile hellgrün, Sätze einzeln; Freilose als Karte mit „weiter“, ein fehlendes Spiel in einer späteren Runde als Karte „ohne Spiel“) oder als Liste (Umschalter **Baum | Liste**).
-- Laufende Spiele heißen „laufend · Tisch n“ (ohne Zwischenstand), beendete zeigen Ergebnis und Sätze. Jedes Spiel hat eine eigene Seite mit **Link kopieren**.
+- **Gruppen** erscheinen als Karten mit der ganzen Tabelle (Platz, Name, Verein, Spiele, Sätze). Wer weiterkommt, hat eine grüne Kante, sobald die nächste Phase feststeht. Unten steht das laufende Spiel mit Tisch; **Spiele** klappt alle Spiele der Gruppe auf. Freigestellte stehen darüber in der Zeile **Direkt in der KO-Runde**. Im Schweizer System zeigt eine Kachel den Stand, Antippen öffnet die Tabelle.
+- **KO-Phasen** erscheinen als **KO-Baum** (waagerecht wischbar) oder als Liste (Umschalter **Baum | Liste**). Die Gewinnerseite ist grün hinterlegt, jeder Satz steht einzeln; der Rundentitel zeigt den Stand („2 laufen“, „offen“). Offene Plätze heißen „Gewinner Spiel n“, Freilose sind eine schmale graue Zeile, ein fehlendes Spiel in einer späteren Runde steht als „ohne Spiel“ da.
+- Laufende Spiele sind grün mit ihrem Tisch (ohne Zwischenstand), beendete zeigen Ergebnis und Sätze. Jedes Spiel hat eine eigene Seite mit **Link kopieren**.
 - **Meine Spiele:** Über die Suche gelangt man zur persönlichen Seite einer Person mit ihren Klassen, laufenden, kommenden (in der Reihenfolge der Warteschlange) und gespielten Spielen – ideal als Lesezeichen auf dem Handy.
-- Die Seiten aktualisieren sich alle 10 Sekunden von selbst; aufgeklappte Kacheln, der gewählte Reiter und der Suchtext bleiben erhalten.
+- Die Seiten aktualisieren sich alle 10 Sekunden von selbst; aufgeklappte Spiele, die gewählte Ansicht und der Suchtext bleiben erhalten.
 
 ### Mannschaftsspieltage (HSP)
 
@@ -1144,7 +1148,7 @@ Ist die Datei verloren, hebt **„Sperre aufheben“** (statt „Klasse auslager
 | A1, D3 … | Herkunft ab Phase 2: Gruppenbuchstabe + Gruppenplatz aus Phase 1 |
 | Freilos | Platz ohne Gegner; die Partei kommt kampflos weiter (KO) bzw. erhält einen Sieg (Schweizer System) |
 | Spielverhältnis | gewonnene zu verlorenen Spielen |
-| Buchholz (BHZ) | Summe der Punkte aller Gegner im Schweizer System |
+| Buchholz (BHZ) | Summe der Siege aller Gegner im Schweizer System; ein Freilos zählt mit den Siegen des Tabellenletzten |
 | Vereinsgleichheit | zwei Parteien aus demselben Verein in einer Gruppe bzw. in einem Erstrundenspiel |
 | vorgezogen | wartendes Spiel, das als Nächstes einen Tisch bekommt |
 | Warteschlange | eingereihte Spiele, die auf einen freien Tisch warten |

@@ -131,7 +131,7 @@ class LiveHostTest {
             assertEquals(404, get(s.base() + "/live/unbekannt").statusCode());
             assertEquals(302, raw.send(HttpRequest.newBuilder(URI.create(s.base() + "/live")).build(), HttpResponse.BodyHandlers.discarding()).statusCode());
             String cls = get(live + "/klasse?k=Herren+C").body();
-            assertTrue(cls.contains("class=\"tabs\"") && cls.contains("Phase 1") && cls.contains("Zwischenstand"), "Reiter je Phase + Ergebnis");
+            assertTrue(cls.contains("class=\"seg\"") && cls.contains(">KO-Runde</a>") && cls.contains(">Ergebnis</a>"), "Umschalter je Phase + Ergebnis (1.26.0)");
             assertTrue(cls.contains("setInterval(") && !cls.contains("location.reload()"), "Aktualisierung ohne Neuladen");
             assertTrue(cls.contains("id=\"q\"") && cls.contains(">Tische</a>"), "Suchfeld und Knopf „Tische“");
             assertTrue(get(live + "/spieler.json").body().contains("\"k\":[\"Herren C\"]"), "Suche kennt die Klassen");

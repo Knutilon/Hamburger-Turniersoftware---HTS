@@ -36,6 +36,17 @@ public class Stress {
         return t.getPlayers().stream().filter(p -> p.getInternalNr() != null && p.getInternalNr().startsWith(name + "-")).toList();
     }
 
+    /** 1.26.0 (#269): im Schweizer System nie zweimal derselbe Gegner und kein zweites Freilos (kleine Felder ohne Aufgaben: garantiert) */
+    static void swissRepeats(long seed, Tournament t) {
+        for (PlayingClass c : t.getClasses()) {
+            if (c.getMode() != TournamentMode.SWISS || c.isBadeni() || !c.getWithdrawn().isEmpty() || !c.getSwissPaused().isEmpty() || c.getGroups().get(0).size() > 10) continue;
+            Set<String> seen = new HashSet<>();
+            for (Match m : t.matchesOf(c)) if (!seen.add(SwissSystem.key(m.getA(), m.getB()))) bug(seed, "Schweizer Wiederholung", c.getGroups().get(0).size() + " Personen");
+            List<String> byes = c.getSwissByes().stream().filter(Objects::nonNull).toList();
+            if (new HashSet<>(byes).size() < byes.size()) bug(seed, "Schweizer", "zweites Freilos");
+        }
+    }
+
     static void bug(long seed, String where, Throwable e) {
         bugs++;
         StringWriter sw = new StringWriter();
@@ -396,6 +407,7 @@ public class Stress {
                     step(seed, "korrigieren", () -> t.correctResult(m, List.of(new int[]{4, 11}, new int[]{4, 11}, new int[]{4, 11}), 0, true)));
             check(seed, t, "nach Korrektur");
         }
+        swissRepeats(seed, t);
         roundtrip(seed, t, "nach Phase 1");
         finishAll(seed, t, r);
         roundtrip(seed, t, "am Ende");

@@ -359,7 +359,9 @@ final class ModeDialog extends Dialog<Boolean> {
                     + "Buchholz. Vereine spielen keine Rolle."
                     : o == Opt.DOUBLE_KO ? "Doppeltes K.-o.-System: erst die zweite Niederlage scheidet aus. Vereinskameraden treffen "
                     + "nicht schon in der 1. Runde aufeinander (soweit möglich)."
-                    : swiss ? "Im Schweizer System wird nach der Tabelle gepaart – Vereine spielen dabei keine Rolle."
+                    : swiss ? "Runde 1: Die bessere Hälfte nach TTR ist gesetzt, die übrigen werden zugelost (ohne Setzung alles zufällig). "
+                    + "Danach spielen Personen mit gleich vielen Siegen gegeneinander, niemand zweimal. Wertung: Siege, Buchholz, "
+                    + "direkter Vergleich. Vereine spielen keine Rolle."
                     : m == TournamentMode.KNOCKOUT ? "KO-System: Vereinskameraden treffen nicht schon in der 1. Runde aufeinander – "
                     + "der schwächer Gesetzte tauscht mit dem Nächstplatzierten, solange das möglich ist."
                     : s == Seed.HEADS ? "Gruppenkopf gesetzt: TTR-Nr. 1 in Gruppe A, Nr. 2 in B usw.; danach wie Stärkegruppen – möglichst "
@@ -425,7 +427,9 @@ final class ModeDialog extends Dialog<Boolean> {
                         + (fieldSize > n ? " · " + (fieldSize - n) + " Freilose (an die Besten)" : "");
             } else if (swiss) {
                 text = "→ " + rounds.getValue() + " Runden à " + (n / 2) + " Spiele" + (n % 2 == 1 ? " + 1 Freilos" : "")
-                        + " · Vorschlag " + SwissSystem.defaultRounds(n) + " Runden";
+                        + " · Vorschlag " + (badeni ? de.hts.tournament.BadeniSystem.defaultRounds(n) : SwissSystem.defaultRounds(n)) + " Runden"
+                        + (!badeni && rounds.getValue() < SwissSystem.koRounds(n) ? "\n⚠ Weniger Runden als im KO-System (" + SwissSystem.koRounds(n)
+                        + "): Es kann mehrere ungeschlagene Personen geben." : "");
             } else {
                 int fieldSize = de.hts.tournament.KnockoutDraw.bracketSize(n);
                 text = "→ " + fieldSize + "er-Feld · " + (n - 1) + " Spiele" + (fieldSize > n ? " · " + (fieldSize - n) + " Freilose (an die Besten)" : "")

@@ -995,7 +995,8 @@ public final class Tournament {
     /** Rundenzahl im Schweizer System (Einstellung oder Vorschlag), höchstens so viele wie ohne Wiederholung möglich. */
     public int swissRounds(PlayingClass c) {
         int n = c.getMode() == TournamentMode.SWISS && !c.getGroups().isEmpty() ? c.getGroups().get(0).size() : entrantsOf(c).size();
-        int r = c.getSwissRounds() > 0 ? c.getSwissRounds() : c.isBadeni() ? BadeniSystem.defaultRounds(n) : SwissSystem.defaultRounds(n);
+        int r = c.getSwissRounds() > 0 ? c.getSwissRounds() : c.isBadeni() ? BadeniSystem.defaultRounds(n)
+                : SwissSystem.defaultRounds(n, c.getMode() == TournamentMode.SWISS && !c.getGroups().isEmpty() ? c.getSwissRules() : SwissSystem.RULES);
         return Math.min(r, SwissSystem.maxRounds(n));
     }
 
@@ -1020,6 +1021,7 @@ public final class Tournament {
         c.setSwissByes(List.of());
         c.setReady(false);
         matches.removeIf(m -> m.getClassName().equals(c.getName()));
+        c.setSwissRules(SwissSystem.RULES);
         addSwissRound(c, 1, SwissSystem.firstRound(entrants, seeded, random));
         c.setBadeni(false);
         markModified();
@@ -1040,6 +1042,7 @@ public final class Tournament {
         entrants.sort(java.util.Comparator.comparing((Entrant e) -> e.ttr() == null ? Integer.MIN_VALUE : e.ttr()).reversed());
         c.setMode(TournamentMode.SWISS);
         c.setBadeni(true);
+        c.setSwissRules(0);
         c.setSwissPaused(List.of());
         c.setGroups(List.of(entrants.stream().map(Entrant::id).toList()), true);
         c.setLotSeed(random.nextLong() | 1L);
@@ -1077,6 +1080,11 @@ public final class Tournament {
             java.util.Map<String, Integer> wins = new java.util.HashMap<>();
             for (GroupStanding.Row r : table) wins.put(r.entrant().id(), r.won() + r.byes());
             addSwissRound(c, round + 1, BadeniSystem.nextRound(ranked, wins, SwissSystem.playedPairs(matchesOf(c)), hadBye));
+        } else if (c.getSwissRules() >= 1) {                       // 1.26 (#269)
+            java.util.Map<String, Integer> wins = new java.util.HashMap<>();
+            for (GroupStanding.Row r : table) wins.put(r.entrant().id(), r.won() + r.byes());
+            addSwissRound(c, round + 1, SwissSystem.nextRound(ranked, wins, SwissSystem.playedPairs(matchesOf(c)), hadBye,
+                    swissRounds(c) - round - 1));
         } else {
             addSwissRound(c, round + 1, SwissSystem.nextRound(ranked, SwissSystem.playedPairs(matchesOf(c)), hadBye));
         }
@@ -2729,7 +2737,7 @@ public final class Tournament {
         boolean anyDone = gm.stream().anyMatch(m -> m.getStatus() == MatchStatus.DONE);
         java.util.function.ToIntFunction<String> lot = anyDone ? c::lotOf : null;
         if (c.getMode() == TournamentMode.SWISS) {
-            List<GroupStanding.Row> rows = SwissSystem.standings(groups.get(groupIndex), gm, c.getSwissByes(), lot);
+            List<GroupStanding.Row> rows = SwissSystem.standings(groups.get(groupIndex), gm, c.getSwissByes(), lot, c.getSwissRules());
             return c.isBadeni() ? BadeniSystem.standings(rows) : rows;
         }
         return GroupStanding.compute(groups.get(groupIndex), gm, c.getRanking(), lot);
@@ -5791,6 +5799,10 @@ public final class Tournament {
         syncCarriedCopies(m);
         if (m.isKnockout() && c != null) resolveKnockout(c);
         if (c != null && c.getMode() == TournamentMode.PLAN) resolvePlan(c);
+        if (c != null && newQuitter != null && !newQuitter.equals(oldQuitter)) {   // 1.26 (#268): Runde kann dadurch komplett sein
+            advanceSwiss(c);
+            advanceQualification(c);
+        }
         // 1.3 (#107): Folgephase neu berechnen – weicht sie ab, erscheint der Reiter „Phase n+1 – Korrektur“
         if (c != null && !c.isSideClass()) updateCorrection(c);
         dispatch();

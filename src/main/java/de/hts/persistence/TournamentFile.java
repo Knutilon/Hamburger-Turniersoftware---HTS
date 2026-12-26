@@ -539,6 +539,7 @@ public final class TournamentFile {
                 el.setAttribute("avoid-same-club", String.valueOf(c.isAvoidSameClub()));
                 if (c.getLotSeed() != 0) el.setAttribute("lot-seed", Long.toString(c.getLotSeed()));
                 if (c.getSwissRounds() > 0) el.setAttribute("swiss-rounds", String.valueOf(c.getSwissRounds()));
+                if (c.getSwissRules() > 0 && c.getMode() == TournamentMode.SWISS) el.setAttribute("swiss-rules", String.valueOf(c.getSwissRules()));
                 if (!c.getSwissByes().isEmpty()) {
                     el.setAttribute("swiss-byes", String.join(",", c.getSwissByes().stream().map(b -> b == null ? "-" : b).toList()));
                 }
@@ -885,6 +886,7 @@ public final class TournamentFile {
                 }
             }
             pc.setSwissRounds(intOr(el, "swiss-rounds", 0));
+            pc.setSwissRules(intOr(el, "swiss-rules", 0));
             String byes = attr(el, "swiss-byes");
             if (byes != null && !byes.isEmpty()) {
                 List<String> list = new ArrayList<>();
