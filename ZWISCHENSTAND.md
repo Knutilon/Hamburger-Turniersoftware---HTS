@@ -76,7 +76,7 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    alle Spiele der Partei nicht, sie steht auf dem letzten Platz und spielt auch in Folgephasen nicht mehr; Abbruch behält die gespielten
    Sätze (X:11, Rest 0:11), „nicht angetreten“ getrennt wählbar; click-TT mit den richtigen Sätzen. Nur neu ausgeloste Klassen.
 3. **Schweizer System: Rest von Regel 7.6** (#272): nach dem direkten Vergleich entscheidet das Los (kein Feinbuchholz, keine Sätze/Bälle);
-   nach einer Aufgabe je Runde eine kampflose Niederlage. Neuer Regelstand (SwissSystem.RULES 2), Badeni und ältere Klassen unverändert.
+   nach einer Aufgabe je Runde eine kampflose Niederlage. Neuer Regelstand (SwissSystem.RULES 2), Badeni und ältere Klassen davon unberührt.
 4. **Gruppenranking: zwei regelgerechte Vorlagen** (#273): Spiele, Sätze, Bälle, direkter Vergleich (neuer Standard für neue Klassen) und Spiele,
    Sätze, direkter Vergleich, Bälle; danach sofort das Los. Keine Paragrafen als Namen in der Oberfläche.
 5. **Fortgesetztes KO und Trostrunde ab Phase 1** (#274, Nutzer 26.12.2026): für Einzel und Doppel, Bedienung wie die Pläne in Phase 2.
@@ -85,6 +85,10 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 7. **Anmeldung je Klasse, je Tag oder für alle Tage** (#276, Nutzer: „anmelden pro Klasse möglich, pro Tag möglich oder für alle Tage“): Stand je
    Person und Klasse speichern; Startsperre, Listen, Online-Anmeldung, Austauschdatei anpassen. ENTSCHIEDEN: Entwurf O2
    (Nutzer: „O2 ist gut“): je Tag eine Spalte, jede Klasse ein Knopf, „Anmelden“ für den Tag; Handy nach Entwurf O3 („o3 passt“); O1 verworfen.
+8. **FEHLER Badeni: doppelte Begegnungen in kleinen Feldern** (#277, gefunden 26.12.2026): bei 6 bis 9 Personen; vorausschauen wie
+   SwissPairing, „Erster gegen Letzten“ bleibt. Nur für neu ausgeloste Klassen.
+9. **Badeni: Rundenvorschlag** (#278, Nutzer: „können wir so machen“): bis 19 Personen 5, ab 20 Personen 6 Runden; ab 43 Personen Hinweis
+   auf „Weitere Runde“ und „Spieler pausieren“. Schon ausgeloste Klassen behalten 5.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
