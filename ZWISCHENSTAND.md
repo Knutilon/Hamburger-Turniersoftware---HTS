@@ -92,7 +92,7 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    auf „Weitere Runde“ und „Spieler pausieren“. Schon ausgeloste Klassen behalten 5.
 10. **Neuer Modus „Hamburger Meisterschaft“** (#279, Nutzer 26.12.2026: „als eigenen MODUS einführen“, „nicht generell für alle so ändern“):
     Gruppenphase und KO; Sieger nach Gruppennummer gesetzt, Erster und Zweiter einer Gruppe in verschiedenen Hälften, Vereine getrennt mit
-    25-%-Regel. Übrige Modi unverändert, dort nur den Satz im Handbuch berichtigen. Annahme: Freilose an die Gruppensieger (Bestätigung offen).
+    25-%-Regel. Übrige Modi unverändert, dort nur den Satz im Handbuch berichtigen. Freilose an die Gruppensieger nach Gruppennummer (bestätigt).
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
