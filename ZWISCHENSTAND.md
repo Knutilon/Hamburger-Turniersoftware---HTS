@@ -84,7 +84,7 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    Wochentag in der Anzeige, Live-Server „vergangen“ erst nach dem letzten Tag.
 7. **Anmeldung je Klasse, je Tag oder für alle Tage** (#276, Nutzer: „anmelden pro Klasse möglich, pro Tag möglich oder für alle Tage“): Stand je
    Person und Klasse speichern; Startsperre, Listen, Online-Anmeldung, Austauschdatei anpassen. ENTSCHIEDEN: Entwurf O2
-   (Nutzer: „O2 ist gut“): je Tag eine Spalte, jede Klasse ein Knopf, „Anmelden“ für den Tag; O1 verworfen, O3 (Handy) noch nicht bestätigt.
+   (Nutzer: „O2 ist gut“): je Tag eine Spalte, jede Klasse ein Knopf, „Anmelden“ für den Tag; Handy nach Entwurf O3 („o3 passt“); O1 verworfen.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
