@@ -70,7 +70,8 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
 Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.26.x)
 
-(noch leer)
+1. **FEHLER Aufgabe im KO** (#270, gefunden 26.12.2026): Wer im KO, doppelten KO oder Platzierungsplan aufgibt, wird für später entstehende
+   Spiele (Platz 3, Trostrunde) wieder aufgerufen. Soll: alle weiteren Spiele der Phase kampflos für die Gegner (`applyRetirement`).
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
