@@ -94,6 +94,11 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    darunter „Als Nächstes“) und „Nach Klassen“ (L7: Karte je Klasse mit Fortschritt, laufenden Spielen, nächstem und letztem Spiel).
 7. **FEHLER Schweizer System/Badeni** (#268, gefunden 26.12.2026): Wertet eine Korrektur auf „Aufgabe“ das letzte offene Spiel der Runde
    kampflos, wird die nächste Runde nicht ausgelost (`correctResult` ohne `advanceSwiss`).
+8. **Schweizer System genau nach Regel** (#269, Nutzer 26.12.2026: „ja eintragen“): (1) Tabelle Siege, Buchholz, DIREKTER VERGLEICH, dann
+   Feinbuchholz/Sätze/Bälle; (2) Freilos zählt in der Buchholzzahl mit den Siegen des Tabellenletzten; (3) Paarungen von oben nach
+   unten mit möglichst gleicher Siegzahl; (4) Vorschlag KO-Runden + 2, Hinweis unter KO-Rundenzahl; (5) Runde 1: bessere Hälfte
+   gesetzt, Rest zugelost, übrige gesetzte Person hat Freilos. NUR für neu ausgeloste Klassen (Regel in der .hts gespeichert),
+   Badeni unverändert. Testfall mit erwarteter Schlusstabelle im Issue.
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
