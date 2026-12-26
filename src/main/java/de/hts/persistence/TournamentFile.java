@@ -99,7 +99,7 @@ public final class TournamentFile {
 
     private static Map<String, String> readFolders(Element root) {
         Map<String, String> m = new java.util.LinkedHashMap<>();
-        for (String k : List.of("folder", "dir-pdf", "dir-xml", "test", "tables-off", "pres-secs", "pres-off", "pres-on", "pres-next", "late-fee-cents", "handicap", "hc", "imported", "model", "checkin-token", "slip-design", "slip-sheet", "online-checkin", "checkin-until", "online-marks")) {
+        for (String k : List.of("folder", "dir-pdf", "dir-xml", "test", "tables-off", "pres-secs", "pres-off", "pres-on", "pres-next", "late-fee-cents", "handicap", "hc", "imported", "model", "checkin-token", "slip-design", "slip-sheet", "online-checkin", "checkin-until", "online-marks", "online-marks-classes")) {
             String v = root.getAttribute(k);
             if (v != null && !v.isBlank()) m.put(k, v);
         }
@@ -107,7 +107,7 @@ public final class TournamentFile {
             if (root.hasAttribute(k)) m.put(k, root.getAttribute(k));
         }
         for (String k : List.of("cert-top", "cert-tab", "cert-asked", "cert-printed", "publish", "publish-abbrev",
-                "published-once", "turnierwelt", "flat", "cert-space", "cert-space-cm", "result-entry", "result-token", "cert-name", "imported-at", "queue-mode", "organizer", "organizer-name")) {
+                "published-once", "turnierwelt", "flat", "cert-space", "cert-space-cm", "result-entry", "result-token", "cert-name", "imported-at", "queue-mode", "organizer", "organizer-name", "end-date")) {
             if (root.hasAttribute(k)) m.put(k, root.getAttribute(k));
         }
         if (!m.containsKey("model")) m.put("legacy", "true");         // Datei vor 0.35 → beim Laden umstellen
@@ -167,6 +167,15 @@ public final class TournamentFile {
                             Map.Entry::getKey, e -> List.copyOf(e.getValue()))), folders(t));
         }
 
+        /** „2026-12-27“ → Datum; leer oder unlesbar → {@code null}. */
+        static LocalDate day(String s) {
+            try {
+                return s == null || s.isBlank() ? null : LocalDate.parse(s.strip());
+            } catch (DateTimeParseException e) {
+                return null;
+            }
+        }
+
         private static String enc(String x) {
             return java.net.URLEncoder.encode(x == null ? "" : x, java.nio.charset.StandardCharsets.UTF_8);
         }
@@ -193,6 +202,7 @@ public final class TournamentFile {
             if (t.isImportedFinished()) m.put("imported", "true");
             if (t.getImportedAt() != null) m.put("imported-at", t.getImportedAt().toString());     // 1.23.0 (#242)
             if (t.getQueueMode() != Tournament.QueueMode.PHASE) m.put("queue-mode", t.getQueueMode().name());     // 1.24.0 (#246)
+            if (t.getEndDate() != null) m.put("end-date", t.getEndDate().toString());                             // 1.27.0 (#275)
             if (t.getOrganizerId() != null) m.put("organizer", t.getOrganizerId());                               // 1.24.0 (#249)
             if (t.getOrganizerName() != null) m.put("organizer-name", t.getOrganizerName());
             m.put("model", "35");                       // 0.35: Anwesenheit / „In der Klasse“ erst nach Übernahme
@@ -204,6 +214,10 @@ public final class TournamentFile {
             if (!t.getOnlineMarks().isEmpty()) {
                 m.put("online-marks", String.join("|", t.getOnlineMarks().entrySet().stream()
                         .map(e -> Content.enc(e.getKey()) + ":" + e.getValue().code()).toList()));
+                if (!t.getOnlineClassMarks().isEmpty()) {                                                  // 1.27.0 (#276)
+                    m.put("online-marks-classes", String.join("|", t.getOnlineClassMarks().entrySet().stream()
+                            .map(e -> Content.enc(e.getKey()) + ":" + Content.enc(e.getValue())).toList()));
+                }
             }
             if (t.isHandicap()) {
                 m.put("handicap", "true");
@@ -276,6 +290,7 @@ public final class TournamentFile {
                 t.setTest("true".equals(folders.get("test")));
                 t.setHandicap("true".equals(folders.get("handicap")));
                 t.setImportedFinished("true".equals(folders.get("imported")));
+                t.setEndDate(day(folders.get("end-date")));                       // 1.27.0 (#275)
                 if (t.isImportedFinished()) t.setImportedAt(time(folders.get("imported-at")));
                 for (Tournament.QueueMode q : Tournament.QueueMode.values()) if (q.name().equals(folders.get("queue-mode"))) t.restoreQueueMode(q);
                 t.setOrganizer(folders.get("organizer"), folders.get("organizer-name"));
@@ -291,6 +306,12 @@ public final class TournamentFile {
                     for (String mk : folders.get("online-marks").split("\\|")) {
                         int c = mk.lastIndexOf(':');
                         if (c > 0) t.restoreOnlineMark(Content.dec(mk.substring(0, c)), de.hts.player.Attendance.ofCode(mk.substring(c + 1)));
+                    }
+                }
+                if (folders.get("online-marks-classes") != null) {
+                    for (String mk : folders.get("online-marks-classes").split("\\|")) {
+                        int c = mk.lastIndexOf(':');
+                        if (c > 0) t.restoreOnlineClassMark(Content.dec(mk.substring(0, c)), Content.dec(mk.substring(c + 1)));
                     }
                 }
                 // „checkin-locked“, „phone-results“, „phone-results-direct“ (Handy-Zugang im Hallen-WLAN bis 1.8.0) werden ignoriert
@@ -476,6 +497,8 @@ public final class TournamentFile {
                 set(el, "schedule-minutes", c.getScheduleMinutes());               // 1.0 (#77): Zeitplan
                 if (c.getScheduleAnchor() != null) el.setAttribute("schedule-anchor", c.getScheduleAnchor().withNano(0).toString());
                 if (c.getScheduleStart() != null) el.setAttribute("schedule-start", c.getScheduleStart().toString());   // 1.1 (#88)
+                if (c.getDay() != null) el.setAttribute("day", c.getDay().toString());                                  // 1.27.0 (#275)
+                c.getPhaseStarts().forEach((n, at) -> el.setAttribute("phase-start-" + n, at.toString()));
                 if (!c.getReleasedRounds().isEmpty()) el.setAttribute("schedule-released", String.join(",", c.getReleasedRounds()));
                 if (!c.getAskedRounds().isEmpty()) el.setAttribute("schedule-asked", String.join(",", c.getAskedRounds()));
                 if (c.isEndedEarly()) el.setAttribute("ended-early", "true");
@@ -540,6 +563,8 @@ public final class TournamentFile {
                 if (c.getLotSeed() != 0) el.setAttribute("lot-seed", Long.toString(c.getLotSeed()));
                 if (c.getSwissRounds() > 0) el.setAttribute("swiss-rounds", String.valueOf(c.getSwissRounds()));
                 if (c.getSwissRules() > 0 && c.getMode() == TournamentMode.SWISS) el.setAttribute("swiss-rules", String.valueOf(c.getSwissRules()));
+                if (c.isChampionship()) el.setAttribute("championship", "true");                // 1.27.0 (#279)
+                if (c.getRules() > 0) el.setAttribute("rules", String.valueOf(c.getRules()));   // 1.27.0 (#271)
                 if (!c.getSwissByes().isEmpty()) {
                     el.setAttribute("swiss-byes", String.join(",", c.getSwissByes().stream().map(b -> b == null ? "-" : b).toList()));
                 }
@@ -602,6 +627,8 @@ public final class TournamentFile {
                 set(el, "sets-b", m.getSetsB());
                 if (!m.getPoints().isEmpty()) el.setAttribute("points", de.hts.tournament.Scoring.encode(m.getPoints()));
                 if (m.getRetired() != 0) el.setAttribute("retired", String.valueOf(m.getRetired()));
+                if (m.isNoShow()) el.setAttribute("no-show", "true");                          // 1.27.0 (#271)
+                if (m.isVoided()) el.setAttribute("void", "true");
                 if (!m.getLineupA().isEmpty()) el.setAttribute("lineup-a", String.join(",", m.getLineupA()));
                 if (!m.getLineupB().isEmpty()) el.setAttribute("lineup-b", String.join(",", m.getLineupB()));
                 set(el, "started-at", m.getStartedAt());
@@ -699,6 +726,13 @@ public final class TournamentFile {
             rp.setAttribute("key", key);
             el.appendChild(rp);
         });
+        p.getClassStates().forEach((c, s) -> {                                          // 1.27.0 (#276): Stand je Klasse
+            Element ca = doc.createElement("class-attendance");
+            ca.setAttribute("competition", c);
+            ca.setAttribute("state", s.attendance().code());
+            if (s.laterAt() != null) ca.setAttribute("later-at", s.laterAt().toString());
+            el.appendChild(ca);
+        });
         return el;
     }
 
@@ -768,6 +802,7 @@ public final class TournamentFile {
             pc.setReady("true".equals(attr(el, "ready")));
             pc.setQueueBase(intAttr(el, "queue-base") == null ? 0 : intAttr(el, "queue-base"));
             try {
+                pc.setRanking(null);                                                      // 1.27.0 (#273): neuer Standard nur für neue Klassen
                 if (attr(el, "tiebreak") != null) pc.setTiebreak(de.hts.tournament.GroupStanding.Tiebreak.valueOf(attr(el, "tiebreak")));
                 pc.setRankingCode(attr(el, "ranking"));
                 if (attr(el, "next-phase") != null) pc.setNextPhase(TournamentMode.valueOf(attr(el, "next-phase")));
@@ -787,6 +822,10 @@ public final class TournamentFile {
             pc.setScheduleMinutes(intAttr(el, "schedule-minutes"));
             try {
                 if (attr(el, "schedule-anchor") != null) pc.setScheduleAnchor(java.time.LocalDateTime.parse(attr(el, "schedule-anchor")));
+                pc.setDay(Content.day(attr(el, "day")));                                                             // 1.27.0 (#275)
+                for (int n = 2; n <= Tournament.MAX_PHASES; n++) {
+                    if (attr(el, "phase-start-" + n) != null) pc.getPhaseStarts().put(n, java.time.LocalDateTime.parse(attr(el, "phase-start-" + n)));
+                }
                 if (attr(el, "schedule-start") != null) pc.setScheduleStart(java.time.LocalDateTime.parse(attr(el, "schedule-start")));
             } catch (RuntimeException ignored) {
                 // unlesbar: Zeitplan beginnt neu
@@ -887,6 +926,8 @@ public final class TournamentFile {
             }
             pc.setSwissRounds(intOr(el, "swiss-rounds", 0));
             pc.setSwissRules(intOr(el, "swiss-rules", 0));
+            pc.setChampionship("true".equals(attr(el, "championship")));                 // 1.27.0 (#279)
+            pc.setRules(intOr(el, "rules", 0));                                          // 1.27.0 (#271)
             String byes = attr(el, "swiss-byes");
             if (byes != null && !byes.isEmpty()) {
                 List<String> list = new ArrayList<>();
@@ -976,6 +1017,8 @@ public final class TournamentFile {
                     de.hts.tournament.Scoring.decode(attr(el, "points")), intOr(el, "retired", 0));
             m.restorePhaseInfo(intOr(el, "placement", 0), "true".equals(attr(el, "carried")));
             m.restoreExport("false".equals(attr(el, "export")), attr(el, "retirement-of"));
+            m.setNoShow("true".equals(attr(el, "no-show")));                                     // 1.27.0 (#271)
+            m.setVoided("true".equals(attr(el, "void")));
             m.setWithoutMatch("true".equals(attr(el, "without-match")));                         // 1.19.0 (#222)
             if (attr(el, "pulled-at") != null) m.setPulledAt(dateTime(attr(el, "pulled-at")));
             if (attr(el, "deferred-at") != null) m.setDeferredAt(dateTime(attr(el, "deferred-at")));
@@ -1062,7 +1105,15 @@ public final class TournamentFile {
         for (Node n = el.getFirstChild(); n != null; n = n.getNextSibling()) {
             if (n instanceof Element e && e.hasAttribute("competition")) {
                 String c = e.getAttribute("competition");
-                if ("partner".equals(e.getTagName())) {
+                if ("class-attendance".equals(e.getTagName())) {
+                    java.time.LocalTime at = null;
+                    try {
+                        if (e.hasAttribute("later-at")) at = java.time.LocalTime.parse(e.getAttribute("later-at"));
+                    } catch (DateTimeParseException ignored) {
+                        // Uhrzeit unlesbar: ohne
+                    }
+                    p.restoreClassState(c, de.hts.player.Attendance.ofCode(e.getAttribute("state")), at);
+                } else if ("partner".equals(e.getTagName())) {
                     p.setRegisteredPartner(c, e.getAttribute("key"));
                 } else if ("registration".equals(e.getTagName())) {
                     p.addRegistration(c);

@@ -78,6 +78,61 @@ final class SwissPairing {
         return new SwissSystem.Round(pairs, bye);
     }
 
+    /**
+     * 1.27.0 (#277): Badeni – {@code usual} bleibt, wenn danach alles ohne Wiederholung aufgeht; sonst die Paarung, die „Erster gegen
+     * Letzten je Siegegruppe“ am nächsten kommt und aufgeht.
+     */
+    static SwissSystem.Round lookAhead(List<String> ranked, Map<String, Integer> wins, Set<String> playedKeys, Set<String> hadBye,
+                                       int roundsLeft, SwissSystem.Round usual) {
+        SwissPairing p = new SwissPairing(ranked, wins, playedKeys, hadBye);
+        int[] mate = new int[p.n];
+        for (String[] x : usual.pairs()) {
+            int a = ranked.indexOf(x[0]), b = ranked.indexOf(x[1]);
+            mate[a] = b;
+            mate[b] = a;
+        }
+        if (p.odd) {
+            int b = ranked.indexOf(usual.bye());
+            mate[b] = p.n - 1;
+            mate[p.n - 1] = b;
+        }
+        if (!p.repeats(mate)) {
+            boolean[][] free = p.freeAfter(mate);
+            if (roundsLeft <= 0 || p.surelyPossible(free, roundsLeft) || p.decompose(free, roundsLeft, 60) != null) return usual;
+        }
+        p.foldCosts(p.odd ? mate[p.n - 1] : -1);
+        int[] best = p.choose(roundsLeft);
+        List<String[]> pairs = new ArrayList<>();
+        String bye = null;
+        for (int i = 0; i < p.n; i++) {
+            if (best[i] < i) continue;
+            if (p.odd && best[i] == p.n - 1) bye = ranked.get(i);
+            else pairs.add(new String[]{ranked.get(i), ranked.get(best[i])});
+        }
+        return new SwissSystem.Round(pairs, bye);
+    }
+
+    /** Kosten für Badeni: keine Wiederholung, Freilos nahe am üblichen Platz, gleiche Siegzahl, dann Erster gegen Letzten. */
+    private void foldCosts(int byeAt) {
+        long n3 = (long) n * n * n * 4 + 1, step = n3 * n, repeat = step * n * n * 4;
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                long x;
+                if (odd && j == n - 1) {
+                    x = step * Math.abs(i - byeAt);
+                } else {
+                    int d = Math.abs(score[i] - score[j]), lo = i, hi = j;
+                    while (lo > 0 && score[lo - 1] == score[i]) lo--;
+                    while (hi + 1 < (odd ? n - 1 : n) && score[hi + 1] == score[j]) hi++;
+                    long off = (i + j) - (lo + hi);
+                    x = d * d * n3 + off * off;
+                }
+                if (played[i][j]) x += repeat;
+                cost[i][j] = cost[j][i] = x;
+            }
+        }
+    }
+
     // --- Bewertung --------------------------------------------------------------------------------------
 
     /** Kosten je Paarung; die Stufen der Rangfolge sind so gewichtet, dass keine von der nächsten überstimmt wird. */

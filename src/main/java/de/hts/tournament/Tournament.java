@@ -224,7 +224,10 @@ public final class Tournament {
         if (p.isInClass(c.getName())) return false;
         if (laterBlocked(p, c)) return false;                    // 1.13.0 (#191): höchstens 4 „kommt später“ je Klasse
         boolean wasReserveOnly = p.isReserveOnly();
+        boolean isNew = !p.isEnteredFor(c.getName());
+        Player.ClassState inherited = isNew ? inheritedState(p, c) : null;
         p.addToClass(c.getName());
+        if (inherited != null) p.setAttendance(List.of(c.getName()), inherited.attendance(), inherited.laterAt());
         // 0.38 (#55): ein in die Klasse übernommener Nachrücker gilt als angemeldet (wie manuell Hinzugefügte)
         if (wasReserveOnly && p.getAttendance() == Attendance.UNKNOWN) p.setAttendance(Attendance.PRESENT);
         if (c.isDoubles() && pairOf(p, c).isEmpty()) {
@@ -380,7 +383,7 @@ public final class Tournament {
         String lock = entryLock(c);
         if (lock != null) return lock;
         for (Player p : List.of(a, b)) {
-            if (p.getAttendance() == Attendance.WITHDRAWN) return p.getDisplayName() + " ist abgemeldet";
+            if (attendanceIn(p, c) == Attendance.WITHDRAWN) return p.getDisplayName() + " ist abgemeldet";
         }
         String mx = mixedProblem(c, a, b);
         if (mx != null) return mx;
@@ -703,9 +706,11 @@ public final class Tournament {
         // Doppel: Vereinsgleichheit spielt keine Rolle
         List<Entrant> slots = KnockoutDraw.draw(entrantsOf(c), seeded, c.isAvoidSameClub() && !c.isDoubles(), random);
         c.setMode(TournamentMode.KNOCKOUT);
+        c.setChampionship(false);
         c.setSwissByes(List.of());
         c.setDraw(slots.stream().map(e -> e == null ? null : e.id()).toList(), seeded);
         c.setReady(false);
+        c.setRules(PlayingClass.CURRENT_RULES);
         createKnockoutMatches(c);
         markModified();
         return slots;
@@ -749,10 +754,12 @@ public final class Tournament {
         List<List<Entrant>> groups = GroupDraw.draw(groupEntrantsOf(c), groupCount,
                 seeded ? c.getGroupSeeding() : GroupDraw.Seeding.RANDOM, c.isAvoidSameClub() && !c.isDoubles(), random);
         c.setMode(TournamentMode.GROUPS);
+        c.setChampionship(false);
         c.setSwissByes(List.of());
         c.setGroups(groups.stream().map(g -> g.stream().map(Entrant::id).toList()).toList(), seeded);
         c.setLotSeed(random.nextLong() | 1L);
         c.setReady(false);
+        c.setRules(PlayingClass.CURRENT_RULES);
         createGroupMatches(c);
         markModified();
         return groups;
@@ -964,6 +971,56 @@ public final class Tournament {
         createKnockoutMatches(next);
     }
 
+    /**
+     * 1.27.0 (#279): Modus „Hamburger Meisterschaft“ – Gruppenphase mit gesetzten Gruppenköpfen (Nr. 1 in Gruppe A, Nr. 2 in B …),
+     * danach das KO mit den Ersten und Zweiten nach {@link ChampionshipDraw}.
+     */
+    public List<List<Entrant>> drawChampionship(PlayingClass c, java.util.Random random) {
+        if (c.isDoubles()) throw new IllegalStateException("Den Modus „Hamburger Meisterschaft“ gibt es nur im Einzel.");
+        if (plannedGroupCount(c) < 2) throw new IllegalArgumentException("Für die Hamburger Meisterschaft braucht es mindestens 2 Gruppen.");
+        c.setExempt(List.of());
+        c.setGroupSeeding(GroupDraw.Seeding.HEADS);
+        List<List<Entrant>> groups = drawGroups(c, true, random);
+        c.setChampionship(true);
+        return groups;
+    }
+
+    private void buildChampionshipKnockout(PlayingClass c, PlayingClass next, List<List<GroupStanding.Row>> tables,
+                                           java.util.Map<String, String> idMap, java.util.Random random) {
+        List<Entrant> firsts = new java.util.ArrayList<>(), seconds = new java.util.ArrayList<>();
+        java.util.Map<String, String> labels = new java.util.LinkedHashMap<>();
+        for (int place = 0; place < 2; place++) {
+            for (int g = 0; g < tables.size(); g++) {
+                Entrant now = place < tables.get(g).size() ? carryOver(next, tables.get(g).get(place).entrant(), idMap) : null;
+                (place == 0 ? firsts : seconds).add(now);
+                if (now != null) labels.put(now.id(), groupLabel(c, g) + (place + 1));
+            }
+        }
+        if (firsts.contains(null) || seconds.contains(null)) {
+            removeClass(next);
+            throw new IllegalStateException("Aus jeder Gruppe müssen zwei Personen weiterkommen.");
+        }
+        List<Entrant> slots = ChampionshipDraw.draw(firsts, seconds, c.isAvoidSameClub(), random);
+        next.setMode(TournamentMode.KNOCKOUT);
+        next.setSeedLabels(labels);
+        next.setDraw(slots.stream().map(e -> e == null ? null : e.id()).toList(), true);
+        createKnockoutMatches(next);
+    }
+
+    /** 1.27.0 (#279): Gruppen, deren Erster und Zweiter (nach einem Tausch von Hand) in derselben Hälfte des KO-Feldes stehen. */
+    public List<String> championshipHalfProblems(PlayingClass ko) {
+        PlayingClass src = ko.getSourceClass() == null ? null : findClass(ko.getSourceClass()).orElse(null);
+        if (src == null || !src.isChampionship() || ko.getMode() != TournamentMode.KNOCKOUT) return List.of();
+        java.util.Map<String, Integer> half = new java.util.HashMap<>();
+        List<String> draw = ko.getDraw(), out = new java.util.ArrayList<>();
+        for (int i = 0; i < draw.size(); i++) if (draw.get(i) != null) half.put(ko.getSeedLabels().get(draw.get(i)), i < draw.size() / 2 ? 0 : 1);
+        for (int g = 0; g < src.getGroups().size(); g++) {
+            String l = groupLabel(src, g);
+            if (half.containsKey(l + "1") && half.get(l + "1").equals(half.get(l + "2"))) out.add(l);
+        }
+        return out;
+    }
+
     /** Gleiche Gruppe in Runde 1: der schwächer Gesetzte tauscht mit dem Nächstplatzierten, mit dem kein Konflikt entsteht. */
     static void avoidSameGroupInRoundOne(List<Entrant> slots, java.util.Map<String, Integer> rank, java.util.Map<String, Integer> groupOf) {
         for (int p = 0; p < slots.size() / 2; p++) {
@@ -995,7 +1052,7 @@ public final class Tournament {
     /** Rundenzahl im Schweizer System (Einstellung oder Vorschlag), höchstens so viele wie ohne Wiederholung möglich. */
     public int swissRounds(PlayingClass c) {
         int n = c.getMode() == TournamentMode.SWISS && !c.getGroups().isEmpty() ? c.getGroups().get(0).size() : entrantsOf(c).size();
-        int r = c.getSwissRounds() > 0 ? c.getSwissRounds() : c.isBadeni() ? BadeniSystem.defaultRounds(n)
+        int r = c.getSwissRounds() > 0 ? c.getSwissRounds() : c.isBadeni() ? BadeniSystem.defaultRounds(n, c.getSwissRules())
                 : SwissSystem.defaultRounds(n, c.getMode() == TournamentMode.SWISS && !c.getGroups().isEmpty() ? c.getSwissRules() : SwissSystem.RULES);
         return Math.min(r, SwissSystem.maxRounds(n));
     }
@@ -1022,6 +1079,8 @@ public final class Tournament {
         c.setReady(false);
         matches.removeIf(m -> m.getClassName().equals(c.getName()));
         c.setSwissRules(SwissSystem.RULES);
+        c.setRules(PlayingClass.CURRENT_RULES);
+        c.setChampionship(false);
         addSwissRound(c, 1, SwissSystem.firstRound(entrants, seeded, random));
         c.setBadeni(false);
         markModified();
@@ -1042,7 +1101,9 @@ public final class Tournament {
         entrants.sort(java.util.Comparator.comparing((Entrant e) -> e.ttr() == null ? Integer.MIN_VALUE : e.ttr()).reversed());
         c.setMode(TournamentMode.SWISS);
         c.setBadeni(true);
-        c.setSwissRules(0);
+        c.setSwissRules(SwissSystem.RULES);                        // 1.27.0 (#277/#278)
+        c.setRules(PlayingClass.CURRENT_RULES);
+        c.setChampionship(false);
         c.setSwissPaused(List.of());
         c.setGroups(List.of(entrants.stream().map(Entrant::id).toList()), true);
         c.setLotSeed(random.nextLong() | 1L);
@@ -1079,7 +1140,9 @@ public final class Tournament {
         if (c.isBadeni()) {
             java.util.Map<String, Integer> wins = new java.util.HashMap<>();
             for (GroupStanding.Row r : table) wins.put(r.entrant().id(), r.won() + r.byes());
-            addSwissRound(c, round + 1, BadeniSystem.nextRound(ranked, wins, SwissSystem.playedPairs(matchesOf(c)), hadBye));
+            addSwissRound(c, round + 1, c.getSwissRules() >= 2
+                    ? BadeniSystem.nextRound(ranked, wins, SwissSystem.playedPairs(matchesOf(c)), hadBye, swissRounds(c) - round - 1)
+                    : BadeniSystem.nextRound(ranked, wins, SwissSystem.playedPairs(matchesOf(c)), hadBye));
         } else if (c.getSwissRules() >= 1) {                       // 1.26 (#269)
             java.util.Map<String, Integer> wins = new java.util.HashMap<>();
             for (GroupStanding.Row r : table) wins.put(r.entrant().id(), r.won() + r.byes());
@@ -1516,16 +1579,18 @@ public final class Tournament {
         List<String> slots = c.getDraw();
         if (slots.isEmpty()) return;
         int size = slots.size();
-        int round = 1;
-        for (int inRound = size / 2; inRound >= 2; inRound /= 2, round++) {
-            for (int i = 0; i < inRound / 2; i++) {
-                Match m = koMatch(c, round, i);
-                if (m == null) continue;
-                m.setA(advancing(c, slots, round - 1, 2 * i));
-                m.setB(advancing(c, slots, round - 1, 2 * i + 1));
+        do {
+            int round = 1;
+            for (int inRound = size / 2; inRound >= 2; inRound /= 2, round++) {
+                for (int i = 0; i < inRound / 2; i++) {
+                    Match m = koMatch(c, round, i);
+                    if (m == null) continue;
+                    m.setA(advancing(c, slots, round - 1, 2 * i));
+                    m.setB(advancing(c, slots, round - 1, 2 * i + 1));
+                }
             }
-        }
-        resolveThirdPlace(c);
+            resolveThirdPlace(c);
+        } while (settleWithdrawn(c));                               // 1.27.0 (#270)
         if (c.isStarted()) queueReady(c);
     }
 
@@ -1599,25 +1664,42 @@ public final class Tournament {
      * noch nicht an- oder abgemeldeter Gemeldeter nicht starten (0.35).
      */
     public record StartReport(List<PlayingClass> started, List<PlayingClass> notReady, List<PlayingClass> alreadyRunning,
-                              List<PlayingClass> attendanceOpen) {
+                              List<PlayingClass> attendanceOpen, List<PlayingClass> otherDay) {
+        public StartReport(List<PlayingClass> started, List<PlayingClass> notReady, List<PlayingClass> alreadyRunning,
+                           List<PlayingClass> attendanceOpen) {
+            this(started, notReady, alreadyRunning, attendanceOpen, List.of());
+        }
+
         public StartReport(List<PlayingClass> started, List<PlayingClass> notReady, List<PlayingClass> alreadyRunning) {
             this(started, notReady, alreadyRunning, List.of());
         }
     }
 
+    /** 1.27.0 (#275): Spielt die Klasse an einem anderen Turniertag als {@code today}? (Außerhalb der Turniertage: nein.) */
+    public boolean isOtherDay(PlayingClass c, LocalDate today) {
+        return isMultiDay() && isTournamentDay(today) && !today.equals(dayOf(c));
+    }
+
     /** Was beim Turnierstart passieren würde (für den Hinweis vorab). */
     public StartReport previewStart() {
+        return previewStart(LocalDate.now());
+    }
+
+    /** {@code otherDay} (1.27.0, #275): bereite Klassen eines anderen Turniertags – sie starten nicht mit. */
+    public StartReport previewStart(LocalDate today) {
+        List<PlayingClass> otherDay = new java.util.ArrayList<>();
         List<PlayingClass> ready = new java.util.ArrayList<>(), notReady = new java.util.ArrayList<>(),
                 running = new java.util.ArrayList<>();
         List<PlayingClass> open = new java.util.ArrayList<>();
         for (PlayingClass c : classes) {
             if (c.isPhase()) continue;
             if (c.isStarted()) running.add(c);
+            else if (c.isReady() && c.isDrawn() && isOtherDay(c, today)) otherDay.add(c);
             else if (c.isReady() && c.isDrawn() && !openAttendance(c).isEmpty()) open.add(c);
             else if (c.isReady() && c.isDrawn()) ready.add(c);
             else notReady.add(c);
         }
-        return new StartReport(ready, notReady, running, open);
+        return new StartReport(ready, notReady, running, open, otherDay);
     }
 
     /** Startet das Turnier: alle bereiten Klassen werden gestartet und ihre Spiele eingereiht. */
@@ -1865,8 +1947,29 @@ public final class Tournament {
 
     /** Zeitplan aktiv: Hauptklasse mit Minuten je Runde; die Qualifikation startet ihre Runden ohnehin einzeln. */
     public boolean hasSchedule(PlayingClass phase) {
+        return phase.getMode() != TournamentMode.QUALIFICATION && (hasRoundMinutes(phase) || phaseStartOf(phase) != null);
+    }
+
+    private boolean hasRoundMinutes(PlayingClass phase) {
         Integer min = rootOf(phase).getScheduleMinutes();
-        return min != null && min > 0 && phase.getMode() != TournamentMode.QUALIFICATION;
+        return min != null && min > 0;
+    }
+
+    /** 1.27.0 (#275): eigene Startzeit der Phase 2 oder 3 (auch ohne Zeitplan: vorher beginnt dort kein Spiel), sonst {@code null}. */
+    public LocalDateTime phaseStartOf(PlayingClass phase) {
+        if (!phase.isPhase() || phase.isSideClass()) return null;
+        return rootOf(phase).getPhaseStarts().get(phaseNumber(phase));
+    }
+
+    /** 1.27.0 (#275): Beginn der Phase 2 oder 3 festlegen ({@code null} = sobald die vorige fertig ist). */
+    public void setPhaseStart(PlayingClass root, int phaseNo, LocalDateTime start) {
+        if (start == null) root.getPhaseStarts().remove(phaseNo);
+        else root.getPhaseStarts().put(phaseNo, start.withSecond(0).withNano(0));
+        for (PlayingClass p : phasesOf(root)) {
+            if (p.isPhase() && phaseNumber(p) == phaseNo && p.isStarted() && !p.isPaused()) queueReady(p);
+        }
+        dispatch();
+        markModified();
     }
 
     /** Schlüssel der Runde eines Spiels: Gruppen je Gruppe („g0:2“), sonst die Runde („3“). */
@@ -1898,11 +2001,13 @@ public final class Tournament {
     public LocalDateTime plannedStart(PlayingClass phase, Match m) {
         LocalDateTime anchor = scheduleStartOf(phase);
         if (anchor == null) anchor = phase.getScheduleAnchor() == null ? LocalDateTime.now() : phase.getScheduleAnchor();
+        if (!hasRoundMinutes(phase)) return anchor;
         return anchor.plusMinutes((long) (slotOf(phase, m) - 1) * rootOf(phase).getScheduleMinutes());
     }
 
     /** 1.1 (#88): eingestellte Startzeit, gilt für die erste Phase der Klasse; sonst {@code null}. */
     public LocalDateTime scheduleStartOf(PlayingClass phase) {
+        if (phaseStartOf(phase) != null) return phaseStartOf(phase);      // 1.27.0 (#275)
         PlayingClass root = rootOf(phase);
         if (root.getScheduleStart() == null) return null;
         List<PlayingClass> ph = phasesOf(root);
@@ -1915,6 +2020,7 @@ public final class Tournament {
      */
     public LocalDateTime displayedStart(PlayingClass phase, Match m) {
         if (phase == null || m == null || !hasSchedule(phase)) return null;
+        if (!hasRoundMinutes(phase) && m.getRound() > 1) return null;       // nur der Beginn der Phase steht fest
         if (scheduleStartOf(phase) == null && (phase.getScheduleAnchor() == null || !phase.isStarted())) return null;
         return plannedStart(phase, m);
     }
@@ -1923,7 +2029,12 @@ public final class Tournament {
     public String startText(Match m) {
         PlayingClass phase = m == null ? null : findClass(m.getClassName()).orElse(null);
         LocalDateTime t = displayedStart(phase, m);
-        return t == null ? "" : "ab " + t.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
+        return t == null ? "" : "ab " + clock(t);                 // 1.27.0 (#275): „ab So 09:25“
+    }
+
+    /** 1.27.0 (#275): „09:25“, bei mehrtägigen Turnieren „So 09:25“. */
+    public String clock(LocalDateTime at) {
+        return (isMultiDay() ? weekday(at.toLocalDate()) + " " : "") + at.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
     }
 
     /** 1.1 (#88): Uhrzeit → nächstgelegener Zeitpunkt (höchstens 12 Stunden vor oder nach {@code now}). */
@@ -1960,6 +2071,7 @@ public final class Tournament {
     private boolean roundOpen(PlayingClass phase, Match m) {
         String key = roundKey(phase, m);
         if (phase.getReleasedRounds().contains(key)) return true;
+        if (!hasRoundMinutes(phase)) return !LocalDateTime.now().isBefore(plannedStart(phase, m));       // 1.27.0 (#275): nur Beginn der Phase
         if (!previousRoundDone(phase, m)) return false;
         LocalDateTime planned = plannedStart(phase, m);
         if (!LocalDateTime.now().isBefore(planned)) {
@@ -1985,6 +2097,7 @@ public final class Tournament {
     /** Runde jetzt starten (Antwort „Ja“ bzw. Knopf „Runde jetzt starten“). */
     public void releaseRound(PlayingClass phase, String key) {
         phase.getReleasedRounds().add(key);
+        if (!hasRoundMinutes(phase)) for (Match m : matchesOf(phase)) phase.getReleasedRounds().add(roundKey(phase, m));
         queueReady(phase);
         dispatch();
         markModified();
@@ -1998,6 +2111,10 @@ public final class Tournament {
         for (Match m : matchesOf(phase)) {
             String key = roundKey(phase, m);
             if (m.getStatus() != MatchStatus.PLANNED || phase.getReleasedRounds().contains(key) || !seen.add(key)) continue;
+            if (!hasRoundMinutes(phase)) {                                     // 1.27.0 (#275): nur der Beginn der Phase steht fest
+                if (!LocalDateTime.now().isBefore(plannedStart(phase, m))) return List.of();
+                return List.of(new ScheduleQuestion(phase, key, rootOf(phase).getName() + " · Phase " + phaseNumber(phase), plannedStart(phase, m)));
+            }
             if (!previousRoundDone(phase, m)) continue;
             String what = phase.getMode() == TournamentMode.GROUPS && m.getGroupIndex() >= 0 ? m.getStage() + " · Runde " + m.getRound() : m.getStage();
             out.add(new ScheduleQuestion(phase, key, rootOf(phase).getName() + " · " + what, plannedStart(phase, m)));
@@ -2737,10 +2854,39 @@ public final class Tournament {
         boolean anyDone = gm.stream().anyMatch(m -> m.getStatus() == MatchStatus.DONE);
         java.util.function.ToIntFunction<String> lot = anyDone ? c::lotOf : null;
         if (c.getMode() == TournamentMode.SWISS) {
+            if (c.isBadeni()) return BadeniSystem.standings(SwissSystem.standings(groups.get(groupIndex), gm, c.getSwissByes(), lot, 0));
             List<GroupStanding.Row> rows = SwissSystem.standings(groups.get(groupIndex), gm, c.getSwissByes(), lot, c.getSwissRules());
-            return c.isBadeni() ? BadeniSystem.standings(rows) : rows;
+            return c.getSwissRules() >= 2 && !c.getWithdrawn().isEmpty() ? withMissedRounds(c, rows, gm) : rows;
+        }
+        if (isAnnulling(c) && groups.get(groupIndex).stream().anyMatch(e -> c.getWithdrawn().contains(e.id()))) {
+            // 1.27.0 (#271): Spiele Ausgeschiedener zählen für niemanden; sie stehen am Ende, zuerst Ausgeschiedene ganz hinten
+            java.util.Set<String> out = c.getWithdrawn();
+            List<Entrant> stay = groups.get(groupIndex).stream().filter(e -> !out.contains(e.id())).toList();
+            List<Match> count = gm.stream().filter(m -> !out.contains(m.getA()) && !out.contains(m.getB())).toList();
+            List<GroupStanding.Row> rows = new java.util.ArrayList<>(GroupStanding.compute(stay, count, c.getRanking(), lot));
+            List<String> order = new java.util.ArrayList<>(out);
+            java.util.Collections.reverse(order);
+            for (String id : order) {
+                for (Entrant e : groups.get(groupIndex)) {
+                    if (e.id().equals(id)) rows.add(new GroupStanding.Row(rows.size() + 1, e, 0, 0, 0, 0, 0, 0, 0));
+                }
+            }
+            return rows;
         }
         return GroupStanding.compute(groups.get(groupIndex), gm, c.getRanking(), lot);
+    }
+
+    /** 1.27.0 (#272): je Runde, in der eine ausgeschiedene Partei nicht antritt, eine kampflose Niederlage (ohne Gegner, ohne Sätze). */
+    private List<GroupStanding.Row> withMissedRounds(PlayingClass c, List<GroupStanding.Row> rows, List<Match> ms) {
+        int rounds = swissRound(c);
+        return rows.stream().map(r -> {
+            String id = r.entrant().id();
+            if (!c.getWithdrawn().contains(id)) return r;
+            long present = ms.stream().filter(m -> id.equals(m.getA()) || id.equals(m.getB())).count() + r.byes();
+            int missed = (int) Math.max(0, rounds - present);
+            return missed == 0 ? r : new GroupStanding.Row(r.place(), r.entrant(), r.played() + missed, r.won(), r.lost() + missed, r.setsWon(),
+                    r.setsLost(), r.pointsWon(), r.pointsLost(), r.byes(), r.buchholz(), r.fineBuchholz());
+        }).toList();
     }
 
     /** Alle Gruppenspiele abgeschlossen? */
@@ -3115,6 +3261,7 @@ public final class Tournament {
         addClass(next);
         next.setLotSeed(random.nextLong() | 1L);
         next.setRanking(c.getRanking());
+        next.setRules(c.getRules());
         next.setGroupsBySize(true);
         next.setGroupSize(c.getGroupSize());
 
@@ -3135,6 +3282,14 @@ public final class Tournament {
                 startPaused = true;
                 next.setAwaitingStart(true);
             }
+        } else if (c.isChampionship()) {                          // 1.27.0 (#279)
+            if (kind != TournamentMode.KNOCKOUT) {
+                removeClass(next);
+                throw new IllegalStateException("Nach der Gruppenphase der Hamburger Meisterschaft folgt immer das KO-System.");
+            }
+            c.setQualifiers(2);
+            c.setQualifierPlaces(List.of());
+            buildChampionshipKnockout(c, next, tables, idMap, random);
         } else if (kind == TournamentMode.QUALIFICATION) {
             int q = c.getQualDirect(), k = c.getQualKo();
             List<Entrant> direct = new java.util.ArrayList<>();
@@ -3245,6 +3400,7 @@ public final class Tournament {
                 next.setAwaitingStart(true);
             }
             if (startPaused) next.setPaused(true);
+            carryWithdrawn(c, next);
             if (next.getMode() == TournamentMode.KNOCKOUT) resolveKnockout(next);
             else queueReady(next);
             if (!startPaused) dispatch();
@@ -3761,7 +3917,9 @@ public final class Tournament {
         List<Match> created = new java.util.ArrayList<>();
         for (String[] p : pairs) created.add(new Match(null, c.getName(), stage, round, ++no, -1, -1, -1, p[0], p[1]));
         matches.addAll(created);
+        boolean settled = settleWithdrawn(c);                       // 1.27.0 (#270)
         if (c.isStarted()) queueReady(c);
+        if (settled) advanceQualification(c);
     }
 
     /** Ab Runde 2 (und Zusatzrunde): frei zugelost. */
@@ -4422,6 +4580,7 @@ public final class Tournament {
         addClass(next);
         next.setLotSeed(random.nextLong() | 1L);
         next.setRanking(c.getRanking());
+        next.setRules(c.getRules());
         next.setGroupsBySize(true);
         next.setGroupSize(c.getGroupSize());
         return next;
@@ -4433,6 +4592,7 @@ public final class Tournament {
         if (c.isStarted()) {
             next.setStartedAt(LocalDateTime.now().withNano(0));
             next.setReady(true);
+            carryWithdrawn(c, next);
         }
         if (next.getMode() == TournamentMode.PLAN) resolvePlan(next);
         else if (next.isStarted()) queueReady(next);
@@ -4686,19 +4846,52 @@ public final class Tournament {
 
     /** Phase 1 im doppelten K.-o.-System (#99): Auslosung wie beim einfachen KO. */
     public void drawDoubleKo(PlayingClass c, boolean seeded, java.util.Random random) {
+        drawPlan(c, Plan.Kind.DOUBLE, seeded, PlanOptions.of(List.of()), random);
+    }
+
+    /** 1.27.0 (#274): Plan-Arten, die schon in Phase 1 gehen (Einzel und Doppel). */
+    public static final List<Plan.Kind> PLAN_KINDS_PHASE1 = List.of(Plan.Kind.CONTINUED, Plan.Kind.MAIN_CONSOLATION, Plan.Kind.DOUBLE);
+
+    /** Warum diese Plan-Art in Phase 1 mit {@code n} Parteien nicht geht – sonst {@code null}. */
+    public static String planProblemPhase1(Plan.Kind kind, int n, PlanOptions o) {
+        return switch (kind) {
+            case DOUBLE -> n < 3 ? "Das doppelte K.-o.-System braucht mindestens 3 Teilnehmende." : null;
+            case CONTINUED -> n < 3 ? "Das fortgesetzte K.-o.-System braucht mindestens 3 Teilnehmende." : null;
+            case MAIN_CONSOLATION -> Plan.loserConsolationProblem(n, o.thirdMain());
+            default -> kind.getLabel() + " gibt es in Phase 1 nicht.";
+        };
+    }
+
+    /** Einstellungen der letzten Plan-Auslosung in Phase 1 (für „Neu auslosen“ und den Modus-Dialog). */
+    public static PlanOptions planOptionsPhase1(PlayingClass c) {
+        String[] p = c.getRecipe() == null ? new String[0] : c.getRecipe().split("\\|", -1);
+        if (p.length < 4 || !"phase1".equals(p[0])) return new PlanOptions(List.of(), List.of(), true, false, Plan.CUTOFF_ALL);
+        return new PlanOptions(List.of(), List.of(), Boolean.parseBoolean(p[1]), Boolean.parseBoolean(p[2]), Integer.parseInt(p[3]));
+    }
+
+    /**
+     * Phase 1 als Platzierungsplan (doppeltes KO; seit 1.27.0 auch fortgesetztes KO sowie Haupt- und Trostrunde, #274).
+     * Setzung, Freilose und Vereinsprüfung wie beim einfachen KO.
+     */
+    public void drawPlan(PlayingClass c, Plan.Kind kind, boolean seeded, PlanOptions o, java.util.Random random) {
         requireNoLater(c);                                       // 1.13.0 (#191)
         requireNotStarted(c);
         c.setExempt(List.of());
         List<Entrant> entrants = entrantsOf(c);
-        if (entrants.size() < 3) throw new IllegalArgumentException("Das doppelte K.-o.-System braucht mindestens 3 Teilnehmende.");
+        String problem = planProblemPhase1(kind, entrants.size(), o);
+        if (problem != null) throw new IllegalArgumentException(problem);
         List<Entrant> slots = KnockoutDraw.draw(entrants, seeded, c.isAvoidSameClub() && !c.isDoubles(), random);
         List<String> ids = slotIds(slots);
         c.setMode(TournamentMode.PLAN);
         c.setSwissByes(List.of());
         c.setGroups(List.of(), seeded);
         c.setDraw(List.of(), seeded);
-        c.setPlan(Plan.doubleKo(ids, ids));
+        c.setPlan(kind == Plan.Kind.CONTINUED ? Plan.continued(ids, ids, o.cutoffSize())
+                : kind == Plan.Kind.MAIN_CONSOLATION ? Plan.loserConsolation(ids, ids, o.thirdMain(), o.thirdCons()) : Plan.doubleKo(ids, ids));
+        c.setRecipe("phase1|" + o.thirdMain() + "|" + o.thirdCons() + "|" + o.cutoffSize());
+        c.setChampionship(false);
         c.setReady(false);
+        c.setRules(PlayingClass.CURRENT_RULES);
         matches.removeIf(m -> m.getClassName().equals(c.getName()));
         resolvePlan(c);
         markModified();
@@ -4721,6 +4914,12 @@ public final class Tournament {
         if (si >= 0) {
             String id = si < p.getSeeds().size() ? p.getSeeds().get(si) : null;
             return id == null ? "-" : id;
+        }
+        String[] late = Plan.lateRef(src);
+        if (late != null) {                                        // 1.27.0 (#274): Verlierer der Runde 2, der in Runde 1 ein Freilos hatte
+            String[] first = out.get(late[0]), second = out.get(late[1]);
+            if (first == null || second == null || first[0] == null || second[0] == null) return null;
+            return first[0].equals(second[1]) ? second[1] : "-";
         }
         String k = Plan.refKey(src);
         String[] o = k == null ? null : out.get(k);
@@ -4773,7 +4972,7 @@ public final class Tournament {
     void resolvePlan(PlayingClass c) {
         Plan p = c.getPlan();
         if (p == null) return;
-        for (int pass = 0; pass < 6; pass++) {
+        for (int pass = 0; pass < 60; pass++) {                    // 1.27.0 (#270): kampflose Spiele können weitere nach sich ziehen
             boolean changed = false;
             PlanState st = planState(c);
             java.util.Map<Integer, Match> byNo = new java.util.HashMap<>();
@@ -4797,7 +4996,7 @@ public final class Tournament {
                     changed = true;
                 }
             }
-            if (!changed) break;
+            if (!changed && !settleWithdrawn(c)) break;
         }
         if (c.isStarted() && !c.isPaused()) queueReady(c);
     }
@@ -4848,12 +5047,13 @@ public final class Tournament {
         List<Plan.Node> nodes = new java.util.ArrayList<>(p.getNodes());
         nodes.sort(java.util.Comparator.comparingInt(Plan.Node::no));
         for (Plan.Node x : nodes) {
-            String ka = Plan.refKey(x.a()), kb = Plan.refKey(x.b());
+            List<String> refs = new java.util.ArrayList<>(Plan.refKeys(x.a()));
+            refs.addAll(Plan.refKeys(x.b()));
             String kc = x.cond() == null ? null : x.cond().substring(4);
-            if ((ka != null && dirty.contains(ka)) || (kb != null && dirty.contains(kb)) || (kc != null && dirty.contains(kc))) {
+            if (refs.stream().anyMatch(dirty::contains) || (kc != null && dirty.contains(kc))) {
                 dirty.add(x.key());
                 Match mm = byNo.get(x.no());
-                if (mm != null && (mm.getStatus() == MatchStatus.DONE || mm.getStatus().atTable())) out.add(mm);
+                if (mm != null && mm.getRetirementOf() == null && (mm.getStatus() == MatchStatus.DONE || mm.getStatus().atTable())) out.add(mm);
             }
         }
         return out;
@@ -4882,16 +5082,21 @@ public final class Tournament {
     public String planOutcomeText(PlayingClass c, Plan.Node n) {
         Plan p = c.getPlan();
         List<String> parts = new java.util.ArrayList<>();
-        String winNext = null, loseNext = null;
+        String winNext = null, loseNext = null, lateNext = null;
         for (Plan.Node x : p.getNodes()) {
             String w = "W:" + n.key(), l = "L:" + n.key();
             if (w.equals(x.a()) || w.equals(x.b())) winNext = "Spiel " + x.no();
             if (l.equals(x.a()) || l.equals(x.b())) loseNext = "Spiel " + x.no();
+            for (String s : new String[]{x.a(), x.b()}) {
+                String[] late = Plan.lateRef(s);
+                if (late != null && late[1].equals(n.key())) lateNext = "Trostrunde";
+            }
         }
         if (n.hasWinPlace()) parts.add("Sieger/in: " + placeText(n.winFrom(), n.winTo()));
         else if (winNext != null) parts.add("Sieger/in → " + winNext);
         if (n.hasLosePlace()) parts.add("Verlierer/in: " + placeText(n.loseFrom(), n.loseTo()));
         else if (loseNext != null) parts.add("Verlierer/in → " + loseNext);
+        if (lateNext != null) parts.add("nach Freilos in Runde 1 → " + lateNext);
         if (n.cond() != null) parts.add("nur nötig, wenn die Siegerin/der Sieger der Verliererrunde das Finale gewinnt");
         return String.join(" · ", parts);
     }
@@ -4971,6 +5176,24 @@ public final class Tournament {
         for (int i = 0; i < p.getSeeds().size(); i++) {
             if (p.getSeeds().get(i) != null && p.getSeedGroups().get(i) == group) members.add(p.getSeeds().get(i));
         }
+        boolean known = true;
+        if (p.isLoserConsolation()) {                              // 1.27.0 (#274): wer in der Trostrunde steht, wird nur dort gewertet
+            java.util.Set<String> cons = new java.util.LinkedHashSet<>();
+            for (Plan.Node n : p.getNodes()) {
+                if (p.getSections().get(n.section()).resultGroup() != 1) continue;
+                String[] sd = st.sides().get(n.key());
+                String[] src = {n.a(), n.b()};
+                for (int k = 0; k < 2; k++) {
+                    Plan.Node from = Plan.lateRef(src[k]) != null ? p.node(Plan.lateRef(src[k])[1]) : p.node(String.valueOf(Plan.refKey(src[k])));
+                    if (from == null || p.getSections().get(from.section()).resultGroup() != 0) continue;
+                    if (sd == null || sd[k] == null) known = false;
+                    else if (!"-".equals(sd[k])) cons.add(sd[k]);
+                }
+            }
+            if (group == 0) for (String id : p.getSeeds()) if (id != null && !cons.contains(id)) members.add(id);
+            if (group == 0) members.removeAll(cons);
+            else members.addAll(cons);
+        }
         List<Plan.Node> nodes = new java.util.ArrayList<>(p.getNodes());
         nodes.sort(java.util.Comparator.comparingInt(Plan.Node::no));
         for (Plan.Node n : nodes) {
@@ -4982,10 +5205,11 @@ public final class Tournament {
             if (n.hasLosePlace() && o[1] != null && !"-".equals(o[1])) placed.put(o[1], placing(c, o[1], n.loseFrom(), n.loseTo(), n.stage(), false, n));
         }
         List<Placing> list = new java.util.ArrayList<>();
+        placed.keySet().retainAll(members);
         placed.values().forEach(x -> {
             if (x.entrant() != null) list.add(x);
         });
-        boolean complete = placed.keySet().containsAll(members);
+        boolean complete = known && placed.keySet().containsAll(members);
         list.sort(java.util.Comparator.comparingInt(Placing::from).thenComparingInt(Placing::to));
         List<Placing> out = new java.util.ArrayList<>();
         if (complete || c.isEndedEarly()) {
@@ -5428,7 +5652,8 @@ public final class Tournament {
      * abgeschlossen, der Tisch frei; im KO-System rückt der Sieger weiter, und freie Tische werden neu belegt.
      *
      * @param sets    Punkte je Satz, erste Zahl = erstgenannte Partei (A)
-     * @param retired 0 = keine Aufgabe, 1 = A gibt auf, 2 = B gibt auf (dann zählt 11:0 je Gewinnsatz für den Gegner)
+     * @param retired 0 = keine Aufgabe, 1 = A gibt auf, 2 = B gibt auf (gespielte Sätze bleiben, der Rest zählt 0:11),
+     *                3 = A nicht angetreten, 4 = B nicht angetreten (alle Sätze 0:11; seit 1.27.0)
      * @throws IllegalArgumentException bei ungültigen Sätzen oder nicht entschiedenem Spiel
      */
     public void recordResult(Match m, List<int[]> sets, int retired) {
@@ -5782,7 +6007,7 @@ public final class Tournament {
                 if (next.getStatus() == MatchStatus.DONE || next.getStatus().atTable()) affected.add(next);
             }
             Match third = thirdPlaceMatch(c);
-            if (third != null && m.getKoRound() <= semifinalRound(c)
+            if (third != null && third.getRetirementOf() == null && m.getKoRound() <= semifinalRound(c)
                     && (third.getStatus() == MatchStatus.DONE || third.getStatus().atTable())) affected.add(third);
             if (!affected.isEmpty()) {
                 if (!resetFollowing) throw new FollowUpConflict(affected);
@@ -5818,27 +6043,78 @@ public final class Tournament {
     }
 
     /**
-     * Gibt eine Partei auf, werden ihre noch nicht gespielten Spiele dieser Phase für die Gegner gewertet
-     * (3:0, alle Sätze 11:0) – für die Turnierwertung. Diese Spiele werden nicht exportiert; das Spiel mit der
-     * Aufgabe selbst schon (0:3, Sätze 0:11). Im Schweizer System wird die Partei nicht mehr gepaart.
+     * Gibt eine Partei auf oder tritt nicht an, werden ihre noch nicht gespielten Spiele dieser Phase für die Gegner gewertet
+     * (3:0, alle Sätze 11:0) – auch solche, die erst später entstehen (#270). Diese Spiele werden nicht exportiert; das
+     * Spiel mit der Aufgabe selbst schon. Im Schweizer System wird die Partei nicht mehr gepaart. In Gruppen zählen seit
+     * 1.27.0 (#271) alle ihre Spiele nicht, die offenen entfallen.
      */
     private void applyRetirement(Match m) {
         String quitter = quitterOf(m);
         PlayingClass c = findClass(m.getClassName()).orElse(null);
         if (quitter == null || c == null) return;
         c.addWithdrawn(quitter);
+        settleWithdrawn(c);
+    }
+
+    /** 1.27.0 (#271): In dieser Phase zählen die Gruppenspiele ausgeschiedener Parteien nicht. */
+    public boolean isAnnulling(PlayingClass c) {
+        return c.getRules() >= 1 && (c.getMode() == TournamentMode.GROUPS || c.getMode() == TournamentMode.PLACEMENT);
+    }
+
+    /**
+     * 1.27.0 (#270): Spiele ausgeschiedener Parteien, deren Gegner feststehen, kampflos werten ({@code true} = etwas geändert).
+     * Treffen zwei Ausgeschiedene aufeinander, verliert, wer zuerst ausgeschieden ist.
+     */
+    private boolean settleWithdrawn(PlayingClass c) {
+        if (c.getWithdrawn().isEmpty() || !c.isStarted()) return false;
+        List<String> out = new java.util.ArrayList<>(c.getWithdrawn());
+        boolean changed = false;
         for (Match x : matchesOf(c)) {
-            if (x == m || !x.isReady() || !(quitter.equals(x.getA()) || quitter.equals(x.getB()))) continue;
-            if (x.getStatus() == MatchStatus.DONE || x.getStatus().atTable()) continue;
-            int side = quitter.equals(x.getA()) ? 1 : 2;
+            if (!x.isReady() || x.getStatus() == MatchStatus.DONE || x.getStatus().atTable()) continue;
+            int a = out.indexOf(x.getA()), b = out.indexOf(x.getB());
+            if (a < 0 && b < 0) continue;
+            int side = b < 0 || (a >= 0 && a < b) ? 1 : 2;
             int ws = winningSets(x);
-            List<int[]> wo = Scoring.walkover(side, ws);
-            x.setScore(wo, side, side == 1 ? 0 : ws, side == 1 ? ws : 0);
+            x.setScore(Scoring.walkover(side, ws), side, side == 1 ? 0 : ws, side == 1 ? ws : 0);
             x.setStatus(MatchStatus.DONE);
             x.setTable(null);
             x.setFinishedAt(LocalDateTime.now().withNano(0));
-            x.setRetirementOf(quitter);
+            x.setRetirementOf(side == 1 ? x.getA() : x.getB());
+            x.setVoided(isAnnulling(c) && x.getGroupIndex() >= 0);
+            changed = true;
         }
+        return changed;
+    }
+
+    /** 1.27.0 (#271): Wer in der Vorphase ausgeschieden ist, darf auch in der Folgephase nicht mehr spielen. */
+    private void carryWithdrawn(PlayingClass c, PlayingClass next) {
+        if (c.getRules() < 1 || c.getWithdrawn().isEmpty()) return;
+        java.util.Set<String> ids = new java.util.LinkedHashSet<>(next.getDraw());
+        next.getGroups().forEach(ids::addAll);
+        if (next.getPlan() != null) ids.addAll(next.getPlan().getSeeds());
+        ids.addAll(next.getQualField().keySet());
+        ids.addAll(next.getQualifiedDirect());
+        java.util.Map<String, String> byKey = new java.util.HashMap<>();
+        for (String id : ids) if (id != null) byKey.put(personKey(id), id);
+        for (String w : c.getWithdrawn()) {
+            String id = byKey.get(personKey(w));
+            if (id != null) next.addWithdrawn(id);
+        }
+    }
+
+    /** 1.27.0 (#271): Hinweis unter der Tabelle einer Gruppe, wenn darin jemand ausgeschieden ist, sonst {@code null}. */
+    public String annulNote(PlayingClass c, int groupIndex) {
+        if (!isAnnulling(c) || c.getWithdrawn().isEmpty() || groupIndex < 0 || groupIndex >= c.getGroups().size()) return null;
+        java.util.Map<String, Entrant> index = entrantIndex(c);
+        List<String> names = c.getGroups().get(groupIndex).stream().filter(c.getWithdrawn()::contains)
+                .map(id -> index.containsKey(id) ? index.get(id).name() : "(entfernt)").toList();
+        return names.isEmpty() ? null : "Ausgeschieden: " + String.join("; ", names) + ". Alle Spiele dieser Partei"
+                + (names.size() > 1 ? "en" : "") + " zählen hier für niemanden.";
+    }
+
+    /** Ist die Partei in dieser Phase ausgeschieden und zählen ihre Gruppenspiele deshalb nicht? */
+    public boolean isAnnulled(PlayingClass c, String entrantId) {
+        return entrantId != null && isAnnulling(c) && c.getWithdrawn().contains(entrantId);
     }
 
     /** Aufgabe wurde wegkorrigiert: die deshalb kampflos gewerteten Spiele wieder öffnen. */
@@ -5876,7 +6152,7 @@ public final class Tournament {
 
     private Scoring.Evaluation evaluateScore(Match m, List<int[]> sets, int retired) {
         int ws = winningSets(m);
-        List<int[]> effective = retired != 0 ? Scoring.walkover(retired, ws) : sets;
+        List<int[]> effective = retired != 0 ? Scoring.retire(sets, retired, ws) : sets;
         Scoring.Evaluation ev = Scoring.evaluate(effective, ws);
         if (!ev.isComplete()) throw new IllegalArgumentException(ev.message());
         return ev;
@@ -5884,8 +6160,9 @@ public final class Tournament {
 
     private void applyScore(Match m, List<int[]> sets, int retired) {
         Scoring.Evaluation ev = evaluateScore(m, sets, retired);
-        List<int[]> effective = retired != 0 ? Scoring.walkover(retired, winningSets(m)) : sets;
-        m.setScore(effective, retired, ev.setsA(), ev.setsB());
+        List<int[]> effective = retired != 0 ? Scoring.retire(sets, retired, winningSets(m)) : sets;
+        m.setScore(effective, Scoring.retiredSide(retired), ev.setsA(), ev.setsB());
+        m.setNoShow(retired > Scoring.NO_SHOW);
     }
 
     /** Name einer Partei (für Anzeigen), über alle Klassen. */
@@ -6159,11 +6436,11 @@ public final class Tournament {
     }
 
     /**
-     * Online-Anmeldung jetzt möglich? Schalter an, Uhrzeit eingetragen, heute ist der Turniertag, die Uhrzeit ist noch
+     * Online-Anmeldung jetzt möglich? Schalter an, Uhrzeit eingetragen, heute ist ein Turniertag, die Uhrzeit ist noch
      * nicht erreicht und noch nicht alle Klassen sind beendet. (Ob das Turnier veröffentlicht ist, prüft HTS bzw. der Server.)
      */
     public boolean isOnlineCheckinOpen(java.time.LocalDateTime now) {
-        return onlineCheckin && checkinUntil != null && getDate() != null && getDate().equals(now.toLocalDate())
+        return onlineCheckin && checkinUntil != null && isTournamentDay(now.toLocalDate())
                 && now.toLocalTime().isBefore(checkinUntil) && !isCompletelyFinished();
     }
 
@@ -6283,13 +6560,141 @@ public final class Tournament {
         checkinToken = token;
     }
 
-    /** Anwesenheit setzen (Turnierleitung); eine Online-Markierung der Person entfällt dabei. */
+    /** Anwesenheit setzen (Turnierleitung), für alle Klassen; eine Online-Markierung der Person entfällt dabei. */
     public void setAttendance(Player p, Attendance a) {
         onlineMarks.remove(p.getId());
-        if (p.getAttendance() != a) {
+        onlineClassMarks.remove(p.getId());
+        if (p.getAttendance() != a || p.hasClassStates()) {
             p.setAttendance(a);
             markModified();
         }
+    }
+
+    // --- 1.27.0 (#276): Anmeldung je Klasse, je Tag oder für alle Tage ------------------------------------------
+
+    /** Stand der Person in dieser Klasse; ist sie dort nicht gemeldet, zählt ihr Stand am Tag der Klasse (sonst insgesamt). */
+    public Attendance attendanceIn(Player p, PlayingClass c) {
+        PlayingClass root = rootOf(c);
+        if (p.isEnteredFor(root.getName()) || !p.hasClassStates()) return p.getAttendance(root.getName());
+        List<String> same = names(classesOn(p, dayOf(root)));
+        return same.isEmpty() ? p.getAttendance() : p.overall(same);
+    }
+
+    public boolean isPresentIn(Player p, PlayingClass c) {
+        return attendanceIn(p, c) == Attendance.PRESENT;
+    }
+
+    /** Klassen (ohne Warteliste), für die die Person gemeldet ist oder in denen sie spielt, in der Reihenfolge der Klassen. */
+    public List<PlayingClass> enteredClasses(Player p) {
+        return classes.stream().filter(c -> !c.isPhase() && !c.isSideClass() && p.isEnteredFor(c.getName())).toList();
+    }
+
+    /** Ihre Klassen an diesem Tag; bei eintägigen Turnieren alle. */
+    public List<PlayingClass> classesOn(Player p, LocalDate day) {
+        List<PlayingClass> all = enteredClasses(p);
+        return !isMultiDay() ? all : all.stream().filter(c -> java.util.Objects.equals(dayOf(c), day)).toList();
+    }
+
+    /** Tag, der gerade zählt: heute, wenn heute ein Turniertag ist, sonst der erste. */
+    public LocalDate currentDay(LocalDate today) {
+        return isTournamentDay(today) ? today : getDate();
+    }
+
+    /** Stand der Person an einem Tag ({@code null} = dort keine Klasse); ohne jede Klasse zählt ihr Stand insgesamt. */
+    public Attendance attendanceOn(Player p, LocalDate day) {
+        if (!isMultiDay()) return p.getAttendance();
+        List<String> n = names(classesOn(p, day));
+        return n.isEmpty() ? enteredClasses(p).isEmpty() ? p.getAttendance() : null : p.overall(n);
+    }
+
+    private static List<String> names(List<PlayingClass> cs) {
+        return cs.stream().map(PlayingClass::getName).toList();
+    }
+
+    /** Stand für einzelne Klassen setzen (Turnierleitung); {@code at} nur bei „kommt später“. */
+    public void setAttendance(Player p, Collection<PlayingClass> cs, Attendance a, java.time.LocalTime at) {
+        if (cs.isEmpty()) return;
+        onlineMarks.remove(p.getId());
+        onlineClassMarks.remove(p.getId());
+        p.setAttendance(names(List.copyOf(cs)), a, at);
+        markModified();
+    }
+
+    /** An einem Tag anmelden: alle Klassen dieses Tages, die noch nicht angemeldet sind; Abgemeldete bleiben es. @return Anzahl */
+    public int checkInOn(Player p, LocalDate day) {
+        List<PlayingClass> cs = classesOn(p, day);
+        if (cs.isEmpty()) {
+            if (!enteredClasses(p).isEmpty() || p.getAttendance() == Attendance.PRESENT) return 0;
+            setAttendance(p, Attendance.PRESENT);                    // ohne Klasse: für das ganze Turnier
+            return 1;
+        }
+        List<PlayingClass> open = cs.stream().filter(c -> !p.isPresentIn(c.getName()) && p.getAttendance(c.getName()) != Attendance.WITHDRAWN).toList();
+        if (open.isEmpty()) return 0;
+        setAttendance(p, open, Attendance.PRESENT, null);
+        return open.size();
+    }
+
+    /**
+     * Stand einer neu zugeordneten Klasse: wie die übrigen Klassen desselben Tages, sonst offen ({@code null} = der Stand der Person
+     * gilt ohnehin für alle).
+     */
+    private Player.ClassState inheritedState(Player p, PlayingClass c) {
+        if (c.isPhase() || enteredClasses(p).isEmpty() || !isMultiDay() && !p.hasClassStates()) return null;
+        List<String> same = names(classesOn(p, dayOf(c)));
+        if (same.isEmpty()) return new Player.ClassState(Attendance.UNKNOWN, null);
+        Attendance a = p.overall(same);
+        return new Player.ClassState(a, same.stream().map(p::getLaterAt).filter(java.util.Objects::nonNull).findFirst().orElse(null));
+    }
+
+    /** Vor der Online-Meldung je Klasse verschiedene Stände („Klasse=Stand@Uhrzeit“ …) zum Zurücknehmen. */
+    private final java.util.Map<String, String> onlineClassMarks = new java.util.LinkedHashMap<>();
+
+    public java.util.Map<String, String> getOnlineClassMarks() {
+        return java.util.Collections.unmodifiableMap(onlineClassMarks);
+    }
+
+    /** Nur für das Laden. */
+    public void restoreOnlineClassMark(String id, String before) {
+        onlineClassMarks.put(id, before);
+    }
+
+    private static String encodeStates(Player p) {
+        return String.join(";", p.getClassStates().entrySet().stream().map(e -> java.net.URLEncoder.encode(e.getKey(), java.nio.charset.StandardCharsets.UTF_8)
+                + "=" + e.getValue().attendance().code() + (e.getValue().laterAt() == null ? "" : "@" + e.getValue().laterAt())).toList());
+    }
+
+    private static void decodeStates(Player p, String s) {
+        for (String x : s.split(";")) {
+            int eq = x.indexOf('=');
+            if (eq < 0) continue;
+            String[] st = x.substring(eq + 1).split("@", 2);
+            String cls = java.net.URLDecoder.decode(x.substring(0, eq), java.nio.charset.StandardCharsets.UTF_8);
+            if (p.isEnteredFor(cls)) p.setAttendance(List.of(cls), Attendance.ofCode(st[0]), st.length > 1 ? java.time.LocalTime.parse(st[1]) : null);
+        }
+    }
+
+    /** Darf sich die Person für diese Klasse noch online an- bzw. abmelden? */
+    public boolean canCheckinOnline(Player p, PlayingClass c) {
+        return p.isEnteredFor(c.getName()) && p.getAttendance(c.getName()) != Attendance.WITHDRAWN && !rootOf(c).isStarted();
+    }
+
+    /**
+     * Online-Meldung für einzelne Klassen (gestartete oder abgemeldete bleiben unverändert). @return ob sich etwas geändert hat
+     */
+    public boolean checkinOnline(Player p, Collection<PlayingClass> cs, boolean present) {
+        Attendance next = present ? Attendance.PRESENT : Attendance.UNKNOWN;
+        List<String> n = cs.stream().filter(c -> canCheckinOnline(p, c) && p.getAttendance(c.getName()) != next).map(PlayingClass::getName).toList();
+        if (n.isEmpty()) return false;
+        rememberOnline(p);
+        p.setAttendance(n, next, null);
+        markModified();
+        return true;
+    }
+
+    private void rememberOnline(Player p) {
+        if (onlineMarks.containsKey(p.getId())) return;
+        onlineMarks.put(p.getId(), p.getAttendance());
+        if (p.hasClassStates()) onlineClassMarks.put(p.getId(), encodeStates(p));
     }
 
     /** Darf sich die Person noch online an- bzw. abmelden? (nicht endgültig abgemeldet, kein Nachrücker, nicht nur gestartete Klassen) */
@@ -6315,11 +6720,11 @@ public final class Tournament {
      */
     public boolean checkinOnline(Player p, boolean present) {
         if (!canCheckinOnline(p)) return false;
+        if (p.hasClassStates()) return checkinOnline(p, enteredClasses(p), present);
         Attendance next = present ? Attendance.PRESENT : Attendance.UNKNOWN;
         if (p.getAttendance() == next) return false;
-        Attendance before = onlineMarks.containsKey(p.getId()) ? onlineMarks.get(p.getId()) : p.getAttendance();
+        rememberOnline(p);
         p.setAttendance(next);
-        onlineMarks.put(p.getId(), before);
         markModified();
         return true;
     }
@@ -6331,14 +6736,17 @@ public final class Tournament {
 
     /** Online-Markierung entfernen (Anwesenheit von Hand geändert). */
     public void clearOnlineMark(Player p) {
+        onlineClassMarks.remove(p.getId());
         if (onlineMarks.remove(p.getId()) != null) markModified();
     }
 
     /** „Online-Meldung zurücknehmen“: Anwesenheit wie vor der Online-Meldung. */
     public boolean undoOnline(Player p) {
         Attendance before = onlineMarks.remove(p.getId());
+        String states = onlineClassMarks.remove(p.getId());
         if (before == null) return false;
         p.setAttendance(before);
+        if (states != null) decodeStates(p, states);
         markModified();
         return true;
     }
@@ -6372,7 +6780,7 @@ public final class Tournament {
         if (!root.isImportedFromXml()) return java.util.Map.of();
         java.util.Map<Player, Integer> ttrOf = new java.util.HashMap<>();
         for (Player p : enteredPlayers(root)) {
-            if (p.getAttendance() == Attendance.WITHDRAWN) continue;
+            if (attendanceIn(p, root) == Attendance.WITHDRAWN) continue;
             Integer t = p.getTtr();
             if (root.isDoubles()) {
                 DoublesPair pair = pairOf(p, root).orElse(null);
@@ -6398,7 +6806,7 @@ public final class Tournament {
     public List<Player> openAttendance(PlayingClass c) {
         PlayingClass root = rootOf(c);
         if (!root.isImportedFromXml()) return List.of();
-        return enteredPlayers(root).stream().filter(p -> !p.getAttendance().isSettled()).toList();
+        return enteredPlayers(root).stream().filter(p -> !attendanceIn(p, root).isSettled()).toList();
     }
 
     // --- 1.13.0 (#191): Freigestellte kommen später ------------------------------------------------------
@@ -6413,6 +6821,16 @@ public final class Tournament {
     public static final int LATER_MAX = EXEMPT_COUNT;
 
     /** „Kommt später“ mit optionaler Uhrzeit (Erinnerung); setzt den Status (schließt „angemeldet“ aus). */
+    public void setLater(Player p, Collection<PlayingClass> cs, java.time.LocalTime at, boolean remind) {
+        if (cs == null || cs.containsAll(enteredClasses(p))) {
+            setLater(p, at, remind);
+            return;
+        }
+        setAttendance(p, cs, Attendance.LATER, at);                 // 1.27.0 (#276): nur für diese Klassen
+        p.setLaterRemind(at != null && remind);
+        markModified();
+    }
+
     public void setLater(Player p, java.time.LocalTime at, boolean remind) {
         setAttendance(p, Attendance.LATER);
         p.setLater(at, remind);
@@ -6423,13 +6841,13 @@ public final class Tournament {
     public List<Player> laterIn(PlayingClass c) {
         PlayingClass root = rootOf(c);
         if (root.isDoubles()) return List.of();
-        return players.stream().filter(p -> p.isInClass(root.getName()) && p.getAttendance() == Attendance.LATER).toList();
+        return players.stream().filter(p -> p.isInClass(root.getName()) && attendanceIn(p, root) == Attendance.LATER).toList();
     }
 
     /** Darf nicht in die Klasse: kommt später, und dort kommen schon {@value #LATER_MAX} Personen später. */
     public boolean laterBlocked(Player p, PlayingClass c) {
         PlayingClass root = rootOf(c);
-        return !root.isDoubles() && p.getAttendance() == Attendance.LATER && !p.isInClass(root.getName())
+        return !root.isDoubles() && attendanceIn(p, root) == Attendance.LATER && !p.isInClass(root.getName())
                 && laterIn(root).size() >= LATER_MAX;
     }
 
@@ -6472,7 +6890,7 @@ public final class Tournament {
         for (var e : phase.getSeedLabels().entrySet()) {
             if (!e.getValue().matches("S[1-9]") || !phase.getDraw().contains(e.getKey())) continue;
             Player p = playerById(e.getKey());
-            if (p != null && p.getAttendance() != Attendance.PRESENT) out.add(p);
+            if (p != null && !isPresentIn(p, phase)) out.add(p);
         }
         return out;
     }
@@ -6482,7 +6900,7 @@ public final class Tournament {
         List<Player> w = exemptWaiting(phase);
         if (w.isEmpty()) return null;
         return "Die KO-Runde startet erst, wenn alle Freigestellten angemeldet sind: "
-                + String.join("; ", w.stream().map(p -> p.getDisplayName() + " (" + p.getAttendance().getLabel() + ")").toList())
+                + String.join("; ", w.stream().map(p -> p.getDisplayName() + " (" + attendanceIn(p, phase).getLabel() + ")").toList())
                 + ". Anmelden – oder bei Abmeldung einen Nachrücker bzw. ein Freilos wählen.";
     }
 
@@ -6511,7 +6929,7 @@ public final class Tournament {
             for (int g : tierOrder(tables, place, new java.util.Random(1), false)) {
                 GroupStanding.Row r = tables.get(g).get(place);
                 Player p = playerById(r.entrant().id());
-                if (p == null || p.getAttendance() == Attendance.WITHDRAWN || phase.getDraw().contains(p.getId())) continue;
+                if (p == null || attendanceIn(p, phase) == Attendance.WITHDRAWN || phase.getDraw().contains(p.getId())) continue;
                 out.add(new Replacement(p, groupLabel(src, g) + (place + 1), r));
             }
         }
@@ -6578,12 +6996,12 @@ public final class Tournament {
         for (Player p : players) byKey.put(p.identityKey(), p);
         int n = 0;
         for (Player p : new java.util.ArrayList<>(players)) {
-            boolean later = p.getAttendance() == Attendance.LATER && !c.isDoubles();          // 1.13.0 (#191)
-            if (!(p.isPresent() || later) || !p.getRegistrations().contains(c.getName()) || (!later && paymentPending(p))) continue;   // 1.1 (#89): nur Bezahlte
+            boolean later = attendanceIn(p, c) == Attendance.LATER && !c.isDoubles();          // 1.13.0 (#191)
+            if (!(isPresentIn(p, c) || later) || !p.getRegistrations().contains(c.getName()) || (!later && paymentPending(p))) continue;   // 1.1 (#89): nur Bezahlte
             if (c.isDoubles()) {
                 if (pairOf(p, c).map(DoublesPair::isComplete).orElse(false)) continue;
                 Player partner = p.getRegisteredPartner(c.getName()) == null ? null : byKey.get(p.getRegisteredPartner(c.getName()));
-                boolean partnerFree = partner != null && partner != p && partner.isPresent() && !paymentPending(partner)
+                boolean partnerFree = partner != null && partner != p && isPresentIn(partner, c) && !paymentPending(partner)
                         && (partner.isEnteredFor(c.getName())) && !pairOf(partner, c).map(DoublesPair::isComplete).orElse(false)
                         && mixedProblem(c, p, partner) == null;
                 if (partnerFree) {
@@ -6635,7 +7053,7 @@ public final class Tournament {
                 String key = p.getRegisteredPartner(c.getName());
                 Player partner = key == null ? null : byKey.get(key);
                 if (partner == null || partner == p || !p.isEnteredFor(c.getName()) || !partner.isEnteredFor(c.getName())) continue;
-                if (p.getAttendance() == Attendance.WITHDRAWN || partner.getAttendance() == Attendance.WITHDRAWN) continue;
+                if (attendanceIn(p, c) == Attendance.WITHDRAWN || attendanceIn(partner, c) == Attendance.WITHDRAWN) continue;
                 if (pairOf(p, c).isPresent() || pairOf(partner, c).isPresent() || mixedProblem(c, p, partner) != null) continue;
                 createPair(c, p, partner);
                 n++;
@@ -6649,7 +7067,7 @@ public final class Tournament {
         PlayingClass c = findClass(pair.getClassName()).orElse(null);
         // 1.15.0 (#202): für alle Doppelklassen, nicht nur aus dem XML-Import (2er/3er-Teams wie bisher nur aus dem XML)
         if (c == null || (!rootOf(c).isImportedFromXml() && rootOf(c).isTeam())) return false;
-        for (Player m : pair.members()) if (m != null && m.getAttendance() != Attendance.PRESENT) return true;
+        for (Player m : pair.members()) if (m != null && !isPresentIn(m, c)) return true;
         return false;
     }
 
@@ -6669,9 +7087,9 @@ public final class Tournament {
         for (DoublesPair pair : pairsIn(root)) {
             for (Player m : pair.members()) {
                 if (m == null) continue;
-                if (m.getAttendance() == Attendance.WITHDRAWN) gone.add(pair.getDisplayName());
-                else if (m.getAttendance() != Attendance.PRESENT) open.add(pair.getDisplayName());
-                if (m.getAttendance() != Attendance.PRESENT) break;
+                if (attendanceIn(m, root) == Attendance.WITHDRAWN) gone.add(pair.getDisplayName());
+                else if (!isPresentIn(m, root)) open.add(pair.getDisplayName());
+                if (!isPresentIn(m, root)) break;
             }
         }
         if (open.isEmpty() && gone.isEmpty()) return null;
@@ -6880,7 +7298,7 @@ public final class Tournament {
     /** Gebühr der Person in Cent: Summe ihrer Klassen plus ggf. Nachmeldegebühr; endgültig Abgemeldete zahlen nichts. */
     public int feeOf(Player p) {
         if (p.getAttendance() == Attendance.WITHDRAWN || p.isReserveOnly()) return 0;
-        List<PlayingClass> cs = feeClassesOf(p);
+        List<PlayingClass> cs = feeClassesOf(p).stream().filter(c -> p.getAttendance(c.getName()) != Attendance.WITHDRAWN).toList();   // 1.27.0 (#276)
         int sum = cs.stream().mapToInt(PlayingClass::getFeeCents).sum();
         if (lateFeeCents > 0 && isLateEntry(p) && (!cs.isEmpty() || !p.getClassNames().isEmpty())) sum += lateFeeCents;
         return sum;
@@ -6899,7 +7317,10 @@ public final class Tournament {
         LocalDateTime now = LocalDateTime.now();
         for (Player p : ps) {
             p.setPayment(how, feeOf(p), now, byClub);
-            if (how != null && how != Player.Payment.NONE && !p.isPresent()) setAttendance(p, Attendance.PRESENT);
+            if (how == null || how == Player.Payment.NONE) continue;
+            // 1.27.0 (#276): bei mehrtägigen Turnieren nur für den heutigen Tag
+            if (isMultiDay()) checkInOn(p, currentDay(LocalDate.now()));
+            else if (!p.isPresent()) setAttendance(p, Attendance.PRESENT);
         }
         markModified();
     }
@@ -6923,6 +7344,12 @@ public final class Tournament {
     public boolean availableForClasses(Player p) {
         if (p.getAttendance() == Attendance.LATER) return true;  // 1.13.0 (#191): bezahlt wird beim Eintreffen
         return p.isPresent() && (!paymentPending(p) || isRunning());
+    }
+
+    /** 1.27.0 (#276): dasselbe für eine bestimmte Klasse – es zählt der Stand in dieser Klasse bzw. an ihrem Tag. */
+    public boolean availableForClass(Player p, PlayingClass c) {
+        Attendance a = attendanceIn(p, c);
+        return a == Attendance.LATER || a == Attendance.PRESENT && (!paymentPending(p) || isRunning());
     }
 
     /** 1.1 (#89): Angemeldete mit offener Gebühr (für den Hinweis nach dem Turnierstart). */
@@ -7879,6 +8306,103 @@ public final class Tournament {
     public ObjectProperty<LocalDate> dateProperty() { return date; }
     public LocalDate getDate() { return date.get(); }
     public void setDate(LocalDate d) { date.set(d); }
+
+    // --- 1.27.0 (#275): mehrtägige Turniere -----------------------------------------------------------
+
+    /** Höchstens so viele Tage hat ein Turnier. */
+    public static final int MAX_DAYS = 14;
+
+    private final ObjectProperty<LocalDate> endDate = new SimpleObjectProperty<>();
+
+    public ObjectProperty<LocalDate> endDateProperty() { return endDate; }
+
+    /** Letzter Turniertag, wenn er eingetragen ist und nach dem ersten liegt, sonst {@code null}. */
+    public LocalDate getEndDate() {
+        return endDate.get() != null && getDate() != null && endDate.get().isAfter(getDate()) ? endDate.get() : null;
+    }
+
+    public void setEndDate(LocalDate d) { endDate.set(d); }
+
+    public boolean isMultiDay() { return getEndDate() != null; }
+
+    /** Letzter Turniertag (bei eintägigen Turnieren der erste). */
+    public LocalDate lastDate() { return isMultiDay() ? getEndDate() : getDate(); }
+
+    /** Alle Turniertage (leer ohne Datum). */
+    public List<LocalDate> days() {
+        if (getDate() == null) return List.of();
+        return getDate().datesUntil(lastDate().plusDays(1)).limit(MAX_DAYS).toList();
+    }
+
+    public boolean isTournamentDay(LocalDate d) {
+        return d != null && getDate() != null && !d.isBefore(getDate()) && !d.isAfter(lastDate());
+    }
+
+    /** Tag der Klasse: eingestellter Turniertag, sonst der erste ({@code null} ohne Datum). */
+    public LocalDate dayOf(PlayingClass c) {
+        LocalDate d = c == null ? null : rootOf(c).getDay();
+        return isTournamentDay(d) ? d : getDate();
+    }
+
+    /** „26.12.2026“, „26.–27.12.2026“, „30.11.–01.12.2026“ bzw. „31.12.2026–01.01.2027“; ohne Datum leer. */
+    public String dateText() { return dateRange(getDate(), getEndDate()); }
+
+    public static String dateRange(LocalDate from, LocalDate to) {
+        java.time.format.DateTimeFormatter full = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy");
+        if (from == null) return "";
+        if (to == null || !to.isAfter(from)) return from.format(full);
+        String start = from.getYear() != to.getYear() ? from.format(full)
+                : from.format(java.time.format.DateTimeFormatter.ofPattern(from.getMonth() == to.getMonth() ? "dd." : "dd.MM."));
+        return start + "–" + to.format(full);
+    }
+
+    /** „Sa“ */
+    public static String weekday(LocalDate d) {
+        return d.getDayOfWeek().getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.GERMAN).replace(".", "");
+    }
+
+    /** „Samstag, 26.12.“ */
+    public static String dayLong(LocalDate d) {
+        return dayName(d) + ", " + d.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM."));
+    }
+
+    /** „Samstag“ */
+    public static String dayName(LocalDate d) {
+        return d.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.GERMAN);
+    }
+
+    /** 1.27.0 (#276): für alle Tage anmelden – abgemeldete Klassen bleiben es, außer die Person ist ganz abgemeldet. */
+    public boolean checkInAllDays(Player p) {
+        if (!isMultiDay() && !p.hasClassStates() || p.getAttendance() == Attendance.WITHDRAWN) {
+            setAttendance(p, Attendance.PRESENT);
+            return true;
+        }
+        int n = 0;
+        for (LocalDate d : days().isEmpty() ? java.util.Collections.singletonList((LocalDate) null) : days()) n += checkInOn(p, d);
+        return n > 0;
+    }
+
+    /** 1.27.0 (#276): alle Klassen in einem dieser Stände wieder auf „offen“. @return ob sich etwas geändert hat */
+    public boolean reopen(Player p, Collection<Attendance> from) {
+        if (!p.hasClassStates()) {
+            if (!from.contains(p.getAttendance())) return false;
+            setAttendance(p, Attendance.UNKNOWN);
+            return true;
+        }
+        List<PlayingClass> cs = enteredClasses(p).stream().filter(c -> from.contains(p.getAttendance(c.getName()))).toList();
+        setAttendance(p, cs, Attendance.UNKNOWN, null);
+        return !cs.isEmpty();
+    }
+
+    /** 1.27.0 (#276): „heute Samstag, Tag 1 von 2“; leer bei eintägigen Turnieren und außerhalb der Turniertage. */
+    public String todayText(LocalDate today) {
+        return !isMultiDay() || !isTournamentDay(today) ? "" : "heute " + dayName(today) + ", Tag " + (days().indexOf(today) + 1) + " von " + days().size();
+    }
+
+    /** „Sa 26.12.“ */
+    public static String dayLabel(LocalDate d) {
+        return weekday(d) + " " + d.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM."));
+    }
 
     public StringProperty locationProperty() { return location; }
     public String getLocation() { return location.get(); }

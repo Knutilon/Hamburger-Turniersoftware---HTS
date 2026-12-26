@@ -459,6 +459,7 @@ public final class ClassesView {
             classCriteria.setText(c.getDiscipline().getLabel() + " · " + n + (c.isTeam() ? " Teams" : c.isDoubles() ? " Doppel" : " Teilnehmende")
                     + " in der Klasse · " + c.getType().getLabel()
                     + (c.getMode() != de.hts.tournament.TournamentMode.NONE ? " · " + DrawView.modeText(c) : "")
+                    + (tournament.isMultiDay() ? " · " + Tournament.dayLabel(tournament.dayOf(c)) : "")            // 1.27.0 (#275)
                     + (tournament.rootOf(c).isOutsourced() ? " · AUSGELAGERT seit " + tournament.rootOf(c).getOutsourcedAt()
                     .toLocalTime().withSecond(0) + " – gesperrt, bis die Austauschdatei vom anderen Laptop importiert ist" : "")
                     + (tournament.effectivePriority(c) != null ? " · Priorität " + tournament.effectivePriority(c) : ""));

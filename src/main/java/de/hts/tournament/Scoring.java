@@ -112,6 +112,48 @@ public final class Scoring {
         return sets;
     }
 
+    /** 1.27.0 (#271): Angabe {@code retired} beim Eintragen: 1/2 = A/B gibt während des Spiels auf, 3/4 = A/B nicht angetreten. */
+    public static final int NO_SHOW = 2;
+
+    /** Seite (1 = A, 2 = B) zu einer Angabe 1 bis 4, 0 = keine Aufgabe. */
+    public static int retiredSide(int retired) {
+        return retired > NO_SHOW ? retired - NO_SHOW : retired;
+    }
+
+    /**
+     * 1.27.0 (#271): Wertung bei Aufgabe während des Spiels. Gespielte Sätze bleiben; ein angefangener letzter Satz zählt
+     * X:11 (die Gegenseite mindestens X+2, z. B. 10:12), die noch nötigen Sätze 0:11. Nicht angetreten: alle Sätze 0:11.
+     * Beispiel: 11:3, 11:4, 9:11, Aufgabe von A bei 5:7 → 11:3, 11:4, 9:11, 5:11, 0:11.
+     *
+     * @throws IllegalArgumentException wenn die Sätze nicht zu einer Aufgabe passen
+     */
+    public static List<int[]> retire(List<int[]> sets, int retired, int winningSets) {
+        int side = retiredSide(retired);
+        if (retired > NO_SHOW || sets == null || sets.isEmpty()) return walkover(side, winningSets);
+        List<int[]> out = new ArrayList<>();
+        int own = 0, other = 0;
+        for (int i = 0; i < sets.size(); i++) {
+            int[] s = sets.get(i);
+            int x = s[side - 1], y = s[2 - side];
+            if (own == winningSets || other == winningSets) {
+                throw new IllegalArgumentException("Das Spiel war nach dem " + i + ". Satz bereits entschieden.");
+            }
+            if (!isValidSet(s[0], s[1])) {
+                boolean running = x >= 0 && y >= 0 && (Math.max(x, y) <= 10 || Math.abs(x - y) <= 1);
+                if (i < sets.size() - 1 || !running) {
+                    throw new IllegalArgumentException((i + 1) + ". Satz " + (x < 0 || y < 0 ? "fehlt oder ist nicht lesbar." : format(s) + " ist kein gültiges Satzergebnis."));
+                }
+                y = Math.max(11, x + 2);
+            }
+            out.add(side == 1 ? new int[]{x, y} : new int[]{y, x});
+            if (x > y) own++;
+            else other++;
+        }
+        if (own == winningSets) throw new IllegalArgumentException("Wer aufgibt, hätte das Spiel nach diesen Sätzen schon gewonnen.");
+        for (; other < winningSets; other++) out.add(side == 1 ? new int[]{0, 11} : new int[]{11, 0});
+        return out;
+    }
+
     /** Liest eine gespeicherte Satzliste „11-8,7-11,…“. */
     public static List<int[]> decode(String s) {
         List<int[]> sets = new ArrayList<>();

@@ -23,6 +23,7 @@ public class Monkey extends Application {
     Thread.currentThread().setUncaughtExceptionHandler((th,e)->trace(e));
     Path d=Files.createTempDirectory("monkey"); ProgramFolder.useForTest(d); Ui.installButtonSizing(); DarkMode.install(); Reports.class.getName();
     TournamentStore store=new TournamentStore(d.resolve("HTS Turniere")); t=store.create("Affentest", java.time.LocalDate.now(), 6, null, false);
+    if (Long.getLong("seed", 1L) % 2 == 0) t.setEndDate(java.time.LocalDate.now().plusDays(1));      // 1.27.0: gerade Startzahl = zwei Turniertage
     String[] ln={"Ahrens","Brandt","Claussen","Dierks","Engels","Feddersen","Grothe","Harms"}; List<Player> ps=new ArrayList<>();
     for(int i=0;i<36;i++){ Player p=new Player("V"+i,ln[i%8]+(i/8)); p.setInternalNr("X"+i); p.setSex(i%5==0?Sex.UNKNOWN:i%2==0?Sex.FEMALE:Sex.MALE); if(i%7!=0)p.setBirthyear(2005+r.nextInt(12)); if(i%6!=0)p.setTtr(800+r.nextInt(900)); if(i%9!=0)p.setClubName("Verein "+i%5); ps.add(p);} t.merge(ps);
     PlayingClass a=t.addClass(new PlayingClass("Offen",Discipline.SINGLES,ClassType.ADULTS,null,null)); t.addClass(new PlayingClass("Jugend 15",Discipline.SINGLES,ClassType.YOUTH,2011,null)); t.addClass(new PlayingClass("Mädchen 18",Discipline.SINGLES,ClassType.GIRLS,2008,null));

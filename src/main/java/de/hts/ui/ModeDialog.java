@@ -10,6 +10,7 @@ package de.hts.ui;
 
 import de.hts.tournament.GroupDraw;
 import de.hts.tournament.GroupRanking;
+import de.hts.tournament.Plan;
 import de.hts.tournament.PlayingClass;
 import de.hts.tournament.SwissSystem;
 import de.hts.tournament.Tournament;
@@ -53,7 +54,8 @@ final class ModeDialog extends Dialog<Boolean> {
     private enum Opt {
         KO("KO-System"), GROUPS("Gruppenphase (jeder gegen jeden)"), SWISS("Schweizer System"),
         BADENI("Schweizer System nach Badeni"), DOUBLE_KO("Doppeltes K.-o.-System"),
-        EXEMPT("Gruppenphase mit Freistellung");
+        CONTINUED("Fortgesetztes K.-o.-System"), CONSOLATION("Haupt- und Trostrunde (KO)"),        // 1.27.0 (#274)
+        EXEMPT("Gruppenphase mit Freistellung"), CHAMPIONSHIP("Hamburger Meisterschaft (Gruppen und KO)");   // 1.27.0 (#279)
         final String label;
 
         Opt(String l) {
@@ -63,9 +65,18 @@ final class ModeDialog extends Dialog<Boolean> {
         TournamentMode mode() {
             return switch (this) {
                 case KO -> TournamentMode.KNOCKOUT;
-                case GROUPS, EXEMPT -> TournamentMode.GROUPS;
+                case GROUPS, EXEMPT, CHAMPIONSHIP -> TournamentMode.GROUPS;
                 case SWISS, BADENI -> TournamentMode.SWISS;
-                case DOUBLE_KO -> TournamentMode.PLAN;
+                case DOUBLE_KO, CONTINUED, CONSOLATION -> TournamentMode.PLAN;
+            };
+        }
+
+        Plan.Kind plan() {
+            return switch (this) {
+                case DOUBLE_KO -> Plan.Kind.DOUBLE;
+                case CONTINUED -> Plan.Kind.CONTINUED;
+                case CONSOLATION -> Plan.Kind.MAIN_CONSOLATION;
+                default -> null;
             };
         }
     }
@@ -80,17 +91,19 @@ final class ModeDialog extends Dialog<Boolean> {
         ComboBox<Opt> mode = new ComboBox<>();
         boolean dbl = c.isDoubles();
         boolean koOnly = c.isPureDoubles() && n > Tournament.MAX_DOUBLES_GROUP;
-        if (koOnly) mode.getItems().setAll(Opt.KO, Opt.DOUBLE_KO);                      // Doppel > 5: nur KO-Systeme
-        else if (dbl) mode.getItems().setAll(Opt.GROUPS, Opt.KO, Opt.DOUBLE_KO);        // kein Schweizer System
-        else mode.getItems().setAll(Opt.KO, Opt.GROUPS, Opt.SWISS, Opt.BADENI, Opt.DOUBLE_KO);
+        if (koOnly) mode.getItems().setAll(Opt.KO, Opt.CONTINUED, Opt.CONSOLATION, Opt.DOUBLE_KO);                      // Doppel > 5: nur KO-Systeme
+        else if (dbl) mode.getItems().setAll(Opt.GROUPS, Opt.KO, Opt.CONTINUED, Opt.CONSOLATION, Opt.DOUBLE_KO);        // kein Schweizer System
+        else mode.getItems().setAll(Opt.KO, Opt.CONTINUED, Opt.CONSOLATION, Opt.DOUBLE_KO, Opt.GROUPS, Opt.SWISS, Opt.BADENI);
         // 1.3 (#106): Freistellung nur im Einzel und erst, wenn neben S1–S4 mindestens 2 Gruppen à 3 möglich sind
         if (!dbl && n >= Tournament.EXEMPT_COUNT + 6) mode.getItems().add(Opt.EXEMPT);
+        if (!dbl && n >= 4) mode.getItems().add(Opt.CHAMPIONSHIP);                       // 1.27.0 (#279)
         mode.setConverter(conv(m -> m == Opt.GROUPS && c.isPureDoubles() ? "Gruppenphase (eine Gruppe, jeder gegen jeden)" : m.label));
         Opt initial = switch (c.getMode()) {
             case KNOCKOUT -> Opt.KO;
             case SWISS -> c.isBadeni() ? Opt.BADENI : Opt.SWISS;
-            case GROUPS -> c.getExempt().isEmpty() ? Opt.GROUPS : Opt.EXEMPT;
-            case PLAN -> Opt.DOUBLE_KO;
+            case GROUPS -> c.isChampionship() ? Opt.CHAMPIONSHIP : c.getExempt().isEmpty() ? Opt.GROUPS : Opt.EXEMPT;
+            case PLAN -> c.getPlan() == null || c.getPlan().getKind() == Plan.Kind.DOUBLE ? Opt.DOUBLE_KO
+                    : c.getPlan().getKind() == Plan.Kind.CONTINUED ? Opt.CONTINUED : Opt.CONSOLATION;
             default -> Opt.GROUPS;
         };
         mode.setValue(mode.getItems().contains(initial) ? initial : mode.getItems().get(0));
@@ -145,7 +158,8 @@ final class ModeDialog extends Dialog<Boolean> {
         RankingPicker tbBox = new RankingPicker(c.getRanking());            // 1.24.0 (#245)
 
         Spinner<Integer> rounds = new Spinner<>(1, SwissSystem.maxRounds(Math.max(2, n)),
-                c.getSwissRounds() > 0 ? Math.min(c.getSwissRounds(), SwissSystem.maxRounds(Math.max(2, n))) : SwissSystem.defaultRounds(n));
+                c.getSwissRounds() > 0 ? Math.min(c.getSwissRounds(), SwissSystem.maxRounds(Math.max(2, n)))
+                : mode.getValue() == Opt.BADENI ? de.hts.tournament.BadeniSystem.defaultRounds(n) : SwissSystem.defaultRounds(n));
         rounds.setEditable(true);
         rounds.setPrefWidth(80);
 
@@ -252,6 +266,18 @@ final class ModeDialog extends Dialog<Boolean> {
         adv3.setToggleGroup(advTg);
         (c.getExemptPlaces() == 3 ? adv3 : adv2).setSelected(true);
         HBox advBox = new HBox(12, adv2, adv3);
+        // 1.27.0 (#274): fortgesetztes KO bzw. Haupt- und Trostrunde
+        Tournament.PlanOptions before = Tournament.planOptionsPhase1(c);
+        ComboBox<Integer> cutoff = new ComboBox<>();
+        cutoff.getItems().add(Plan.CUTOFF_ALL);
+        for (int f = de.hts.tournament.KnockoutDraw.bracketSize(Math.max(2, n)) / 2; f >= 4; f /= 2) cutoff.getItems().add(f);
+        cutoff.setValue(cutoff.getItems().contains(before.cutoffSize()) ? before.cutoffSize() : Plan.CUTOFF_ALL);
+        cutoff.setConverter(conv(v -> v == Plan.CUTOFF_ALL ? "alle Plätze ausspielen" : "ab " + de.hts.tournament.KnockoutDraw.roundName(v)));
+        CheckBox thirdMain = Ui.schalter(new CheckBox("in der Hauptrunde")), thirdCons = Ui.schalter(new CheckBox("in der Trostrunde"));
+        thirdMain.setSelected(before.thirdMain());
+        thirdCons.setSelected(before.thirdCons());
+        javafx.scene.layout.FlowPane thirdBox = new javafx.scene.layout.FlowPane(16, 6, thirdMain, thirdCons);
+        Label lCutoff = new Label("Weiterspielen:"), lThird = new Label("Spiel um Platz 3:");
         Label lExempt = new Label("Freigestellt (Setzplätze):"), lAdv = new Label("Weiter je Gruppe:");
         javafx.beans.property.BooleanProperty blocked = new javafx.beans.property.SimpleBooleanProperty(false);
 
@@ -261,13 +287,14 @@ final class ModeDialog extends Dialog<Boolean> {
         Label lMode = new Label("Modus:"), lSeed = new Label("Setzung:"), lGroups = new Label("Gruppen:"),
                 lTb = new Label("Gruppenranking:"), lRounds = new Label("Anzahl Runden:"),
                 lSets = new Label("Gewinnsätze:"), lClubs = new Label("Vereinsgleichheit beachten:");
-        for (Label l : new Label[]{lMode, lSeed, lGroups, lTb, lRounds, lSets, lClubs, lExempt, lAdv}) l.getStyleClass().add("class-name");
+        for (Label l : new Label[]{lMode, lSeed, lGroups, lTb, lRounds, lSets, lClubs, lExempt, lAdv, lCutoff, lThird}) l.getStyleClass().add("class-name");
         lExempt.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         // Auswahllisten einheitlich breit (an der längsten Option ausgerichtet)
-        for (javafx.scene.control.ComboBox<?> cb : List.of(mode, seed, sets)) {
-            cb.setPrefWidth(320);
-            cb.setMinWidth(320);
-            cb.setMaxWidth(320);
+        for (javafx.scene.control.ComboBox<?> cb : List.of(mode, seed, sets, cutoff)) {
+            double w = Math.max(320, Ui.textWidth(Opt.CHAMPIONSHIP.label, false, 13) + 70);   // 1.27.0: längster Name ohne „…“
+            cb.setPrefWidth(w);
+            cb.setMinWidth(w);
+            cb.setMaxWidth(w);
         }
         HBox groupsBox = new HBox(8, bySize, size, new Label("oder"), byCount, count);
         groupsBox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
@@ -283,6 +310,8 @@ final class ModeDialog extends Dialog<Boolean> {
         grid.addRow(6, lSets, sets);
         grid.addRow(7, lExempt, exemptBox);
         grid.addRow(8, lAdv, advBox);
+        grid.addRow(9, lCutoff, cutoff);
+        grid.addRow(10, lThird, thirdBox);
         javafx.scene.layout.GridPane.setValignment(lExempt, javafx.geometry.VPos.TOP);
         VBox content = new VBox(12, grid, clubsHint, preview);
         content.setPadding(new Insets(10));
@@ -301,8 +330,17 @@ final class ModeDialog extends Dialog<Boolean> {
                 x.setVisible(exemptMode);
                 x.setManaged(exemptMode);
             }
+            boolean champ = o == Opt.CHAMPIONSHIP;
+            for (javafx.scene.Node x : new javafx.scene.Node[]{lCutoff, cutoff}) {
+                x.setVisible(o == Opt.CONTINUED);
+                x.setManaged(o == Opt.CONTINUED);
+            }
+            for (javafx.scene.Node x : new javafx.scene.Node[]{lThird, thirdBox}) {
+                x.setVisible(o == Opt.CONSOLATION);
+                x.setManaged(o == Opt.CONSOLATION);
+            }
             blocked.set(false);
-            List<Seed> options = badeni ? List.of(Seed.TTR) : groups ? List.of(Seed.SNAKE, Seed.POTS, Seed.HEADS, Seed.RANDOM) : List.of(Seed.TTR, Seed.RANDOM);
+            List<Seed> options = champ ? List.of(Seed.HEADS) : badeni ? List.of(Seed.TTR) : groups ? List.of(Seed.SNAKE, Seed.POTS, Seed.HEADS, Seed.RANDOM) : List.of(Seed.TTR, Seed.RANDOM);
             Seed cur = seed.getValue();
             if (!seed.getItems().equals(options)) {
                 seed.getItems().setAll(options);
@@ -359,9 +397,16 @@ final class ModeDialog extends Dialog<Boolean> {
                     + "Buchholz. Vereine spielen keine Rolle."
                     : o == Opt.DOUBLE_KO ? "Doppeltes K.-o.-System: erst die zweite Niederlage scheidet aus. Vereinskameraden treffen "
                     + "nicht schon in der 1. Runde aufeinander (soweit möglich)."
+                    : o == Opt.CONTINUED ? "Fortgesetztes K.-o.-System: Auch wer verliert, spielt weiter und seinen Platz aus. Vereinskameraden "
+                    + "treffen nicht schon in der 1. Runde aufeinander (soweit möglich)."
+                    : o == Opt.CONSOLATION ? "Wer sein erstes Spiel verliert, spielt in der Trostrunde weiter (nach einem Freilos auch bei einer "
+                    + "Niederlage in Runde 2). Haupt- und Trostrunde haben getrennte Endergebnisse."
+                    : champ ? "TTR-Nr. 1 in Gruppe A, Nr. 2 in B usw. Im KO spielen die Ersten und Zweiten: Sieger nach Gruppennummer gesetzt, "
+                    + "Erster und Zweiter einer Gruppe in verschiedenen Hälften, Vereine möglichst lange getrennt (außer ein Verein stellt "
+                    + "mehr als 25 % des KO-Feldes)."
                     : swiss ? "Runde 1: Die bessere Hälfte nach TTR ist gesetzt, die übrigen werden zugelost (ohne Setzung alles zufällig). "
                     + "Danach spielen Personen mit gleich vielen Siegen gegeneinander, niemand zweimal. Wertung: Siege, Buchholz, "
-                    + "direkter Vergleich. Vereine spielen keine Rolle."
+                    + "Feinbuchholz, direkter Vergleich, Los. Vereine spielen keine Rolle."
                     : m == TournamentMode.KNOCKOUT ? "KO-System: Vereinskameraden treffen nicht schon in der 1. Runde aufeinander – "
                     + "der schwächer Gesetzte tauscht mit dem Nächstplatzierten, solange das möglich ist."
                     : s == Seed.HEADS ? "Gruppenkopf gesetzt: TTR-Nr. 1 in Gruppe A, Nr. 2 in B usw.; danach wie Stärkegruppen – möglichst "
@@ -407,6 +452,15 @@ final class ModeDialog extends Dialog<Boolean> {
                     String sizes = n % g == 0 ? g + " Gruppen à " + bigSize : big + " × " + bigSize + " und " + small + " × " + (bigSize - 1);
                     int games = big * bigSize * (bigSize - 1) / 2 + (n % g == 0 ? 0 : small * (bigSize - 1) * (bigSize - 2) / 2);
                     text = "→ " + sizes + " · " + games + " Gruppenspiele";
+                    if (champ && g < 2) {
+                        text = "⚠ Für die Hamburger Meisterschaft braucht es mindestens 2 Gruppen.";
+                        blocked.set(true);
+                    } else if (champ) {
+                        int field = de.hts.tournament.KnockoutDraw.bracketSize(2 * g), byes = field - 2 * g;
+                        text += " · danach " + (2 * g) + " Personen im " + field + "er-Feld"
+                                + (byes == 0 ? " ohne Freilose" : byes <= g ? " · " + byes + (byes == 1 ? " Freilos" : " Freilose") + " an die ersten Gruppensieger"
+                                : " · " + byes + " Freilose: alle Gruppensieger, die übrigen per Los an Zweite");
+                    }
                     if (s == Seed.POTS || s == Seed.HEADS) {
                         int pots = n / g;
                         StringBuilder sb = new StringBuilder(" · Stärkegruppen: ");
@@ -420,7 +474,17 @@ final class ModeDialog extends Dialog<Boolean> {
             } else if (badeni) {
                 text = "→ " + rounds.getValue() + " Runden à " + (n / 2) + " Spiele" + (n % 2 == 1 ? " + 1 Freilos" : "")
                         + " · mindestens " + de.hts.tournament.BadeniSystem.MIN_ROUNDS + " Runden empfohlen; weitere Runden lassen "
-                        + "sich später anhängen. Keine Phase 2 – das Endergebnis ist die Tabelle.";
+                        + "sich später anhängen. Keine Phase 2 – das Endergebnis ist die Tabelle."
+                        + (n >= de.hts.tournament.BadeniSystem.PAUSE_HINT_FROM ? "\nTipp für große Felder: 5 Runden für alle einstellen, danach mit "
+                        + "„Spieler pausieren“ und „Weitere Runde“ nur noch einen Teil weiterspielen lassen." : "");
+            } else if (o.plan() != null && Tournament.planProblemPhase1(o.plan(), n, planOptions(cutoff, thirdMain, thirdCons)) != null) {
+                text = "⚠ " + Tournament.planProblemPhase1(o.plan(), n, planOptions(cutoff, thirdMain, thirdCons));
+                blocked.set(true);
+            } else if (o == Opt.CONTINUED || o == Opt.CONSOLATION) {
+                int fieldSize = de.hts.tournament.KnockoutDraw.bracketSize(n);
+                text = "→ " + fieldSize + "er-Feld" + (fieldSize > n ? " · " + (fieldSize - n) + (fieldSize - n == 1 ? " Freilos" : " Freilose") + " (an die Besten)" : "")
+                        + (o == Opt.CONSOLATION ? " · Hauptrunde und Trostrunde der Verlierer" : cutoff.getValue() == Plan.CUTOFF_ALL ? " · alle Plätze werden ausgespielt"
+                        : " · wer vor dem " + de.hts.tournament.KnockoutDraw.roundName(cutoff.getValue()) + " verliert, scheidet aus und teilt sich den Platz");
             } else if (o == Opt.DOUBLE_KO) {
                 int fieldSize = de.hts.tournament.KnockoutDraw.bracketSize(n);
                 text = "→ " + fieldSize + "er-Feld · Siegerrunde, Trostrunde, Finale (ggf. Stichkampf) · etwa " + (2 * n - 2) + " Spiele"
@@ -440,7 +504,7 @@ final class ModeDialog extends Dialog<Boolean> {
             busy[0] = false;
         };
         mode.valueProperty().addListener((o, a, b) -> {
-            if (b == Opt.BADENI && rounds.getValue() < de.hts.tournament.BadeniSystem.defaultRounds(n)) {
+            if (b == Opt.BADENI && !(a == Opt.BADENI)) {
                 rounds.getValueFactory().setValue(de.hts.tournament.BadeniSystem.defaultRounds(n));
             }
             update.run();
@@ -452,6 +516,9 @@ final class ModeDialog extends Dialog<Boolean> {
         rounds.valueProperty().addListener((o, a, b) -> update.run());
         advTg.selectedToggleProperty().addListener((o, a, b) -> update.run());
         lateConfirm.selectedProperty().addListener((o, a, b) -> update.run());
+        cutoff.valueProperty().addListener((o, a, b) -> update.run());
+        thirdMain.selectedProperty().addListener((o, a, b) -> update.run());
+        thirdCons.selectedProperty().addListener((o, a, b) -> update.run());
         for (ComboBox<String> cb : slots) cb.valueProperty().addListener((o, a, b) -> update.run());
         update.run();
 
@@ -483,7 +550,8 @@ final class ModeDialog extends Dialog<Boolean> {
                         adv3.isSelected() ? 3 : 2, seeded, random);
                 else if (o == Opt.BADENI) t.drawBadeni(c, random);
                 else if (o == Opt.SWISS) t.drawSwiss(c, seeded, random);
-                else if (o == Opt.DOUBLE_KO) t.drawDoubleKo(c, seeded, random);
+                else if (o == Opt.CHAMPIONSHIP) t.drawChampionship(c, random);
+                else if (o.plan() != null) t.drawPlan(c, o.plan(), seeded, planOptions(cutoff, thirdMain, thirdCons), random);
                 else t.drawKnockout(c, seeded, random);
                 t.markModified();
             } catch (IllegalArgumentException | IllegalStateException ex) {
@@ -494,6 +562,11 @@ final class ModeDialog extends Dialog<Boolean> {
         getDialogPane().lookupButton(ok).disableProperty().bind(blocked);
         DialogSizing.fit(this);
         setResultConverter(bt -> bt == ok);
+    }
+
+    private static Tournament.PlanOptions planOptions(ComboBox<Integer> cutoff, CheckBox thirdMain, CheckBox thirdCons) {
+        return new Tournament.PlanOptions(List.of(), List.of(), thirdMain.isSelected(), thirdCons.isSelected(),
+                cutoff.getValue() == null ? Plan.CUTOFF_ALL : cutoff.getValue());
     }
 
     private static <T> StringConverter<T> conv(java.util.function.Function<T, String> f) {

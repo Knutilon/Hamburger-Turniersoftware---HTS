@@ -129,7 +129,9 @@ final class PhaseCloseDialog extends Dialog<PhaseCloseDialog.Choice> {
         }
         // 1.3 (#106): nach der Gruppenphase mit Freistellung folgt nur das KO-System ohne Freilose
         boolean exemptMode = !c.getExempt().isEmpty();
-        if (exemptMode) kinds.retainAll(List.of(K.KNOCKOUT));
+        boolean champ = c.isChampionship();                       // 1.27.0 (#279): Hamburger Meisterschaft – ebenso
+        boolean fixedKo = exemptMode || champ;
+        if (fixedKo) kinds.retainAll(List.of(K.KNOCKOUT));
         kind.getItems().setAll(kinds);
         kind.setConverter(new StringConverter<>() {
             @Override
@@ -317,7 +319,7 @@ final class PhaseCloseDialog extends Dialog<PhaseCloseDialog.Choice> {
             qf.setMin(quali ? 0 : 1);
             if (qualifiers.getValue() != null && qualifiers.getValue() < qf.getMin()) qf.setValue(qf.getMin());
             qLabel.setText(quali ? "Direkt qualifiziert je Gruppe:" : swiss ? "Aufsteiger insgesamt:" : "Aufsteiger je Gruppe:");
-            boolean koPlacesPossible = k == TournamentMode.KNOCKOUT && !swiss && !exemptMode;
+            boolean koPlacesPossible = k == TournamentMode.KNOCKOUT && !swiss && !fixedKo;
             boolean usePlaces = koPlacesPossible && advPlaces.isSelected();
             // KO: statt der Beschriftung „Aufsteiger je Gruppe“ die beiden Optionsfelder (entweder – oder)
             opts.getChildren().remove(advTop);
@@ -342,8 +344,8 @@ final class PhaseCloseDialog extends Dialog<PhaseCloseDialog.Choice> {
             }
             placesError.setText(placesProblem == null ? "" : "⚠ " + placesProblem);
             placesError.setVisible(placesProblem != null);
-            qLabel.setVisible(!placement && !planKind && !tiersKind && !exemptMode);
-            qualifiers.setVisible(!placement && !planKind && !tiersKind && !exemptMode);
+            qLabel.setVisible(!placement && !planKind && !tiersKind && !fixedKo);
+            qualifiers.setVisible(!placement && !planKind && !tiersKind && !fixedKo);
             qLabel.setManaged(qLabel.isVisible());
             qualifiers.setManaged(qualifiers.isVisible());
             for (javafx.scene.Node x : new javafx.scene.Node[]{kLabel, koBox, nLabel, reserve}) {
@@ -384,6 +386,16 @@ final class PhaseCloseDialog extends Dialog<PhaseCloseDialog.Choice> {
             } else {
                 for (List<String> g : c.getGroups()) count += Math.min(g.size(), qualifiers.getValue() == null ? 0 : qualifiers.getValue());
             }
+            if (champ && k == TournamentMode.KNOCKOUT) {
+                int g = c.getGroups().size(), field = de.hts.tournament.KnockoutDraw.bracketSize(2 * g), byes = field - 2 * g;
+                preview.setText("→ " + field + "er-Feld mit den Ersten und Zweiten jeder Gruppe. Die Gruppensieger sind nach ihrer Gruppennummer "
+                        + "gesetzt" + (g > 8 ? " (ab Gruppe I auf die folgenden Setzplätze gelost)" : "") + (byes == 0 ? "" : byes <= g
+                        ? ", " + (byes == 1 ? "der Sieger der Gruppe A hat" : "die Sieger der Gruppen A bis " + de.hts.tournament.GroupDraw.groupName(byes - 1) + " haben")
+                        + " in Runde 1 ein Freilos" : ", sie haben in Runde 1 ein Freilos, die übrigen Freilose werden unter den Zweiten gelost")
+                        + ". Die Zweiten werden zugelost, immer in die andere Hälfte als der Erste ihrer Gruppe"
+                        + (c.isAvoidSameClub() ? "; Personen eines Vereins treffen möglichst spät aufeinander" : "") + ".");
+                return;
+            }
             if (exemptMode && k == TournamentMode.KNOCKOUT) {
                 int field = t.exemptFieldSize(c), places = c.getExemptPlaces();
                 preview.setText("→ " + field + "er-Feld ohne Freilose: S1–S4 und aus jeder Gruppe die Plätze 1–" + places
@@ -409,7 +421,7 @@ final class PhaseCloseDialog extends Dialog<PhaseCloseDialog.Choice> {
                         + ": Freilose an die besten "
                         + (swiss ? "Platzierten" : "Gruppenersten") + "; der Höchstplatzierte ohne Freilos spielt gegen den "
                         + "Niedrigstplatzierten noch nicht Zugeordneten" + (swiss ? "." : " (nicht aus seiner Gruppe); Spieler/innen "
-                        + "derselben Gruppe treffen frühestens im Finale aufeinander.");
+                        + "derselben Gruppe stehen möglichst in verschiedenen Hälften.");
                 case GROUPS -> "→ " + count + " in " + de.hts.tournament.GroupDraw.groupCountForSize(Math.max(1, count), groupSize.getValue())
                         + " Gruppe(n), Schlangensystem nach Platzierung.";
                 case QUALIFICATION -> {

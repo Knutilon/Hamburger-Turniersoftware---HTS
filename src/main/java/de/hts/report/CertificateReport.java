@@ -156,7 +156,7 @@ public final class CertificateReport {
         centered(c, "den " + e.place() + ". Platz", arialBold, 24, 717 - up, TEXT_W);
         centered(c, "Als Anerkennung", arial, 18, 787 - up, TEXT_W);
         centered(c, "wird diese Urkunde überreicht", arial, 18, 832 - up, TEXT_W);
-        String date = dateText(t.getDate());
+        String date = dateText(t.lastDate());                 // 1.27.0 (#275): mehrtägig – der letzte Turniertag
         String place = t.getCertPlace();
         String when = (place.isBlank() ? "" : place + (date.isEmpty() ? "" : ", ")) + (date.isEmpty() ? "" : "den " + date);
         float lineCy = (929 + lage.shift()) * PX;

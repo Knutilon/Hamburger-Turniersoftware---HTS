@@ -11,6 +11,7 @@ package de.hts.player;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
@@ -120,11 +121,102 @@ public class Player {
 
     // --- Anwesenheit (0.35) --------------------------------------------------
 
-    public Attendance getAttendance() {
-        return attendance;
+    /** 1.27.0 (#276): Stand je Klasse, wenn er nicht für alle Klassen gleich ist; {@code laterAt} nur bei „kommt später“. */
+    public record ClassState(Attendance attendance, java.time.LocalTime laterAt) {
     }
 
+    /** Klasse → Stand; leer = {@link #attendance} gilt für alle Klassen (auch für spätere). */
+    private final java.util.Map<String, ClassState> classStates = new java.util.TreeMap<>();
+
+    /** Klassen, für die die Person gemeldet ist oder in denen sie spielt (ohne Warteliste). */
+    public java.util.Set<String> enteredClasses() {
+        java.util.Set<String> n = new TreeSet<>(classes.keySet());
+        n.addAll(registrations);
+        return n;
+    }
+
+    /** Ist der Stand je Klasse verschieden? */
+    public boolean hasClassStates() {
+        return !classStates.isEmpty();
+    }
+
+    /** Nur zum Speichern. */
+    public java.util.Map<String, ClassState> getClassStates() {
+        return Collections.unmodifiableMap(classStates);
+    }
+
+    /** Nur zum Laden (nach den Klassen und Meldungen). */
+    public void restoreClassState(String className, Attendance a, java.time.LocalTime at) {
+        classStates.put(className, new ClassState(a, a == Attendance.LATER ? at : null));
+    }
+
+    /** Stand in dieser Klasse. */
+    public Attendance getAttendance(String className) {
+        if (classStates.isEmpty()) return attendance;
+        ClassState s = classStates.get(className);
+        return s == null ? Attendance.UNKNOWN : s.attendance();
+    }
+
+    public boolean isPresentIn(String className) {
+        return getAttendance(className) == Attendance.PRESENT;
+    }
+
+    /** „Kommt später“ in dieser Klasse: ab wann ({@code null} = ohne Uhrzeit bzw. anderer Stand). */
+    public java.time.LocalTime getLaterAt(String className) {
+        if (classStates.isEmpty()) return laterAt;
+        ClassState s = classStates.get(className);
+        return s == null ? null : s.laterAt();
+    }
+
+    /**
+     * 1.27.0 (#276): Stand für einzelne Klassen setzen; die übrigen behalten ihren. Ist er danach überall gleich, gilt er wieder
+     * für die ganze Person.
+     */
+    public void setAttendance(java.util.Collection<String> classNames, Attendance a, java.time.LocalTime at) {
+        java.util.Set<String> all = enteredClasses();
+        Attendance next = a == null ? Attendance.UNKNOWN : a;
+        if (classNames.containsAll(all)) {
+            setAttendance(next);
+            if (next == Attendance.LATER) laterAt = at;
+            return;
+        }
+        ClassState old = new ClassState(attendance, attendance == Attendance.LATER ? laterAt : null);
+        if (classStates.isEmpty()) for (String n : all) classStates.put(n, old);
+        for (String n : classNames) if (all.contains(n)) classStates.put(n, new ClassState(next, next == Attendance.LATER ? at : null));
+        unify();
+    }
+
+    /** Überall derselbe Stand: wieder für die ganze Person. */
+    private void unify() {
+        classStates.keySet().retainAll(enteredClasses());
+        java.util.Set<ClassState> kinds = new java.util.HashSet<>(classStates.values());
+        if (kinds.size() != 1 || classStates.size() < enteredClasses().size()) return;
+        ClassState one = kinds.iterator().next();
+        boolean remind = laterRemind;
+        setAttendance(one.attendance());
+        if (one.attendance() == Attendance.LATER) setLater(one.laterAt(), remind);
+    }
+
+    /**
+     * Stand der Person insgesamt. Ist er je Klasse verschieden, zählt der weiteste: angemeldet, kommt später, Abmeldung zu
+     * bestätigen, offen, abgemeldet (= überall abgemeldet).
+     */
+    public Attendance getAttendance() {
+        return classStates.isEmpty() ? attendance : overall(enteredClasses());
+    }
+
+    /** Wie {@link #getAttendance()}, aber nur über diese Klassen (z. B. die eines Tages). */
+    public Attendance overall(java.util.Collection<String> classNames) {
+        if (classStates.isEmpty()) return attendance;
+        java.util.Set<Attendance> s = java.util.EnumSet.noneOf(Attendance.class);
+        for (String n : classNames) s.add(getAttendance(n));
+        for (Attendance a : List.of(Attendance.PRESENT, Attendance.LATER, Attendance.WITHDRAW_REQUESTED, Attendance.UNKNOWN)) if (s.contains(a)) return a;
+        return s.isEmpty() ? Attendance.UNKNOWN : Attendance.WITHDRAWN;
+    }
+
+    /** Stand für alle Klassen setzen. */
     public void setAttendance(Attendance a) {
+        classStates.clear();
         Attendance next = a == null ? Attendance.UNKNOWN : a;
         // 0.38 (#54): merken, ob die endgültige Abmeldung per Handy kam (bestätigte Handy-Abmeldung) oder von der Turnierleitung
         if (next == Attendance.WITHDRAWN && attendance != Attendance.WITHDRAWN) withdrawnByPhone = attendance == Attendance.WITHDRAW_REQUESTED;
@@ -142,7 +234,11 @@ public class Player {
     private boolean laterRemind;
     private boolean laterReminded;
 
-    public java.time.LocalTime getLaterAt() { return laterAt; }
+    /** Früheste angekündigte Uhrzeit ({@code null} = keine). */
+    public java.time.LocalTime getLaterAt() {
+        if (classStates.isEmpty()) return laterAt;
+        return classStates.values().stream().map(ClassState::laterAt).filter(java.util.Objects::nonNull).min(java.util.Comparator.naturalOrder()).orElse(null);
+    }
 
     public boolean isLaterRemind() { return laterRemind; }
 
@@ -156,11 +252,17 @@ public class Player {
     /** Erinnerung schon gezeigt (nicht gespeichert). */
     public boolean isLaterReminded() { return laterReminded; }
 
+    /** 1.27.0 (#276): Erinnerung ein- oder ausschalten, ohne den Stand zu ändern. */
+    public void setLaterRemind(boolean remind) {
+        laterRemind = remind;
+        laterReminded = false;
+    }
+
     public void setLaterReminded(boolean b) { laterReminded = b; }
 
     /** 1.13.0 (#191): verfügbar für die Klassen – angemeldet oder „kommt später“. */
     public boolean isAvailable() {
-        return attendance == Attendance.PRESENT || attendance == Attendance.LATER;
+        return getAttendance() == Attendance.PRESENT || getAttendance() == Attendance.LATER;
     }
 
     private boolean withdrawnByPhone;
@@ -173,7 +275,7 @@ public class Player {
 
     /** Am Turniertag anwesend („angemeldet“). */
     public boolean isPresent() {
-        return attendance == Attendance.PRESENT;
+        return getAttendance() == Attendance.PRESENT;
     }
 
     /** Nachrücker = laut Meldeliste (click-TT) auf der Warteliste mindestens einer Klasse. */
@@ -290,6 +392,8 @@ public class Player {
         if (origin != null) classOrigins.put(newName, origin);
         String partner = registeredPartners.remove(oldName);
         if (partner != null) registeredPartners.put(newName, partner);
+        ClassState state = classStates.remove(oldName);
+        if (state != null) classStates.put(newName, state);
     }
 
     /** Entfernt alles zu einer gelöschten Klasse. */
@@ -299,6 +403,7 @@ public class Player {
         registrations.remove(className);
         classOrigins.remove(className);
         registeredPartners.remove(className);
+        if (!classStates.isEmpty()) unify();
     }
 
     public Set<String> getClassNames() {
@@ -450,6 +555,9 @@ public class Player {
         if (o.registrations.contains(className)) registrations.add(className);
         if (o.classOrigins.containsKey(className)) classOrigins.put(className, o.classOrigins.get(className));
         if (o.registeredPartners.containsKey(className)) registeredPartners.put(className, o.registeredPartners.get(className));
+        if (isEnteredFor(className) && o.getAttendance(className) != getAttendance(className)) {        // 1.27.0 (#276)
+            setAttendance(List.of(className), o.getAttendance(className), o.getLaterAt(className));
+        }
     }
 
     /** Alle Klassennamen, zu denen die Person irgendeine Zugehörigkeit hat. */
@@ -491,6 +599,8 @@ public class Player {
         classOrigins.clear();
         classOrigins.putAll(o.classOrigins);
         attendance = o.attendance;
+        classStates.clear();
+        classStates.putAll(o.classStates);
         laterAt = o.laterAt;
         laterRemind = o.laterRemind;
         laterReminded = o.laterReminded;

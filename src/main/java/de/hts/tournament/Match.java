@@ -45,6 +45,10 @@ public final class Match {
     private java.util.List<int[]> points = java.util.List.of();
     /** Aufgabe: 0 = keine, 1 = A gibt auf, 2 = B gibt auf */
     private int retired;
+    /** 1.27.0 (#271): die Partei {@link #retired} ist gar nicht angetreten (statt während des Spiels aufzugeben). */
+    private boolean noShow;
+    /** 1.27.0 (#271): Gruppenspiel entfällt, weil eine Partei ausgeschieden ist – zählt in keiner Tabelle. */
+    private boolean voided;
     private LocalDateTime startedAt;
     private LocalDateTime finishedAt;
     /** Platzierungsspiel: Platz des Siegers (Verlierer = +1); 0 = kein Platzierungsspiel. */
@@ -94,15 +98,21 @@ public final class Match {
 
     /** z. B. „3:1“ oder leer */
     public String getResultText() {
-        return setsA == null || setsB == null ? "" : setsA + ":" + setsB;
+        return voided ? "–" : setsA == null || setsB == null ? "" : setsA + ":" + setsB;
     }
 
     /** z. B. „11:8, 7:11, 11:5, 11:9“ bzw. „Aufgabe B“ */
     public String getSetsText() {
         if (withoutMatch) return "kampflos, ohne Spiel";
+        if (voided) return "entfällt (" + (retired == 1 ? "A" : "B") + " ausgeschieden)";
         if (retirementOf != null) return "kampflos (Aufgabe " + (retired == 1 ? "A" : "B") + " in anderem Spiel)";
-        if (retired != 0) return "Aufgabe " + (retired == 1 ? "A" : "B");
+        if (noShow) return (retired == 1 ? "A" : "B") + " nicht angetreten";
+        if (retired != 0) return "Aufgabe " + (retired == 1 ? "A" : "B") + (hasPlayedSets() ? " (" + pointsText() + ")" : "");
         if (!lineupA.isEmpty()) return "";        // Team-Begegnung: nur Partien (z. B. 3:2), keine Sätze
+        return pointsText();
+    }
+
+    private String pointsText() {
         StringBuilder sb = new StringBuilder();
         for (int[] p : points) {
             if (!sb.isEmpty()) sb.append(", ");
@@ -110,6 +120,17 @@ public final class Match {
         }
         return sb.toString();
     }
+
+    /** 1.27.0 (#271): Aufgabe während des Spiels – es gibt Bälle der ausgeschiedenen Partei oder einen Satz zu zeigen. */
+    public boolean hasPlayedSets() {
+        return retired != 0 && !noShow && retirementOf == null && !withoutMatch
+                && points.stream().anyMatch(p -> p[retired - 1] > 0);
+    }
+
+    public boolean isNoShow() { return noShow; }
+    public void setNoShow(boolean b) { noShow = b; }
+    public boolean isVoided() { return voided; }
+    public void setVoided(boolean b) { voided = b; }
 
     public java.util.List<int[]> getPoints() { return points; }
     public int getRetired() { return retired; }
@@ -197,6 +218,8 @@ public final class Match {
         exportExcluded = false;
         points = java.util.List.of();
         retired = 0;
+        noShow = false;
+        voided = false;
         setsA = null;
         setsB = null;
         status = MatchStatus.PLANNED;

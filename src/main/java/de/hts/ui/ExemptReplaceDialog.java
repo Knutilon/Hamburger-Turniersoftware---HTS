@@ -87,7 +87,9 @@ final class ExemptReplaceDialog extends Dialog<Boolean> {
                 return;
             }
             try {
-                t.setAttendance(exempt, de.hts.player.Attendance.WITHDRAWN);
+                if (t.isMultiDay() || exempt.hasClassStates())                   // 1.27.0 (#276): nur für diese Klasse
+                    t.setAttendance(exempt, java.util.List.of(t.rootOf(phase)), de.hts.player.Attendance.WITHDRAWN, null);
+                else t.setAttendance(exempt, de.hts.player.Attendance.WITHDRAWN);
                 t.replaceExempt(phase, exempt, pick.isSelected() ? r.player() : null);
                 status.accept(exempt.getDisplayName() + " abgemeldet – " + (pick.isSelected() ? r.player().getDisplayName() + " (" + r.label()
                         + ") rückt auf " + label + "." : "Freilos auf " + label + ", der Gegner kommt kampflos weiter."));

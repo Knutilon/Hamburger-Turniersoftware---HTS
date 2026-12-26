@@ -101,6 +101,13 @@ public final class LiveHost {
         final Object lock = new Object();
         volatile String name = "Turnier";
         volatile LocalDate date;
+        /** 1.27.0 (#275): letzter Turniertag bei mehrtägigen Turnieren, sonst {@code null}. */
+        volatile LocalDate endDate;
+
+        LocalDate lastDate() {
+            return endDate != null ? endDate : date;
+        }
+
         volatile String state = "";
         volatile long updated;
         volatile boolean finalOnly;
@@ -131,7 +138,7 @@ public final class LiveHost {
     }
 
     /** 1.9.0 (#164): eine Online-Meldung, bis HTS sie abholt. */
-    record Report(long seq, String id, boolean present, long at) {
+    record Report(long seq, String id, boolean present, long at, List<String> classes) {
     }
 
     private final Config cfg;
@@ -562,6 +569,7 @@ public final class LiveHost {
             writeAtomic(dir.resolve("turnier.hts"), body);
             e.name = t.getName() == null || t.getName().isBlank() ? "Turnier" : t.getName();
             e.date = t.getDate();
+            e.endDate = t.getEndDate();
             e.slug = LiveSlug.of(t.getName(), t.getDate());
             e.checkinToken = t.getCheckinToken();
             e.onlineCheckin = t.isOnlineCheckin();
@@ -727,12 +735,18 @@ public final class LiveHost {
 
     /** Online-Anmeldung jetzt offen? Schalter an, Uhrzeit, Turniertag (Berlin) vor der Uhrzeit, nicht beendet. */
     static boolean checkinOpen(boolean on, java.time.LocalTime until, LocalDate date, String state, boolean finalOnly, java.time.ZonedDateTime now) {
-        return on && until != null && date != null && date.equals(now.toLocalDate()) && now.toLocalTime().isBefore(until)
+        return checkinOpen(on, until, date, date, state, finalOnly, now);
+    }
+
+    /** 1.27.0 (#275): an jedem Turniertag von {@code date} bis {@code last} offen. */
+    static boolean checkinOpen(boolean on, java.time.LocalTime until, LocalDate date, LocalDate last, String state, boolean finalOnly,
+                               java.time.ZonedDateTime now) {
+        return on && until != null && date != null && !now.toLocalDate().isBefore(date) && !now.toLocalDate().isAfter(last) && now.toLocalTime().isBefore(until)
                 && !"beendet".equals(state) && !finalOnly;
     }
 
     private boolean checkinOpen(Entry e) {
-        return checkinOpen(e.onlineCheckin, e.checkinUntil, e.date, e.state, e.finalOnly, java.time.ZonedDateTime.now(ZoneId.of("Europe/Berlin")));
+        return checkinOpen(e.onlineCheckin, e.checkinUntil, e.date, e.lastDate(), e.state, e.finalOnly, java.time.ZonedDateTime.now(ZoneId.of("Europe/Berlin")));
     }
 
     private Entry byToken(String token) {
@@ -765,13 +779,23 @@ public final class LiveHost {
             }
         }
         String sub = parts.length > 1 ? parts[1] : "";
-        v.serveCheckin(ex, sub, method, checkinOpen(e), (id, present) -> addReport(e, id, present));
+        v.serveCheckin(ex, sub, method, checkinOpen(e), (id, present, classes) -> addReport(e, id, present, classes));
     }
 
     /** Wird unter dem Turnier-Schloss aufgerufen (aus LiveServer.call). */
-    private void addReport(Entry e, String id, boolean present) {
-        e.reports.removeIf(r -> r.id().equals(id));
-        e.reports.add(new Report(++e.reportSeq, id, present, System.currentTimeMillis()));
+    private void addReport(Entry e, String id, boolean present, List<String> classes) {
+        if (classes.isEmpty()) {
+            e.reports.removeIf(r -> r.id().equals(id));
+        } else {                                                     // 1.27.0 (#276): die letzte Meldung je Klasse zählt
+            for (int i = e.reports.size() - 1; i >= 0; i--) {
+                Report r = e.reports.get(i);
+                if (!r.id().equals(id) || r.classes().isEmpty()) continue;
+                List<String> rest = r.classes().stream().filter(c -> !classes.contains(c)).toList();
+                if (rest.isEmpty()) e.reports.remove(i);
+                else e.reports.set(i, new Report(r.seq(), id, r.present(), r.at(), rest));
+            }
+        }
+        e.reports.add(new Report(++e.reportSeq, id, present, System.currentTimeMillis(), classes));
         writeReports(e);
     }
 
@@ -783,7 +807,8 @@ public final class LiveHost {
             int i = 0;
             for (Report r : e.reports) {
                 b.append(i++ > 0 ? "," : "").append("{\"n\":").append(r.seq()).append(",\"id\":").append(LiveServer.json(r.id()))
-                        .append(",\"a\":").append(r.present() ? 1 : 0).append(",\"t\":").append(r.at()).append('}');
+                        .append(",\"a\":").append(r.present() ? 1 : 0).append(",\"t\":").append(r.at())
+                        .append(r.classes().isEmpty() ? "" : ",\"k\":\"" + Publisher.encodeClasses(r.classes()) + "\"").append('}');
             }
             return b.append("]}").toString();
         }
@@ -800,7 +825,8 @@ public final class LiveHost {
     private void writeReports(Entry e) {
         StringBuilder b = new StringBuilder();
         b.append(e.reportSeq).append('\n');
-        for (Report r : e.reports) b.append(r.seq()).append(';').append(r.id()).append(';').append(r.present() ? 1 : 0).append(';').append(r.at()).append('\n');
+        for (Report r : e.reports) b.append(r.seq()).append(';').append(r.id()).append(';').append(r.present() ? 1 : 0).append(';').append(r.at())
+                .append(r.classes().isEmpty() ? "" : ";" + Publisher.encodeClasses(r.classes())).append('\n');
         try {
             writeAtomic(turniere.resolve(e.id).resolve("anmeldungen.txt"), b.toString().getBytes(StandardCharsets.UTF_8));
         } catch (IOException ex) {
@@ -817,7 +843,8 @@ public final class LiveHost {
             e.reportSeq = Long.parseLong(lines.get(0).strip());
             for (String l : lines.subList(1, lines.size())) {
                 String[] x = l.split(";");
-                if (x.length == 4 && ID.matcher(x[1]).matches()) e.reports.add(new Report(Long.parseLong(x[0]), x[1], "1".equals(x[2]), Long.parseLong(x[3])));
+                if ((x.length == 4 || x.length == 5) && ID.matcher(x[1]).matches()) e.reports.add(new Report(Long.parseLong(x[0]), x[1], "1".equals(x[2]),
+                        Long.parseLong(x[3]), x.length == 5 ? Publisher.decodeClasses(x[4]) : List.of()));
             }
         } catch (IOException | RuntimeException ex) {
             System.err.println("Anmeldungen von " + e.id + " unlesbar: " + ex.getMessage());
@@ -914,7 +941,7 @@ public final class LiveHost {
                 return null;
             }
         }, () -> e.organizer, HEAD_EXTRA, footer(), e.finalOnly, () -> e.updated)
-                .home(() -> isPast(e.state, e.finalOnly, e.date, LocalDate.now(ZoneId.of("Europe/Berlin"))) ? "/vergangen" : "/");   // 1.9.0 (#165)
+                .home(() -> isPast(e.state, e.finalOnly, e.lastDate(), LocalDate.now(ZoneId.of("Europe/Berlin"))) ? "/vergangen" : "/");   // 1.9.0 (#165)
     }
 
     static String stateOf(Tournament t) {
@@ -936,6 +963,8 @@ public final class LiveHost {
             e.name = p.getProperty("name", "Turnier");
             String d = p.getProperty("date", "");
             e.date = d.isEmpty() ? null : LocalDate.parse(d);
+            String last = p.getProperty("end-date", "");
+            e.endDate = last.isEmpty() ? null : LocalDate.parse(last);
             e.state = p.getProperty("state", "");
             e.updated = Long.parseLong(p.getProperty("updated", String.valueOf(Files.getLastModifiedTime(dir.resolve("turnier.hts")).toMillis())));
             e.finalOnly = Boolean.parseBoolean(p.getProperty("final-only", "false"));
@@ -957,6 +986,7 @@ public final class LiveHost {
         Properties p = new Properties();
         p.setProperty("name", e.name);
         if (e.date != null) p.setProperty("date", e.date.toString());
+        if (e.endDate != null) p.setProperty("end-date", e.endDate.toString());
         p.setProperty("state", e.state);
         p.setProperty("updated", String.valueOf(e.updated));
         p.setProperty("final-only", String.valueOf(e.finalOnly));
@@ -1119,24 +1149,24 @@ public final class LiveHost {
 
         boolean accepts(Entry e, boolean past, LocalDate today) {
             if (org != null && !org.equals(e.organizer)) return false;
-            LocalDate d = e.date;
+            LocalDate d = e.date, z = e.lastDate();               // 1.27.0 (#275): erster und letzter Tag
             if (past) {
                 if (span != null && !"alle".equals(span)) {
                     if (d == null) return false;
-                    if ("30".equals(span) && d.isBefore(today.minusDays(30))) return false;
+                    if ("30".equals(span) && z.isBefore(today.minusDays(30))) return false;
                     if (span.matches("\\d{4}") && d.getYear() != Integer.parseInt(span)) return false;
                 }
-                if (from != null && (d == null || d.isBefore(from))) return false;
+                if (from != null && (d == null || z.isBefore(from))) return false;
                 if (to != null && (d == null || d.isAfter(to))) return false;
             } else if (day != null && !"alle".equals(day)) {
                 if (d == null) return false;
                 switch (day) {
-                    case "heute" -> { if (!d.equals(today)) return false; }
+                    case "heute" -> { if (d.isAfter(today) || z.isBefore(today)) return false; }
                     case "woche" -> {
                         LocalDate mon = today.with(java.time.DayOfWeek.MONDAY);
-                        if (d.isBefore(mon) || d.isAfter(mon.plusDays(6))) return false;
+                        if (z.isBefore(mon) || d.isAfter(mon.plusDays(6))) return false;
                     }
-                    case "monat" -> { if (d.getYear() != today.getYear() || d.getMonth() != today.getMonth()) return false; }
+                    case "monat" -> { if (z.isBefore(today.withDayOfMonth(1)) || d.isAfter(today.with(java.time.temporal.TemporalAdjusters.lastDayOfMonth()))) return false; }
                     default -> { }
                 }
             }
@@ -1148,7 +1178,7 @@ public final class LiveHost {
         LocalDate today = LocalDate.now(ZoneId.of("Europe/Berlin"));
         StartFilter f = StartFilter.of(query);
         List<Entry> list = new ArrayList<>(entries.values());
-        list.removeIf(e -> isPast(e.state, e.finalOnly, e.date, today) != past);
+        list.removeIf(e -> isPast(e.state, e.finalOnly, e.lastDate(), today) != past);
         int total = list.size();
         java.util.TreeSet<String> orgs = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         java.util.TreeSet<Integer> years = new java.util.TreeSet<>(java.util.Comparator.reverseOrder());
@@ -1177,7 +1207,7 @@ public final class LiveHost {
                     : "läuft".equals(e.state) ? "<span class=\"chip run\">läuft</span>" : "<span class=\"chip wait\">demnächst</span>";
             b.append("<div class=\"tcard\"><a class=\"cl\" href=\"").append(path(e)).append("\"><div class=\"row\"><b>").append(LiveServer.esc(e.name))
                     .append("</b>").append(chip).append("</div><div class=\"row\" style=\"margin-top:4px\"><span class=\"muted\">")
-                    .append(e.date == null ? "" : DAY.format(e.date) + " · ")
+                    .append(e.date == null ? "" : Tournament.dateRange(e.date, e.endDate) + " · ")
                     .append("Stand ").append(STAMP.format(Instant.ofEpochMilli(e.updated))).append("</span>").append(organizerBadge(e)).append("</div></a>");
             if (!e.world.isEmpty()) {
                 b.append("<a class=\"tw\" href=\"").append(LiveServer.esc(e.world)).append("\" target=\"_blank\" rel=\"noopener\">zur Turnierwelt ↗</a>");

@@ -137,7 +137,7 @@ public final class ExchangeFile {
             if (t.getName() != null) root.setAttribute("name", t.getName());
             if (t.getDate() != null) {
                 root.setAttribute("start-date", t.getDate().toString());
-                root.setAttribute("end-date", t.getDate().toString());
+                root.setAttribute("end-date", t.lastDate().toString());
             }
             root.setAttribute("winning-sets", String.valueOf(t.getWinningSets()));
             root.setAttribute("table-count", String.valueOf(t.getTableCount()));
@@ -333,6 +333,8 @@ public final class ExchangeFile {
                     case "entry" -> f.put("entry:" + c, e.hasAttribute("from") ? e.getAttribute("from") : "");
                     case "waiting-list" -> f.put("waiting-list:" + c, "");
                     case "registration" -> f.put("registration:" + c, "");
+                    case "class-attendance" -> f.put("class-attendance:" + c, e.getAttribute("state")
+                            + (e.hasAttribute("later-at") ? " " + e.getAttribute("later-at") : ""));
                     case "partner" -> f.put("partner:" + c, e.getAttribute("key"));
                     default -> { }
                 }
@@ -348,6 +350,7 @@ public final class ExchangeFile {
         if (key.startsWith("entry:")) return "In der Klasse „" + key.substring(6) + "“";
         if (key.startsWith("waiting-list:")) return "Warteliste „" + key.substring(13) + "“";
         if (key.startsWith("registration:")) return "Gemeldet für „" + key.substring(13) + "“";
+        if (key.startsWith("class-attendance:")) return "Anmeldung für „" + key.substring(17) + "“";
         if (key.startsWith("partner:")) return "Doppelpartner „" + key.substring(8) + "“";
         return switch (key) {
             case "firstname" -> "Vorname";
@@ -381,6 +384,10 @@ public final class ExchangeFile {
     public static String fieldValue(String key, String v) {
         if (v == null) return "–";
         if (key.startsWith("entry:") || key.startsWith("waiting-list:") || key.startsWith("registration:")) return "ja";
+        if (key.startsWith("class-attendance:")) {
+            String[] x = v.split(" ");
+            return de.hts.player.Attendance.ofCode(x[0]).getLabel() + (x.length > 1 ? " ab " + x[1] : "");
+        }
         if ("attendance".equals(key)) return de.hts.player.Attendance.ofCode(v).getLabel();
         if ("sex".equals(key)) return "m".equals(v) ? "männlich" : "w".equals(v) ? "weiblich" : v;
         if ("paid".equals(key)) return Player.Payment.ofCode(v).getLabel();

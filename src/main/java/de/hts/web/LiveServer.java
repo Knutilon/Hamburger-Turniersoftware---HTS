@@ -541,7 +541,7 @@ public final class LiveServer {
                 + "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19 12H5M11 18l-6-6 6-6\"/></svg></a>")
                 + "<div class=\"ti\"><a class=\"nm\" href=\"/live\">" + esc(name) + "</a><div class=\"sub\">");
         List<String> sub = new ArrayList<>();
-        if (t.getDate() != null) sub.add("<span>" + DAY.format(t.getDate()) + "</span>");
+        if (t.getDate() != null) sub.add("<span>" + esc(t.dateText()) + "</span>");
         String org = organizerBadge();
         if (!org.isEmpty()) sub.add(org);
         String world = Tournament.validWorldUrl(t.getWorldUrl());          // 1.8.0 (#151)
@@ -549,7 +549,7 @@ public final class LiveServer {
         h.append(String.join("<i>·</i>", sub)).append("</div></div>");
         if (nav && !finalOnly) h.append("<div class=\"sbox\"><input type=\"search\" id=\"q\" placeholder=\"Spieler oder Verein suchen\" autocomplete=\"off\" aria-label=\"Spieler oder Verein suchen\"></div>");
         h.append("<span class=\"stp dot\" id=\"stamp\">").append(standText(stampSource.getAsLong(),
-                t.getDate() != null && t.getDate().equals(java.time.LocalDate.now(HM.getZone())) ? t.getDate() : null)).append("</span></div>");
+                t.isTournamentDay(java.time.LocalDate.now(HM.getZone())) ? java.time.LocalDate.now(HM.getZone()) : null)).append("</span></div>");
         if (nav) {
             h.append("<nav class=\"chips\">");
             if (!finalOnly) h.append("<a href=\"/live/tische\"").append("tische".equals(active) ? " class=\"dot on\"" : " class=\"dot\"").append(">Tische</a>");
@@ -739,18 +739,23 @@ public final class LiveServer {
         return b.append("</div>").toString();
     }
 
+    /** 1.27.0 (#275): „ · So 27.12.“ für Klassen eines mehrtägigen Turniers, sonst leer. */
+    private String dayNote(PlayingClass root) {
+        return t.isMultiDay() ? " · " + de.hts.tournament.Tournament.dayLabel(t.dayOf(root)) : "";
+    }
+
     /** 1.26.0 (#267): Klasse mit Fortschritt, laufenden Spielen, nächstem Spiel und letztem Ergebnis. */
     private String classCard(PlayingClass root, de.hts.tournament.Tournament.QueueView view) {
         List<PlayingClass> phases = t.phasesOf(root).stream().filter(PlayingClass::isDrawn).toList();
         StringBuilder b = new StringBuilder("<div class=\"kk\"><a class=\"kh\" href=\"/live/klasse?k=").append(enc(root.getName())).append("\"><b>")
                 .append(esc(root.getName())).append("</b>").append(root.isFinished() ? "<span class=\"chip done\">beendet</span>" : "<i></i>").append("</a>");
-        if (phases.isEmpty()) return b.append("<div class=\"ks\"><span>noch nicht ausgelost</span></div></div>").toString();
+        if (phases.isEmpty()) return b.append("<div class=\"ks\"><span>noch nicht ausgelost" + esc(dayNote(root)) + "</span></div></div>").toString();
         PlayingClass c = phases.stream().filter(PlayingClass::isStarted).reduce((x, y) -> y).orElse(phases.get(phases.size() - 1));
         List<Match> all = new ArrayList<>();
         for (PlayingClass p : phases) for (Match m : t.matchesOf(p)) if (!t.isInactiveMatch(m)) all.add(m);
         List<Match> ms = all.stream().filter(m -> m.getClassName().equals(c.getName())).toList();
         long done = ms.stream().filter(m -> m.getStatus() == MatchStatus.DONE).count(), total = Math.max(done, expected(c, ms));
-        String where = root.isFinished() ? "Endergebnis steht fest" : !c.isStarted() ? modeName(c) + ", noch nicht gestartet"
+        String where = root.isFinished() ? "Endergebnis steht fest" : !c.isStarted() ? modeName(c) + ", noch nicht gestartet" + dayNote(root)
                 : c.getMode() == TournamentMode.SWISS ? "Runde " + t.swissRound(c) + " von " + t.swissRounds(c)
                 : c.getMode() == TournamentMode.GROUPS ? modeName(c) : ms.stream().filter(m -> m.getStatus() != MatchStatus.DONE && m.getStatus() != MatchStatus.CANCELLED)
                 .min(Comparator.comparingInt((Match m) -> m.getStatus().atTable() ? 0 : 1).thenComparingInt(m -> Math.max(0, m.getKoRound())).thenComparingInt(Match::getNumber))
@@ -941,7 +946,7 @@ public final class LiveServer {
         }
         List<Player> list = new ArrayList<>();
         for (Player p : t.getPlayers()) {
-            if (p.getAttendance() == de.hts.player.Attendance.WITHDRAWN) continue;
+            if (p.getAttendance(root.getName()) == de.hts.player.Attendance.WITHDRAWN) continue;
             if (p.getRegistrations().contains(root.getName()) || p.isInClass(root.getName())) list.add(p);
         }
         if (list.isEmpty()) return emptyCard(true, "Teilnehmende werden angelegt", "In „" + root.getName()
@@ -1190,7 +1195,7 @@ public final class LiveServer {
             }
             b.append("</div>");
         }
-        String note = walkover ? " · kampflos" : done && m.getRetired() != 0 ? " · Aufgabe" : "";
+        String note = walkover ? " · kampflos" : done && m.isNoShow() ? " · nicht angetreten" : done && m.getRetired() != 0 ? " · Aufgabe" : "";
         b.append("<div class=\"meta\"><span>Spiel ").append(m.getNumber()).append(note).append(state).append("</span>").append(status).append("</div></a>");
         return b.toString();
     }
@@ -1259,7 +1264,10 @@ public final class LiveServer {
                     .append("</td><td class=\"n\"><b>").append(r.won()).append(':').append(r.lost()).append("</b></td><td class=\"n sz\">").append(r.setsWon()).append(':')
                     .append(r.setsLost()).append("</td></tr>");
         }
-        b.append("</table><div class=\"gf\"><div class=\"nw\">");
+        b.append("</table>");
+        String annul = t.annulNote(phase, g);                                       // 1.27.0 (#271)
+        if (annul != null) b.append("<div class=\"muted\" style=\"padding:4px 10px\">").append(esc(annul)).append("</div>");
+        b.append("<div class=\"gf\"><div class=\"nw\">");
         if (now.isEmpty()) {
             b.append(finished ? counted == 1 ? "Das Spiel ist gespielt" : "Alle " + counted + " Spiele gespielt" : !phase.isStarted() ? "noch nicht gestartet"
                     : done == 0 ? "noch keine Ergebnisse" : "noch " + (counted - done) + (counted - done == 1 ? " Spiel offen" : " Spiele offen"));
@@ -1510,9 +1518,12 @@ public final class LiveServer {
 
     // --- 1.9.0 (#164): Online-Anmeldung am Turniertag ----------------------------------------------
 
-    /** Nimmt eine Online-Meldung entgegen (Kennung, anwesend ja/nein) – der Live-Server merkt sie sich für HTS. */
+    /**
+     * Nimmt eine Online-Meldung entgegen (Kennung, anwesend ja/nein) – der Live-Server merkt sie sich für HTS.
+     * {@code classes} (1.27.0, #276): nur für diese Klassen; leer = für das ganze Turnier.
+     */
     interface CheckinSink {
-        void report(String id, boolean present);
+        void report(String id, boolean present, List<String> classes);
     }
 
     /**
@@ -1534,13 +1545,15 @@ public final class LiveServer {
             if (ids.size() > 200) ids = ids.subList(0, 200);
             boolean present = "1".equals(form.get("anwesend"));
             List<String> fids = ids;
-            send(ex, 200, "application/json", call(() -> report(fids, present, open, sink)));
+            List<String> names = Publisher.decodeClasses(form.get("klassen"));                 // 1.27.0 (#276): einzelne Klassen …
+            String day = form.getOrDefault("tag", "");                                         // … oder alle Klassen eines Tages
+            send(ex, 200, "application/json", call(() -> report(fids, names, day, present, open, sink)));
         } else {
             send(ex, 404, "text/plain", "Nicht gefunden");
         }
     }
 
-    private String report(List<String> ids, boolean present, boolean open, CheckinSink sink) {
+    private String report(List<String> ids, List<String> names, String day, boolean present, boolean open, CheckinSink sink) {
         if (!open) return "{\"ok\":false,\"msg\":" + json("Die Online-Anmeldung ist geschlossen – bitte an die Turnierleitung wenden.") + "}";
         int changed = 0, locked = 0, same = 0;
         for (String raw : ids) {
@@ -1551,29 +1564,60 @@ public final class LiveServer {
                 locked++;
                 continue;
             }
-            if (t.checkinOnline(p, present)) {
+            List<PlayingClass> all = t.enteredClasses(p), only = all.stream().filter(c -> (names.isEmpty() || names.contains(c.getName()))
+                    && (day.isEmpty() || !t.isMultiDay() || day.equals(String.valueOf(t.dayOf(c))))).toList();
+            boolean whole = names.isEmpty() && (day.isEmpty() || !t.isMultiDay()) || !all.isEmpty() && only.size() == all.size();
+            if (!whole && only.stream().noneMatch(c -> t.canCheckinOnline(p, c))) {
+                locked++;
+                continue;
+            }
+            if (whole ? t.checkinOnline(p, present) : t.checkinOnline(p, only, present)) {
                 changed++;
-                sink.report(id, present);
+                sink.report(id, present, whole ? List.of() : only.stream().map(PlayingClass::getName).toList());
             } else {
                 same++;
             }
         }
-        String msg = changed + (changed == 1 ? " Person" : " Personen") + (present ? " angemeldet." : " abgemeldet.");
+        String msg = changed + (changed == 1 ? " Person" : " Personen") + (present ? " angemeldet" : " abgemeldet") + reportScope(names, day) + ".";
         if (same > 0) msg += " " + same + (same == 1 ? " war" : " waren") + " bereits so gemeldet.";
         if (locked > 0) msg += " " + locked + " nicht mehr online änderbar (abgemeldet, Nachrücker oder Klasse läuft schon) – bitte an die Turnierleitung wenden.";
         return "{\"ok\":true,\"changed\":" + changed + ",\"msg\":" + json(msg) + "}";
     }
 
+    /** „ für Samstag“, „ für Jugend 15 Einzel“ … */
+    private String reportScope(List<String> names, String day) {
+        if (!names.isEmpty()) return " für " + String.join(", ", names);
+        if (!t.isMultiDay()) return "";
+        return day.isEmpty() ? " für alle Tage" : t.days().stream().filter(d -> d.toString().equals(day)).findFirst().map(d -> " für " + Tournament.dayName(d)).orElse("");
+    }
+
     private String checkinData(boolean open) {
         StringBuilder b = new StringBuilder("{\"open\":").append(open).append(",\"until\":")
-                .append(json(t.getCheckinUntil() == null ? "" : t.getCheckinUntil().toString())).append(",\"players\":[");
+                .append(json(t.getCheckinUntil() == null ? "" : t.getCheckinUntil().toString())).append(",\"days\":[");
         int i = 0;
+        java.time.LocalDate today = java.time.LocalDate.now(java.time.ZoneId.of("Europe/Berlin"));
+        if (t.isMultiDay()) for (java.time.LocalDate d : t.days()) {                           // 1.27.0 (#276)
+            b.append(i++ > 0 ? "," : "").append("{\"d\":").append(json(d.toString())).append(",\"n\":").append(json(Tournament.dayName(d)))
+                    .append(",\"l\":").append(json(Tournament.dayLong(d))).append(",\"t\":").append(d.equals(today)).append('}');
+        }
+        b.append("],\"players\":[");
+        i = 0;
         for (Player p : sortedPlayers()) {
             if (p.isReserveOnly()) continue;
             String st = !t.canCheckinOnline(p) ? (p.getAttendance() == Attendance.WITHDRAWN ? "withdrawn" : "locked")
                     : p.getAttendance() == Attendance.PRESENT ? "present" : "";
             b.append(i++ > 0 ? "," : "").append("{\"id\":").append(json(p.getId())).append(",\"n\":").append(json(p.getDisplayName()))
-                    .append(",\"c\":").append(json(p.getClubName())).append(",\"s\":").append(json(st)).append('}');
+                    .append(",\"c\":").append(json(p.getClubName())).append(",\"s\":").append(json(st)).append(",\"k\":[");
+            int k = 0;
+            for (PlayingClass c : t.enteredClasses(p)) {
+                Attendance a = p.getAttendance(c.getName());
+                String cs = a == Attendance.WITHDRAWN ? "withdrawn" : c.isStarted() ? (a == Attendance.PRESENT ? "present" : "locked")
+                        : a == Attendance.PRESENT ? "present" : a == Attendance.LATER ? "later" : "";
+                b.append(k++ > 0 ? "," : "").append("{\"c\":").append(json(c.getName())).append(",\"d\":")
+                        .append(json(t.isMultiDay() ? String.valueOf(t.dayOf(c)) : "")).append(",\"s\":").append(json(cs))
+                        .append(",\"x\":").append(!t.canCheckinOnline(p, c)).append('}');
+            }
+            b.append("]}");
         }
         b.append("],\"clubs\":[");
         Collator col = Collator.getInstance(Locale.GERMAN);
@@ -1586,54 +1630,97 @@ public final class LiveServer {
 
     private String checkinPage(boolean open) {
         String until = t.getCheckinUntil() == null ? "" : " bis " + t.getCheckinUntil() + " Uhr";
-        String body = "<h2>Anmeldung am Turniertag</h2><p class=\"muted\">Online-Anmeldung" + esc(until)
-                + ". Danach meldet nur noch die Turnierleitung an oder ab.</p>" + """
-                <div id="closed" class="card warn" style="display:none">Die Online-Anmeldung ist geschlossen. Bitte an die Turnierleitung wenden.</div>
+        String body = "<h2>Anmeldung am Turniertag</h2><p class=\"muted\">" + (t.isMultiDay() ? esc(t.dateText()) + " · Online-Anmeldung an jedem Turniertag" : "Online-Anmeldung")
+                + esc(until) + ". Danach meldet nur noch die Turnierleitung an oder ab.</p>" + """
+                <style>.ca h3{margin:14px 0 6px}.ca .card{padding:12px 14px}.ca .dh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;padding-bottom:8px;border-bottom:1px solid #e4e6ea}
+                .ca .dh em{font-style:normal;font-size:12px;border-radius:99px;padding:3px 10px;background:#eef0f3;color:#3d4753}.ca .dh em.g{background:#e0f5ec;color:#125c40}
+                .ca label.pl{padding:11px 0;margin:0}.ca label.pl:last-child{border-bottom:0}.ca label.pl span{flex:1;min-width:0;overflow-wrap:anywhere}.ca label.pl i{font-style:normal;font-size:13px;color:#5f6874;text-align:right}
+                .ca label.pl i.g{color:#187250}.ca input[type=checkbox]{accent-color:#187250;flex:none}.ca .big{display:block;width:100%;min-height:48px;margin:10px 0 0;font-size:16px;font-weight:700}
+                .ca button:disabled{opacity:.45;cursor:default}.ca .txt{background:none;border:0;color:#125c40;font-weight:700;padding:4px 0;margin:0}.ca .no{background:none;border:0;color:#b42318}
+                .ca .sg{display:flex;flex-wrap:wrap;gap:4px;background:#e9ebee;border-radius:24px;padding:4px;margin:10px 0}.ca .sg button{flex:1 0 auto;margin:0;background:none;color:#3d4753;font-weight:700;min-height:40px}
+                .ca .sg button.on{background:#fff;color:#125c40}
+                @media(prefers-color-scheme:dark){.ca .dh{border-color:#3a424c}.ca .dh em{background:#323a44;color:#d3dae1}.ca .dh em.g{background:#1d4034;color:#8fe8c4}.ca label.pl i{color:#a3adb8}.ca label.pl i.g,.ca .txt{color:#8fe3c9}
+                .ca .no{color:#f5a97a}.ca .sg{background:#1a1f25}.ca .sg button{color:#cfd5dc}.ca .sg button.on{background:#323a44;color:#8fe3c9}}</style>
+                <div class="ca"><div id="closed" class="card warn" style="display:none">Die Online-Anmeldung ist geschlossen. Bitte an die Turnierleitung wenden.</div>
+                <div id="msg" class="card ok" style="display:none"></div>
                 <div id="role"><p>Wer meldet?</p>
-                 <button type="button" data-role="self">Ich spiele selbst</button><button type="button" class="light" data-role="coach">Ich bin Betreuer/in</button></div>
-                <div id="self" style="display:none"><h3>Spieler/in</h3>
+                 <button type="button" class="big" data-role="self">Ich spiele selbst</button><button type="button" class="light big" data-role="coach">Ich betreue</button></div>
+                <div id="self" style="display:none"><h3>Ich spiele selbst</h3>
                  <p class="muted">Eigenen Namen suchen (Vorname, Nachname oder Verein) und auswählen.</p>
                  <input type="search" id="cq" placeholder="z. B. Brandt Elbinsel" autocomplete="off"><div id="hits"></div>
-                 <div id="chosen" class="card" style="display:none"></div></div>
-                <div id="coach" style="display:none"><h3>Betreuer/in</h3>
+                 <div id="chosen" style="display:none"></div></div>
+                <div id="coach" style="display:none"><h3>Ich betreue</h3>
                  <select id="club"><option value="">Verein wählen</option></select>
-                 <div id="clubList"></div>
-                 <div id="coachBtns" style="display:none"><button type="button" data-send="1">Ausgewählte anmelden</button>
-                 <button type="button" class="light" data-send="0">Ausgewählte abmelden</button></div></div>
-                <div id="msg" class="card ok" style="display:none"></div>
+                 <div id="seg" class="sg" style="display:none"></div><div id="clubList"></div>
+                 <div id="coachBtns" style="display:none"><button type="button" class="big" id="cin" data-send="1"></button>
+                 <button type="button" class="light big" id="cout" data-send="0"></button></div></div></div>
                 <script>(function(){
-                var base=location.pathname.replace(/\\/$/,''),data={players:[],clubs:[],open:true},me=null;
-                var lbl={'':'nicht angemeldet','present':'angemeldet ✓','withdrawn':'endgültig abgemeldet','locked':'Klasse läuft schon'};
+                var base=location.pathname.replace(/\\/$/,''),data={players:[],clubs:[],days:[],open:true},me=null,day=null,sel={},pick={};
+                var lbl={'':'offen','present':'angemeldet','later':'kommt später','withdrawn':'abgemeldet','locked':'Klasse läuft schon'};
+                var one={'':'nicht angemeldet','present':'angemeldet ✓','withdrawn':'endgültig abgemeldet','locked':'Klasse läuft schon'};
                 function $(i){return document.getElementById(i);}
                 function esc(s){return (s||'').replace(/[<>&"]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];});}
                 function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');}
+                function show(i,on){$(i).style.display=on?'block':'none';}
+                function find(id){return data.players.filter(function(x){return x.id===id;})[0];}
+                function ks(p,d){return p.k.filter(function(k){return !d||k.d===d;});}
+                function pre(d){return d?(d.t?'heute':d.n):'';}
+                function dayOf(v){return data.days.filter(function(x){return x.d===v;})[0];}
                 function load(){return fetch(base+'/daten.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){data=d;
-                 $('closed').style.display=d.open?'none':'block';$('role').style.display=d.open&&!$('self').offsetParent&&!$('coach').offsetParent?'block':$('role').style.display;
-                 if(!d.open){$('role').style.display='none';$('self').style.display='none';$('coach').style.display='none';}
-                 var sel=$('club');if(sel.options.length<=1)d.clubs.forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=c;sel.appendChild(o);});
+                 show('closed',!d.open);if(!d.open){show('role',0);show('self',0);show('coach',0);}
+                 if(day===null){var h=d.days.filter(function(x){return x.t;})[0];day=d.days.length?(h||d.days[0]).d:'';}
+                 var c=$('club');if(c.options.length<=1)d.clubs.forEach(function(x){var o=document.createElement('option');o.value=x;o.textContent=x;c.appendChild(o);});
                  hits();club();if(me)choose(me);});}
-                document.addEventListener('click',function(e){var r=e.target.closest('[data-role]');if(r){$('role').style.display='none';$(r.dataset.role).style.display='block';return;}
-                 var s=e.target.closest('[data-send]');if(s){var ids=[].slice.call(document.querySelectorAll('#clubList input:checked')).map(function(x){return x.value;});
-                  if(!ids.length){msg('Bitte zuerst Personen auswählen.',false);return;}send(ids,s.dataset.send==='1');return;}
-                 var m=e.target.closest('[data-me]');if(m){send([me],m.dataset.me==='1');return;}
-                 var a=e.target.closest('#hits a');if(a){e.preventDefault();choose(a.dataset.id);}});
+                document.addEventListener('click',function(e){function at(q){return e.target.closest(q);}
+                 var r=at('[data-role]');if(r){show('role',0);show(r.dataset.role,1);return;}
+                 var s=at('[data-send]');if(s){send(ids(),s.dataset.send==='1',null,day);return;}
+                 var m=at('[data-me]');if(m){var w=m.dataset.me;send([me],w==='1'||w==='k',w==='k'?chosenClasses():null,'');return;}
+                 var u=at('[data-undo]');if(u){e.preventDefault();send([me],false,[u.dataset.undo],'');return;}
+                 var g=at('[data-day]');if(g){day=g.dataset.day;sel={};club();return;}
+                 if(at('#all')){var l=[].slice.call(document.querySelectorAll('#clubList input:not(:disabled)')),on=l.some(function(x){return !x.checked;});l.forEach(function(x){sel[x.value]=on;});club();return;}
+                 var a=at('#hits a');if(a){e.preventDefault();pick={};choose(a.dataset.id);}});
+                document.addEventListener('change',function(e){var x=e.target;if(x.closest('#clubList')){sel[x.value]=x.checked;btns();}
+                 if(x.dataset&&x.dataset.k){pick[x.dataset.k]=x.checked;count();}});
                 function hits(){var w=norm($('cq').value).split(/\\s+/).filter(function(x){return x;});
                  var h=w.length?data.players.filter(function(p){return w.every(function(x){return norm(p.n+' '+p.c).indexOf(x)>=0;});}).slice(0,30):[];
-                 $('hits').innerHTML=h.map(function(p){return '<a class="card" href="#" data-id="'+esc(p.id)+'"><div class="row"><b>'+esc(p.n)+'</b><span class="muted">'+lbl[p.s]+'</span></div><div class="muted">'+esc(p.c)+'</div></a>';}).join('');}
+                 $('hits').innerHTML=h.map(function(p){return '<a class="card" href="#" data-id="'+esc(p.id)+'"><div class="row"><b>'+esc(p.n)+'</b><span class="muted">'+state(p,'')+'</span></div><div class="muted">'+esc(p.c)+'</div></a>';}).join('');}
                 $('cq').addEventListener('input',hits);
-                function choose(id){me=id;var p=data.players.filter(function(x){return x.id===id;})[0];if(!p)return;var c=$('chosen');c.style.display='block';
-                 $('hits').innerHTML='';$('cq').value='';
-                 c.innerHTML='<b>'+esc(p.n)+'</b><div class="muted">'+esc(p.c)+' · '+lbl[p.s]+'</div>'+(p.s==='withdrawn'||p.s==='locked'?'<p class="warn">Online nicht mehr änderbar – bitte an die Turnierleitung wenden.</p>':
-                 '<button type="button" data-me="1">Ich bin da – anmelden</button><button type="button" class="light" data-me="0">Ich komme nicht – abmelden</button>');}
-                function club(){var c=$('club').value,l=$('clubList');
-                 if(!c){l.innerHTML='';$('coachBtns').style.display='none';return;}
-                 var ps=data.players.filter(function(p){return p.c===c;});
-                 l.innerHTML='<div class="card">'+ps.map(function(p){var off=p.s==='withdrawn'||p.s==='locked';return '<label class="pl"><input type="checkbox" value="'+esc(p.id)+'"'+(off?' disabled':'')+'><span><b>'+esc(p.n)+'</b><div class="muted">'+lbl[p.s]+'</div></span></label>';}).join('')+'</div>';
-                 $('coachBtns').style.display=ps.length?'block':'none';}
-                $('club').addEventListener('change',club);
+                function state(p,d){var k=ks(p,d),n=k.filter(function(x){return x.s==='present';}).length;
+                 if(!k.length)return one[p.s];if(k.length>1&&n>0&&n<k.length)return n+' von '+k.length;
+                 var s=k.every(function(x){return x.s===k[0].s;})?k[0].s:'';return lbl[s];}
+                function chosenClasses(){return [].slice.call(document.querySelectorAll('#chosen input[data-k]:checked:not(:disabled)')).map(function(x){return x.dataset.k;});}
+                function count(){var n=chosenClasses().length,b=$('kin');if(b){b.disabled=!n;b.textContent='Ausgewählte anmelden'+(n?' ('+n+(n===1?' Klasse)':' Klassen)'):'');}}
+                function choose(id){me=id;var p=find(id);if(!p)return;$('hits').innerHTML='';$('cq').value='';show('chosen',1);
+                 var h='<div class="card"><b>'+esc(p.n)+'</b><div class="muted">'+esc(p.c)+'</div></div>',free=0,ds=data.days.length?data.days:[null];
+                 ds.forEach(function(d){var k=ks(p,d&&d.d);if(!k.length)return;var n=k.filter(function(x){return x.s==='present';}).length;
+                  h+='<div class="card"><div class="dh"><span>'+(d?(d.t?'Heute, '+d.n:esc(d.l)):'Klassen')+'</span><em class="'+(n?'g':'')+'">'+(n?n+' von '+k.length+' angemeldet':'offen')+'</em></div>'+
+                   k.map(function(x){var on=x.s==='present',off=x.x||on;if(!off){free++;if(pick[x.c]===undefined)pick[x.c]=!d||d.t;}
+                    return '<label class="pl"><input type="checkbox" data-k="'+esc(x.c)+'"'+(on||!off&&pick[x.c]?' checked':'')+(off?' disabled':'')+'><span>'+esc(x.c)+'</span>'+
+                     (on&&!x.x?'<i class="g">angemeldet<br><button type="button" class="txt" data-undo="'+esc(x.c)+'">zurücknehmen</button></i>':'<i class="'+(on?'g':'')+'">'+lbl[x.s]+'</i>')+'</label>';}).join('')+'</div>';});
+                 var lock=p.s==='withdrawn'||p.s==='locked';
+                 if(lock)h+='<p class="warn">Online nicht mehr änderbar – bitte an die Turnierleitung wenden.</p>';
+                 else if(!p.k.length)h+='<p class="muted">'+one[p.s]+'</p><button type="button" class="big" data-me="1">Ich bin da – anmelden</button>';
+                 else if(free)h+='<button type="button" class="big" id="kin" data-me="k"></button>'+(data.days.length?'<button type="button" class="light big" data-me="1">Für alle Tage anmelden</button>':'');
+                 if(!lock)h+='<button type="button" class="big no" data-me="0">Ich komme nicht</button>';
+                 $('chosen').innerHTML=h;count();}
+                function ids(){return [].slice.call(document.querySelectorAll('#clubList input:checked')).map(function(x){return x.value;});}
+                function btns(){var n=ids().length,f=data.days.length?(day?' für '+pre(dayOf(day)):' für alle Tage'):'';
+                 $('cin').textContent=(n?n+(n===1?' Person':' Personen'):'Ausgewählte')+f+' anmelden';$('cout').textContent=(f?f.slice(1).replace('für','Für'):'Ausgewählte')+' abmelden';
+                 $('cin').disabled=$('cout').disabled=!n;}
+                function club(){var c=$('club').value,l=$('clubList');show('coachBtns',c);$('seg').style.display=c&&data.days.length?'flex':'none';
+                 if(!c){l.innerHTML='';return;}
+                 $('seg').innerHTML=data.days.map(function(d){return '<button type="button" data-day="'+d.d+'"'+(day===d.d?' class="on"':'')+'>'+(d.t?'Heute':esc(d.n))+'</button>';}).join('')+'<button type="button" data-day=""'+(day===''?' class="on"':'')+'>Alle Tage</button>';
+                 var ps=data.players.filter(function(p){return p.c===c;}),d=dayOf(day);
+                 l.innerHTML='<div class="card"><div class="dh"><span>'+(d?esc(d.l):data.days.length?'Alle Tage':ps.length+(ps.length===1?' Person':' Personen'))+'</span><button type="button" class="txt" id="all">Alle auswählen</button></div>'+ps.map(function(p){
+                  var k=ks(p,day),no=day&&p.k.length&&!k.length,off=no||p.s==='withdrawn'||p.s==='locked'||k.length&&k.every(function(x){return x.x;}),st=no?'':state(p,day);
+                  var other=no?'nur am '+data.days.filter(function(x){return p.k.some(function(y){return y.d===x.d;});}).map(function(x){return x.n;}).join(', '):k.map(function(x){return x.c;}).join(', ');
+                  return '<label class="pl"><input type="checkbox" value="'+esc(p.id)+'"'+(off?' disabled':sel[p.id]?' checked':'')+'><span><b>'+esc(p.n)+'</b><div class="muted">'+esc(other)+'</div></span><i class="'+(st.indexOf('angemeldet')===0?'g':'')+'">'+st+'</i></label>';}).join('')+'</div>';
+                 btns();}
+                $('club').addEventListener('change',function(){sel={};club();});
                 function msg(t,ok){var m=$('msg');m.style.display='block';m.className='card '+(ok?'ok':'warn');m.textContent=t;scrollTo(0,0);}
-                function send(ids,present){fetch(base+'/melden',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
-                 body:'ids='+encodeURIComponent(ids.join(','))+'&anwesend='+(present?'1':'0')}).then(function(r){return r.json();}).then(function(d){msg(d.msg,d.ok);load();})
+                function send(ids,present,ks,d){fetch(base+'/melden',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+                 body:'ids='+encodeURIComponent(ids.join(','))+'&anwesend='+(present?'1':'0')+(ks?'&klassen='+encodeURIComponent(ks.map(encodeURIComponent).join(',')):'')+(d?'&tag='+d:'')})
+                 .then(function(r){return r.json();}).then(function(x){msg(x.msg,x.ok);sel={};pick={};load();})
                  .catch(function(){msg('Keine Verbindung – bitte später noch einmal versuchen.',false);});}
                 load();})();
                 </script>

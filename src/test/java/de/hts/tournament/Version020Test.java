@@ -241,8 +241,8 @@ class Version020Test {
         PlayingClass ko = t.createNextPhase(c, TournamentMode.KNOCKOUT, 2, 4, new Random(1));
         Match m = t.matchesOf(ko).get(0);
         assertEquals(4, t.winningSets(m));
-        t.recordResult(m, List.of(new int[]{11, 5}), 1);    // A gibt auf
-        assertEquals(0, m.getSetsA());
+        t.recordResult(m, List.of(new int[]{11, 5}), 1);    // A gibt auf – 1.27.0: der gespielte Satz bleibt
+        assertEquals(1, m.getSetsA());
         assertEquals(4, m.getSetsB());
     }
 

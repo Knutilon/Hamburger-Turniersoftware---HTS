@@ -40,6 +40,8 @@ public class Stress {
     static void swissRepeats(long seed, Tournament t) {
         for (PlayingClass c : t.getClasses()) {
             if (c.getMode() != TournamentMode.SWISS || c.isBadeni() || !c.getWithdrawn().isEmpty() || !c.getSwissPaused().isEmpty() || c.getGroups().get(0).size() > 10) continue;
+            // 1.27.0: jemand hat zwischendurch pausiert (ungerade Zahl, aber Runde ohne Freilos) – dann kann eine Wiederholung unvermeidbar sein
+            if (c.getGroups().get(0).size() % 2 == 1 && c.getSwissByes().contains(null)) continue;
             Set<String> seen = new HashSet<>();
             for (Match m : t.matchesOf(c)) if (!seen.add(SwissSystem.key(m.getA(), m.getB()))) bug(seed, "Schweizer Wiederholung", c.getGroups().get(0).size() + " Personen");
             List<String> byes = c.getSwissByes().stream().filter(Objects::nonNull).toList();
@@ -259,8 +261,9 @@ public class Stress {
                 int need = t.getWinningSets(), w = 0, l = 0;
                 while (w < need) { if (l < need - 1 && r.nextInt(3) == 0) { sets.add(aw ? new int[]{r.nextInt(10), 11} : new int[]{11, r.nextInt(10)}); l++; } else { int lo = r.nextInt(14); int hi = lo >= 10 ? lo + 2 : 11; sets.add(aw ? new int[]{hi, lo} : new int[]{lo, hi}); w++; } }
                 if (ret > 0) sets = sets.subList(0, Math.max(0, sets.size() - 1 - r.nextInt(2)));
-                List<int[]> fs = sets; name = "Ergebnis" + (ret > 0 ? " Aufgabe" : "");
-                step(seed, name, () -> t.recordResult(m, fs, ret));
+                if (ret > 0 && q.nextBoolean()) { ret += 2; sets = List.of(); }        // 1.27.0: nicht angetreten
+                List<int[]> fs = sets; name = "Ergebnis" + (ret > 2 ? " nicht angetreten" : ret > 0 ? " Aufgabe" : ""); final int rt = ret;
+                step(seed, name, () -> t.recordResult(m, fs, rt));
             } else if (op < 62 && !done.isEmpty()) {
                 Match m = done.get(r.nextInt(done.size()));
                 step(seed, "korrigieren", () -> t.correctResult(m, r.nextBoolean() ? List.of(new int[]{4, 11}, new int[]{4, 11}, new int[]{4, 11}) : List.of(new int[]{11, 4}, new int[]{11, 4}, new int[]{11, 4}), 0, true));
@@ -368,6 +371,9 @@ public class Stress {
         cur = t;
         t.setName("Fuzz " + seed);
         t.setTableCount(2 + r.nextInt(30));
+        Random neu = new Random(seed * 17 + 3);                      // 1.27.0: neue Modi, zwei Tage, Anmeldung je Klasse
+        java.time.LocalDate day = java.time.LocalDate.now();
+        if (neu.nextInt(3) == 0) { t.setDate(day); t.setEndDate(day.plusDays(1)); }
         int classes = 2 + r.nextInt(5);
         for (int i = 0; i < classes; i++) {
             String name = "K" + i;
@@ -383,8 +389,9 @@ public class Stress {
             } else for (Player p : ps) t.assign(p, c);
             boolean seeded = r.nextBoolean();
             int entrants = n;
-            final int m0 = mode;
-            boolean drawn = step(seed, "auslosen m" + mode + " n" + n + (dbl ? " Doppel" : ""), () -> {
+            final int m0 = neu.nextInt(4) == 0 && n >= 4 ? 9 + neu.nextInt(3) : mode;
+            if (t.isMultiDay()) { c.setDay(neu.nextBoolean() ? day : day.plusDays(1)); for (Player p : ps) if (neu.nextInt(4) == 0) step(seed, "Klassenstand", () -> { t.setAttendance(p, List.of(c), Attendance.UNKNOWN, null); t.checkInOn(p, t.dayOf(c)); }); }
+            boolean drawn = step(seed, "auslosen m" + m0 + " n" + n + (dbl ? " Doppel" : ""), () -> {
                 switch (m0) {
                     case 0, 1 -> t.drawKnockout(c, seeded, r);
                     case 2, 3 -> { c.setGroupsBySize(r.nextBoolean()); c.setGroupCount(Math.max(1, Math.min(entrants / 3, 1 + r.nextInt(8)))); t.drawGroups(c, seeded, r); }
@@ -393,10 +400,13 @@ public class Stress {
                     case 6 -> t.drawDoubleKo(c, seeded, r);
                     case 7 -> { c.setGroupsBySize(false); c.setGroupCount(Math.max(1, Math.min(entrants / 4, 2 + r.nextInt(4))));
                         t.drawGroupsWithExemption(c, t.exemptSuggestion(c, r), 3, seeded, r); }
+                    case 9 -> { if (c.isDoubles()) t.drawKnockout(c, seeded, r); else t.drawChampionship(c, r); }
+                    case 10 -> t.drawPlan(c, Plan.Kind.MAIN_CONSOLATION, seeded, new Tournament.PlanOptions(List.of(), List.of(), neu.nextBoolean(), neu.nextBoolean(), Plan.CUTOFF_ALL), r);
+                    case 11 -> t.drawPlan(c, Plan.Kind.CONTINUED, seeded, new Tournament.PlanOptions(List.of(), List.of(), true, false, neu.nextBoolean() ? Plan.CUTOFF_ALL : 4), r);
                     default -> { c.setGroupsBySize(false); c.setGroupCount(Math.max(1, entrants / 4)); t.drawGroups(c, seeded, r); }
                 }
             });
-            if (drawn) step(seed, "starten m" + mode, () -> t.startClass(c));
+            if (drawn) step(seed, "starten m" + m0, () -> t.startClass(c));
         }
         check(seed, t, "nach Start");
         if (r.nextInt(3) == 0) roundtrip(seed, t, "nach Start");

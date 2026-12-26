@@ -598,6 +598,7 @@ public final class DrawView {
     public static String modeText(PlayingClass c) {
         if (c.getMode() == TournamentMode.PLAN && c.getPlan() != null) return c.getPlan().getKind().getLabel();
         if (c.getMode() == TournamentMode.SWISS && c.isBadeni()) return "Schweizer System nach Badeni";
+        if (c.isChampionship()) return "Hamburger Meisterschaft";                 // 1.27.0 (#279)
         return c.getMode().getLabel();
     }
 
@@ -678,6 +679,9 @@ public final class DrawView {
                 long byes = c.getDraw().stream().filter(java.util.Objects::isNull).count();
                 settingsSummary.setText(c.getDraw().size() + "er-Feld" + (byes > 0 ? " · " + byes + (byes == 1 ? " Freilos" : " Freilose") : "")
                         + open + state);
+                List<String> half = tournament.championshipHalfProblems(c);                           // 1.27.0 (#279)
+                if (!half.isEmpty()) settingsSummary.setText(settingsSummary.getText() + " · ⚠ Gruppe " + String.join(", ", half)
+                        + ": Erster und Zweiter in derselben Hälfte");
                 settingsSummary.setTooltip(new Tooltip(summary(c)));
             } else if (c.getMode() == TournamentMode.SWISS && c.isDrawn()) {                            // 1.26.0 (#264)
                 settingsSummary.setText((c.isStarted() ? "" : "Runde 1 von " + tournament.swissRounds(c)) + (c.isStarted() ? open.substring(3) : open) + state);
@@ -1027,7 +1031,7 @@ public final class DrawView {
         List<Tournament.ScheduleQuestion> waiting = c == null || c.isPaused() ? List.of() : tournament.waitingRounds(c);
         for (Tournament.ScheduleQuestion q : waiting) {
             Label l = new Label(q.label() + " wartet laut Zeitplan bis "
-                    + q.planned().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")) + " Uhr.");
+                    + tournament.clock(q.planned()) + " Uhr.");
             l.getStyleClass().add("criteria");
             l.setWrapText(true);
             Button now = new Button("Runde jetzt starten");
@@ -1095,7 +1099,7 @@ public final class DrawView {
     private void fillRankingMenu(PlayingClass c) {
         List<GroupRanking.Criterion> order = c.getRanking();
         String now = GroupRanking.label(order);
-        rankingBtn.setText("Gruppenranking: " + now);
+        rankingBtn.setText("Gruppenranking: " + now.replace(", direkter Vergleich", ", Vergleich"));
         rankingTip.setText("Reihenfolge: " + GroupRanking.text(order));
         Label text = new Label("Es zählt: " + GroupRanking.text(order));
         text.getStyleClass().add("hint");
@@ -1497,14 +1501,15 @@ public final class DrawView {
         for (var e : slots) {
             de.hts.player.Player p = byId.get(e.getKey());
             if (p == null) continue;
-            de.hts.player.Attendance a = p.getAttendance();
+            de.hts.player.Attendance a = tournament.attendanceIn(p, c);
+            java.time.LocalTime lateAt = p.getLaterAt(tournament.rootOf(c).getName());
             Label sl = new Label(e.getValue());
             sl.getStyleClass().add("hint");
             Label name = new Label(p.getDisplayName());
             name.getStyleClass().add("class-name");
             name.setMinWidth(Region.USE_PREF_SIZE);
             Label st = new Label(a == de.hts.player.Attendance.PRESENT ? "✓ angemeldet" : a == de.hts.player.Attendance.LATER
-                    ? "◷ kommt später" + (p.getLaterAt() == null ? "" : " · ab " + p.getLaterAt().format(LaterDialog.HM)) : a.getLabel());
+                    ? "◷ kommt später" + (lateAt == null ? "" : " · ab " + lateAt.format(LaterDialog.HM)) : a.getLabel());
             st.getStyleClass().add(a == de.hts.player.Attendance.PRESENT ? "chip-free" : "later-chip");
             if (a == de.hts.player.Attendance.PRESENT) st.getStyleClass().add("chip");
             VBox card = new VBox(6, sl, name, st);
@@ -1516,7 +1521,9 @@ public final class DrawView {
                 here.setMinWidth(Region.USE_PREF_SIZE);
                 here.setDisable(a == de.hts.player.Attendance.WITHDRAWN);
                 here.setOnAction(ev -> {
-                    tournament.setAttendance(p, de.hts.player.Attendance.PRESENT);
+                    // 1.27.0 (#276): bei verschiedenen Ständen nur für diese Klasse
+                    if (p.hasClassStates()) tournament.setAttendance(p, List.of(tournament.rootOf(c)), de.hts.player.Attendance.PRESENT, null);
+                    else tournament.setAttendance(p, de.hts.player.Attendance.PRESENT);
                     if (tournament.exemptWaiting(c).isEmpty()) {
                         tournament.resumeClass(c);
                         status.accept(p.getDisplayName() + " angemeldet – alle Freigestellten sind da, die KO-Runde ist gestartet.");
@@ -1746,7 +1753,8 @@ public final class DrawView {
         }
         int r = tournament.swissRounds(c);
         swissPreview.setText("→ " + n + " Teilnehmende · " + r + " Runden à " + (n / 2) + " Spiele"
-                + (n % 2 == 1 ? " + 1 Freilos" : "") + " · Vorschlag: " + de.hts.tournament.SwissSystem.defaultRounds(n)
+                + (n % 2 == 1 ? " + 1 Freilos" : "") + " · Vorschlag: " + (c.isBadeni() ? de.hts.tournament.BadeniSystem.defaultRounds(n)
+                : de.hts.tournament.SwissSystem.defaultRounds(n))
                 + ", höchstens " + de.hts.tournament.SwissSystem.maxRounds(n));
     }
 
@@ -1763,7 +1771,8 @@ public final class DrawView {
         return "Schweizer System\n" + head + (!c.isDrawSeeded() ? "1. Runde zufällig ausgelost.\n" : rule
                 ? "1. Runde: Die bessere Hälfte nach TTR ist gesetzt, die übrigen wurden zugelost.\n" : "1. Runde: obere gegen untere Hälfte der Setzliste.\n")
                 + "Danach spielen Personen mit gleich vielen Siegen gegeneinander, niemand zweimal.\n"
-                + (rule ? "Wertung: Siege (Freilos zählt als Sieg), Buchholz, direkter Vergleich, Feinbuchholz, Satz- und Balldifferenz.\n"
+                + (rule ? (c.getSwissRules() >= 2 ? "Wertung: Siege (Freilos zählt als Sieg), Buchholz, Feinbuchholz, direkter Vergleich, Los.\n"
+                : "Wertung: Siege (Freilos zählt als Sieg), Buchholz, direkter Vergleich, Feinbuchholz, Satz- und Balldifferenz.\n")
                 + "Buchholz: Summe der Siege aller Gegner; ein Freilos zählt mit den Siegen des Tabellenletzten."
                 : "Wertung: Punkte (Siege + Freilos), Buchholz, Feinbuchholz, Satz- und Balldifferenz.") + paused;
     }
@@ -2003,7 +2012,9 @@ public final class DrawView {
         boolean seedsEditable = !presentation && !c.isSideClass() && tournament.matchesOf(c).stream()
                 .allMatch(m -> m.getStatus() == MatchStatus.PLANNED || m.getStatus() == MatchStatus.QUEUED) && !tournament.rootOf(c).isFinished();
         Label hint = new Label(switch (p.getKind()) {
-            case MAIN_CONSOLATION -> "Hauptrunde und Trostrunde mit getrennten Endergebnissen.";
+            case MAIN_CONSOLATION -> p.isLoserConsolation()
+                    ? "Wer sein erstes Spiel verliert, spielt in der Trostrunde weiter. Getrennte Endergebnisse."
+                    : "Hauptrunde und Trostrunde mit getrennten Endergebnissen.";
             case CONTINUED -> "Fortgesetztes K.-o.-System: auch die Verlierer spielen ihre Plätze in eigenen Bäumen aus.";
             case DOUBLE -> "Doppeltes K.-o.-System: erst die zweite Niederlage scheidet aus. Gewinnt im Finale die Siegerin/der Sieger "
                     + "der Trostrunde, folgt ein Stichkampf.";
@@ -2298,6 +2309,15 @@ public final class DrawView {
             r++;
         }
         card.getChildren().add(table);
+        String annul = tournament.annulNote(current, g);                          // 1.27.0 (#271)
+        if (annul != null) {
+            Label note = new Label(annul);
+            note.getStyleClass().add("hint");
+            note.setWrapText(true);
+            note.setMinHeight(Region.USE_PREF_SIZE);
+            note.setMaxWidth(420);
+            card.getChildren().add(note);
+        }
         if (showQual) {
             Label q = new Label(current.getNextPhase() == TournamentMode.PLACEMENT ? "Grün = spielt in der Endgruppe um Platz 1–4"
                     : "Grün = zieht in Phase " + (tournament.phaseNumber(current) + 1) + " (" + nextLabel(current.getNextPhase()) + ") ein");
@@ -2720,7 +2740,7 @@ public final class DrawView {
                     if (e != null) byId.put(id, e);
                 }
             }
-            if (m.getStatus() == MatchStatus.DONE && m.getRetired() == 0) koSets = Math.max(koSets, m.getPoints().size());
+            if (m.getStatus() == MatchStatus.DONE && (m.getRetired() == 0 || m.hasPlayedSets())) koSets = Math.max(koSets, m.getPoints().size());
         }
         double w = 0, vorgabe = 0;
         for (Entrant e : byId.values()) {
@@ -2815,7 +2835,7 @@ public final class DrawView {
         if (m.getStatus() == MatchStatus.DONE) {
             String s = m.getSetsText();
             if (m.getRetired() == 0 && !s.startsWith("kampflos")) return "";
-            return s.startsWith("kampflos") ? "kampflos" : "Aufgabe";
+            return s.startsWith("kampflos") ? "kampflos" : m.isNoShow() ? "nicht angetreten" : "Aufgabe";
         }
         MatchStatus s = tournament.shownStatus(m);
         return s == MatchStatus.PLANNED ? "" : s.getLabel();
@@ -2876,7 +2896,7 @@ public final class DrawView {
         Tooltip.install(row, new Tooltip(tip));
         if (done) {
             row.getStyleClass().add(won ? "ko-winner" : "ko-loser");
-            if (m.getRetired() == 0) {
+            if (m.getRetired() == 0 || m.hasPlayedSets()) {
                 HBox sets = new HBox();
                 sets.setAlignment(Pos.CENTER_RIGHT);
                 for (int[] p : m.getPoints()) {
@@ -3450,7 +3470,7 @@ public final class DrawView {
         if (m != null && corrNewPairs.contains(m)) card.getStyleClass().add("corr-new-pair");
         if (m != null) {
             if (m.getStatus() == MatchStatus.DONE && !m.getSetsText().isEmpty()) {
-                Label sets = new Label(m.getSetsText().startsWith("Aufgabe") || m.getSetsText().startsWith("kampflos")
+                Label sets = new Label(m.getRetired() != 0 || m.getSetsText().startsWith("kampflos")
                         ? m.getSetsText() : "Sätze: " + m.getSetsText().replace(", ", " · "));
                 sets.getStyleClass().add("card-sets");
                 card.getChildren().add(sets);
@@ -3781,10 +3801,12 @@ public final class DrawView {
         }
         try {
             boolean sd = !c.isDrawn() || c.isDrawSeeded();
-            if (c.getMode() == TournamentMode.GROUPS) tournament.drawGroups(c, sd, random);
+            if (c.isChampionship()) tournament.drawChampionship(c, random);
+            else if (c.getMode() == TournamentMode.GROUPS) tournament.drawGroups(c, sd, random);
             else if (c.getMode() == TournamentMode.SWISS && c.isBadeni()) tournament.drawBadeni(c, random);
             else if (c.getMode() == TournamentMode.SWISS) tournament.drawSwiss(c, sd, random);
-            else if (c.getMode() == TournamentMode.PLAN) tournament.drawDoubleKo(c, sd, random);
+            else if (c.getMode() == TournamentMode.PLAN) tournament.drawPlan(c, c.getPlan() == null ? de.hts.tournament.Plan.Kind.DOUBLE
+                    : c.getPlan().getKind(), sd, Tournament.planOptionsPhase1(c), random);
             else tournament.drawKnockout(c, sd, random);
             status.accept("„" + c.getName() + "“ " + (again ? "neu " : "") + "ausgelost (" + summary(c) + ").");
             onChanged.run();
@@ -3807,7 +3829,7 @@ public final class DrawView {
     String summary(PlayingClass c) {
         if (c == null || !c.isDrawn()) return "";
         StringBuilder sb = new StringBuilder(switch (c.getMode()) {
-            case GROUPS -> "Gruppenphase · " + c.getGroups().size() + " Gruppen";
+            case GROUPS -> (c.isChampionship() ? "Hamburger Meisterschaft · " : "Gruppenphase · ") + c.getGroups().size() + " Gruppen";
             case KNOCKOUT -> "KO-System · " + c.getDraw().size() + "er-Feld" + koCounts(c);
             case SWISS -> (c.isBadeni() ? "Schweizer System nach Badeni · " : "Schweizer System · ") + tournament.swissRounds(c) + " Runden";
             case PLAN -> (c.getPlan() == null ? "Platzierungsplan" : c.getPlan().getKind().getLabel()) + " · "
@@ -3821,7 +3843,11 @@ public final class DrawView {
                     : "keine KO-Qualifikation");
             case NONE -> "";
         });
-        if (c.isPhase()) return sb.append(" · nach Platzierung der Vorphase").toString();
+        if (c.isPhase()) {
+            boolean champ = c.getMode() == TournamentMode.KNOCKOUT
+                    && tournament.findClass(c.getSourceClass()).map(PlayingClass::isChampionship).orElse(false);
+            return sb.append(champ ? " · Gruppensieger nach Gruppennummer gesetzt, Zweite zugelost" : " · nach Platzierung der Vorphase").toString();
+        }
         if (!c.isDrawSeeded()) sb.append(" · zufällig");
         else if (c.getMode() == TournamentMode.GROUPS) sb.append(" · ").append(c.getGroupSeeding().getLabel());
         else sb.append(" · nach Setzung (TTR)");
@@ -3932,6 +3958,9 @@ public final class DrawView {
         List<de.hts.player.Player> unpaid = c.isPhase() ? List.of() : tournament.unpaidIn(c);
         String fees = unpaid.isEmpty() ? "" : "\n\nStartgebühr noch offen (" + unpaid.size() + "): "
                 + String.join(", ", unpaid.stream().map(de.hts.player.Player::getDisplayName).toList());
+        if (tournament.isOtherDay(c, java.time.LocalDate.now())) {                              // 1.27.0 (#275)
+            fees = "\n\n⚠ Diese Klasse ist für " + Tournament.dayLabel(tournament.dayOf(c)) + " eingetragen, nicht für heute." + fees;
+        }
         if (!confirm("Klasse starten", "„" + c.getName() + "“ jetzt starten? Die Spiele werden eingereiht und freie Tische belegt.\n"
                 + "Danach lässt sich die Auslosung nicht mehr ändern." + fees)) return;
         tournament.startClass(c);

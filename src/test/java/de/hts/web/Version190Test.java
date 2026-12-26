@@ -157,6 +157,57 @@ class Version190Test {
         }
     }
 
+    /** 1.27.0 (#276): Meldungen je Klasse und je Turniertag; der Server merkt sie sich über einen Neustart. */
+    @Test
+    void onlineAnmeldungJeKlasseUndTag() throws Exception {
+        ZonedDateTime now = ZonedDateTime.now(ZoneId.of("Europe/Berlin"));
+        Tournament t = tournament("Zwei Tage", now.toLocalDate(), 4);
+        t.setId("anm2");
+        t.setEndDate(now.toLocalDate().plusDays(1));
+        PlayingClass so = t.addClass(new PlayingClass("Offenes Doppel, Müller;Cup"));
+        so.setDay(now.toLocalDate().plusDays(1));
+        PlayingClass dritte = t.addClass(new PlayingClass("Dritte & Klasse"));
+        for (Player p : t.getPlayers()) List.of(so.getName(), dritte.getName()).forEach(p::addRegistration);
+        t.setOnlineCheckin(true);
+        t.setCheckinUntil(LocalTime.of(23, 59));
+        Player p1 = t.getPlayers().get(0), p2 = t.getPlayers().get(1), p3 = t.getPlayers().get(2);
+        List<Publisher.CheckinReport> got = new ArrayList<>();
+        try (Srv s = server()) {
+            upload(s, t);
+            String link = s.base() + "/anmeldung/" + t.getCheckinToken();
+            String data = get(link + "/daten.json").body();
+            assertTrue(data.contains("\"days\":[{") && data.contains("\"c\":\"Dritte & Klasse\""), data);
+            java.util.function.UnaryOperator<String> enc = x -> java.net.URLEncoder.encode(x, StandardCharsets.UTF_8);
+            String res = post(link + "/melden", "ids=" + p1.getId() + "&anwesend=1&klassen=" + enc.apply(enc.apply(so.getName()) + "," + enc.apply(dritte.getName()))).body();
+            assertTrue(res.contains("1 Person angemeldet für Offenes Doppel, Müller;Cup"), res);
+            post(link + "/melden", "ids=" + p1.getId() + "&anwesend=0&klassen=" + enc.apply(enc.apply(dritte.getName())));
+            res = post(link + "/melden", "ids=" + p2.getId() + "&anwesend=1&tag=" + now.toLocalDate().plusDays(1)).body();
+            assertTrue(res.contains("angemeldet für " + Tournament.dayName(now.toLocalDate().plusDays(1))), res);
+            res = post(link + "/melden", "ids=" + p3.getId() + "&anwesend=1").body();
+            assertTrue(res.contains("für alle Tage"), res);
+            try (Publisher pub = new Publisher(s.base(), KEY, t.getId(), Runnable::run, () -> TournamentFile.publishBytes(t), () -> null,
+                    Long.MAX_VALUE, Long.MAX_VALUE)) {
+                pub.setCheckinPollInterval(50);
+                pub.setCheckinPoll(() -> true, got::addAll);
+                long until = System.currentTimeMillis() + 5000;
+                while (got.size() < 4 && System.currentTimeMillis() < until) Thread.sleep(50);
+            }
+        }
+        for (Publisher.CheckinReport r : got) {
+            Player p = t.getPlayers().stream().filter(x -> x.getId().equals(r.id())).findFirst().orElseThrow();
+            if (r.classes().isEmpty()) t.checkinOnline(p, r.present());
+            else t.checkinOnline(p, t.enteredClasses(p).stream().filter(c -> r.classes().contains(c.getName())).toList(), r.present());
+        }
+        assertEquals(4, got.size(), got.toString());
+        assertEquals(Attendance.PRESENT, p1.getAttendance(so.getName()));
+        assertEquals(Attendance.UNKNOWN, p1.getAttendance(dritte.getName()));
+        assertEquals(Attendance.PRESENT, p2.getAttendance(so.getName()));
+        assertEquals(Attendance.UNKNOWN, p2.getAttendance(dritte.getName()));
+        assertFalse(p3.hasClassStates());
+        assertEquals(Attendance.PRESENT, p3.getAttendance());
+        assertEquals(List.of(new Publisher.CheckinReport(3, "a", true)), Publisher.parseReports("{\"n\":3,\"id\":\"a\",\"a\":1,\"t\":5}"), "alter Server");
+    }
+
     @Test
     void anmeldungNurImZeitraum() {
         ZonedDateTime n = ZonedDateTime.of(2026, 12, 6, 10, 0, 0, 0, ZoneId.of("Europe/Berlin"));

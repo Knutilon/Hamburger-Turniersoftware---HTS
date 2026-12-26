@@ -8,7 +8,7 @@ Diese Skripte benutzt Claude beim „kompilieren“. Sie gehören nicht zum Prog
 2. `werkzeuge/einrichten.sh` starten. Es holt die Pakete der neuesten Veröffentlichung von GitHub (`gh`), entnimmt daraus
    Java-Laufzeiten und Bibliotheken (Maven Central ist meist gesperrt) und legt alles nach `/home/claude/work`.
    Voraussetzungen: JDK 21, `gh`, `unzip`, `zip`, für Bilder und Bedientests `xvfb-run`.
-3. Probe: `/home/claude/work/build.sh` – alle Tests müssen bestehen (Stand 1.26.0: 413).
+3. Probe: `/home/claude/work/build.sh` – alle Tests müssen bestehen (Stand 1.27.0: 439).
 
 Andere Orte: Umgebungsvariablen `WERK`, `HTS`, `HSP` und `ZIEL` (Ordner der fertigen Pakete, Vorgabe `/home/claude`).
 Skripte immer hier im Repository ändern und danach nach `/home/claude/work` kopieren.
@@ -26,9 +26,9 @@ Skripte immer hier im Repository ändern und danach nach `/home/claude/work` kop
 | `hsp-build.sh`, `hsp-pack.sh 0.5.0`, `relurl-hsp.py 0.5.0` | dasselbe für HSP |
 | `stress/run.sh 0 600` und `600 1000` | 1.000 zufällige Turniere (auch Einreihung, Vorziehen, Gruppenranking); erste Zeile muss „0 FEHLER“ melden |
 | `rundgang/walk.sh` | fester Rundgang durch Teilnehmende, Klassen und Urkunden; muss „FEHLER 0“ melden |
-| `rundgang/monkey.sh 1 1500` | zufällige Bedienung (Startzahl, Schritte); muss „FEHLERARTEN 0“ melden |
+| `rundgang/monkey.sh 1 1500` | zufällige Bedienung (Startzahl, Schritte; gerade Startzahl = zwei Turniertage); muss „FEHLERARTEN 0“ melden |
 | `leistung/run.sh 2000` | Zeiten der Oberfläche; alte Fassung zum Vergleich über `MAIN=<Klassenordner>` |
-| `bilder/run.sh 1093 614 false` | Bildschirmfotos nach `/home/claude/work/bilder/out`; dritte Angabe = dunkel. Vierte Angabe `Shot1230`: „Neues Turnier“ und Knopfanordnung, prüft auch das Verhalten und muss „FEHLER 0“ melden; `Shot1240`: Gruppenranking, Warteschlange, Ausrichterprofile (ebenso); `Shot1250`: Klassen, Endergebnis, Live im Internet, Urkunden, Präsentation, Ausrichtung (ebenso); `Shot1260`: Knopfzeilen, KO-Baum, Schweizer System (ebenso) |
+| `bilder/run.sh 1093 614 false` | Bildschirmfotos nach `/home/claude/work/bilder/out`; dritte Angabe = dunkel. Vierte Angabe `Shot1230`: „Neues Turnier“ und Knopfanordnung, prüft auch das Verhalten und muss „FEHLER 0“ melden; `Shot1240`: Gruppenranking, Warteschlange, Ausrichterprofile (ebenso); `Shot1250`: Klassen, Endergebnis, Live im Internet, Urkunden, Präsentation, Ausrichtung (ebenso); `Shot1260`: Knopfzeilen, KO-Baum, Schweizer System (ebenso); `Shot1270`: Teilnehmende je Turniertag, Fenster, Modi (ebenso) |
 | `bilder/live.sh` | Bildschirmfotos der Live-Seiten (Rechner, Tablet, Handy; hell und dunkel) nach `/home/claude/work/bilder/live-out`; braucht einen Browser (Chrome) |
 
 `rundgang`, `leistung` und `bilder` brauchen vorher `build.sh` oder `t1.sh`. Sie greifen auf private Felder der Oberfläche

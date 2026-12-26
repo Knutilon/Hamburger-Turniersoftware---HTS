@@ -6,7 +6,7 @@
 
 # HTS – Hamburger Turniersoftware: Handbuch
 
-Stand: Programmversion **1.26.0**
+Stand: Programmversion **1.27.0**
 
 ## 1. Überblick
 
@@ -86,7 +86,7 @@ Die Turnierübersicht hat diese Reiter:
 
 | Reiter | Inhalt |
 | --- | --- |
-| Turniere | alle Turniere, deren Datum höchstens 14 Tage zurückliegt (auch künftige und solche ohne Datum), das neueste zuerst |
+| Turniere | alle Turniere, deren letzter Tag höchstens 14 Tage zurückliegt (auch künftige und solche ohne Datum), das neueste zuerst |
 | Archivierte Turniere | ältere Turniere; Öffnen, Bearbeiten und Löschen funktionieren hier genauso. Ändert man das Datum, wandert ein Turnier entsprechend. |
 | Ausrichter | Name des Verbands bzw. Vereins und Logo, auf Wunsch mehrere Profile (siehe unten) |
 | Webserver | Adresse und Schlüssel für „Live im Internet“, Liste „Meine Live-Turniere“ (Abschnitt 11) |
@@ -172,6 +172,8 @@ In der Turnierübersicht legt **Neues Turnier** ein Turnier an. Das Fenster hat 
 
 **Von Hand:** Name, Datum und Spieltische selbst eintragen, auf Wunsch ein bestehendes Turnier kopieren oder ein Vorgabeturnier anlegen. **Weitere Einstellungen** klappt Turnierdatei, Testturnier, Nachmeldegebühr, Turnierwelt-Link und Online-Anmeldung auf.
 
+**Mehrtägige Turniere:** Hinter dem Datum steht das freiwillige Feld **bis**. Mit einem Enddatum zeigt HTS überall den Zeitraum („26.–27.12.2026“) und unter dem Seitentitel den heutigen Turniertag. Welche Klasse an welchem Tag spielt, legt man in der Klasse fest (Abschnitt 4, „Turniertage“).
+
 Wer zwischen den Reitern wechselt, behält Name, Datum und Spieltische des jeweiligen Reiters.
 
 Jede Karte zeigt Datum, Anzahl Teilnehmende und Klassen sowie den Status.
@@ -191,7 +193,7 @@ Auf der Seite „Teilnehmende“ liest **Importieren / Exportieren ▾ → XML d
 
 1. XML-Datei wählen. HTS zeigt eine Vorschau mit Teilnehmenden und Konkurrenzen. Jede Konkurrenz hat ein Häkchen **„Importieren“**: Abgewählte Klassen werden nicht angelegt, und wer nur dort gemeldet ist, wird nicht übernommen.
 2. Nach dem Bestätigen werden fehlende Klassen angelegt; sie gelten als **„aus XML importiert“** (wichtig für die Startsperre, Abschnitt 4).
-3. Die Gemeldeten werden als **Meldung** übernommen – „In der Klasse“ ist zunächst leer. Wer am Turniertag anwesend ist (Spalte „Anwesenheit“), erscheint in der Klasse unter „Verfügbar“ und wird von dort übernommen.
+3. Die Gemeldeten werden als **Meldung** übernommen – „In der Klasse“ ist zunächst leer. Wer am Turniertag anwesend ist (Knopf „Anmelden“), erscheint in der Klasse unter „Verfügbar“ und wird von dort übernommen.
 4. **Doppel und Mixed:** Gemeldete Paarungen stehen schon nach dem Import unter „In der Klasse“. Solange eine Person der Paarung noch nicht angemeldet ist, ist sie markiert („noch nicht angemeldet: Name“); ist jemand endgültig abgemeldet, steht „abgemeldet: Name – Doppel auflösen“ dabei. Auslosen und Starten der Klasse sind so lange gesperrt. Wer **ohne Partner/in** gemeldet ist, steht unter „Verfügbar“. Klassen mit „Mixed“ im Namen bekommen automatisch die Einstellung „Mixed“ (Abschnitt 4).
 5. Wartelisten-Meldungen sind **Nachrücker**: Sie kommen nicht in die Klasse, sondern auf die Warteliste.
 
@@ -206,21 +208,24 @@ Ein erneuter Import ergänzt und aktualisiert, löscht aber niemanden. HTS hebt 
 - **Suche:** ein Feld für Name, Jahrgang bzw. Geburtsdatum und Lizenz-Nr.; mehrere Wörter lassen sich kombinieren („Meyer 2012“).
 - **Filter:** Klasse (gemeldet, in der Klasse oder Nachrücker dieser Klasse) und Verein (durchsuchbar) stehen neben der Suche. Unter **Filter und Spalten ▾** liegen Geschlecht und „Nur Nachrücker“. Alle Filter lassen sich kombinieren; passt niemand, setzt **Filter zurücksetzen** alles zurück.
 - **Anwesenheit:** Die Leiste **Alle · Offen · Angemeldet · Später · Abgemeldet** zeigt die Zahlen (passend zu Suche und Filtern) und filtert mit einem Klick.
+- **Mehrere Turniertage:** „Heute offen“ und „Heute angemeldet“ zählen für den heutigen Tag; ist nach einer Klasse gefiltert, zählen alle Zahlen für diese Klasse.
 - **Sortieren** nach Name, TTR und Setzplatz mit einem Klick auf die Überschrift; Personen ohne TTR stehen immer unten.
-- **Spalten:** Name, Anwesenheit, Jahrgang und Geschlecht, Verein, TTR und Klassen (nur die Namen, auch bei Doppel und Mixed). „Geburtsdatum“, „Lizenz-Nr.“ und „Nachrücker“ blendet man unter **Filter und Spalten ▾** ein; HTS merkt sich das. „Setzplatz“ sowie bei Startgebühren „Bezahlt“ und „Gebühr“ erscheinen von selbst.
+- **Spalten:** Name mit Verein darunter, Jahrgang und Geschlecht, danach die Klassen mit ihrem Stand (bei mehreren Turniertagen eine Spalte je Tag). „TTR“, „Geburtsdatum“, „Lizenz-Nr.“ und „Nachrücker“ blendet man unter **Filter und Spalten ▾** ein; HTS merkt sich das. „Setzplatz“ sowie bei Startgebühren „Bezahlt“ und „Gebühr“ erscheinen von selbst.
 - **Setzplatz:** Ist die Liste auf eine aus click-TT importierte Klasse gefiltert, zeigt die Spalte die Rangfolge nach TTR unter den Gemeldeten dieser Klasse. Gleicher TTR ergibt denselben Platz (z. B. 3 und 3, danach 5); ohne TTR stehen alle gemeinsam unten; bei Doppeln zählt der Durchschnitt der Paarung. Endgültig Abgemeldete und Nachrücker bekommen keinen Setzplatz.
 - **Markieren:** mit dem Häkchen am Zeilenanfang (das Häkchen in der Überschrift markiert alle angezeigten) oder wie gewohnt per Klick, Strg+Klick und Umschalt+Klick. Markierte bleiben markiert, auch wenn man danach etwas anderes sucht – die Aktionsleiste zeigt dann z. B. „2 markiert (1 ausgeblendet)“. Aufheben: **✕** in der Aktionsleiste, **Esc** oder ein Klick in den leeren Bereich. Doppelklick öffnet „Bearbeiten“.
 
 ### Anwesenheit am Turniertag
 
-„Angemeldet“ bedeutet: am Turniertag anwesend. In der Spalte **„Anwesenheit“** meldet ein Klick auf **Anmelden** die Person an; ein Klick auf das farbige Schild („✓ angemeldet“ usw.) öffnet das Menü, um den Stand wieder zu ändern. Teilnehmende bzw. Betreuende können sich auch selbst über die Online-Anmeldung an- oder abmelden (Abschnitt 12) – dort steht dann „✓ angemeldet · online“.
+„Angemeldet“ bedeutet: am Turniertag anwesend. Jede Klasse einer Person steht als Knopf in der Zeile. **Anmelden** am Ende der Zelle meldet für alle offenen Klassen an; ein Klick auf eine einzelne offene Klasse meldet nur für diese an. Ein Klick auf ein farbiges Schild öffnet das Menü, um den Stand dieser Klasse zu ändern. Teilnehmende bzw. Betreuende können sich auch selbst über die Online-Anmeldung an- oder abmelden (Abschnitt 12) – dort steht dann „· online“ hinter der Klasse.
 
 | Zustand | Darstellung | Bedeutung |
 | --- | --- | --- |
-| offen | Knopf „Anmelden“ | noch nicht angemeldet |
-| angemeldet | „✓ angemeldet“ (grün) | anwesend |
-| kommt später | „◷ später“ bzw. „◷ später · ab 12:30“ | zählt unter „Verfügbar“ und für Phase 1 wie angemeldet; muss vor dem Start der KO-Runde da sein (siehe „Gruppenphase mit Freistellung“) |
-| endgültig abgemeldet | „✕ abgemeldet“ (grau) | spielt nicht; nur die Turnierleitung kann das zurücknehmen |
+| offen | Klasse mit leerem Kästchen, Knopf „Anmelden“ | noch nicht angemeldet |
+| angemeldet | „✓ ‹Klasse›“ (grün) | anwesend |
+| kommt später | „◷ ‹Klasse›“ bzw. „◷ ‹Klasse› · ab 12:30“ (gelb) | zählt unter „Verfügbar“ und für Phase 1 wie angemeldet; muss vor dem Start der KO-Runde da sein (siehe „Gruppenphase mit Freistellung“) |
+| endgültig abgemeldet | „✕ ‹Klasse›“ (grau) | spielt nicht; nur die Turnierleitung kann das zurücknehmen |
+
+**Mehrere Turniertage:** Jeder Tag hat eine eigene Spalte, z. B. „Samstag, 26.12. · heute · 13 von 20“ (angemeldet von gemeldet). **Anmelden** gilt dort nur für diesen Tag; „keine Klasse“ heißt, dass die Person an diesem Tag nicht spielt. Ab drei Turniertagen zeigt die Liste den heutigen und den nächsten Tag, andere Tage wählt man neben den Filtern. Starten lässt sich eine Klasse, wenn alle Gemeldeten für diese Klasse an- oder abgemeldet sind; andere Tage spielen dafür keine Rolle.
 
 Rechts neben dem Seitentitel stehen **Importieren / Exportieren ▾** und **Hinzufügen**, bei Startgebühren dazu **Startgebühren ▾**. Im Menü **Importieren / Exportieren ▾** steht bei jedem Eintrag eine kurze Erklärung:
 
@@ -231,6 +236,8 @@ Rechts neben dem Seitentitel stehen **Importieren / Exportieren ▾** und **Hinz
 Sobald jemand markiert ist, erscheint unter der Liste die **Aktionsleiste** („n markiert“):
 
 - **Anmelden**, **Endgültig abmelden** und **Löschen** als Knöpfe; bei genau zwei Markierten zusätzlich **Als Doppel melden** (siehe unten).
+- **Mehrere Turniertage:** Statt „Anmelden“ stehen dort **Für heute anmelden** und **Für alle Tage anmelden**; „Endgültig abmelden“ (für alle Tage) und „Löschen“ liegen unter **Weitere Aktionen ▾**.
+- **Klassen wählen** meldet die Markierten für einzelne Klassen an oder ab; vorausgewählt sind die Klassen des heutigen Tages.
 - **Weitere Aktionen ▾:** Bearbeiten und „Kommt später“ (nur für eine Person), Anmeldung bzw. Abmeldung zurücknehmen, Online-Meldung zurücknehmen und die Zahlungsaktionen.
 - **⋮** am Ende der Zeile oder ein **Rechtsklick** bietet dieselben Aktionen.
 
@@ -290,6 +297,8 @@ Jugendliche dürfen zusätzlich bei Erwachsenen bzw. Damen spielen. Jahrgangsgre
 - Hinter jeder Runde steht die geplante Zeit, z. B. „R2 · ab 14:25“ – in der Phasenübersicht, im PDF, auf den Gruppenaushängen und in der Präsentationsansicht.
 
 **Priorität beim Einreihen:** siehe „Prioritäten der Klassen“ unten.
+
+**Turniertage** (nur bei mehrtägigen Turnieren): **Klasse spielt am** legt den Tag der Klasse fest. **Phase 2 beginnt** und **Phase 3 beginnt** stehen auf „sobald die vorige fertig ist“ oder auf einem Tag mit Uhrzeit, z. B. Gruppen am Samstag und KO-Runde am Sonntag. Die Phase wartet dann bis dahin; vorher starten geht im Reiter der Phase mit **Runde jetzt starten**.
 
 **Klasse bearbeiten** ist möglich, bis in Phase 1 das erste Ergebnis eingetragen ist; danach zeigt der Dialog die Einstellungen nur noch zum Lesen – die Startzeit des Zeitplans und die Priorität lassen sich aber weiterhin ändern. Im Vorgabeturnier gibt es nur „Erwachsene“ und „Damen“.
 
@@ -353,12 +362,12 @@ Stehen die Teilnehmenden fest, öffnet **Teilnehmende fertig – Modus festlegen
 
 | Einstellung | Gilt für | Auswahl |
 | --- | --- | --- |
-| Modus | alle | KO-System, Gruppenphase (jeder gegen jeden), Gruppenphase mit Freistellung (nur Einzel), Schweizer System, Schweizer System nach Badeni, Doppeltes K.-o.-System |
+| Modus | alle | KO-System, Gruppenphase (jeder gegen jeden), Gruppenphase mit Freistellung (nur Einzel), Schweizer System, Schweizer System nach Badeni, Doppeltes K.-o.-System, Fortgesetztes K.-o.-System, Haupt- und Trostrunde (KO), Hamburger Meisterschaft (nur Einzel) |
 | Setzung | KO, Schweizer System | nach Setzung (TTR) oder zufällig |
 | Setzung | Gruppen | TTR Setzung (Schlange), TTR Setzung (Stärkegruppen), Gruppenkopf gesetzt oder zufällig |
 | Gruppen | Gruppen | Gruppengröße oder Anzahl Gruppen |
 | Gruppenranking | Gruppen | Vorlage oder eigene Reihenfolge der Kriterien (Abschnitt 8, „Gruppentabellen“); darunter steht die vollständige Reihenfolge |
-| Anzahl Runden | Schweizer System | Vorschlag: Runden eines KO-Systems + 2; bei weniger Runden als im KO-System erscheint ein Hinweis; nach Badeni 5 |
+| Anzahl Runden | Schweizer System | Vorschlag: Runden eines KO-Systems + 2; bei weniger Runden als im KO-System erscheint ein Hinweis; nach Badeni 5, ab 20 Personen 6 |
 | Gewinnsätze | alle | 1, 2, 3 oder 4 (Best of 1/3/5/7; Standard 3) – gilt für alle Phasen der Klasse |
 | Vereinsgleichheit beachten | KO, Gruppen | an (Standard) oder aus |
 
@@ -369,7 +378,7 @@ Doppel werden nach dem Doppel-TTR gesetzt (Abschnitt 4).
 - **Neu auslosen** lost mit denselben Einstellungen neu. Bei TTR-Setzung kommt dieselbe Einteilung heraus, außer wo der Zufall mitentscheidet: bei gleichem TTR, bei Personen ohne TTR und – selten – bei der Auflösung von Vereinsgleichheiten. Tauschaktionen per Drag & Drop gehen verloren.
 - **Auslosung verwerfen** (Phase 1) bzw. **Zurück zu Phase 1** (Phase 2 wird gelöscht) geht, solange in der letzten Phase noch kein Ergebnis eingetragen ist – auch nach dem Start. Mit Sicherheitsabfrage; Spiele an Tischen werden zurückgerufen, die Tische sind sofort frei.
 
-**Doppelklassen:** Bei mehr als 5 Doppeln ist Phase 1 ein KO-System (oder doppeltes K.-o.-System). Bis 5 Doppel stehen KO-System oder Gruppenphase (eine Gruppe, jeder gegen jeden) zur Wahl. Schweizer System und Vereinsgleichheit gibt es bei Doppeln nicht.
+**Doppelklassen:** Bei mehr als 5 Doppeln ist Phase 1 ein KO-System (auch doppelt, fortgesetzt oder mit Trostrunde). Bis 5 Doppel stehen KO-System oder Gruppenphase (eine Gruppe, jeder gegen jeden) zur Wahl. Schweizer System und Vereinsgleichheit gibt es bei Doppeln nicht.
 
 ### KO-System
 
@@ -422,6 +431,16 @@ Nur im Einzel und ab 10 Teilnehmenden. Die Setzplätze **S1–S4** spielen keine
 - **Phase 2** ist immer ein KO-System ohne Freilose. Bei 4 Gruppen × Plätze 1–3 gelten feste Paarungen von oben nach unten: S1–D3, B1–D2, A1–C2, S4–C3, S3–A3, C1–B2, D1–A2, S2–B3. Bei 6 Gruppen × Plätze 1–2 wird je Baumhälfte gelost: oben S1 und S4, unten S2 und S3; Erster und Zweiter einer Gruppe treffen frühestens im Finale aufeinander, und jeder Gruppenbuchstabe kommt je Hälfte nur einmal vor. In allen anderen Fällen gilt die Setzliste S1–S4, dann die Gruppenersten, dann die Zweiten (ggf. Dritten), jeweils nach Spiel-, Satz- und Punkteverhältnis; Setzplatz 1 spielt gegen den letzten, 2 gegen den vorletzten usw. Zwei aus derselben Gruppe treffen in Runde 1 nicht aufeinander. Vor dem Start lässt sich wie gewohnt tauschen.
 - **Endergebnis:** KO-Platzierungen, dahinter die übrigen nach Gruppenplatz.
 
+### Hamburger Meisterschaft
+
+Gruppenphase mit festem KO-System danach, nur im Einzel und ab 2 Gruppen.
+
+- **Gruppen:** TTR-Nr. 1 kommt in Gruppe A, Nr. 2 in B usw.; die übrigen werden nach Stärkegruppen gelost. Die **Ersten und Zweiten** jeder Gruppe kommen weiter.
+- **KO-System:** Die Gruppensieger sind nach Gruppennummer gesetzt (Sieger A auf Platz 1, Sieger B auf Platz 2 …), nicht nach ihren Ergebnissen. **Freilose** gehen in dieser Reihenfolge an die Gruppensieger.
+- **Gruppenzweite** werden zugelost, immer in die andere Hälfte als der Sieger ihrer Gruppe – die beiden treffen sich frühestens im Finale.
+- **Vereine:** Personen eines Vereins treffen möglichst spät aufeinander. Stellt ein Verein mehr als 25 % des KO-Feldes, gilt das für ihn nicht.
+- **Abschließen:** Nach der Gruppenphase stehen Endergebnis oder dieses KO-System zur Wahl. Vor dem Start lässt sich wie gewohnt tauschen; landen dabei Erster und Zweiter einer Gruppe in derselben Hälfte, weist HTS darauf hin.
+
 ### Schweizer System
 
 - **Runde 1:** Nach Setzung ist die bessere Hälfte nach TTR gesetzt (bei 11 Personen die 6 besten), die übrigen werden ihnen zugelost. Bei ungerader Zahl bleibt eine gesetzte Person ohne Gegner und hat das Freilos. Ohne Setzung ist alles zufällig.
@@ -431,7 +450,7 @@ Nur im Einzel und ab 10 Teilnehmenden. Die Setzplätze **S1–S4** spielen keine
 - **Ansicht:** Links steht die Tabelle, rechts daneben (bei wenig Platz darunter) stehen die Spiele: oben die aktuelle Runde, darunter die früheren, das Freilos jeweils am Ende der Runde. Laufende Spiele sind grün mit Tisch. Rechts neben den Knöpfen steht z. B. „Runde 2 von 6 · 4 Spiele offen“; das Info-Symbol erklärt Auslosung und Wertung. Die **Suche** hebt eine Person in Tabelle und Spielen hervor. Die Plätze 1–3 liegen in runden Chips in Gold, Silber und Bronze.
 - **Spieler pausieren:** wählt Personen, die ab der nächsten Runde nicht gepaart werden; ihr Stand bleibt erhalten.
 - **Weitere Runde:** Der Knopf erscheint, sobald die letzte eingestellte Runde läuft, und hängt eine Runde an.
-- **Ältere Turniere:** Klassen, die mit einer HTS-Version vor 1.26 ausgelost wurden, behalten ihre damalige Auslosung und Wertung.
+- **Ältere Turniere:** Klassen, die mit einer HTS-Version vor 1.27 ausgelost wurden, behalten ihre damalige Auslosung und Wertung.
 
 ### Schweizer System nach Badeni
 
@@ -440,9 +459,9 @@ Nach der Unterlage des BaTTV (A. Enichlmayr). Alle spielen in einem Feld; je Run
 - **Paarung:** Innerhalb der Siegegruppe spielt – wie beim Skispringen – der Erste gegen den Letzten, der Zweite gegen den Vorletzten …; Runde 1 ist nach TTR gereiht.
 - **Ungerade Siegegruppe:** Der Schwächste der Gruppe spielt in der nächstniedrigeren Gruppe mit.
 - **Freilos** (ungerades Feld): der Beste der unteren Hälfte der Reihung, niemand zweimal; es zählt als Sieg.
-- **Keine Wiederholungen:** Wäre eine Paarung schon gespielt, kommt der nächstmögliche Gegner; nur wenn es gar nicht anders geht, wird wiederholt.
+- **Keine Wiederholungen:** Wäre eine Paarung schon gespielt, kommt der nächstmögliche Gegner. HTS schaut voraus, damit das auch in kleinen Feldern bis zur letzten Runde aufgeht.
 - **Reihung:** Siege, TTR, Satzdifferenz, Balldifferenz, festes Los – ohne Buchholz (in Tabelle, Präsentationsansicht und PDF steht deshalb der TTR).
-- **Runden:** Vorschlag 5. **Weitere Runde** erscheint, sobald die letzte eingestellte Runde läuft, und hängt eine Runde an (z. B. als Platzierungsrunde).
+- **Runden:** Vorschlag 5, ab 20 Personen 6. Ab 43 Personen erinnert ein Hinweis an „Weitere Runde“ und „Spieler pausieren“. **Weitere Runde** erscheint, sobald die letzte eingestellte Runde läuft, und hängt eine Runde an (z. B. als Platzierungsrunde).
 - **Spieler pausieren:** wählt Personen, die ab der nächsten Runde nicht gepaart werden; ihr Stand bleibt erhalten.
 
 ### Doppeltes K.-o.-System
@@ -453,6 +472,14 @@ Nach WO 7.4, als Modus für Phase 1 oder als Phase 2 nach einer Gruppenphase. Au
 - **Trostrunde:** Die Verlierer der ersten Runde spielen gegeneinander; die Verlierer späterer Runden der Siegerrunde kommen „gekreuzt“ dazu, damit sich Begegnungen möglichst nicht wiederholen. Wer in der Trostrunde verliert, ist ausgeschieden.
 - **Finale:** Sieger der Siegerrunde gegen Sieger der Trostrunde. Gewinnt der Sieger der Trostrunde, haben beide eine Niederlage – dann folgt automatisch ein **Stichkampf**.
 - **Plätze:** Sieger des Finales bzw. Stichkampfs 1., Verlierer 2., Verlierer im Finale der Trostrunde 3., davor 4., dann je Trostrunden-Runde ein geteilter Bereich.
+
+### Fortgesetztes K.-o.-System sowie Haupt- und Trostrunde
+
+Beide gibt es auch gleich als Phase 1, für Einzel und Doppel. Ausgelost wird wie beim KO-System.
+
+- **Fortgesetztes K.-o.-System:** Wer verliert, spielt seinen Platz aus. **Weiterspielen** stellt ein, ab welcher Runde das gilt.
+- **Haupt- und Trostrunde:** Wer sein erstes Spiel verliert, spielt in der Trostrunde weiter – nach einem Freilos auch bei einer Niederlage in Runde 2. „Spiel um Platz 3“ lässt sich für beide Runden getrennt einschalten. Es gibt zwei getrennte Endergebnisse.
+- Darstellung wie bei den Platzierungsplänen (Abschnitt 8).
 
 ### Vereinsgleichheit
 
@@ -519,6 +546,7 @@ stateDiagram-v2
 ### Starten
 
 - **bereit** markiert eine ausgeloste Klasse; **Turnier starten** (oben rechts) startet alle bereiten Klassen auf einmal und weist auf nicht bereite hin.
+- **Mehrere Turniertage:** „Turnier starten“ startet nur die Klassen des heutigen Tages und nennt die übrigen.
 - **starten** im Phasen-Reiter startet nur diese Klasse.
 - Beim Start wird die Startzeit festgehalten; die Auslosung ist danach fest (Ausnahmen: Abschnitt 5 und „Phase anhalten“).
 
@@ -648,14 +676,19 @@ Ergebnisse werden Satz für Satz eingetragen; das Satzverhältnis rechnet HTS se
 
 **Letztes Ergebnis zurücknehmen** (Seiten „Tische“ und „Spiele“) nimmt das zuletzt eingetragene Ergebnis zurück, solange noch nichts davon abhängt; das Spiel läuft dann wieder, am alten Tisch, wenn er frei ist. Wurde inzwischen schon das nächste Spiel einer der Personen an einen Tisch gerufen, geht dieses an seinen alten Platz in der Warteschlange zurück. Sonst gilt „Ergebnis korrigieren“.
 
-### Aufgabe
+### Aufgabe oder nicht angetreten
 
-Im Ergebnisfenster lässt sich markieren, wer aufgibt.
+Im Ergebnisfenster steht zur Wahl, wer **während des Spiels aufgibt** oder **nicht angetreten** ist.
 
-- Das Spiel mit der Aufgabe zählt 0:3 für die aufgebende Partei, alle Sätze 0:11.
-- Alle noch offenen Spiele dieser Partei in der Phase gelten sofort als 3:0 für die Gegner (kampflos). Sie zählen für die Turnierwertung, werden aber nicht an click-TT übertragen.
-- Im Schweizer System wird die Partei danach nicht mehr gepaart.
-- Wird die Aufgabe wegkorrigiert, öffnet HTS die so gewerteten Spiele wieder.
+- **Aufgabe:** Die gespielten Sätze eintragen, beim angefangenen Satz den Stand (z. B. 5:7). Gespielte Sätze bleiben, der angefangene geht mit 11 Punkten an den Gegner, fehlende Sätze zählen 0:11.
+- **Nicht angetreten:** Das Spiel zählt 0:3, alle Sätze 0:11.
+- **Danach scheidet die Partei aus.** In einer Gruppe zählen alle ihre Spiele für niemanden, auch die schon gespielten; sie steht auf dem letzten Platz. Offene Spiele entfallen. Unter der Tabelle steht ein Hinweis.
+- **KO-System und Pläne:** Alle weiteren Spiele der Partei, auch um Platz 3 oder in der Trostrunde, gehen kampflos an die Gegner.
+- **Schweizer System:** Die Partei wird nicht mehr gepaart; jede weitere Runde zählt für sie als kampflose Niederlage.
+- **Folgephasen:** Eine ausgeschiedene Partei spielt auch dort nicht mehr.
+- **click-TT:** Übertragen werden alle gespielten Spiele und das Spiel mit der Aufgabe bzw. dem Nichtantreten; entfallene und kampflos gewertete nicht.
+- **Korrigieren:** Wird die Aufgabe wegkorrigiert, öffnet HTS die so gewerteten Spiele wieder.
+- **Ältere Turniere:** Klassen, die mit einer HTS-Version vor 1.27 ausgelost wurden, werten Aufgaben wie bisher.
 
 ### Wo man einträgt
 
@@ -696,7 +729,8 @@ flowchart LR
         P1KO[KO-System]
         P1G[Gruppenphase]
         P1S[Schweizer System / Badeni]
-        P1D[Doppeltes KO]
+        P1D[Doppeltes / fortgesetztes KO, Haupt- und Trostrunde]
+        P1H[Hamburger Meisterschaft]
     end
     subgraph P2[Phase 2]
         P2G[Gruppenphase]
@@ -713,25 +747,28 @@ flowchart LR
         P3E[Endrunde je Gruppenplatz]
     end
     P1G -- neue Phase --> P2
+    P1H -- neue Phase --> P2KO
     P2L -- neue Phase --> P3
     P1 -- Phase abschließen --> E[Endergebnis: Klasse beendet]
     P2 -- Phase abschließen --> E
     P3 -- Phase abschließen --> E
 ```
 
-*\* nur nach genau 2 Gruppen. Alle Phase-2-Typen nur nach einer Gruppenphase in Phase 1. Nach KO-System, Schweizer System, Badeni oder doppeltem KO in Phase 1 und nach Phase 2 (außer Leistungsstufen) folgt das Endergebnis.*
+*\* nur nach genau 2 Gruppen. Alle Phase-2-Typen nur nach einer Gruppenphase in Phase 1. Nach KO-System, Schweizer System, Badeni, doppeltem oder fortgesetztem KO sowie Haupt- und Trostrunde in Phase 1 und nach Phase 2 (außer Leistungsstufen) folgt das Endergebnis.*
 
 ### Gruppentabellen
 
 Jede Gruppe zeigt Platz, Name, Verein, TTR, Spiele, Siege:Niederlagen, Sätze und Bälle. Welche Kriterien in welcher Reihenfolge zählen, legt das **Gruppenranking** fest – beim Festlegen des Modus oder über **Gruppenranking: … ▾** im Phasen-Reiter. Vorlagen:
 
+- **Sätze, Bälle, direkter Vergleich** (Vorgabe): Spielverhältnis, Satzverhältnis, Punktverhältnis, direkter Vergleich.
+- **Sätze, direkter Vergleich, Bälle:** Spielverhältnis, Satzverhältnis, direkter Vergleich, Punktverhältnis.
 - **Satz- und Ballverhältnis:** Spielverhältnis, dann Satzdifferenz, Balldifferenz, gewonnene Sätze.
 - **Direkter Vergleich:** Spielverhältnis, dann eine Tabelle nur aus den Spielen der Gleichplatzierten untereinander, danach Satz- und Balldifferenz aller Spiele.
 - **Nur Los:** Die Ergebnisse der Spiele zählen für die Platzierung nicht.
 - **Eigene Reihenfolge:** **Anpassen** bzw. **Eigene Reihenfolge festlegen** öffnet das Fenster „Gruppenranking festlegen“. Dort schaltet man Spielverhältnis, Satzverhältnis, Direkter Vergleich und Punktverhältnis einzeln ein oder aus und ordnet sie mit den Pfeilen. Bei gleichem Stand entscheidet das nächste Kriterium; der direkte Vergleich zählt nur die Spiele unter denen, die dann noch gleich sind. Folgephasen übernehmen die Einstellung.
 - **Letztes Mittel – das Los** (steht immer am Ende): Ist danach immer noch alles gleich, entscheidet ein festes Los, das einmal je Gruppe bestimmt und gespeichert wird. Solange in einer Gruppe noch kein Spiel beendet ist, bleibt die Reihenfolge der Auslosung stehen.
 
-**Schweizer System:** Die Tabelle zeigt zusätzlich Punkte (Siege + Freilos), **BHZ** (Buchholz: Summe der Siege aller Gegner; ein Freilos zählt mit den Siegen des Tabellenletzten) und **FBHZ** (Feinbuchholz: Summe der Buchholzzahlen aller Gegner). Reihenfolge: Siege, Buchholz, direkter Vergleich, Feinbuchholz, Satzdifferenz, Balldifferenz, gewonnene Sätze, festes Los. Beim direkten Vergleich zählen die Siege untereinander; ergibt das keine Reihenfolge, gilt das nächste Kriterium.
+**Schweizer System:** Die Tabelle zeigt zusätzlich Punkte (Siege + Freilos), **BHZ** (Buchholz: Summe der Siege aller Gegner; ein Freilos zählt mit den Siegen des Tabellenletzten) und **FBHZ** (Feinbuchholz: Summe der Buchholzzahlen aller Gegner). Ein Freilos zählt in der FBHZ nicht, weil es keinen Gegner gab. Reihenfolge: Siege, Buchholz, Feinbuchholz, direkter Vergleich, festes Los. Beim direkten Vergleich zählen die Siege untereinander; ergibt das keine Reihenfolge, gilt das nächste Kriterium.
 
 ### Phase abschließen
 
@@ -750,7 +787,7 @@ Ab Phase 2 entscheidet die Gruppenplatzierung, nicht der TTR:
 
 - Rangfolge: erst alle Gruppenersten, dann alle Zweiten usw.; innerhalb einer Platzierung zählen Spiel-, Satz- und Punktverhältnis, bei Gleichheit das Los.
 - Freilose gehen an die besten Gruppenersten.
-- Spieler derselben Gruppe stehen in verschiedenen Hälften und treffen sich frühestens im Finale.
+- Spieler derselben Gruppe stehen möglichst in verschiedenen Hälften und treffen nie in Runde 1 aufeinander.
 - Vor jedem Namen steht die Herkunft: Gruppenbuchstabe und Gruppenplatz, z. B. **A1** oder **D3**.
 - Ein Spiel um Platz 3 lässt sich wie in Phase 1 zuschalten.
 
@@ -816,6 +853,7 @@ Der Reiter „Endergebnis“ listet alle Platzierungen über alle Phasen. Wer in
 | mehrere Gruppen | alle Gruppenersten teilen sich Platz 1 bis n, alle Zweiten die nächsten Plätze usw. |
 | Platzierungsspiele | Endgruppe 1.–4., dann je Spiel Sieger x., Verlierer x+1. |
 | Qualifikationsmodus | direkt Qualifizierte, über die KO-Runde Qualifizierte, Nachrücker, übrige nach Gruppenplatz |
+| Hamburger Meisterschaft | wie KO-System, dahinter die übrigen nach Gruppenplatz |
 | Haupt- und Trostrunde | zwei getrennte Wertungen; für click-TT die Trostrunde hinter der Hauptrunde |
 | fortgesetztes KO, TOP24/TOP32, Endrunde je Gruppenplatz | jeder Platz ausgespielt |
 | doppeltes KO | Finale bzw. Stichkampf 1./2., Finale der Trostrunde 3./4., dann je Runde ein Bereich |
@@ -909,7 +947,7 @@ Nach dem Export zeigt HTS einen **Bericht**: Anzahl Konkurrenzen, Spiele und Pla
 | abgeschlossenes Spiel einer beendeten Klasse | ja |
 | „nicht gespielt“ nach „Phase vorzeitig beenden“ | nein |
 | Häkchen „Export“ auf der Seite „Spiele“ entfernt | nein |
-| Spiel, in dem aufgegeben wurde | ja, 0:3 mit Sätzen 0:11 |
+| Spiel, in dem aufgegeben wurde | ja, mit den gespielten Sätzen (nicht angetreten: 0:3, Sätze 0:11) |
 | nach einer Aufgabe kampflos gewertetes Spiel | nein („nein (kampflos)“) |
 | beim Import ergänztes Spiel „kampflos, ohne Spiel“ | nein |
 | Spiel einer deaktivierten Phase | nein („nein (deaktiviert)“) |
@@ -1004,10 +1042,12 @@ Am Turniertag melden sich Teilnehmende über einen QR-Code selbst an oder ab; Be
 
 1. **Uhrzeit festlegen:** beim Anlegen bzw. unter **Bearbeiten** das Feld **Online-Anmeldung bis** (z. B. 10:30) oder auf der Seite **Live im Internet** im Feld „Offen bis“ der Karte „Online-Anmeldung“.
 2. **Einschalten:** Schalter **Online-Anmeldung**; er ist frei, sobald das Turnier veröffentlicht und die Uhrzeit eingetragen ist. Darunter stehen der Anmelde-Link mit **Kopieren**, **QR-Code-Aushang drucken** (A4 mit Turniername, Datum, „Hier anmelden bis 10:30 Uhr“ und Logo) und **Neuen Link erzeugen** (der alte Link und gedruckte QR-Codes werden sofort ungültig).
-3. **Am Turniertag:** Spielerinnen und Spieler scannen den Code, suchen ihren Namen und tippen **Ich bin da – anmelden** bzw. **Ich komme nicht – abmelden**. Betreuerinnen und Betreuer wählen ihren Verein, haken die Personen ab und melden sie gemeinsam an oder ab.
-4. **In HTS:** Die Meldungen kommen nach wenigen Sekunden an. In der Teilnehmerliste steht „✓ angemeldet · online“; **Weitere Aktionen ▾ → Online-Meldung zurücknehmen** stellt den Stand davor wieder her. Jede Änderung von Hand ersetzt die Online-Meldung.
+3. **Am Turniertag – Ich spiele selbst:** Code scannen, eigenen Namen suchen und auswählen. Die Klassen stehen mit ihrem Stand da, die offenen des heutigen Tages sind schon angehakt. **Ausgewählte anmelden** meldet genau diese an, **zurücknehmen** nimmt eine einzelne Anmeldung zurück, **Ich komme nicht** alle.
+4. **Am Turniertag – Ich betreue:** Verein wählen, Personen anhaken (oder **Alle auswählen**) und gemeinsam an- oder abmelden.
+5. **Mehrere Turniertage:** Jeder Tag hat eine eigene Karte, **Für alle Tage anmelden** erledigt alles auf einmal. Betreuende schalten zwischen **Heute**, den weiteren Tagen und **Alle Tage** um; wer an dem Tag keine Klasse hat, ist nicht wählbar.
+6. **In HTS:** Die Meldungen kommen nach wenigen Sekunden an. In der Teilnehmerliste steht „· online“ hinter der Klasse; **Weitere Aktionen ▾ → Online-Meldung zurücknehmen** stellt den Stand davor wieder her. Jede Änderung von Hand ersetzt die Online-Meldung.
 
-**Regeln:** Offen ist die Online-Anmeldung nur, wenn der Schalter an ist, heute der Turniertag ist, die Uhrzeit noch nicht erreicht ist und nicht alle Klassen beendet sind. Ausschalten schließt sie sofort. Eine Online-Abmeldung heißt „nicht angemeldet“ – endgültig abmelden kann nur die Turnierleitung. Endgültig Abgemeldete, Nachrücker und Personen, deren Klassen schon laufen, können sich online nicht mehr an- oder abmelden. Nach der Uhrzeit bleibt die Anwesenheit in HTS wie gewohnt änderbar. Es werden keine IP-Adressen gespeichert und keine Cookies gesetzt.
+**Regeln:** Offen ist die Online-Anmeldung nur, wenn der Schalter an ist, heute ein Turniertag ist, die Uhrzeit noch nicht erreicht ist und nicht alle Klassen beendet sind. Ausschalten schließt sie sofort. Eine Online-Abmeldung heißt „nicht angemeldet“ – endgültig abmelden kann nur die Turnierleitung. Endgültig Abgemeldete, Nachrücker und Personen, deren Klassen schon laufen, können sich online nicht mehr an- oder abmelden; bei mehreren Klassen gilt das je Klasse. Nach der Uhrzeit bleibt die Anwesenheit in HTS wie gewohnt änderbar. Es werden keine IP-Adressen gespeichert und keine Cookies gesetzt.
 
 ## 13. Vorgabeturnier sowie 2er- und 3er-Turnier
 
@@ -1038,7 +1078,7 @@ Ergebnis: Aufstellung beider Teams wählen und je Partie den Sieger eintragen. G
 
 ## 14. HTS-Austauschdatei
 
-Mit der **HTS-Austauschdatei** wandern Anmeldungen oder eine ganze Klasse zwischen HTS-Laptops – per Datei, z. B. auf einem USB-Stick, ohne Netzwerk. Dabei geht nichts verloren: Anmeldestatus, Zuordnungen und Meldungen zu Klassen, Name und Vorname, Spielernummer (intern und Lizenz), Verein, Jahrgang, Geschlecht, TTR, Doppelpartner, Startgebühr, Nachmeldungen und neu erfasste Personen, bei einer Klasse auch Einstellungen, Auslosung, Paarungen, Spiele mit Tisch, Uhrzeit, Satzergebnis, Aufgabe und kampflos.
+Mit der **HTS-Austauschdatei** wandern Anmeldungen oder eine ganze Klasse zwischen HTS-Laptops – per Datei, z. B. auf einem USB-Stick, ohne Netzwerk. Dabei geht nichts verloren: Anmeldestatus (auch je Klasse), Zuordnungen und Meldungen zu Klassen, Name und Vorname, Spielernummer (intern und Lizenz), Verein, Jahrgang, Geschlecht, TTR, Doppelpartner, Startgebühr, Nachmeldungen und neu erfasste Personen, bei einer Klasse auch Einstellungen, Auslosung, Paarungen, Spiele mit Tisch, Uhrzeit, Satzergebnis, Aufgabe und kampflos.
 
 **Aufbau:** Die Datei ist aufgebaut wie die click-TT-Turnierdatei (Konkurrenzen, Personen, Spiele), damit man sie lesen kann. Alles, was click-TT nicht kennt, steht verlustfrei in einem eigenen HTS-Teil. Die Austauschdatei ist **kein click-TT-Upload** – dafür bleibt „Ergebnisse für click-TT exportieren“ (Abschnitt 10).
 
@@ -1101,7 +1141,6 @@ Ist die Datei verloren, hebt **„Sperre aufheben“** (statt „Klasse auslager
 
 ### Bekannte Grenzen
 
-- Eine Aufgabe wirkt nur in der Phase, in der sie passiert; für eine spätere Phase muss die Partei von Hand berücksichtigt werden.
 - Gruppen lassen sich nur vor dem Start der Phase per Drag & Drop ändern.
 - „Fertiges Turnier importieren“ übernimmt höchstens zwei Phasen je Konkurrenz (Phase 2 nur als KO-Runde nach einer Gruppenphase).
 - Ein Tisch lässt sich nur deaktivieren, solange kein Spiel an ihm liegt.
@@ -1152,4 +1191,5 @@ Ist die Datei verloren, hebt **„Sperre aufheben“** (statt „Klasse auslager
 | Vereinsgleichheit | zwei Parteien aus demselben Verein in einer Gruppe bzw. in einem Erstrundenspiel |
 | vorgezogen | wartendes Spiel, das als Nächstes einen Tisch bekommt |
 | Warteschlange | eingereihte Spiele, die auf einen freien Tisch warten |
-| Aufgabe | eine Partei gibt während eines Spiels auf; ihre offenen Spiele der Phase gelten als verloren |
+| Aufgabe | eine Partei gibt während eines Spiels auf und scheidet aus; ihre Gruppenspiele zählen nicht, weitere KO-Spiele gehen kampflos an die Gegner |
+| Turniertag | bei mehrtägigen Turnieren der Tag, an dem eine Klasse spielt |

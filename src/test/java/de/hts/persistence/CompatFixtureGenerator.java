@@ -99,6 +99,22 @@ public class CompatFixtureGenerator {
       PlayingClass corr = t.correctionOf(follow);
       if (corr != null && round == 0) { t.takeOverUnchanged(corr); t.adoptCorrection(corr); }
     }
+    // ab 1.27.0: zwei Turniertage, Stand je Klasse, Haupt-/Trostrunde ab Phase 1, Hamburger Meisterschaft, nicht angetreten
+    t.setDate(java.time.LocalDate.of(2026, 11, 14)); t.setEndDate(java.time.LocalDate.of(2026, 11, 15));
+    PlayingClass so = t.addClass(new PlayingClass("Sonntag Einzel")); so.setDay(java.time.LocalDate.of(2026, 11, 15));
+    t.setPhaseStart(so, 2, java.time.LocalDateTime.of(2026, 11, 15, 14, 0));
+    for (Player p : ds.subList(0, 2)) p.addRegistration(so.getName());
+    t.setAttendance(ds.get(0), List.of(so), Attendance.LATER, java.time.LocalTime.of(10, 15));
+    PlayingClass tr = t.addClass(new PlayingClass("Herren Trost"));
+    for (Player p : players(t, "Trost", 9, 20, false)) { t.setAttendance(p, Attendance.PRESENT); t.assign(p, tr); }
+    t.drawPlan(tr, de.hts.tournament.Plan.Kind.MAIN_CONSOLATION, true, new Tournament.PlanOptions(List.of(), List.of(), true, false, 0), new Random(16));
+    t.startClass(tr); playAll(t, tr, 4);
+    PlayingClass hm = t.addClass(new PlayingClass("Meisterschaft"));
+    for (Player p : players(t, "Meister", 16, 21, false)) { t.setAttendance(p, Attendance.PRESENT); t.assign(p, hm); }
+    t.drawChampionship(hm, new Random(17)); t.startClass(hm);
+    Match nz = t.matchesOf(hm).stream().filter(m -> m.isReady() && m.getStatus() != MatchStatus.DONE).findFirst().orElseThrow();
+    t.recordResult(nz, List.of(), 3); playAll(t, hm, 9999);
+    PlayingClass hm2 = t.createNextPhase(hm, TournamentMode.KNOCKOUT, 2, 0, new Random(18)); playAll(t, hm2, 2);
     TournamentFile.save(Path.of(a[0]), t);
     StringBuilder sets = new StringBuilder();
     for (Match m : t.getMatches()) if (m.getStatus() == MatchStatus.DONE) sets.append(m.getNumber()).append(':').append(m.getSetsText()).append(';');

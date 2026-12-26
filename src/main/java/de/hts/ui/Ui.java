@@ -178,21 +178,20 @@ public final class Ui {
             need.put(c, Math.ceil(w));
         }
         // 1.22.0: der freie Platz geht an die Spalte mit „fit-grow“, sonst an die letzte
-        javafx.scene.control.TableColumn<S, ?> last = cols.stream().filter(c -> Boolean.TRUE.equals(c.getProperties().get("fit-grow")))
-                .findFirst().orElse(cols.get(cols.size() - 1));
+        java.util.List<javafx.scene.control.TableColumn<S, ?>> grow = new java.util.ArrayList<>(cols.stream()
+                .filter(c -> Boolean.TRUE.equals(c.getProperties().get("fit-grow"))).toList());       // 1.27.0: auch mehrere (gleiche Teile)
+        if (grow.isEmpty()) grow.add(cols.get(cols.size() - 1));
         Runnable apply = () -> {
             double sum = 0;
             for (javafx.scene.control.TableColumn<S, ?> c : cols) {
                 double w = need.get(c);
                 c.setMinWidth(w);
                 c.setMaxWidth(Double.MAX_VALUE);
-                if (c != last) {
-                    c.setPrefWidth(w);
-                    sum += w;
-                }
+                sum += w;
+                if (!grow.contains(c)) c.setPrefWidth(w);
             }
-            double rest = table.getWidth() - sum - 20;
-            last.setPrefWidth(Math.max(need.get(last), rest));
+            double rest = Math.max(0, table.getWidth() - sum - 20) / grow.size();
+            for (javafx.scene.control.TableColumn<S, ?> c : grow) c.setPrefWidth(need.get(c) + rest);
         };
         apply.run();
         Object old = table.getProperties().get("fit-listener");

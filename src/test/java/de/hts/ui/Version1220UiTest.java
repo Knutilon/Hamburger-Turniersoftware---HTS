@@ -46,11 +46,11 @@ class Version1220UiTest {
     @Test
     void anwesenheitsleiste() {
         Player p = player();
-        assertEquals(PlayerTableView.Presence.OPEN, PlayerTableView.Presence.of(p));
+        assertEquals(PlayerTableView.Presence.OPEN, PlayerTableView.Presence.of(p, p.getAttendance()));
         p.setAttendance(Attendance.WITHDRAW_REQUESTED);
-        assertEquals(PlayerTableView.Presence.OPEN, PlayerTableView.Presence.of(p));
+        assertEquals(PlayerTableView.Presence.OPEN, PlayerTableView.Presence.of(p, p.getAttendance()));
         p.setAttendance(Attendance.LATER);
-        assertEquals(PlayerTableView.Presence.LATER, PlayerTableView.Presence.of(p));
+        assertEquals(PlayerTableView.Presence.LATER, PlayerTableView.Presence.of(p, p.getAttendance()));
         assertEquals("1994 · m", PlayerTableView.yearAndSex(p));
         assertEquals("", PlayerTableView.yearAndSex(new Player("A", "B")));
     }

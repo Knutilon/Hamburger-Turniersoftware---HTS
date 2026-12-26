@@ -304,6 +304,9 @@
 .button.checkin-button:hover { -fx-background-color: #187250; -fx-text-fill: white; }
 .button.presence-chip { -fx-border-color: transparent; }
 .button.presence-chip:hover { -fx-border-color: #5a6470; }
+.participants-table .button.presence-chip.chip-open { -fx-background-color: transparent; -fx-border-color: #5a6470; }
+.open-box { -fx-border-color: #a9b3be; }
+.day-today { -fx-background-color: #1d4034; -fx-text-fill: #8fe8c4; }
 .button.presence-chip.chip-present { -fx-background-color: #1d4034; -fx-text-fill: #8fe8c4; }
 .button.presence-chip.chip-later { -fx-background-color: #4a3a14; -fx-text-fill: #f3d28a; }
 .button.presence-chip.chip-out { -fx-background-color: #323a44; -fx-text-fill: #d3dae1; }

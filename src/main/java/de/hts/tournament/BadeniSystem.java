@@ -34,9 +34,18 @@ public final class BadeniSystem {
     private BadeniSystem() {
     }
 
-    /** Standard-Rundenzahl: mindestens 5, höchstens so viele wie ohne Wiederholung möglich. */
+    /** 1.27.0 (#278): ab so vielen Personen eine Runde mehr vorschlagen bzw. auf „Spieler pausieren“ hinweisen. */
+    public static final int MORE_ROUNDS_FROM = 20, PAUSE_HINT_FROM = 43;
+
+    /** Standard-Rundenzahl: 5, ab 20 Personen 6, höchstens so viele wie ohne Wiederholung möglich. */
     public static int defaultRounds(int n) {
-        return Math.max(1, Math.min(MIN_ROUNDS, SwissSystem.maxRounds(n)));
+        return defaultRounds(n, SwissSystem.RULES);
+    }
+
+    /** Vor 1.27.0 ausgeloste Klassen bleiben bei 5. */
+    public static int defaultRounds(int n, int rules) {
+        int r = rules >= 2 && n >= MORE_ROUNDS_FROM ? MIN_ROUNDS + 1 : MIN_ROUNDS;
+        return Math.max(1, Math.min(r, SwissSystem.maxRounds(n)));
     }
 
     /** Tabelle nach Badeni: Siege (+ Freilos), TTR, Satzdifferenz, Ballverhältnis, festes Los. */
@@ -56,6 +65,17 @@ public final class BadeniSystem {
                     r.pointsWon(), r.pointsLost(), r.byes(), null, null));
         }
         return out;
+    }
+
+    /**
+     * 1.27.0 (#277): wie {@link #nextRound(List, Map, Set, Set)}, aber mit Vorausschau: Die Paarung lässt – wenn irgend möglich –
+     * die restlichen Runden ohne Wiederholung und ohne zweites Freilos zu. „Erster gegen Letzten“ bleibt, solange das aufgeht.
+     *
+     * @param roundsLeft wie viele Runden nach dieser noch kommen
+     */
+    public static SwissSystem.Round nextRound(List<String> ranked, Map<String, Integer> wins, Set<String> played, Set<String> hadBye, int roundsLeft) {
+        SwissSystem.Round usual = nextRound(ranked, wins, played, hadBye);
+        return SwissPairing.lookAhead(ranked, wins, played, hadBye, roundsLeft, usual);
     }
 
     /**

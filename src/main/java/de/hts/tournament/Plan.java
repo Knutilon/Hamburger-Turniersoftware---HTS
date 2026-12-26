@@ -21,6 +21,7 @@ import java.util.Map;
  * Platzierungsspiele (#98/#100) und das doppelte K.-o.-System (#99) abgebildet.
  *
  * <p>Quellen: {@code "S3"} = Setzplatz 3, {@code "W:n5"} / {@code "L:n5"} = Sieger/Verlierer von Knoten n5,
+ * {@code "F:n1>n9"} = Verlierer von n9, wenn er in n1 ein Freilos hatte (erste Niederlage erst in Runde 2; 1.27.0, #274),
  * {@code "-"} = Freilos. Plätze: Sieger erhält {@code winFrom–winTo}, Verlierer {@code loseFrom–loseTo} (0 = keiner).
  * Bedingung {@code "IFB:n7"}: der Knoten wird nur gespielt, wenn in n7 die B-Seite gewonnen hat (Stichkampf).
  */
@@ -113,9 +114,35 @@ public final class Plan {
         return src != null && (src.startsWith("W:") || src.startsWith("L:")) ? src.substring(2) : null;
     }
 
+    /** 1.27.0 (#274): „F:n1>n9“ → {n1, n9}, sonst {@code null}. */
+    public static String[] lateRef(String src) {
+        return src != null && src.startsWith("F:") ? src.substring(2).split(">") : null;
+    }
+
+    /** Alle Knoten, von denen eine Quelle abhängt. */
+    public static List<String> refKeys(String src) {
+        String[] late = lateRef(src);
+        if (late != null) return List.of(late);
+        String k = refKey(src);
+        return k == null ? List.of() : List.of(k);
+    }
+
+    /**
+     * 1.27.0 (#274): Trostrunde für die Verlierer der Hauptrunde (Phase 1) – alle beginnen in der Hauptrunde, wer seine erste
+     * Begegnung verliert, wird in der Trostrunde gewertet.
+     */
+    public boolean isLoserConsolation() {
+        return kind == Kind.MAIN_CONSOLATION && seedGroups.stream().allMatch(g -> g == 0) && sections.size() > 1;
+    }
+
     /** Text für eine noch offene Seite, z. B. „Sieger/in Spiel 12“. */
     public String placeholder(String src) {
         if (src == null || "-".equals(src)) return "Freilos";
+        String[] late = lateRef(src);
+        if (late != null) {
+            Node n = node(late[1]);
+            return "Verlierer/in Spiel " + (n == null ? "?" : n.no()) + " nach Freilos";
+        }
         String k = refKey(src);
         if (k != null) {
             Node n = node(k);
@@ -192,8 +219,7 @@ public final class Plan {
             for (String[] r : raw) {
                 int d = 1;
                 for (String s : new String[]{r[3], r[4]}) {
-                    String k = refKey(s);
-                    if (k != null) d = Math.max(d, depth.getOrDefault(k, 1) + 1);
+                    for (String k : refKeys(s)) d = Math.max(d, depth.getOrDefault(k, 1) + 1);
                 }
                 depth.put(r[0], d);
             }
@@ -337,6 +363,43 @@ public final class Plan {
         ko(b, src0, 1, s0, "Hauptrunde", true, thirdMain ? Extra.THIRD : Extra.NONE, CUTOFF_ALL, false, 0);
         ko(b, src1, 1, s1, "Trostrunde", true, thirdCons ? Extra.THIRD : Extra.NONE, CUTOFF_ALL, false, 1);
         return b.build();
+    }
+
+    /**
+     * 1.27.0 (#274): KO-System mit Trostrunde für die Verlierer der 1. Runde (Phase 1). Bei Freilosen spielt dort auch, wer sein
+     * erstes Spiel erst in Runde 2 verliert – außer Runde 2 ist das Halbfinale und es gibt ein Spiel um Platz 3.
+     */
+    static Plan loserConsolation(List<String> slots, List<String> origins, boolean thirdMain, boolean thirdCons) {
+        Builder b = new Builder(Kind.MAIN_CONSOLATION);
+        b.resultTitles.add("Hauptrunde");
+        b.resultTitles.add("Trostrunde");
+        int s0 = b.section("Hauptrunde", 0, 0);
+        int s1 = b.section("Trostrunde", 1, 1);
+        List<String> src = new ArrayList<>();
+        for (int i = 0; i < slots.size(); i++) src.add(b.seed(slots.get(i), origins.get(i), 0));
+        ko(b, src, 1, s0, "Hauptrunde", true, thirdMain ? Extra.THIRD : Extra.NONE, CUTOFF_ALL, false, 0);
+        int pairs = slots.size() / 2;                             // Knoten der 1. Runde: n1 … n(pairs), der 2. Runde danach
+        boolean late = !(thirdMain && slots.size() == 8);
+        List<String> cons = new ArrayList<>();
+        for (int i = 0; i < pairs; i++) {
+            boolean bye = slots.get(2 * i) == null || slots.get(2 * i + 1) == null;
+            String k = "n" + (i + 1);
+            if (!bye) {
+                cons.add("L:" + k);
+                b.lose(k, 0, 0);
+            } else {
+                cons.add(late ? "F:" + k + ">n" + (pairs + i / 2 + 1) : "-");
+            }
+        }
+        ko(b, cons, 1, s1, "Trostrunde", true, thirdCons ? Extra.THIRD : Extra.NONE, CUTOFF_ALL, false, 1);
+        return b.build();
+    }
+
+    /** Warum die Trostrunde mit so vielen Parteien nicht geht – sonst {@code null}. */
+    static String loserConsolationProblem(int n, boolean thirdMain) {
+        if (n < 5) return "Für Haupt- und Trostrunde braucht es mindestens 5 Teilnehmende.";
+        if (n == 5 && thirdMain) return "Mit Spiel um Platz 3 in der Hauptrunde braucht es für eine Trostrunde mindestens 6 Teilnehmende.";
+        return null;
     }
 
     /** Fortgesetztes K.-o.-System (#96, WO 7.3). */

@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.26.0 (26.12.2026)
+# Zwischenstand HTS 1.27.0 (26.12.2026)
 
 NEUE SITZUNG: Werkzeuge liegen seit 24.12.2026 im Ordner `werkzeuge/` (Anleitung und Checkliste: `werkzeuge/LIESMICH.md`,
 Einrichten: `werkzeuge/einrichten.sh`). Ältere Pfade weiter unten ($S/…, /home/claude/work/shot…) sind nur noch Verlauf.
@@ -65,34 +65,12 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 - click-TT-Upload der Ergebnisdatei: Praxistest erfolgreich (Nutzer 15.11.2026); Einschränkung unter „Bekannte
   Grenzen“ in der Doku gestrichen (mit 1.1.0 ausgeliefert).
 
-## Feature-Sammlung für 1.27.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
+## Feature-Sammlung für 1.28.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
 
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
-Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.26.x)
+Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.27.x)
 
-1. **FEHLER Aufgabe im KO** (#270, gefunden 26.12.2026): Wer im KO, doppelten KO oder Platzierungsplan aufgibt, wird für später entstehende
-   Spiele (Platz 3, Trostrunde) wieder aufgerufen. Soll: alle weiteren Spiele der Phase kampflos für die Gegner (`applyRetirement`).
-2. **Aufgabe und Nichtantreten regelgerecht** (#271, Nutzer 26.12.2026: „auf die featureliste nehmen“; Regeln 7.9, 7.10, 7.12): In Gruppen zählen
-   alle Spiele der Partei nicht, sie steht auf dem letzten Platz und spielt auch in Folgephasen nicht mehr; Abbruch behält die gespielten
-   Sätze (X:11, Rest 0:11), „nicht angetreten“ getrennt wählbar; click-TT mit den richtigen Sätzen. Nur neu ausgeloste Klassen.
-3. **Schweizer System: Rest von Regel 7.6** (#272): Reihenfolge Siege, Buchholz, Feinbuchholz, direkter Vergleich, Los (Nutzer: „Feinbuchholzzahl
-   gehört zur Buchholzzahl. Sätze und bälle müssen aber durch ‚los‘ ersetzt werden“), im Endstand bestätigt, Spalte FBHZ bleibt, Freilos zählt in der FBHZ nicht (kein Gegner); nach einer Aufgabe je Runde
-   eine kampflose Niederlage. Neuer Regelstand (SwissSystem.RULES 2), Badeni und ältere Klassen davon unberührt.
-4. **Gruppenranking: zwei regelgerechte Vorlagen** (#273): Spiele, Sätze, Bälle, direkter Vergleich (neuer Standard für neue Klassen) und Spiele,
-   Sätze, direkter Vergleich, Bälle; danach sofort das Los. Keine Paragrafen als Namen in der Oberfläche.
-5. **Fortgesetztes KO und Trostrunde ab Phase 1** (#274, Nutzer 26.12.2026): für Einzel und Doppel, Bedienung wie die Pläne in Phase 2.
-6. **Mehrtägige Turniere** (#275, Nutzer: „von bis“): freiwilliges Enddatum, Tag je Klasse, Startzeit mit Tag auch für Phase 2 und 3,
-   Wochentag in der Anzeige, Live-Server „vergangen“ erst nach dem letzten Tag.
-7. **Anmeldung je Klasse, je Tag oder für alle Tage** (#276, Nutzer: „anmelden pro Klasse möglich, pro Tag möglich oder für alle Tage“): Stand je
-   Person und Klasse speichern; Startsperre, Listen, Online-Anmeldung, Austauschdatei anpassen. ENTSCHIEDEN: Entwurf O2
-   (Nutzer: „O2 ist gut“): je Tag eine Spalte, jede Klasse ein Knopf, „Anmelden“ für den Tag; Handy nach Entwurf O3 („o3 passt“); O1 verworfen.
-8. **FEHLER Badeni: doppelte Begegnungen in kleinen Feldern** (#277, gefunden 26.12.2026): bei 6 bis 9 Personen; vorausschauen wie
-   SwissPairing, „Erster gegen Letzten“ bleibt. Nur für neu ausgeloste Klassen.
-9. **Badeni: Rundenvorschlag** (#278, Nutzer: „können wir so machen“): bis 19 Personen 5, ab 20 Personen 6 Runden; ab 43 Personen Hinweis
-   auf „Weitere Runde“ und „Spieler pausieren“. Schon ausgeloste Klassen behalten 5.
-10. **Neuer Modus „Hamburger Meisterschaft“** (#279, Nutzer 26.12.2026: „als eigenen MODUS einführen“, „nicht generell für alle so ändern“):
-    Gruppenphase und KO; Sieger nach Gruppennummer gesetzt, Erster und Zweiter einer Gruppe in verschiedenen Hälften, Vereine getrennt mit
-    25-%-Regel. Übrige Modi unverändert, dort nur den Satz im Handbuch berichtigen. Freilose an die Gruppensieger nach Gruppennummer (bestätigt).
+(noch leer)
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
@@ -126,6 +104,39 @@ NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weite
 
 ## Umgesetzt
 
+- 1.27.0 umgesetzt (26.12.2026, Nutzer: „kompilieren“): #270 bis #279, NEUES SERVER-PAKET. Technik: PlayingClass.rules (CURRENT_RULES 1,
+  Attribut `rules`) und SwissSystem.RULES 2 (auch für Badeni): ältere Klassen werten wie bisher. Aufgabe: Scoring.retire (3/4 = nicht
+  angetreten), Match.noShow/voided, Tournament.settleWithdrawn/carryWithdrawn/isAnnulling. ChampionshipDraw (Hamburger Meisterschaft),
+  Plan.loserConsolation (Trostrunde ab Phase 1). Turniertage: Tournament.endDate/days/dayOf, PlayingClass.day/phaseStarts. Anmeldung:
+  Player.ClassState (Element `class-attendance`), Tournament.attendanceIn/attendanceOn/checkInOn/checkInAllDays; PlayerTableView mit
+  Tagesspalten (DayCell), ClassChoiceDialog; Online-Meldungen mit Klassen (Publisher.CheckinReport.classes, abwärtskompatibel).
+  DialogSizing.measure: Fenster so groß wie ihr Inhalt samt Umbruch. TTR in der Teilnehmerliste nur noch über „Filter und Spalten“.
+  Prüfung: Version1270Test, Version190Test, Shot1270, live.sh (Anmeldung), Stress mit neuen Modi und zwei Tagen, monkey mit gerader
+  Startzahl = zwei Turniertage. Abweichung von O3: angemeldete Klassen sind fest angehakt, „zurücknehmen“ daneben.
+  Umgesetzte Punkte (Wortlaut der Feature-Sammlung):
+   1. **FEHLER Aufgabe im KO** (#270, gefunden 26.12.2026): Wer im KO, doppelten KO oder Platzierungsplan aufgibt, wird für später entstehende
+      Spiele (Platz 3, Trostrunde) wieder aufgerufen. Soll: alle weiteren Spiele der Phase kampflos für die Gegner (`applyRetirement`).
+   2. **Aufgabe und Nichtantreten regelgerecht** (#271, Nutzer 26.12.2026: „auf die featureliste nehmen“; Regeln 7.9, 7.10, 7.12): In Gruppen zählen
+      alle Spiele der Partei nicht, sie steht auf dem letzten Platz und spielt auch in Folgephasen nicht mehr; Abbruch behält die gespielten
+      Sätze (X:11, Rest 0:11), „nicht angetreten“ getrennt wählbar; click-TT mit den richtigen Sätzen. Nur neu ausgeloste Klassen.
+   3. **Schweizer System: Rest von Regel 7.6** (#272): Reihenfolge Siege, Buchholz, Feinbuchholz, direkter Vergleich, Los (Nutzer: „Feinbuchholzzahl
+      gehört zur Buchholzzahl. Sätze und bälle müssen aber durch ‚los‘ ersetzt werden“), im Endstand bestätigt, Spalte FBHZ bleibt, Freilos zählt in der FBHZ nicht (kein Gegner); nach einer Aufgabe je Runde
+      eine kampflose Niederlage. Neuer Regelstand (SwissSystem.RULES 2), Badeni und ältere Klassen davon unberührt.
+   4. **Gruppenranking: zwei regelgerechte Vorlagen** (#273): Spiele, Sätze, Bälle, direkter Vergleich (neuer Standard für neue Klassen) und Spiele,
+      Sätze, direkter Vergleich, Bälle; danach sofort das Los. Keine Paragrafen als Namen in der Oberfläche.
+   5. **Fortgesetztes KO und Trostrunde ab Phase 1** (#274, Nutzer 26.12.2026): für Einzel und Doppel, Bedienung wie die Pläne in Phase 2.
+   6. **Mehrtägige Turniere** (#275, Nutzer: „von bis“): freiwilliges Enddatum, Tag je Klasse, Startzeit mit Tag auch für Phase 2 und 3,
+      Wochentag in der Anzeige, Live-Server „vergangen“ erst nach dem letzten Tag.
+   7. **Anmeldung je Klasse, je Tag oder für alle Tage** (#276, Nutzer: „anmelden pro Klasse möglich, pro Tag möglich oder für alle Tage“): Stand je
+      Person und Klasse speichern; Startsperre, Listen, Online-Anmeldung, Austauschdatei anpassen. ENTSCHIEDEN: Entwurf O2
+      (Nutzer: „O2 ist gut“): je Tag eine Spalte, jede Klasse ein Knopf, „Anmelden“ für den Tag; Handy nach Entwurf O3 („o3 passt“); O1 verworfen.
+   8. **FEHLER Badeni: doppelte Begegnungen in kleinen Feldern** (#277, gefunden 26.12.2026): bei 6 bis 9 Personen; vorausschauen wie
+      SwissPairing, „Erster gegen Letzten“ bleibt. Nur für neu ausgeloste Klassen.
+   9. **Badeni: Rundenvorschlag** (#278, Nutzer: „können wir so machen“): bis 19 Personen 5, ab 20 Personen 6 Runden; ab 43 Personen Hinweis
+      auf „Weitere Runde“ und „Spieler pausieren“. Schon ausgeloste Klassen behalten 5.
+   10. **Neuer Modus „Hamburger Meisterschaft“** (#279, Nutzer 26.12.2026: „als eigenen MODUS einführen“, „nicht generell für alle so ändern“):
+       Gruppenphase und KO; Sieger nach Gruppennummer gesetzt, Erster und Zweiter einer Gruppe in verschiedenen Hälften, Vereine getrennt mit
+       25-%-Regel. Übrige Modi unverändert, dort nur den Satz im Handbuch berichtigen. Freilose an die Gruppensieger nach Gruppennummer (bestätigt).
 - 1.26.0 umgesetzt (26.12.2026, Nutzer: „kompilieren“): #262 bis #269, NEUES SERVER-PAKET. Technik: SwissPairing (gewichtete
   Paarung nach Edmonds, Vorausschau: bis 10 Plätze vollständig, darüber Näherung mit Zeitgrenze), SwissSystem.RULES/PlayingClass.swissRules
   (Attribut swiss-rules in der .hts; 0 = Klassen vor 1.26 behalten Tabelle, Auslosung und Rundenvorschlag), correctResult ruft

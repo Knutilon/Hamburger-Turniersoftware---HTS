@@ -37,8 +37,13 @@ public final class GroupRanking {
         public String getInfo() { return info; }
     }
 
-    /** Vorlagen; die beiden ersten rechnen genau wie vor 1.24.0 (nach den Bällen zählen dort noch die gewonnenen Sätze). */
+    /**
+     * Vorlagen. 1.27.0 (#273): die beiden ersten folgen den Turnierbestimmungen, danach entscheidet sofort das Los. Die beiden
+     * folgenden rechnen genau wie vor 1.24.0 (nach den Bällen zählen dort noch die gewonnenen Sätze).
+     */
     public enum Preset {
+        REGULAR("Sätze, Bälle, direkter Vergleich", List.of(Criterion.WINS, Criterion.SETS, Criterion.POINTS, Criterion.DIRECT)),
+        REGULAR_DIRECT("Sätze, direkter Vergleich, Bälle", List.of(Criterion.WINS, Criterion.SETS, Criterion.DIRECT, Criterion.POINTS)),
         SETS_POINTS("Satz- und Ballverhältnis", List.of(Criterion.WINS, Criterion.SETS, Criterion.POINTS)),
         HEAD_TO_HEAD("Direkter Vergleich", List.of(Criterion.WINS, Criterion.DIRECT, Criterion.SETS, Criterion.POINTS)),
         LOT("Nur Los", List.of());

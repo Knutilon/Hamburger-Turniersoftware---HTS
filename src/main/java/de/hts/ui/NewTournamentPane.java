@@ -50,7 +50,7 @@ import java.util.prefs.Preferences;
 final class NewTournamentPane {
 
     /** Die Eingabefelder; Prüfung und Ergebnis bleiben im {@link TournamentDialog}. {@code source} = {@code null}: nichts zu kopieren. */
-    record Fields(TextField name, DatePicker date, TextField tables, TextField world, TextField lateFee, TextField until,
+    record Fields(TextField name, DatePicker date, DatePicker end, TextField tables, TextField world, TextField lateFee, TextField until,
                   CheckBox test, CheckBox handicap, ComboBox<TournamentStore.Summary> source, ComboBox<TournamentStore.CopyMode> copyMode,
                   Label where, Button browse, Label worldWarn, Label error, ComboBox<?> organizer) {
     }
@@ -76,7 +76,7 @@ final class NewTournamentPane {
     private ClickTtXmlImporter.ImportResult imported;
     private final Set<String> selected = new LinkedHashSet<>();
     /** Name, Datum und Tische des gerade nicht gezeigten Reiters: Jeder Reiter behält seine eigenen Eingaben. */
-    private Object[] other = {"", LocalDate.now(), ""};
+    private Object[] other = {"", LocalDate.now(), "", null};
 
     NewTournamentPane(Dialog<?> dialog, Fields fields, Button ok) {
         this.dialog = dialog;
@@ -99,7 +99,7 @@ final class NewTournamentPane {
 
         buildDrop();
         buildStrip();
-        required.getChildren().add(columns(field("Name *", f.name()), field("Datum *", f.date()), field("Spieltische *", f.tables())));
+        required.getChildren().add(columns(field("Name *", f.name()), field("Datum *", f.date()), field("bis (freiwillig)", f.end()), field("Spieltische *", f.tables())));
         if (f.organizer() != null) {                                   // 1.24.0 (#249): mehrere Ausrichterprofile
             required.setSpacing(10);
             required.getChildren().add(field("Ausrichter", f.organizer()));
@@ -138,8 +138,8 @@ final class NewTournamentPane {
                 return;
             }
             if (a == null || a == b) return;
-            Object[] now = {f.name().getText(), dateValue(), f.tables().getText()};
-            fill((String) other[0], (LocalDate) other[1], (String) other[2]);
+            Object[] now = {f.name().getText(), dateValue(), f.tables().getText(), f.end().getValue()};
+            fill((String) other[0], (LocalDate) other[1], (LocalDate) other[3], (String) other[2]);
             other = now;
             f.error().setText("");
             refresh();
@@ -220,7 +220,7 @@ final class NewTournamentPane {
         selected.clear();
         r.competitions().forEach(c -> selected.add(c.name()));
         f.error().setText("");
-        fill(r.tournamentName() == null ? "" : r.tournamentName().strip(), r.date(), r.tables() == null ? "" : r.tables().toString());
+        fill(r.tournamentName() == null ? "" : r.tournamentName().strip(), r.date(), r.endDate(), r.tables() == null ? "" : r.tables().toString());
         List<String> notes = new ArrayList<>();
         if (r.played()) {
             notes.add("Die Datei enthält schon gespielte Spiele. Für ein beendetes Turnier gibt es in der Turnierübersicht "
@@ -232,7 +232,9 @@ final class NewTournamentPane {
         refresh();
     }
 
-    private void fill(String name, LocalDate date, String tables) {
+    private void fill(String name, LocalDate date, LocalDate end, String tables) {
+        f.end().setValue(end);
+        if (end == null) f.end().getEditor().clear();
         f.name().setText(name);
         f.date().setValue(date);
         if (date == null) f.date().getEditor().clear();
@@ -423,6 +425,15 @@ final class NewTournamentPane {
         if (control instanceof TextField t) t.setPrefColumnCount(6);
         else control.setPrefWidth(120);
         return new VBox(4, l, control);
+    }
+
+    /** 1.27.0 (#275): Name, Datum, bis, Spieltische. */
+    private static GridPane columns(Region a, Region b, Region c, Region d) {
+        GridPane g = new GridPane();
+        g.setHgap(12);
+        g.getColumnConstraints().addAll(percent(34), percent(23), percent(23), percent(20));
+        g.addRow(0, a, b, c, d);
+        return g;
     }
 
     private static GridPane columns(Region a, Region b, Region c) {

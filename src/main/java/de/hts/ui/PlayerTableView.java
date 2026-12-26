@@ -26,6 +26,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.CustomMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
@@ -80,10 +81,10 @@ public final class PlayerTableView {
             this.label = label;
         }
 
-        /** Nachrücker (ohne eigene Meldung) zählen nur unter „Alle“. */
-        static Presence of(Player p) {
-            if (p.isReserveOnly()) return ALL;
-            return switch (p.getAttendance()) {
+        /** Nachrücker (ohne eigene Meldung) und Personen ohne Klasse an diesem Tag ({@code null}) zählen nur unter „Alle“. */
+        static Presence of(Player p, Attendance a) {
+            if (p.isReserveOnly() || a == null) return ALL;
+            return switch (a) {
                 case PRESENT -> PRESENT;
                 case LATER -> LATER;
                 case WITHDRAWN -> WITHDRAWN;
@@ -121,8 +122,19 @@ public final class PlayerTableView {
     private Runnable onMarked = () -> { };
 
     private final TableColumn<Player, Player> nameCol = new TableColumn<>("Name");
-    private final TableColumn<Player, Player> attendanceCol = new TableColumn<>("Anwesenheit");
-    private final TableColumn<Player, Player> entriesCol = new TableColumn<>("Klassen");
+    /** 1.27.0 (#276): je Turniertag eine Spalte – höchstens zwei auf einmal; bei eintägigen Turnieren nur die erste. */
+    private final List<TableColumn<Player, Player>> dayCols = List.of(new TableColumn<>(), new TableColumn<>());
+    private final List<DayHead> dayHeads = List.of(new DayHead(), new DayHead());
+    private final TableColumn<Player, Integer> ttrCol = new TableColumn<>("TTR");
+    /** Ab drei Turniertagen: welche beiden Tage zu sehen sind ({@code null} = der heutige und der nächste). */
+    private final ComboBox<java.time.LocalDate> dayChoice = new ComboBox<>();
+    private de.hts.tournament.Tournament tournament = new de.hts.tournament.Tournament();
+
+    /** 1.27.0 (#276): Turnier für Klassen, Turniertage und Stand je Klasse. */
+    public void setTournament(de.hts.tournament.Tournament t) {
+        tournament = t;
+        refresh();
+    }
     private final TableColumn<Player, String> reserveCol;
     private final TableColumn<Player, String> birthCol;
     private final TableColumn<Player, String> licenceCol;
@@ -171,14 +183,28 @@ public final class PlayerTableView {
         nameCol.setComparator(this::compareNames);
         nameCol.setCellFactory(col -> new NameCell());
         nameCol.getStyleClass().add("col-left");
-        attendanceCol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
-        attendanceCol.setCellFactory(col -> new AttendanceCell());
-        attendanceCol.setSortable(false);
-        attendanceCol.getStyleClass().add("col-left");
+        for (int i = 0; i < dayCols.size(); i++) {
+            TableColumn<Player, Player> col = dayCols.get(i);
+            int idx = i;
+            col.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
+            col.setCellFactory(x -> new DayCell(idx));
+            col.setSortable(false);
+            col.setGraphic(dayHeads.get(i));
+            col.getStyleClass().add("col-left");
+            col.getProperties().put("fit-grow", true);               // teilen sich den freien Platz
+            // Zeilenhöhe hängt vom Umbruch der Klassen ab: nach einer Breitenänderung neu berechnen
+            col.widthProperty().addListener((o, x, y) -> {
+                if (rowsStale) return;
+                rowsStale = true;
+                javafx.application.Platform.runLater(() -> {
+                    rowsStale = false;
+                    table.refresh();
+                });
+            });
+        }
         TableColumn<Player, String> year = textColumn("Jahrgang", p -> yearAndSex(p));
         birthCol = textColumn("Geburtsdatum", Player::getBirthText);
-        TableColumn<Player, String> club = textColumn("Verein", Player::getClubName);
-        TableColumn<Player, Integer> ttr = new TableColumn<>("TTR");
+        TableColumn<Player, Integer> ttr = ttrCol;
         ttr.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getTtr()));
         ttr.setComparator(Ui.nullsLastBothWays(ttr));        // ohne TTR in beiden Sortierrichtungen unten
         ttr.setStyle("-fx-alignment: CENTER-RIGHT;");
@@ -192,20 +218,6 @@ public final class PlayerTableView {
         seedCol.setStyle("-fx-alignment: CENTER;");
         seedCol.getStyleClass().add("col-center");
         seedCol.setVisible(false);
-        entriesCol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue()));
-        entriesCol.setCellFactory(col -> new EntriesCell());
-        entriesCol.setSortable(false);
-        entriesCol.getStyleClass().add("col-left");
-        entriesCol.getProperties().put("fit-grow", true);            // bekommt den freien Platz
-        // Zeilenhöhe hängt vom Umbruch der Schilder ab: nach einer Breitenänderung neu berechnen
-        entriesCol.widthProperty().addListener((o, x, y) -> {
-            if (rowsStale) return;
-            rowsStale = true;
-            javafx.application.Platform.runLater(() -> {
-                rowsStale = false;
-                table.refresh();
-            });
-        });
 
         // 1.0 (#82): Startgebühr und Zahlung (nur sichtbar, wenn das Turnier Gebühren hat)
         feeCol.setCellValueFactory(c -> {
@@ -253,8 +265,8 @@ public final class PlayerTableView {
 
 
         TableColumn<Player, Player> menuCol = menuColumn();
-        table.getColumns().addAll(List.of(checkCol, nameCol, seedCol, attendanceCol, paidCol, feeCol, reserveCol, year, birthCol, club, ttr,
-                licenceCol, entriesCol, menuCol));
+        table.getColumns().addAll(List.of(checkCol, nameCol, seedCol, year, birthCol, ttr, licenceCol, reserveCol, dayCols.get(0), dayCols.get(1),
+                paidCol, feeCol, menuCol));
         for (TableColumn<Player, ?> c : table.getColumns()) c.setReorderable(false);
         table.getSortOrder().add(nameCol);
         loadColumns();
@@ -282,7 +294,25 @@ public final class PlayerTableView {
         classFilter.setTooltip(new Tooltip("Nur Personen dieser Klasse: gemeldet, in der Klasse oder Nachrücker"));
         classFilter.setMinWidth(Region.USE_PREF_SIZE);
         buildMoreFilter();
-        FlowPane searchBar = new FlowPane(10, 8, search, classFilter, clubFilter);
+        dayChoice.setMinWidth(Region.USE_PREF_SIZE);
+        dayChoice.managedProperty().bind(dayChoice.visibleProperty());
+        dayChoice.setVisible(false);
+        dayChoice.setTooltip(new Tooltip("Welche Turniertage die Liste zeigt"));
+        dayChoice.setConverter(new javafx.util.StringConverter<>() {
+            @Override
+            public String toString(java.time.LocalDate d) {
+                return d == null ? "" : de.hts.tournament.Tournament.dayLabel(d) + " und " + de.hts.tournament.Tournament.dayLabel(d.plusDays(1));
+            }
+
+            @Override
+            public java.time.LocalDate fromString(String x) {
+                return null;
+            }
+        });
+        dayChoice.valueProperty().addListener((o, a, b) -> {
+            if (!batch && b != null) refresh();
+        });
+        FlowPane searchBar = new FlowPane(10, 8, search, classFilter, clubFilter, dayChoice);
         searchBar.setRowValignment(javafx.geometry.VPos.CENTER);
         searchBar.getStyleClass().add("search-bar");
 
@@ -334,6 +364,17 @@ public final class PlayerTableView {
         classFilter.valueProperty().addListener((o, a, b) -> javafx.application.Platform.runLater(align));
 
         countText = Bindings.createStringBinding(() -> {
+            String base = filtered.size() == source.size()
+                    ? source.size() + " Teilnehmende"
+                    : filtered.size() + " von " + source.size() + " Teilnehmenden";
+            if (tournament.isMultiDay()) {                                                       // 1.27.0 (#276): je Tag
+                StringBuilder b = new StringBuilder(base);
+                for (java.time.LocalDate d : shownDays()) {
+                    int[] n = dayCount(d);
+                    b.append(" · ").append(de.hts.tournament.Tournament.dayLabel(d)).append(": ").append(n[0]).append(" von ").append(n[1]).append(" angemeldet");
+                }
+                return b.toString();
+            }
             int present = 0, withdrawn = 0, requested = 0, later = 0;
             for (Player p : source) {
                 if (p.isReserveOnly()) continue;
@@ -345,9 +386,6 @@ public final class PlayerTableView {
                     default -> { }
                 }
             }
-            String base = filtered.size() == source.size()
-                    ? source.size() + " Teilnehmende"
-                    : filtered.size() + " von " + source.size() + " Teilnehmenden";
             return base + " · " + present + " angemeldet" + (later > 0 ? " · " + later + " kommt später" : "") + (withdrawn > 0 ? " · " + withdrawn + " abgemeldet" : "")
                     + (requested > 0 ? " · " + requested + " Abmeldung(en) zu bestätigen" : "");
         }, filtered, source, refreshTick);
@@ -437,7 +475,9 @@ public final class PlayerTableView {
     /** „**Nachname**, Vorname“ */
     private static final class NameCell extends TableCell<Player, Player> {
         private final Label last = new Label(), first = new Label();
-        private final HBox box = new HBox(last, first);
+        private final HBox line = new HBox(last, first);
+        private final Label club = new Label();
+        private final VBox box = new VBox(line, club);                // 1.27.0 (#276): Verein unter dem Namen
 
         NameCell() {
             last.getStyleClass().add("name-last");
@@ -445,6 +485,9 @@ public final class PlayerTableView {
             last.setMinWidth(Region.USE_PREF_SIZE);
             first.setMinWidth(Region.USE_PREF_SIZE);
             box.setAlignment(Pos.CENTER_LEFT);
+            club.getStyleClass().add("name-club");
+            club.setMinWidth(Region.USE_PREF_SIZE);
+            club.managedProperty().bind(club.textProperty().isNotEmpty());
         }
 
         @Override
@@ -456,84 +499,100 @@ public final class PlayerTableView {
             }
             last.setText(nz(p.getLastname()));
             first.setText(firstPart(p));
+            club.setText(nz(p.getClubName()));
             setGraphic(box);
         }
     }
 
-    /** Anwesenheit: „Anmelden“ (ein Klick), sonst der Stand als farbiges Schild – ein Klick darauf öffnet die Auswahl. */
-    private final class AttendanceCell extends TableCell<Player, Player> {
-        private final Button in = new Button("Anmelden");
-        private final Button chip = new Button();
-        private final Tooltip tip = new Tooltip();
+    // --- 1.27.0 (#276): Turniertage --------------------------------------------------------------
 
-        AttendanceCell() {
-            in.getStyleClass().add("checkin-button");
-            in.setFocusTraversable(false);
-            in.setMinWidth(Region.USE_PREF_SIZE);
-            in.setOnAction(e -> {
-                Player p = getItem();
-                if (p == null) return;
-                p.setAttendance(Attendance.PRESENT);
-                onlineClear.accept(p);                                  // 1.9.0 (#164): von Hand geändert
-                onPlayerChanged.accept(p);
-                refresh();
-                onAttendance.run();
-            });
-            chip.getStyleClass().add("presence-chip");
-            chip.setFocusTraversable(false);
-            chip.setMinWidth(Region.USE_PREF_SIZE);
-            chip.setTooltip(tip);
-            chip.setOnAction(e -> openRowMenu(chip, getIndex()));
+    /** Kopf einer Tagesspalte: „Sa 26.12.“, „heute“, „13 von 20“. */
+    private static final class DayHead extends HBox {
+        private final Label day = new Label(), today = new Label("heute"), count = new Label();
+
+        DayHead() {
+            super(8);
+            setAlignment(Pos.CENTER_LEFT);
+            today.getStyleClass().add("day-today");
+            count.getStyleClass().add("day-count");
+            for (Label l : List.of(day, today, count)) l.setMinWidth(Region.USE_PREF_SIZE);
+            today.managedProperty().bind(today.visibleProperty());
+            getChildren().setAll(day, today, count);
         }
 
-        @Override
-        protected void updateItem(Player p, boolean empty) {
-            super.updateItem(p, empty);
-            if (empty || p == null) {
-                setGraphic(null);
-                return;
-            }
-            if (!p.isReserveOnly() && p.getAttendance() == Attendance.UNKNOWN) {
-                setGraphic(in);
-                return;
-            }
-            String style = p.isReserveOnly() ? "chip-reserve" : switch (p.getAttendance()) {
-                case PRESENT -> "chip-present";
-                case LATER -> "chip-later";
-                case WITHDRAWN -> "chip-out";
-                default -> "chip-asked";
-            };
-            chip.getStyleClass().removeAll("chip-reserve", "chip-present", "chip-later", "chip-out", "chip-asked");
-            chip.getStyleClass().add(style);
-            chip.setText(chipText(p));
-            tip.setText(p.isReserveOnly() ? "Nachrücker – zählt nicht zu den Angemeldeten, keine An- oder Abmeldung nötig"
-                    : switch (p.getAttendance()) {
-                case PRESENT -> onlineMarked.test(p) ? "Online gemeldet – zurücknehmen über „Weitere Aktionen → Online-Meldung zurücknehmen“"
-                        : "Anwesend. Klicken, um den Stand zu ändern";
-                case LATER -> "Kommt später – zählt unter „Verfügbar“ wie angemeldet. Klicken, um den Stand zu ändern";
-                case WITHDRAWN -> "Endgültig abgemeldet. Klicken, um den Stand zu ändern";
-                default -> "Abmeldung per Handy (aus einer älteren HTS-Version). Klicken, um den Stand zu ändern";
-            });
-            setGraphic(chip);
+        void set(String text, boolean isToday, String n) {
+            day.setText(text);
+            today.setVisible(isToday);
+            count.setText(n);
+        }
+
+        double width() {
+            return Ui.textWidth(day.getText(), true, 13) + (today.isVisible() ? 60 : 0) + Ui.textWidth(count.getText(), false, 13) + 40;
         }
     }
 
-    private String chipText(Player p) {
-        if (p.isReserveOnly()) return "Nachrücker";
-        return switch (p.getAttendance()) {
-            case PRESENT -> onlineMarked.test(p) ? "✓ angemeldet · online" : "✓ angemeldet";
-            case LATER -> "◷ später" + (p.getLaterAt() == null ? "" : " · ab "
-                    + p.getLaterAt().format(java.time.format.DateTimeFormatter.ofPattern("H:mm")));
-            case WITHDRAWN -> "✕ abgemeldet";
-            case WITHDRAW_REQUESTED -> "Abmeldung bestätigen";
-            default -> "Anmelden";
-        };
+    /** Die Tage der beiden Spalten (ohne Datum: ein Eintrag {@code null}). */
+    private List<java.time.LocalDate> shownDays() {
+        List<java.time.LocalDate> all = tournament.days();
+        if (!tournament.isMultiDay()) return java.util.Collections.singletonList(tournament.getDate());
+        if (all.size() <= 2) return all;
+        java.time.LocalDate first = dayChoice.getValue() == null ? defaultFirst(all) : dayChoice.getValue();
+        int i = Math.max(0, Math.min(all.indexOf(first), all.size() - 2));
+        return all.subList(i, i + 2);
     }
 
-    /** Klassen als Schilder; bei vielen Klassen brechen sie in der Zelle um. */
-    private final class EntriesCell extends TableCell<Player, Player> {
+    private java.time.LocalDate defaultFirst(List<java.time.LocalDate> all) {
+        int i = all.indexOf(tournament.currentDay(java.time.LocalDate.now()));
+        return all.get(Math.max(0, Math.min(i, all.size() - 2)));
+    }
+
+    /** Tag, auf den sich die Zahlen der Leiste beziehen: heute, sonst der erste gezeigte. */
+    private java.time.LocalDate baseDay() {
+        List<java.time.LocalDate> shown = shownDays();
+        java.time.LocalDate now = tournament.currentDay(java.time.LocalDate.now());
+        return shown.contains(now) ? now : shown.get(0);
+    }
+
+    private java.time.LocalDate dayAt(int col) {
+        List<java.time.LocalDate> d = shownDays();
+        return col < d.size() ? d.get(col) : null;
+    }
+
+    /** {angemeldet, Personen mit Klasse an diesem Tag} */
+    private int[] dayCount(java.time.LocalDate day) {
+        int in = 0, all = 0;
+        for (Player p : source) {
+            if (p.isReserveOnly()) continue;
+            Attendance a = tournament.attendanceOn(p, day);
+            if (a == null || a == Attendance.WITHDRAWN) continue;
+            all++;
+            if (a == Attendance.PRESENT) in++;
+        }
+        return new int[]{in, all};
+    }
+
+    private Presence presenceOf(Player p, String cls) {
+        if (cls != null) {
+            de.hts.tournament.PlayingClass c = tournament.findClass(cls).orElse(null);
+            return Presence.of(p, c == null ? p.getAttendance() : tournament.attendanceIn(p, c));
+        }
+        return Presence.of(p, tournament.attendanceOn(p, baseDay()));
+    }
+
+    private void changed(Player p) {
+        onPlayerChanged.accept(p);
+        refresh();
+        onAttendance.run();
+    }
+
+    /**
+     * Klassen eines Tages als Knöpfe mit ihrem Stand; ein Klick auf eine offene meldet für genau diese Klasse an, ein Klick auf eine
+     * andere öffnet die Auswahl. „Anmelden“ gilt für alle offenen Klassen des Tages. Bei vielen Klassen brechen sie um.
+     */
+    private final class DayCell extends TableCell<Player, Player> {
+        private final int col;
         /** Höhe allein aus der Spaltenbreite – sonst fragt die Zelle die Höhe mit Breite 0 ab und jede Klasse bekäme eine Zeile. */
-        private final FlowPane tags = new FlowPane(5, 4) {
+        private final FlowPane tags = new FlowPane(6, 4) {
             @Override
             public javafx.geometry.Orientation getContentBias() {
                 return null;
@@ -544,12 +603,27 @@ public final class PlayerTableView {
                 return super.computePrefHeight(getPrefWrapLength());
             }
         };
-        private final List<Label> pool = new ArrayList<>();
+        private final Button in = new Button("Anmelden");
+        private final HBox line = new HBox(8, tags, in);
 
-        EntriesCell() {
+        DayCell(int col) {
+            this.col = col;
+            in.getStyleClass().add("checkin-button");
+            in.setFocusTraversable(false);
+            in.setMinWidth(Region.USE_PREF_SIZE);
+            in.managedProperty().bind(in.visibleProperty());
+            in.setOnAction(e -> {
+                Player p = getItem();
+                if (p == null) return;
+                tournament.checkInOn(p, dayAt(col));
+                onlineClear.accept(p);                                  // 1.9.0 (#164): von Hand geändert
+                changed(p);
+            });
             tags.setAlignment(Pos.CENTER_LEFT);
-            tags.prefWrapLengthProperty().bind(entriesCol.widthProperty().subtract(16));
             tags.setMinHeight(Region.USE_PREF_SIZE);
+            tags.setMinWidth(0);
+            HBox.setHgrow(tags, Priority.ALWAYS);
+            line.setAlignment(Pos.CENTER_LEFT);
         }
 
         @Override
@@ -559,24 +633,125 @@ public final class PlayerTableView {
                 setGraphic(null);
                 return;
             }
-            List<String> names = new ArrayList<>(p.getClassNames());
-            names.addAll(p.getRegistrations());
-            int regular = names.size();
-            for (String w : p.getWaitingLists()) names.add("Nachrücker: " + w);
-            while (pool.size() < names.size()) {
-                Label l = new Label();
+            java.time.LocalDate day = dayAt(col);
+            List<Node> nodes = new ArrayList<>();
+            boolean open = false;
+            List<de.hts.tournament.PlayingClass> cs = tournament.classesOn(p, day);
+            for (de.hts.tournament.PlayingClass c : cs) {
+                nodes.add(classButton(p, c));
+                Attendance a = p.getAttendance(c.getName());
+                if (a == Attendance.UNKNOWN || a == Attendance.WITHDRAW_REQUESTED) open = true;
+            }
+            for (String w : p.getWaitingLists()) {
+                de.hts.tournament.PlayingClass c = tournament.findClass(w).orElse(null);
+                if (c != null && tournament.isMultiDay() && !java.util.Objects.equals(tournament.dayOf(c), day)) continue;
+                Label l = new Label("Nachrücker: " + w);
                 l.getStyleClass().add("class-tag");
+                l.pseudoClassStateChanged(RESERVE, true);
                 l.setMinWidth(Region.USE_PREF_SIZE);
-                pool.add(l);
+                nodes.add(l);
             }
-            for (int i = 0; i < names.size(); i++) {
-                Label l = pool.get(i);
-                l.setText(names.get(i));
-                l.pseudoClassStateChanged(RESERVE, i >= regular);
+            if (nodes.isEmpty()) {
+                if (tournament.enteredClasses(p).isEmpty() && col == 0) {                  // noch in keiner Klasse: Stand der Person
+                    if (p.getAttendance() == Attendance.UNKNOWN) open = true;
+                    else nodes.add(personChip(p));
+                }
+                Label none = new Label("keine Klasse");
+                none.getStyleClass().add("hint");
+                none.setMinWidth(Region.USE_PREF_SIZE);
+                nodes.add(none);
             }
-            if (tags.getChildren().size() != names.size()) tags.getChildren().setAll(pool.subList(0, names.size()));
-            setGraphic(tags);
+            in.setVisible(open && !p.isReserveOnly());
+            tags.setPrefWrapLength(Math.max(60, dayCols.get(col).getWidth() - 20 - (in.isVisible() ? checkinWidth() + 8 : 0)));
+            tags.getChildren().setAll(nodes);
+            setGraphic(line);
         }
+
+        private Button personChip(Player p) {
+            Button b = chip(p.getAttendance(), chipText(p.getAttendance(), p.getLaterAt(), null, onlineMarked.test(p)));
+            b.setOnAction(e -> openRowMenu(b, getIndex()));
+            return b;
+        }
+
+        private Button classButton(Player p, de.hts.tournament.PlayingClass c) {
+            Attendance a = p.getAttendance(c.getName());
+            Button b = chip(a, chipText(a, p.getLaterAt(c.getName()), c.getName(), onlineMarked.test(p)));
+            b.setTooltip(Ui.sharedTip(a == Attendance.UNKNOWN ? "Für „" + c.getName() + "“ anmelden"
+                    : a == Attendance.LATER ? "Kommt später – zählt unter „Verfügbar“ wie angemeldet. Klicken, um den Stand zu ändern"
+                    : a.getLabel() + ". Klicken, um den Stand für diese Klasse zu ändern"));
+            b.setOnAction(e -> {
+                if (p.getAttendance(c.getName()) == Attendance.UNKNOWN) {
+                    tournament.setAttendance(p, List.of(c), Attendance.PRESENT, null);
+                    changed(p);
+                } else {
+                    Ui.showMenu(classMenu(p, c), table, b, false);
+                }
+            });
+            return b;
+        }
+    }
+
+    private static double checkinWidth() {
+        return Ui.textWidth("Anmelden", true, 13) + 30;
+    }
+
+    private static Button chip(Attendance a, String text) {
+        Button b = new Button(text);
+        b.getStyleClass().addAll("presence-chip", switch (a) {
+            case PRESENT -> "chip-present";
+            case LATER -> "chip-later";
+            case WITHDRAWN -> "chip-out";
+            case WITHDRAW_REQUESTED -> "chip-asked";
+            case UNKNOWN -> "chip-open";
+        });
+        if (a == Attendance.UNKNOWN) {
+            Region box = new Region();
+            box.getStyleClass().add("open-box");
+            b.setGraphic(box);
+            b.setGraphicTextGap(6);
+        }
+        b.setFocusTraversable(false);
+        b.setMinWidth(Region.USE_PREF_SIZE);
+        return b;
+    }
+
+    /** Auswahl für eine Klasse: angemeldet, kommt später, offen, abgemeldet. */
+    private ContextMenu classMenu(Player p, de.hts.tournament.PlayingClass c) {
+        ContextMenu m = new ContextMenu();
+        m.getItems().add(menuHead(c.getName()));
+        ToggleGroup g = new ToggleGroup();
+        for (Attendance a : List.of(Attendance.PRESENT, Attendance.LATER, Attendance.UNKNOWN, Attendance.WITHDRAWN)) {
+            RadioMenuItem i = new RadioMenuItem(switch (a) {
+                case PRESENT -> "angemeldet";
+                case LATER -> "kommt später";
+                case WITHDRAWN -> "abgemeldet für diese Klasse";
+                default -> "offen";
+            });
+            i.setToggleGroup(g);
+            i.setSelected(p.getAttendance(c.getName()) == a);
+            i.setOnAction(e -> {
+                if (a == Attendance.LATER) {
+                    if (LaterDialog.ask(table.getScene() == null ? null : table.getScene().getWindow(), tournament, p, List.of(c)).isEmpty()) return;
+                } else {
+                    tournament.setAttendance(p, List.of(c), a, null);
+                }
+                changed(p);
+            });
+            m.getItems().add(i);
+        }
+        return m;
+    }
+
+    /** Text eines Schilds; {@code cls} = Name der Klasse oder {@code null} für die Person insgesamt. */
+    private static String chipText(Attendance a, java.time.LocalTime laterAt, String cls, boolean online) {
+        String at = laterAt == null ? "" : " · ab " + laterAt.format(java.time.format.DateTimeFormatter.ofPattern("H:mm"));
+        return switch (a) {
+            case PRESENT -> "✓ " + (cls == null ? "angemeldet" : cls) + (online ? " · online" : "");
+            case LATER -> "◷ " + (cls == null ? "später" : cls) + at;
+            case WITHDRAWN -> "✕ " + (cls == null ? "abgemeldet" : cls);
+            case WITHDRAW_REQUESTED -> cls == null ? "Abmeldung bestätigen" : cls + " · Abmeldung bestätigen";
+            default -> cls == null ? "offen" : cls;
+        };
     }
 
     private static final javafx.css.PseudoClass RESERVE = javafx.css.PseudoClass.getPseudoClass("reserve");
@@ -679,7 +854,7 @@ public final class PlayerTableView {
         });
         moreFilter.getItems().addAll(menuHead("Geschlecht"), anySex, female, male, new SeparatorMenuItem(), reserveItem,
                 new SeparatorMenuItem(), menuHead("Zusätzliche Spalten"));
-        for (TableColumn<Player, String> c : List.of(birthCol, licenceCol, reserveCol)) {
+        for (TableColumn<Player, ?> c : optionalColumns()) {
             CheckMenuItem i = new CheckMenuItem(c.getText());
             i.selectedProperty().bindBidirectional(c.visibleProperty());
             i.setOnAction(e -> {
@@ -688,6 +863,11 @@ public final class PlayerTableView {
             });
             moreFilter.getItems().add(i);
         }
+    }
+
+    /** Über „Filter und Spalten“ einblendbar (1.27.0: auch TTR). */
+    private List<TableColumn<Player, ?>> optionalColumns() {
+        return List.of(ttrCol, birthCol, licenceCol, reserveCol);
     }
 
     static CustomMenuItem menuHead(String text) {
@@ -710,12 +890,12 @@ public final class PlayerTableView {
             s = "";
         }
         List<String> on = List.of(s.split("\\|"));
-        for (TableColumn<Player, String> c : List.of(birthCol, licenceCol, reserveCol)) c.setVisible(on.contains(c.getText()));
+        for (TableColumn<Player, ?> c : optionalColumns()) c.setVisible(on.contains(c.getText()));
     }
 
     private void saveColumns() {
         List<String> on = new ArrayList<>();
-        for (TableColumn<Player, String> c : List.of(birthCol, licenceCol, reserveCol)) if (c.isVisible()) on.add(c.getText());
+        for (TableColumn<Player, ?> c : optionalColumns()) if (c.isVisible()) on.add(c.getText());
         try {
             prefs().put(PREF_COLUMNS, String.join("|", on));
         } catch (IllegalStateException | SecurityException e) {
@@ -798,12 +978,16 @@ public final class PlayerTableView {
         Set<Player> show = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         for (Player p : source) {
             if (!matches(p, words, cls, club, pendingOnly)) continue;
-            Presence of = Presence.of(p);
+            Presence of = presenceOf(p, cls);
             counts[Presence.ALL.ordinal()]++;
             if (of != Presence.ALL) counts[of.ordinal()]++;
             if (presence == Presence.ALL || of == presence) show.add(p);
         }
-        presenceButtons.forEach((k, b) -> b.setText(k.label + " " + counts[k.ordinal()]));
+        // 1.27.0 (#276): mehrtägig zählen Offen und Angemeldet für den gezeigten Tag, mit gewählter Klasse für diese Klasse
+        java.time.LocalDate base = baseDay();
+        String when = !tournament.isMultiDay() || cls != null ? "" : base.equals(java.time.LocalDate.now()) ? "Heute " : de.hts.tournament.Tournament.dayName(base) + " ";
+        presenceButtons.forEach((k, b) -> b.setText((k == Presence.OPEN || k == Presence.PRESENT) && !when.isEmpty()
+                ? when + k.label.toLowerCase(java.util.Locale.GERMAN) + " " + counts[k.ordinal()] : k.label + " " + counts[k.ordinal()]));
         int active = (sex == Sex.UNKNOWN ? 0 : 1) + (onlyReserve ? 1 : 0);
         moreFilter.setText(active == 0 ? "Filter und Spalten" : active == 1 ? "Filter und Spalten (1 Filter aktiv)"
                 : "Filter und Spalten (" + active + " Filter aktiv)");
@@ -871,6 +1055,7 @@ public final class PlayerTableView {
         boolean fees = feesActive.getAsBoolean();
         if (feeCol.isVisible() != fees) feeCol.setVisible(fees);
         if (paidCol.isVisible() != fees) paidCol.setVisible(fees);
+        updateDays();
         batch = true;
         try {
             setClassNames(classSource.get());
@@ -881,23 +1066,57 @@ public final class PlayerTableView {
         }
         applyFilter(false);
         // 0.36: Spalten so breit wie ihr Inhalt, notfalls Scrollleiste – gemessen über ALLE, damit beim Suchen nichts springt
-        double name = 120, status = Ui.textWidth("✓ angemeldet", true, 13) + 40, tag = 160;
+        double name = 120;
+        double[] tag = new double[dayCols.size()];
+        List<java.time.LocalDate> days = shownDays();
+        for (int i = 0; i < tag.length; i++) tag[i] = Math.max(170, dayHeads.get(i).width());
         Set<String> seen = new java.util.HashSet<>();
         for (Player p : source) {
-            name = Math.max(name, Ui.textWidth(nz(p.getLastname()), true, 13) + Ui.textWidth(firstPart(p), false, 13) + 26);
-            String c = chipText(p);
-            if (seen.add(c)) status = Math.max(status, Ui.textWidth(c, true, 13) + 40);
-            for (Collection<String> l : List.of(p.getClassNames(), p.getRegistrations())) {
-                for (String s : l) if (seen.add("k" + s)) tag = Math.max(tag, Ui.textWidth(s, true, 12) + 38);
+            name = Math.max(name, Math.max(Ui.textWidth(nz(p.getLastname()), true, 13) + Ui.textWidth(firstPart(p), false, 13),
+                    Ui.textWidth(nz(p.getClubName()), false, 11)) + 26);
+            for (int i = 0; i < days.size(); i++) {
+                boolean open = tournament.classesOn(p, days.get(i)).stream().map(c -> p.getAttendance(c.getName()))
+                        .anyMatch(a -> a == Attendance.UNKNOWN || a == Attendance.WITHDRAW_REQUESTED);              // dann mit „Anmelden“ daneben
+                for (de.hts.tournament.PlayingClass c : tournament.classesOn(p, days.get(i))) {
+                    Attendance a = p.getAttendance(c.getName());
+                    String text = chipText(a, p.getLaterAt(c.getName()), c.getName(), onlineMarked.test(p));
+                    if (seen.add(i + text + open)) tag[i] = Math.max(tag[i], Ui.textWidth(text, true, 13) + (a == Attendance.UNKNOWN ? 58 : 44)
+                            + (open ? checkinWidth() + 10 : 0));
+                }
+                for (String s : p.getWaitingLists()) if (seen.add(i + "w" + s)) tag[i] = Math.max(tag[i], Ui.textWidth("Nachrücker: " + s, true, 12) + 38);
             }
-            for (String s : p.getWaitingLists()) if (seen.add("w" + s)) tag = Math.max(tag, Ui.textWidth("Nachrücker: " + s, true, 12) + 38);
         }
         nameCol.getProperties().put("fit-min", name);
-        attendanceCol.getProperties().put("fit-min", status);
-        entriesCol.getProperties().put("fit-min", tag);
+        for (int i = 0; i < tag.length; i++) dayCols.get(i).getProperties().put("fit-min", tag[i]);
         Ui.fitColumns(table);
         table.refresh();
         refreshTick.set(refreshTick.get() + 1);
+    }
+
+    /** Tagesspalten, ihre Köpfe und (ab drei Tagen) die Tagesauswahl. */
+    private void updateDays() {
+        List<java.time.LocalDate> all = tournament.days();
+        boolean choose = all.size() > 2;
+        boolean was = batch;
+        batch = true;
+        try {
+            List<java.time.LocalDate> starts = choose ? all.subList(0, all.size() - 1) : List.of();
+            if (!starts.equals(dayChoice.getItems())) {
+                dayChoice.getItems().setAll(starts);
+                dayChoice.setValue(choose ? defaultFirst(all) : null);
+            }
+            dayChoice.setVisible(choose);
+        } finally {
+            batch = was;
+        }
+        List<java.time.LocalDate> shown = shownDays();
+        if (dayCols.get(1).isVisible() != shown.size() > 1) dayCols.get(1).setVisible(shown.size() > 1);
+        java.time.LocalDate today = java.time.LocalDate.now();
+        for (int i = 0; i < shown.size(); i++) {
+            java.time.LocalDate d = shown.get(i);
+            int[] n = dayCount(d);
+            dayHeads.get(i).set(d == null ? "Klassen" : tournament.isMultiDay() ? de.hts.tournament.Tournament.dayLong(d) : "Klassen", tournament.isMultiDay() && today.equals(d), n[0] + " von " + n[1]);
+        }
     }
 
     /** Zählt bei jeder Aktualisierung hoch (für die Zähler in der Statuszeile). */

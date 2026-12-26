@@ -594,12 +594,12 @@ final class ClassMembersPane {
             boolean in = p.isInClass(cn);
             if (in) {
                 inTotal++;
-                if (!dbl && p.getAttendance() == Attendance.LATER) later++;
+                if (!dbl && tournament.attendanceIn(p, c) == Attendance.LATER) later++;
                 if (!dbl && (inSx == Sex.UNKNOWN || p.getSex() == inSx) && PlayerFilter.matchesPerson(p, inQ)) right.add(p);
             }
-            if (p.isPresent() && p.isEnteredFor(cn) && tournament.paymentPending(p)) unpaid++;
+            if (p.isEnteredFor(cn) && p.isPresentIn(cn) && tournament.paymentPending(p)) unpaid++;
             if (dbl ? po.containsKey(p) && !paired : in) continue;
-            if (!(tournament.availableForClasses(p) || (registered && p.getAttendance() != Attendance.WITHDRAWN && p.getRegistrations().contains(cn)))) continue;
+            if (!(tournament.availableForClass(p, c) || (registered && tournament.attendanceIn(p, c) != Attendance.WITHDRAWN && p.getRegistrations().contains(cn)))) continue;
             if (sx != Sex.UNKNOWN && p.getSex() != sx) continue;
             if (sn != null && !p.isInClass(sn)) continue;
             if (matchOnly && tournament.fit(c, p) == PlayingClass.Fit.NO) continue;
@@ -678,7 +678,7 @@ final class ClassMembersPane {
     }
 
     private boolean blocked(Player p) {
-        return laterFull && p.getAttendance() == Attendance.LATER && !p.isInClass(current.getName());
+        return laterFull && tournament.attendanceIn(p, current) == Attendance.LATER && !p.isInClass(current.getName());
     }
 
     private Comparator<Player> order(Sort s, boolean inClass) {
@@ -878,12 +878,13 @@ final class ClassMembersPane {
 
     private Note note(Player p, boolean inClass) {
         PlayingClass c = current;
-        if (p.getAttendance() == Attendance.WITHDRAWN) return new Note("abgemeldet", true);
+        Attendance state = tournament.attendanceIn(p, c);                        // 1.27.0 (#276): Stand in dieser Klasse
+        if (state == Attendance.WITHDRAWN) return new Note("abgemeldet", true);
         PlayingClass.Fit fit = tournament.fit(c, p);
         if (fit == PlayingClass.Fit.NO) return new Note("passt nicht: " + tournament.fitProblem(c, p), true);
         if (inClass && over.contains(p.getId())) return new Note("über der Höchstzahl von " + c.getMaxParticipants(), true);
-        if (p.getAttendance() == Attendance.LATER) return new Note("◷ kommt später", true);
-        if (!p.isPresent()) return new Note("noch nicht angemeldet", true);
+        if (state == Attendance.LATER) return new Note("◷ kommt später", true);
+        if (state != Attendance.PRESENT) return new Note("noch nicht angemeldet", true);
         if (tournament.paymentPending(p)) return new Note("noch nicht bezahlt", true);
         if (fit == PlayingClass.Fit.UNKNOWN) return new Note("Jahrgang oder Geschlecht fehlt", true);
         if (inClass) return null;
@@ -1000,8 +1001,8 @@ final class ClassMembersPane {
             List<String> open = new ArrayList<>();
             boolean gone = false;
             for (Player m : pair.members()) {
-                if (m.getAttendance() == Attendance.PRESENT) continue;
-                if (m.getAttendance() == Attendance.WITHDRAWN) gone = true;
+                if (tournament.isPresentIn(m, current)) continue;
+                if (tournament.attendanceIn(m, current) == Attendance.WITHDRAWN) gone = true;
                 open.add(m.getDisplayName());
             }
             row.getStyleClass().add(gone ? "pair-withdrawn" : "pair-unconfirmed");
@@ -1284,10 +1285,10 @@ final class ClassMembersPane {
         Ui.fitColumns(drawnTable);
     }
 
-    private static String state(List<Player> members) {
+    private String state(List<Player> members) {
         List<String> open = new ArrayList<>();
         for (Player p : members) {
-            String s = switch (p.getAttendance()) {
+            String s = switch (tournament.attendanceIn(p, current)) {
                 case PRESENT -> null;
                 case LATER -> "kommt später";
                 case WITHDRAWN -> "abgemeldet";

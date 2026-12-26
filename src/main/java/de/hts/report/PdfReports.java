@@ -682,6 +682,8 @@ public final class PdfReports {
             }
             case SWISS -> section(c, t, phase, title, "Runde " + t.swissRound(phase) + " von " + t.swissRounds(phase), 0, all,
                     List.of(phase.isBadeni() ? "Wertung nach Badeni: Siege (Freilos zählt als Sieg), TTR, Satz- und Balldifferenz."
+                            : phase.getSwissRules() >= 2 ? "Wertung: Siege (Freilos zählt als Sieg), Buchholz (BHZ; ein Freilos zählt mit den Siegen des "
+                            + "Tabellenletzten), Feinbuchholz (FBHZ), direkter Vergleich, Los."
                             : phase.getSwissRules() >= 1 ? "Wertung: Siege (Freilos zählt als Sieg), Buchholz (BHZ; ein Freilos zählt mit den Siegen des "
                             + "Tabellenletzten), direkter Vergleich, Feinbuchholz (FBHZ), Satz- und Balldifferenz."
                             : "Wertung: Punkte (Siege + Freilos), Buchholz (BHZ), Feinbuchholz (FBHZ), Satz- und Balldifferenz."));
@@ -746,7 +748,7 @@ public final class PdfReports {
     }
 
     static void header(PdfCanvas c, Tournament t, String title, String sub) {
-        c.y += c.text(c.left(), c.y, (t.getName() == null ? "" : t.getName()) + (t.getDate() != null ? " · " + t.getDate().format(DATE) : ""),
+        c.y += c.text(c.left(), c.y, (t.getName() == null ? "" : t.getName()) + (t.getDate() != null ? " · " + t.dateText() : ""),
                 REGULAR, 9, c.width(), PdfCanvas.Align.LEFT, 0.3f);
         c.y += c.text(c.left(), c.y, title, BOLD, 15, c.width()) + 1;
         c.y += c.text(c.left(), c.y, sub + "   ·   Stand: " + LocalDateTime.now().format(STAND), BOLD, 11, c.width());
@@ -763,6 +765,11 @@ public final class PdfReports {
         if (groupIndex >= 0) {
             c.y += c.text(c.left(), c.y, "Tabelle", BOLD, 11, c.width()) + 2;
             standings(c, t, t.standings(phase, groupIndex), phase.getMode() == TournamentMode.SWISS, phase.isBadeni());
+            String annul = t.annulNote(phase, groupIndex);                // 1.27.0 (#271)
+            if (annul != null) {
+                c.y += 4;
+                c.paragraph(annul, REGULAR, 8.5f, c.width());
+            }
             c.y += 10;
         }
         for (String n : notes) c.paragraph(n, REGULAR, 8.5f, c.width());
@@ -1217,7 +1224,7 @@ public final class PdfReports {
                 }
             }
             centered(cs, BOLD, fit(BOLD, name, 26, w - 100), w, top - 20, name, 0.12f, 0.16f, 0.2f);
-            String date = t.getDate() == null ? "" : t.getDate().format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"));
+            String date = t.dateText();
             if (!date.isEmpty()) centered(cs, REGULAR, 14, w, top - 44, date, 0.29f, 0.33f, 0.38f);
             centered(cs, BOLD, fit(BOLD, headline, 22, w - 80), w, top - 92, headline, 0.094f, 0.447f, 0.314f);
             float qr = 300, qx = (w - qr) / 2, qy = top - 120 - qr;
@@ -1295,13 +1302,15 @@ public final class PdfReports {
         PDDocument doc = newDoc("Endgültig abgemeldet " + (t.getName() == null ? "" : t.getName()));
         PdfCanvas c = new PdfCanvas(doc, PDRectangle.A4, 40);
         List<de.hts.player.Player> all = t.getPlayers().stream()
-                .filter(p -> p.getAttendance() == de.hts.player.Attendance.WITHDRAWN && !p.isReserveOnly()).toList();
+                .filter(p -> !p.isReserveOnly() && (p.getAttendance() == de.hts.player.Attendance.WITHDRAWN                     // 1.27.0 (#276)
+                        || p.enteredClasses().stream().anyMatch(k -> p.getAttendance(k) == de.hts.player.Attendance.WITHDRAWN))).toList();
         java.text.Collator col = java.text.Collator.getInstance(java.util.Locale.GERMAN);
         java.util.Comparator<de.hts.player.Player> byName = java.util.Comparator.comparing((de.hts.player.Player p) -> p.getLastname() == null ? "" : p.getLastname(), col)
                 .thenComparing(p -> p.getFirstname() == null ? "" : p.getFirstname(), col);
         java.util.LinkedHashMap<String, List<de.hts.player.Player>> byClass = new java.util.LinkedHashMap<>();
         for (PlayingClass root : t.rootClasses()) {
-            List<de.hts.player.Player> in = all.stream().filter(p -> p.isEnteredFor(root.getName())).sorted(byName).toList();
+            List<de.hts.player.Player> in = all.stream().filter(p -> p.isEnteredFor(root.getName())
+                    && p.getAttendance(root.getName()) == de.hts.player.Attendance.WITHDRAWN).sorted(byName).toList();
             if (!in.isEmpty()) byClass.put(root.getName(), in);
         }
         List<de.hts.player.Player> without = all.stream().filter(p -> t.rootClasses().stream().noneMatch(r -> p.isEnteredFor(r.getName())))
@@ -1310,7 +1319,7 @@ public final class PdfReports {
         float[] cols = {130, 110, 170, 40, 0};
         cols[4] = c.width() - 130 - 110 - 170 - 40;
         c.newPage();
-        c.y += c.text(c.left(), c.y, (t.getName() == null ? "" : t.getName()) + (t.getDate() != null ? " · " + t.getDate().format(DATE) : ""),
+        c.y += c.text(c.left(), c.y, (t.getName() == null ? "" : t.getName()) + (t.getDate() != null ? " · " + t.dateText() : ""),
                 REGULAR, 9, c.width(), PdfCanvas.Align.LEFT, 0.3f);
         c.y += c.text(c.left(), c.y, "Endgültig abgemeldet", BOLD, 16, c.width()) + 1;
         c.y += c.text(c.left(), c.y, all.size() + (all.size() == 1 ? " Person" : " Personen") + " · Stand " + java.time.LocalDateTime.now().format(STAND),
@@ -1352,7 +1361,7 @@ public final class PdfReports {
 
     /** Kopf einer Liste: Turnier · Datum, Überschrift, Unterzeile, Linie. */
     private static void listHead(PdfCanvas c, Tournament t, String title, String sub) {
-        c.y += c.text(c.left(), c.y, (t.getName() == null ? "" : t.getName()) + (t.getDate() != null ? " · " + t.getDate().format(DATE) : ""),
+        c.y += c.text(c.left(), c.y, (t.getName() == null ? "" : t.getName()) + (t.getDate() != null ? " · " + t.dateText() : ""),
                 REGULAR, 9, c.width(), PdfCanvas.Align.LEFT, 0.3f);
         c.y += c.text(c.left(), c.y, title, BOLD, 16, c.width()) + 1;
         if (sub != null) c.y += c.text(c.left(), c.y, sub, REGULAR, 10, c.width());
@@ -1507,7 +1516,7 @@ public final class PdfReports {
         for (int i = 0; i < rows.size() || first; i++) {
             if (first || !c.fits(2 * ROW + 6)) {
                 c.newPage();
-                c.y += c.text(c.left(), c.y, (t.getName() == null ? "" : t.getName()) + (t.getDate() != null ? " · " + t.getDate().format(DATE) : ""),
+                c.y += c.text(c.left(), c.y, (t.getName() == null ? "" : t.getName()) + (t.getDate() != null ? " · " + t.dateText() : ""),
                         REGULAR, 9, c.width(), PdfCanvas.Align.LEFT, 0.3f);
                 c.y += c.text(c.left(), c.y, title, BOLD, 16, c.width()) + 1;
                 c.y += c.text(c.left(), c.y, sub, REGULAR, 10, c.width());

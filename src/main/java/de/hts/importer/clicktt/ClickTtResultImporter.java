@@ -81,6 +81,7 @@ public final class ClickTtResultImporter {
         String name = ClickTtXmlImporter.attr(root, "name");
         t.setName(name == null || name.isBlank() ? "Importiertes Turnier" : name.trim());
         t.setDate(date(ClickTtXmlImporter.attr(root, "start-date")));
+        t.setEndDate(date(ClickTtXmlImporter.attr(root, "end-date")));        // 1.27.0 (#275)
         t.setLocation(locationOf(root));
         Integer tables = intOf(ClickTtXmlImporter.attr(root, "table-count"));
         t.setTableCount(tables == null ? 1 : tables);

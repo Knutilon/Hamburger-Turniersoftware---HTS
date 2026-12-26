@@ -56,6 +56,10 @@ public final class ClassDialog extends Dialog<Boolean> {
     /** 1.17.0 (#214): Priorität beim Einreihen */
     private final javafx.scene.control.ComboBox<String> prioBox = new javafx.scene.control.ComboBox<>();
     private final javafx.scene.control.ComboBox<String> untilBox = new javafx.scene.control.ComboBox<>();
+    /** 1.27.0 (#275): Turniertag der Klasse und eigener Beginn der Phasen 2 und 3 (nur bei mehrtägigen Turnieren). */
+    private final javafx.scene.control.ComboBox<java.time.LocalDate> dayBox = new javafx.scene.control.ComboBox<>();
+    private final java.util.Map<Integer, javafx.scene.control.ComboBox<java.time.LocalDate>> phaseDays = new java.util.TreeMap<>();
+    private final java.util.Map<Integer, TextField> phaseTimes = new java.util.TreeMap<>();
     static final java.util.List<String> UNTIL_CODES = java.util.List.of("groups", "ko:3", "ko:2", "ko:1", "ko:0", "end");
 
     private PlayingClass created;
@@ -165,7 +169,8 @@ public final class ClassDialog extends Dialog<Boolean> {
         scheduleStartField.setPrefColumnCount(6);
         scheduleStartField.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         scheduleStartField.disableProperty().bind(scheduleBox.selectedProperty().not());
-        Label startHint = new Label("Uhrzeit (bis 12 Stunden vor oder nach jetzt) – leer = ab dem Start der Klasse; "
+        boolean multiDay = tournament.isMultiDay() && (existing == null || !existing.isPhase());          // 1.27.0 (#275)
+        Label startHint = new Label((multiDay ? "Uhrzeit am Tag der Klasse" : "Uhrzeit (bis 12 Stunden vor oder nach jetzt)") + " – leer = ab dem Start der Klasse; "
                 + "später ändern verschiebt alle noch nicht gestarteten Runden");
         startHint.getStyleClass().add("hint");
         startHint.setWrapText(true);
@@ -179,6 +184,11 @@ public final class ClassDialog extends Dialog<Boolean> {
         examples.getStyleClass().add("hint");
         examples.setWrapText(true);
         grid.add(examples, 0, r++, 2, 1);
+        VBox daySection = null;
+        if (multiDay) {
+            daySection = daySection(tournament, existing);
+            grid.add(daySection, 0, r++, 2, 1);
+        }
         // 1.17.0 (#214): Priorität beim Einreihen (nur Hauptklassen)
         VBox prioSection = null;
         if (existing == null || !existing.isPhase()) {
@@ -209,7 +219,7 @@ public final class ClassDialog extends Dialog<Boolean> {
         update.run();
 
         getDialogPane().setContent(grid);
-        getDialogPane().setPrefWidth(700);
+        grid.setPrefWidth(740);                                      // 1.27.0: kommt eine Bildlaufleiste dazu, wächst das Fenster mit
         for (javafx.scene.Node n : grid.getChildren()) {
             if (n instanceof Label l && javafx.scene.layout.GridPane.getColumnIndex(n) != null && javafx.scene.layout.GridPane.getColumnIndex(n) == 0) {
                 l.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
@@ -221,12 +231,13 @@ public final class ClassDialog extends Dialog<Boolean> {
             setHeaderText("Spielklasse „" + existing.getName() + "“ – nur Ansicht");
             boolean sched = existing.getScheduleMinutes() != null;
             grid.getStyleClass().add("read-only-view");                // 1.10.0 (#169): gesperrte Felder gut lesbar
-            final VBox ps = prioSection;
+            final VBox ps = prioSection, ds = daySection;
             for (javafx.scene.Node n : grid.getChildren()) {
-                if (n != preview && n != error && n != ps && !(n instanceof Label) && !(sched && n == startRow)) n.setDisable(true);
+                if (n != preview && n != error && n != ps && n != ds && !(n instanceof Label) && !(sched && n == startRow)) n.setDisable(true);
             }
             error.setText("In Phase 1 sind bereits Ergebnisse eingetragen – die Einstellungen der Klasse lassen sich "
                     + "nicht mehr ändern." + (sched ? " Die Startzeit des Zeitplans lässt sich noch verschieben." : "")
+                    + (ds != null ? " Tag und Beginn der Phasen lassen sich noch ändern." : "")
                     + (ps != null ? " Die Priorität lässt sich jederzeit ändern." : ""));
             error.getStyleClass().remove("error");
             error.getStyleClass().add("hint");
@@ -236,7 +247,9 @@ public final class ClassDialog extends Dialog<Boolean> {
             getDialogPane().getButtonTypes().add(new ButtonType("Schließen", ButtonBar.ButtonData.CANCEL_CLOSE));
             if (sched || ps != null) {
                 getDialogPane().lookupButton(saveStart).addEventFilter(javafx.event.ActionEvent.ACTION, e -> {
-                    String msg = sched ? applyStart(tournament, existing) : null;
+                    String msg = ds == null ? null : dayProblem();
+                    if (msg == null && ds != null) applyDays(tournament, existing);
+                    if (msg == null && sched) msg = applyStart(tournament, existing);
                     if (msg != null) {
                         error.setText(msg);
                         error.getStyleClass().add("error");
@@ -265,7 +278,9 @@ public final class ClassDialog extends Dialog<Boolean> {
                 e.consume();
                 return;
             }
-            String msg = validateAndApply(tournament, existing);
+            String msg = dayBox.getItems().isEmpty() ? null : dayProblem();
+            if (msg == null) msg = validateAndApply(tournament, existing);
+            if (msg == null && !dayBox.getItems().isEmpty()) applyDays(tournament, created);
             if (msg != null) {
                 error.setText(msg);
                 e.consume();
@@ -342,6 +357,93 @@ public final class ClassDialog extends Dialog<Boolean> {
         t.markModified();
         created = existing;
         return null;
+    }
+
+    /** 1.27.0 (#275): Abschnitt „Turniertage“: Tag der Klasse, Beginn der Phasen 2 und 3. */
+    private VBox daySection(Tournament t, PlayingClass existing) {
+        javafx.util.StringConverter<java.time.LocalDate> names = new javafx.util.StringConverter<>() {
+            @Override
+            public String toString(java.time.LocalDate d) {
+                return d == null ? "sobald die vorige fertig ist" : Tournament.dayLabel(d);
+            }
+
+            @Override
+            public java.time.LocalDate fromString(String s) {
+                return null;
+            }
+        };
+        dayBox.getItems().setAll(t.days());
+        dayBox.setConverter(names);
+        dayBox.setValue(existing == null ? t.getDate() : t.dayOf(existing));
+        Label title = new Label("Turniertage");
+        title.getStyleClass().add("class-name");
+        GridPane g = new GridPane();
+        g.setHgap(10);
+        g.setVgap(8);
+        g.addRow(0, wide(new Label("Klasse spielt am")), dayBox);
+        for (int n = 2; n <= Tournament.MAX_PHASES; n++) {
+            javafx.scene.control.ComboBox<java.time.LocalDate> day = new javafx.scene.control.ComboBox<>();
+            day.getItems().add(null);
+            day.getItems().addAll(t.days());
+            day.setConverter(names);
+            day.setPromptText(names.toString(null));
+            TextField time = new TextField();
+            time.setPromptText("z. B. 9:00");
+            time.setPrefColumnCount(6);
+            java.time.LocalDateTime at = existing == null ? null : existing.getPhaseStarts().get(n);
+            if (at != null) {
+                if (!day.getItems().contains(at.toLocalDate())) day.getItems().add(at.toLocalDate());
+                day.setValue(at.toLocalDate());
+                time.setText(at.format(HHMM));
+            }
+            Label um = wide(new Label("um"));
+            um.visibleProperty().bind(day.valueProperty().isNotNull());
+            time.visibleProperty().bind(day.valueProperty().isNotNull());
+            HBox row = new HBox(8, day, um, time);
+            row.setAlignment(Pos.CENTER_LEFT);
+            g.addRow(n - 1, wide(new Label("Phase " + n + " beginnt")), row);
+            phaseDays.put(n, day);
+            phaseTimes.put(n, time);
+        }
+        Label hint = new Label("„Turnier starten“ startet nur die Klassen des Tages. Mit eigenem Beginn wartet eine Phase bis zu dieser Zeit, "
+                + "z. B. Gruppen am Samstag und KO am Sonntag. Vorher starten geht im Reiter der Phase mit „Runde jetzt starten“.");
+        hint.getStyleClass().add("hint");
+        hint.setWrapText(true);
+        hint.setMaxWidth(620);
+        hint.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        VBox box = new VBox(8, title, g, hint);
+        box.getStyleClass().add("inner-card");
+        box.setPadding(new Insets(10, 12, 10, 12));
+        return box;
+    }
+
+    private static Label wide(Label l) {
+        l.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        return l;
+    }
+
+    /** Was an den Angaben zu den Turniertagen nicht stimmt – sonst {@code null}. */
+    private String dayProblem() {
+        java.time.LocalDateTime before = dayBox.getValue() == null ? null : dayBox.getValue().atStartOfDay();
+        for (int n : phaseDays.keySet()) {
+            java.time.LocalDate d = phaseDays.get(n).getValue();
+            if (d == null) continue;
+            java.time.LocalTime at = TournamentDialog.parseTime(phaseTimes.get(n).getText());
+            if (at == null) return "Bitte für Phase " + n + " eine Uhrzeit angeben, z. B. 9:00.";
+            if (before != null && d.atTime(at).isBefore(before)) return "Phase " + n + " beginnt vor der vorigen Phase bzw. vor dem Tag der Klasse.";
+            before = d.atTime(at);
+        }
+        return null;
+    }
+
+    private void applyDays(Tournament t, PlayingClass c) {
+        if (c == null) return;
+        c.setDay(dayBox.getValue() == null || dayBox.getValue().equals(t.getDate()) ? null : dayBox.getValue());
+        for (int n : phaseDays.keySet()) {
+            java.time.LocalDate d = phaseDays.get(n).getValue();
+            t.setPhaseStart(c, n, d == null ? null : d.atTime(TournamentDialog.parseTime(phaseTimes.get(n).getText())));
+        }
+        t.markModified();
     }
 
     /** 1.17.0 (#214): Abschnitt „Priorität beim Einreihen“. */
@@ -428,6 +530,7 @@ public final class ClassDialog extends Dialog<Boolean> {
             else if (v.matches("\\d{3,4}")) v = v.substring(0, v.length() - 2) + ":" + v.substring(v.length() - 2);
             String[] hm = v.split(":");
             java.time.LocalTime time = java.time.LocalTime.of(Integer.parseInt(hm[0]), Integer.parseInt(hm[1]));
+            if (!dayBox.getItems().isEmpty() && dayBox.getValue() != null) return dayBox.getValue().atTime(time);   // 1.27.0 (#275)
             return Tournament.nearestTime(time, java.time.LocalDateTime.now());
         } catch (RuntimeException e) {
             return null;

@@ -161,7 +161,7 @@ public final class OverviewView {
         showArchive(false);
         // 1.20.0 (#225): alte Sicherungen aufräumen (im Hintergrund)
         java.util.Map<String, LocalDate> dates = new java.util.HashMap<>();
-        if (allTournaments != null) for (TournamentStore.Summary t : allTournaments) if (t.id() != null) dates.put(t.id(), t.date());
+        if (allTournaments != null) for (TournamentStore.Summary t : allTournaments) if (t.id() != null) dates.put(t.id(), t.lastDate());
         Thread clean = new Thread(() -> de.hts.persistence.Backups.cleanUp(id -> dates.get(id), java.time.LocalDateTime.now()), "Sicherungen-aufräumen");
         clean.setDaemon(true);
         clean.start();
@@ -177,7 +177,7 @@ public final class OverviewView {
             LocalDate today = LocalDate.now();
             // 1.4.0 (#112): „Turniere“ = bis 14 Tage alt, „Archivierte Turniere“ = älter; jeweils neuestes Datum zuerst
             list.getItems().setAll(allTournaments.stream()
-                    .filter(t -> isArchived(t.date(), today) == archive)
+                    .filter(t -> isArchived(t.lastDate(), today) == archive)
                     .sorted(java.util.Comparator.comparing(TournamentStore.Summary::date,
                                     java.util.Comparator.nullsLast(java.util.Comparator.<LocalDate>reverseOrder()))
                             .thenComparing(t -> t.name() == null ? "" : t.name(), String.CASE_INSENSITIVE_ORDER))
@@ -1015,6 +1015,8 @@ public final class OverviewView {
                 Tournament t = r.copyFrom() != null
                         ? store.copy(r.copyFrom(), r.copyMode(), r.name(), r.date(), r.tables(), r.test(), r.fileDir())
                         : store.create(r.name(), r.date(), r.tables(), r.fileDir(), r.test(), r.handicap());
+                t.setEndDate(dlg.endDate());                             // 1.27.0 (#275)
+                if (dlg.endDate() != null) store.save(t);
                 if (dlg.lateFeeCents() > 0 || !dlg.worldUrl().isEmpty() || dlg.checkinUntil() != null || dlg.organizer() != null) {
                     if (dlg.organizer() != null) dlg.organizer().assignTo(t);   // 1.24.0 (#249)
                     t.setLateFeeCents(dlg.lateFeeCents());               // 1.0 (#82)
@@ -1066,7 +1068,7 @@ public final class OverviewView {
         }
         TournamentDialog dlg = new TournamentDialog(stage, s.name(), s.date(), s.tables(), false, s.file(), s.test(), List.of(), s.handicap())
                 .withLateFee(loaded.getLateFeeCents()).withWorldUrl(loaded.getWorldUrl())
-                .withCheckinUntil(loaded.getCheckinUntil()).withOrganizerOf(loaded);
+                .withCheckinUntil(loaded.getCheckinUntil()).withOrganizerOf(loaded).withEndDate(loaded.getEndDate());
         dlg.showAndWait().ifPresent(r -> {
             try {
                 Tournament t = loaded;
@@ -1078,6 +1080,7 @@ public final class OverviewView {
                 t.setTest(r.test());
                 t.setName(r.name());
                 t.setDate(r.date());
+                t.setEndDate(dlg.endDate());                             // 1.27.0 (#275)
                 t.setTableCount(r.tables());
                 store.save(t);
                 if (r.fileDir() != null) store.moveFile(t, r.fileDir());
@@ -1275,7 +1278,7 @@ public final class OverviewView {
             }
             Label name = new Label(s.name() == null ? "(ohne Namen)" : s.name());
             name.getStyleClass().add("card-title");
-            Label date = new Label(s.date() == null ? "ohne Datum" : s.date().format(TournamentDialog.DATE),
+            Label date = new Label(s.date() == null ? "ohne Datum" : s.dateText(),
                     Icons.of(Icons.CALENDAR, 14));
             date.getStyleClass().add("hint");
             Label counts = new Label(s.participants() + " Teilnehmende · " + s.classes() + " Klassen · " + s.tables() + " Tische");

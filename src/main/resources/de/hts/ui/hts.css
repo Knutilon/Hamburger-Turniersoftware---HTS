@@ -1290,6 +1290,16 @@
 .button.presence-chip { -fx-border-color: transparent; -fx-background-radius: 999; -fx-font-weight: bold; -fx-padding: 3 12 3 12; -fx-min-height: 26;
     -fx-font-size: 13px; -fx-cursor: hand; }
 .button.presence-chip:hover { -fx-border-color: #9fb0c8; -fx-border-radius: 999; }
+/* 1.27.0 (#276): Klassen je Turniertag */
+.participants-table .button.presence-chip, .participants-table .button.presence-chip:hover { -fx-background-radius: 6; -fx-border-radius: 6; -fx-padding: 3 9 3 9; }
+.participants-table .button.presence-chip.chip-open { -fx-background-color: white; -fx-border-color: #9fb0c8; -fx-text-fill: -hts-text; -fx-font-weight: normal; }
+.participants-table .button.presence-chip.chip-open:hover { -fx-border-color: -hts-primary; }
+.open-box { -fx-min-width: 12; -fx-min-height: 12; -fx-max-width: 12; -fx-max-height: 12; -fx-border-color: #6b7785; -fx-border-radius: 2; }
+.name-club { -fx-font-size: 11px; -fx-text-fill: -hts-muted; }
+.day-today { -fx-background-color: #e0f5ec; -fx-text-fill: #125c40; -fx-background-radius: 5; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 1 6 1 6; }
+.participants-table .column-header .label .label { -fx-padding: 0; }
+.participants-table .column-header .label .label.day-today { -fx-padding: 1 6 1 6; }
+.participants-table .column-header .label.day-count { -fx-font-weight: normal; -fx-text-fill: -hts-muted; }
 .button.presence-chip.chip-present { -fx-background-color: #e0f5ec; -fx-text-fill: #125c40; }
 .button.presence-chip.chip-later { -fx-background-color: #fff1d6; -fx-text-fill: #7a4b00; }
 .button.presence-chip.chip-out { -fx-background-color: #e8ebef; -fx-text-fill: #3d4753; }

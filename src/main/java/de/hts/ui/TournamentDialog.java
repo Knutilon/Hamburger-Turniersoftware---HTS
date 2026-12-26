@@ -64,6 +64,24 @@ public final class TournamentDialog extends Dialog<TournamentDialog.Result> {
         return this;
     }
 
+    // 1.27.0 (#275): letzter Turniertag, freiwillig
+    private final DatePicker endPicker = new DatePicker();
+
+    public TournamentDialog withEndDate(LocalDate d) {
+        endPicker.setValue(d);
+        return this;
+    }
+
+    /** Letzter Turniertag, wenn er nach dem ersten liegt, sonst {@code null}. */
+    public LocalDate endDate() {
+        return endPicker.getValue();
+    }
+
+    private static LocalDate typed(DatePicker p) {
+        String s = p.getEditor().getText();
+        return s == null || s.isBlank() ? null : p.getConverter().fromString(s.strip());
+    }
+
     // 1.9.0 (#164): Online-Anmeldung bis (Uhrzeit am Turniertag)
     private final javafx.scene.control.TextField untilField = new javafx.scene.control.TextField();
 
@@ -187,6 +205,18 @@ public final class TournamentDialog extends Dialog<TournamentDialog.Result> {
         DatePicker datePicker = new DatePicker(date != null ? date : (isNew ? LocalDate.now() : null));
         datePicker.setConverter(new LocalDateStringConverter(DATE, DATE));
         datePicker.setPromptText("TT.MM.JJJJ");
+        endPicker.setConverter(new LocalDateStringConverter(DATE, DATE));
+        endPicker.setPromptText("bis (freiwillig)");
+        endPicker.setDayCellFactory(x -> new javafx.scene.control.DateCell() {
+            @Override
+            public void updateItem(LocalDate d, boolean none) {
+                super.updateItem(d, none);
+                setDisable(none || datePicker.getValue() != null && d != null && d.isBefore(datePicker.getValue()));
+            }
+        });
+        endPicker.setOnShowing(e -> {                                // Kalender beim ersten Turniertag aufschlagen
+            if (endPicker.getValue() == null && datePicker.getValue() != null) endPicker.setValue(datePicker.getValue());
+        });
         javafx.scene.control.TextField tablesField = new javafx.scene.control.TextField(tables == null ? "" : tables.toString());
         tablesField.setPromptText("z. B. 12");
         tablesField.setPrefColumnCount(6);
@@ -235,7 +265,9 @@ public final class TournamentDialog extends Dialog<TournamentDialog.Result> {
         grid.setVgap(8);
         grid.setPadding(new Insets(10));
         grid.addRow(0, new Label("Name:"), nameField);
-        grid.addRow(1, new Label("Datum:"), datePicker);
+        javafx.scene.layout.HBox days = new javafx.scene.layout.HBox(8, datePicker, new Label("bis"), endPicker);
+        days.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        grid.addRow(1, new Label("Datum:"), days);
         grid.addRow(2, new Label("Spieltische:"), tablesField);
         grid.addRow(3, new Label("Turnierdatei:"), whereBox);
         javafx.scene.control.CheckBox testBox = new javafx.scene.control.CheckBox("Testturnier (im Kopfbereich: „Alle Spiele simulieren“)");
@@ -343,7 +375,7 @@ public final class TournamentDialog extends Dialog<TournamentDialog.Result> {
         untilField.setPrefColumnCount(6);
         untilField.setMaxWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         javafx.scene.layout.HBox untilBox = new javafx.scene.layout.HBox(8, untilField,
-                hintLabel("optional – Uhrzeit am Turniertag, bis zu der die Online-Anmeldung über den QR-Code möglich ist (einschalten unter „Live im Internet“)"));
+                hintLabel("optional – Uhrzeit an jedem Turniertag, bis zu der die Online-Anmeldung über den QR-Code möglich ist (einschalten unter „Live im Internet“)"));
         untilBox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         grid.addRow(10, new Label("Online-Anmeldung bis:"), untilBox);
         organizerBox.getItems().setAll(de.hts.persistence.Organizer.all());                  // 1.24.0 (#249)
@@ -361,7 +393,7 @@ public final class TournamentDialog extends Dialog<TournamentDialog.Result> {
         ButtonType ok = new ButtonType(isNew ? "Anlegen" : "Übernehmen", ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(ok, ButtonType.CANCEL);
         if (isNew) {                                                    // 1.23.0 (#243): zwei Reiter, XML oder von Hand
-            pane = new NewTournamentPane(this, new NewTournamentPane.Fields(nameField, datePicker, tablesField, worldField,
+            pane = new NewTournamentPane(this, new NewTournamentPane.Fields(nameField, datePicker, endPicker, tablesField, worldField,
                     lateFeeField, untilField, testBox, handicapBox, source.getItems().isEmpty() ? null : source, copyMode,
                     where, browse, worldWarn, error, organizerShown.get() ? organizerBox : null), (Button) getDialogPane().lookupButton(ok));
             setHeaderText(null);
@@ -376,6 +408,24 @@ public final class TournamentDialog extends Dialog<TournamentDialog.Result> {
                 datePicker.setValue(datePicker.getConverter().fromString(datePicker.getEditor().getText()));
             } catch (RuntimeException ex) {
                 error.setText("Bitte das Datum als TT.MM.JJJJ eingeben.");
+                e.consume();
+                return;
+            }
+            try {
+                endPicker.setValue(typed(endPicker));
+            } catch (RuntimeException ex) {
+                error.setText("Bitte „bis“ als TT.MM.JJJJ eingeben (oder leer lassen).");
+                e.consume();
+                return;
+            }
+            LocalDate from = datePicker.getValue(), to = endPicker.getValue();
+            if (from != null && to != null && to.isBefore(from)) {
+                error.setText("„bis“ liegt vor dem ersten Turniertag.");
+                e.consume();
+                return;
+            }
+            if (from != null && to != null && java.time.temporal.ChronoUnit.DAYS.between(from, to) >= de.hts.tournament.Tournament.MAX_DAYS) {
+                error.setText("Ein Turnier geht über höchstens " + de.hts.tournament.Tournament.MAX_DAYS + " Tage.");
                 e.consume();
                 return;
             }

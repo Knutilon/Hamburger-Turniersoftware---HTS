@@ -130,6 +130,7 @@ public final class WorkspaceView {
         participants.getRoot().setStyle("-fx-padding: 0;");
         participantsCard.getChildren().add(participants.getRoot());
         participantsCard.setPadding(new Insets(0, 24, 16, 24));
+        participants.setTournament(tournament);                                                                                    // 1.27.0 (#276)
         participants.setOnEdit(this::editParticipant);
         participants.setClassSource(() -> tournament.rootClasses().stream().map(PlayingClass::getName).toList());
         participants.setSeedSource(name -> tournament.findClass(name).map(tournament::seedPositions).orElse(java.util.Map.of()));   // 0.39 (#62)
@@ -273,7 +274,7 @@ public final class WorkspaceView {
             dot.getStyleClass().add("live-dot");
             // Startinfo in der Unterzeile: Datum nur, wenn es vom Turnierdatum abweicht
             java.time.LocalDateTime at = tournament.getStartedAt();
-            boolean sameDay = tournament.getDate() != null && tournament.getDate().equals(at.toLocalDate());
+            boolean sameDay = !tournament.isMultiDay() && tournament.getDate() != null && tournament.getDate().equals(at.toLocalDate());
             startedInfo.setText("Gestartet " + (sameDay ? at.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm 'Uhr'"))
                     : at.format(START_FORMAT)));
             startedInfo.setGraphic(dot);
@@ -403,8 +404,8 @@ public final class WorkspaceView {
         Label tournamentLine = new Label();
         tournamentLine.textProperty().bind(javafx.beans.binding.Bindings.createStringBinding(
                 () -> (tournament.isTest() ? "TESTTURNIER: " : "") + (tournament.getName() == null ? "" : tournament.getName()) + "  ·  "
-                        + (tournament.getDate() == null ? "ohne Datum" : tournament.getDate().format(TournamentDialog.DATE)),
-                tournament.nameProperty(), tournament.dateProperty()));
+                        + (tournament.getDate() == null ? "ohne Datum" : tournament.dateText()),
+                tournament.nameProperty(), tournament.dateProperty(), tournament.endDateProperty()));
         tournamentLine.getStyleClass().add("page-subtitle");
         startedInfo.getStyleClass().addAll("page-subtitle", "started-info");
         startedInfo.managedProperty().bind(startedInfo.visibleProperty());
@@ -412,7 +413,14 @@ public final class WorkspaceView {
         sep.getStyleClass().add("page-subtitle");
         sep.visibleProperty().bind(startedInfo.visibleProperty());
         sep.managedProperty().bind(sep.visibleProperty());
-        HBox subLine = new HBox(8, tournamentLine, sep, startedInfo);
+        Label dayInfo = new Label();                                  // 1.27.0 (#276): „heute Samstag, Tag 1 von 2“
+        dayInfo.getStyleClass().addAll("page-subtitle", "started-info");
+        dayInfo.textProperty().bind(javafx.beans.binding.Bindings.createStringBinding(() -> {
+            String d = tournament.todayText(java.time.LocalDate.now());
+            return d.isEmpty() ? "" : "·  " + d;
+        }, tournament.dateProperty(), tournament.endDateProperty()));
+        dayInfo.managedProperty().bind(dayInfo.textProperty().isNotEmpty());
+        HBox subLine = new HBox(8, tournamentLine, dayInfo, sep, startedInfo);
         subLine.setAlignment(Pos.CENTER_LEFT);
         VBox titles = new VBox(2, pageTitle, subLine);
         titles.setMinWidth(Region.USE_PREF_SIZE);
@@ -550,7 +558,7 @@ public final class WorkspaceView {
     private boolean checkinPollActive() {
         if (!tournament.isOnlineCheckin() || tournament.getCheckinUntil() == null) return false;
         java.time.LocalDateTime now = java.time.LocalDateTime.now();
-        return now.toLocalDate().equals(tournament.getDate()) && now.toLocalTime().isBefore(tournament.getCheckinUntil().plusMinutes(30));
+        return tournament.isTournamentDay(now.toLocalDate()) && now.toLocalTime().isBefore(tournament.getCheckinUntil().plusMinutes(30));
     }
 
     /** 1.9.0 (#164): online gemeldete An- und Abmeldungen übernehmen (im Programm-Thread). */
@@ -558,7 +566,10 @@ public final class WorkspaceView {
         int in = 0, out = 0;
         for (de.hts.web.Publisher.CheckinReport r : list) {
             Player p = tournament.getPlayers().stream().filter(x -> x.getId().equals(r.id())).findFirst().orElse(null);
-            if (p == null || !tournament.checkinOnline(p, r.present())) continue;
+            if (p == null) continue;
+            // 1.27.0 (#276): Meldung nur für einzelne Klassen
+            if (!(r.classes().isEmpty() ? tournament.checkinOnline(p, r.present()) : tournament.checkinOnline(p,
+                    tournament.enteredClasses(p).stream().filter(c -> r.classes().contains(c.getName())).toList(), r.present()))) continue;
             if (r.present()) in++;
             else out++;
         }
@@ -874,11 +885,12 @@ public final class WorkspaceView {
         });
         java.time.LocalDateTime now = java.time.LocalDateTime.now();
         boolean open = free && on.isSelected() && until != null;
-        boolean over = open && tournament.getDate() != null && now.isAfter(tournament.getDate().atTime(until));
+        boolean over = open && tournament.getDate() != null && (now.isAfter(tournament.lastDate().atTime(until))
+                || tournament.isTournamentDay(now.toLocalDate()) && !now.toLocalTime().isBefore(until));
         Label state = chip(new Label(), !free ? "Erst veröffentlichen" : until == null ? "Erst Uhrzeit eintragen" : !open ? "Aus"
                 : over ? "Geschlossen seit " + until.format(HM) + " Uhr"
                 : tournament.isOnlineCheckinOpen(now) ? "Offen bis " + until.format(HM) + " Uhr"
-                : "Offen am Turniertag bis " + until.format(HM) + " Uhr", open && !over ? "chip-live" : "chip-off");
+                : (tournament.isMultiDay() ? "Offen an jedem Turniertag bis " : "Offen am Turniertag bis ") + until.format(HM) + " Uhr", open && !over ? "chip-live" : "chip-off");
         VBox card = liveCard(Icons.PERSON_CHECK, "Online-Anmeldung", state, on);
         if (free) {
             Label from = new Label("Offen bis");
@@ -1375,14 +1387,14 @@ public final class WorkspaceView {
                 for (Tournament.ScheduleQuestion q : qs) {
                     Alert a = new Alert(Alert.AlertType.CONFIRMATION, "", ButtonType.YES, ButtonType.NO);
                     ButtonType now = new ButtonType("Jetzt starten", javafx.scene.control.ButtonBar.ButtonData.YES);
-                    ButtonType wait = new ButtonType("Warten bis " + q.planned().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")) + " Uhr",
+                    ButtonType wait = new ButtonType("Warten bis " + tournament.clock(q.planned()) + " Uhr",
                             javafx.scene.control.ButtonBar.ButtonData.NO);
                     a.getButtonTypes().setAll(wait, now);
                     a.initOwner(stage);
                     a.setTitle("Zeitplan");
                     a.setHeaderText("Vor dem Zeitplan: " + q.label());
                     a.setContentText("Die vorige Runde ist beendet. Laut Zeitplan beginnt diese Runde erst um "
-                            + q.planned().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")) + " Uhr. "
+                            + tournament.clock(q.planned()) + " Uhr. "
                             + "Trotzdem jetzt starten? Beim Warten werden die Spiele zur geplanten Zeit automatisch eingereiht.");
                     a.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
                     if (a.showAndWait().orElse(wait) == now) {
@@ -1453,6 +1465,13 @@ public final class WorkspaceView {
                 sb.append("  • ").append(c.getName()).append(": ").append(tournament.openAttendance(c).size()).append(" offen\n");
             }
             sb.append("\n");
+        }
+        if (!r.otherDay().isEmpty()) {                                    // 1.27.0 (#275)
+            sb.append("Bereit, aber an einem anderen Tag (werden nicht gestartet):\n");
+            for (PlayingClass c : r.otherDay()) {
+                sb.append("  • ").append(c.getName()).append(": ").append(Tournament.dayLabel(tournament.dayOf(c))).append("\n");
+            }
+            sb.append("Einzeln starten geht im Reiter „Phase 1“ der Klasse.\n\n");
         }
         // 1.0 (#82): offene Startgebühren der zu startenden Klassen (nur Warnung)
         StringBuilder fees = new StringBuilder();
@@ -1536,6 +1555,10 @@ public final class WorkspaceView {
         javafx.scene.control.RadioMenuItem withdraw = new javafx.scene.control.RadioMenuItem("endgültig abmelden");
         withdraw.setOnAction(e -> withdrawSelected());
         for (javafx.scene.control.RadioMenuItem r : List.of(present, later, undo, withdraw)) r.setToggleGroup(attGroup);
+        MenuItem today = new MenuItem();                                          // 1.27.0 (#276)
+        today.setOnAction(e -> checkInToday());
+        MenuItem choose = new MenuItem("Klassen wählen …");
+        choose.setOnAction(e -> chooseClasses());
         MenuItem confirmReq = new MenuItem("Abmeldung bestätigen");
         confirmReq.setOnAction(e -> setAttendance(de.hts.player.Attendance.WITHDRAWN, "endgültig abgemeldet"));
         // 1.0 (#82): Startgebühr per Rechtsklick
@@ -1553,7 +1576,7 @@ public final class WorkspaceView {
         SeparatorMenuItem paySep = new SeparatorMenuItem();
         MenuItem doubles = new MenuItem("Als Doppel melden");                     // 1.22.0 (#240)
         doubles.setOnAction(e -> registerDoubles());
-        ContextMenu menu = new ContextMenu(edit, doubles, new SeparatorMenuItem(), present, later, undo, withdraw, confirmReq, paySep,
+        ContextMenu menu = new ContextMenu(edit, doubles, new SeparatorMenuItem(), today, choose, present, later, undo, withdraw, confirmReq, paySep,
                 payCash, payTransfer, payWaive, payUndo, receipt, new SeparatorMenuItem(), delete);
         menu.setOnShowing(e -> {
             Player p = participants.getSelected();
@@ -1566,7 +1589,13 @@ public final class WorkspaceView {
             receipt.setVisible(fees && p.isPaid() && p.getPayment() != de.hts.player.Player.Payment.WAIVED);
             de.hts.player.Attendance a = p == null ? null : p.getAttendance();
             confirmReq.setVisible(a == de.hts.player.Attendance.WITHDRAW_REQUESTED);
-            attGroup.selectToggle(a == de.hts.player.Attendance.PRESENT ? present : a == de.hts.player.Attendance.LATER ? later
+            boolean multi = tournament.isMultiDay();
+            today.setVisible(multi);
+            today.setText(todayButtonText());
+            choose.setVisible(canChooseClasses());
+            present.setText(multi ? "angemeldet für alle Tage" : "angemeldet (anwesend)");
+            if (p != null && p.hasClassStates()) attGroup.selectToggle(null);          // verschiedene Stände: keiner gilt für alles
+            else attGroup.selectToggle(a == de.hts.player.Attendance.PRESENT ? present : a == de.hts.player.Attendance.LATER ? later
                     : a == de.hts.player.Attendance.WITHDRAWN ? withdraw : a == de.hts.player.Attendance.UNKNOWN ? undo : null);
             int marked = participants.getMarked().size();
             later.setDisable(marked != 1);
@@ -1913,7 +1942,18 @@ public final class WorkspaceView {
         Button present = new Button("Anmelden");
         present.getStyleClass().add("navy-pill");
         present.setTooltip(new Tooltip("Markierte sind anwesend"));
-        present.setOnAction(e -> setAttendance(de.hts.player.Attendance.PRESENT, "angemeldet"));
+        present.setOnAction(e -> {
+            if (tournament.isMultiDay()) checkInToday();
+            else setAttendance(de.hts.player.Attendance.PRESENT, "angemeldet");
+        });
+        Button allDays = new Button("Für alle Tage anmelden");                    // 1.27.0 (#276)
+        allDays.getStyleClass().add("pill");
+        allDays.setOnAction(e -> setAttendance(de.hts.player.Attendance.PRESENT, "für alle Tage angemeldet"));
+        Button choose = new Button("Klassen wählen");
+        choose.getStyleClass().add("pill");
+        choose.setTooltip(new Tooltip("Markierte für einzelne Klassen an- oder abmelden"));
+        choose.setOnAction(e -> chooseClasses());
+        for (Button b : List.of(allDays, choose)) b.managedProperty().bind(b.visibleProperty());
         Button doubles = new Button("Als Doppel melden");                        // 1.22.0 (#240)
         doubles.getStyleClass().addAll("pill", "doubles-button");
         doubles.setTooltip(new Tooltip("Die beiden Markierten spielen zusammen Doppel – Klassen im nächsten Fenster wählen"));
@@ -1925,6 +1965,7 @@ public final class WorkspaceView {
         Button delete = new Button("Löschen", Icons.of(Icons.TRASH, 15));
         delete.getStyleClass().add("pill");
         delete.setOnAction(e -> deleteParticipants());
+        for (Button b : List.of(withdraw, delete)) b.managedProperty().bind(b.visibleProperty());
 
         javafx.scene.control.MenuButton more = new javafx.scene.control.MenuButton("Weitere Aktionen");
         more.getStyleClass().add("action-menu");
@@ -1935,16 +1976,14 @@ public final class WorkspaceView {
         laterItem.setOnAction(e -> laterSelected());
         MenuItem open = new MenuItem("Anmeldung zurücknehmen (wieder offen)");
         open.setOnAction(e -> {
-            List<Player> sel = participants.getMarked().stream().filter(p -> p.getAttendance() == de.hts.player.Attendance.PRESENT
-                    || p.getAttendance() == de.hts.player.Attendance.LATER).toList();
-            sel.forEach(p -> tournament.setAttendance(p, de.hts.player.Attendance.UNKNOWN));
+            List<Player> sel = participants.getMarked().stream().filter(p -> tournament.reopen(p,
+                    List.of(de.hts.player.Attendance.PRESENT, de.hts.player.Attendance.LATER))).toList();
             setStatus(sel.isEmpty() ? "Unter den Markierten ist niemand angemeldet." : sel.size() + " Anmeldung(en) zurückgenommen.");
             refreshAfterAttendance();
         });
         MenuItem undo = new MenuItem("Abmeldung zurücknehmen");
         undo.setOnAction(e -> {
-            List<Player> sel = selectedWith(de.hts.player.Attendance.WITHDRAWN);
-            sel.forEach(p -> tournament.setAttendance(p, de.hts.player.Attendance.UNKNOWN));
+            List<Player> sel = participants.getMarked().stream().filter(p -> tournament.reopen(p, List.of(de.hts.player.Attendance.WITHDRAWN))).toList();
             setStatus(sel.isEmpty() ? "Unter den Markierten ist niemand endgültig abgemeldet." : sel.size() + " Abmeldung(en) zurückgenommen.");
             refreshAfterAttendance();
         });
@@ -1967,17 +2006,72 @@ public final class WorkspaceView {
         MenuItem receipt = new MenuItem("Quittung (PDF)");
         receipt.setOnAction(e -> receiptSelected());
         SeparatorMenuItem feeSep = new SeparatorMenuItem();
-        more.getItems().addAll(edit, new SeparatorMenuItem(), laterItem, open, undo, undoOnline,
-                feeSep, payCash, payTransfer, payWaive, payUndo, receipt);
+        // 1.27.0 (#276): mehrtägig stehen Abmelden und Löschen hier statt in der Leiste
+        MenuItem withdrawItem = new MenuItem("Endgültig abmelden (alle Tage)");
+        withdrawItem.setOnAction(e -> withdrawSelected());
+        MenuItem deleteItem = new MenuItem("Löschen");
+        deleteItem.setOnAction(e -> deleteParticipants());
+        SeparatorMenuItem delSep = new SeparatorMenuItem();
+        more.getItems().addAll(edit, new SeparatorMenuItem(), laterItem, open, undo, undoOnline, withdrawItem,
+                feeSep, payCash, payTransfer, payWaive, payUndo, receipt, delSep, deleteItem);
         more.setOnShowing(e -> {
+            for (MenuItem mi : new MenuItem[]{withdrawItem, delSep, deleteItem}) mi.setVisible(tournament.isMultiDay());
             boolean one = participants.getMarked().size() == 1, fees = tournament.hasFees();
             edit.setDisable(!one);
             laterItem.setDisable(!one);
             for (MenuItem mi : new MenuItem[]{feeSep, payCash, payTransfer, payWaive, payUndo, receipt}) mi.setVisible(fees);
         });
-        participants.setOnMarked(() -> doubles.setVisible(participants.getMarked().size() == 2 && !tournament.doublesClasses().isEmpty()));
-        doubles.setVisible(false);
-        return List.of(present, doubles, withdraw, delete, more);
+        participants.setOnMarked(() -> {
+            doubles.setVisible(participants.getMarked().size() == 2 && !tournament.doublesClasses().isEmpty());
+            boolean multi = tournament.isMultiDay();
+            present.setText(multi ? todayButtonText() : "Anmelden");
+            allDays.setVisible(multi);
+            withdraw.setVisible(!multi);
+            delete.setVisible(!multi);
+            choose.setVisible(canChooseClasses());
+        });
+        for (Button b : List.of(doubles, allDays, choose)) b.setVisible(false);
+        return List.of(present, allDays, choose, doubles, withdraw, delete, more);
+    }
+
+    // --- 1.27.0 (#276): an einem Tag, für alle Tage oder für einzelne Klassen anmelden ----------------
+
+    private String todayButtonText() {
+        java.time.LocalDate now = java.time.LocalDate.now();
+        return tournament.isTournamentDay(now) ? "Für heute anmelden" : tournament.getDate() == null ? "Anmelden"
+                : "Für " + Tournament.dayName(tournament.getDate()) + " anmelden";
+    }
+
+    private boolean canChooseClasses() {
+        return participants.getMarked().stream().anyMatch(p -> tournament.enteredClasses(p).size() > 1);
+    }
+
+    private void checkInToday() {
+        List<Player> sel = participants.getMarked();
+        java.time.LocalDate day = tournament.currentDay(java.time.LocalDate.now());
+        int n = 0;
+        for (Player p : sel) if (tournament.checkInOn(p, day) > 0) n++;
+        setStatus(n == 0 ? "Unter den Markierten ist für diesen Tag nichts offen."
+                : n + (n == 1 ? " Person" : " Personen") + " für " + Tournament.dayName(day) + " angemeldet.");
+        refreshAfterAttendance();
+    }
+
+    private void chooseClasses() {
+        List<Player> sel = participants.getMarked();
+        if (sel.isEmpty()) return;
+        ClassChoiceDialog.ask(stage, tournament, sel).ifPresent(c -> {
+            int n = 0;
+            for (Player p : sel) {
+                List<PlayingClass> cs = c.classes().stream().filter(x -> p.isEnteredFor(x.getName())
+                        && p.getAttendance(x.getName()) != c.state()).toList();
+                if (cs.isEmpty()) continue;
+                tournament.setAttendance(p, cs, c.state(), null);
+                n++;
+            }
+            setStatus(n + (n == 1 ? " Person" : " Personen") + (c.state() == de.hts.player.Attendance.PRESENT ? " angemeldet: " : " abgemeldet: ")
+                    + String.join(", ", c.classes().stream().map(PlayingClass::getName).toList()) + ".");
+            refreshAfterAttendance();
+        });
     }
 
     /** 1.22.0 (#237): ein Menü für alle Dateien dieser Seite, jeder Eintrag mit kurzer Erklärung. */
@@ -2162,7 +2256,10 @@ public final class WorkspaceView {
             setStatus("Bitte zuerst Teilnehmende markieren.");
             return;
         }
-        for (Player p : sel) tournament.setAttendance(p, a);
+        for (Player p : sel) {
+            if (a == de.hts.player.Attendance.PRESENT) tournament.checkInAllDays(p);
+            else tournament.setAttendance(p, a);
+        }
         setStatus(sel.size() + (sel.size() == 1 ? " Person " : " Personen ") + text + ".");
         refreshAfterAttendance();
     }
@@ -2187,12 +2284,18 @@ public final class WorkspaceView {
     private void checkLaterReminders() {
         java.time.LocalTime now = java.time.LocalTime.now();
         for (Player p : tournament.getPlayers()) {
-            if (p.getAttendance() != de.hts.player.Attendance.LATER || !p.isLaterRemind() || p.isLaterReminded()
-                    || p.getLaterAt() == null || now.isBefore(p.getLaterAt())) continue;
+            if (!p.isLaterRemind() || p.isLaterReminded()) continue;
+            // 1.27.0 (#276): Klassen des heutigen Tages, in denen sie später kommt
+            java.time.LocalDate today = java.time.LocalDate.now();
+            List<PlayingClass> late = tournament.enteredClasses(p).stream().filter(c -> p.getAttendance(c.getName()) == de.hts.player.Attendance.LATER
+                    && p.getLaterAt(c.getName()) != null && (!tournament.isMultiDay() || today.equals(tournament.dayOf(c)))).toList();
+            java.time.LocalTime at = !late.isEmpty() ? p.getLaterAt(late.get(0).getName())
+                    : tournament.enteredClasses(p).isEmpty() && p.getAttendance() == de.hts.player.Attendance.LATER ? p.getLaterAt() : null;
+            if (at == null || now.isBefore(at)) continue;
             p.setLaterReminded(true);
             ButtonType now2 = new ButtonType("Ist da – anmelden", javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
             ButtonType wait = new ButtonType("Noch nicht", javafx.scene.control.ButtonBar.ButtonData.CANCEL_CLOSE);
-            Alert a = new Alert(Alert.AlertType.INFORMATION, p.getDisplayName() + " wollte ab " + p.getLaterAt().format(LaterDialog.HM)
+            Alert a = new Alert(Alert.AlertType.INFORMATION, p.getDisplayName() + " wollte ab " + at.format(LaterDialog.HM)
                     + " Uhr da sein. Ist " + (p.getSex() == de.hts.player.Sex.FEMALE ? "sie" : "die Person") + " angekommen?", now2, wait);
             a.initOwner(stage);
             a.setTitle("Erinnerung: kommt später");
@@ -2200,7 +2303,8 @@ public final class WorkspaceView {
             DialogSizing.fit(a);
             a.resultProperty().addListener((o, x, r) -> {
                 if (r == now2) {
-                    tournament.setAttendance(p, de.hts.player.Attendance.PRESENT);
+                    if (late.isEmpty()) tournament.setAttendance(p, de.hts.player.Attendance.PRESENT);
+                    else tournament.setAttendance(p, late, de.hts.player.Attendance.PRESENT, null);
                     setStatus(p.getDisplayName() + " angemeldet.");
                     refreshAfterAttendance();
                 }

@@ -168,11 +168,13 @@ class Version1240Test {
             assertEquals(o, reload(t).findClass("A").orElseThrow().getRanking());
         }
         PlayingClass c = new PlayingClass("A");
+        assertEquals(GroupRanking.Preset.REGULAR.getOrder(), c.getRanking(), "1.27.0: Standard neuer Klassen");
+        c.setRanking(GroupRanking.Preset.SETS_POINTS.getOrder());
         assertNull(c.rankingCode(), "Vorlagen stehen wie bisher nur als „tiebreak“ in der Datei");
         c.setRankingCode("wins,quatsch");
         c.setRankingCode("wins,wins");
         assertEquals(GroupRanking.Preset.SETS_POINTS.getOrder(), c.getRanking(), "unlesbar: Vorgabe bleibt");
-        assertEquals("Eigene Reihenfolge", GroupRanking.label(HWO));
+        assertEquals("Sätze, direkter Vergleich, Bälle", GroupRanking.label(HWO));
         assertEquals("Spielverhältnis, Satzverhältnis, Direkter Vergleich, Punktverhältnis, Los", GroupRanking.text(HWO));
         assertEquals("Nur Los", GroupRanking.label(List.of()));
     }

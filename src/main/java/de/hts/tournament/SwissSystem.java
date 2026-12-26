@@ -37,8 +37,11 @@ import java.util.Set;
  */
 public final class SwissSystem {
 
-    /** 1.26 (#269): aktueller Stand der Regeln; wird je Klasse gespeichert (0 = bis 1.25). */
-    public static final int RULES = 1;
+    /**
+     * 1.26 (#269): aktueller Stand der Regeln; wird je Klasse gespeichert (0 = bis 1.25, 1 = 1.26). 2 = seit 1.27.0 (#272): Siege,
+     * Buchholz, Feinbuchholz, direkter Vergleich, Los.
+     */
+    public static final int RULES = 2;
 
     private SwissSystem() {
     }
@@ -244,7 +247,10 @@ public final class SwissSystem {
         List<Stat> list = new ArrayList<>(stats.values());
         Comparator<Stat> first = Comparator.comparingInt(Stat::points).reversed()
                 .thenComparing(Comparator.comparingInt((Stat s) -> s.buchholz).reversed());
-        list.sort(first.thenComparing(Comparator.comparingInt((Stat s) -> s.fine).reversed())
+        if (rules >= 2) {                                          // 1.27.0 (#272): danach nur noch direkter Vergleich und Los
+            first = first.thenComparing(Comparator.comparingInt((Stat s) -> s.fine).reversed());
+            list.sort(first.thenComparingInt(s -> s.seed));
+        } else list.sort(first.thenComparing(Comparator.comparingInt((Stat s) -> s.fine).reversed())
                 .thenComparing(Comparator.comparingInt((Stat s) -> s.sw - s.sl).reversed())
                 .thenComparing(Comparator.comparingInt((Stat s) -> s.pw - s.pl).reversed())
                 .thenComparing(Comparator.comparingInt((Stat s) -> s.sw).reversed())

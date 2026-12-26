@@ -141,7 +141,11 @@ public final class Publisher implements AutoCloseable {
     // --- 1.9.0 (#164): Online-Anmeldung abholen ----------------------------------------------------
 
     /** Eine Online-Meldung vom Server. */
-    public record CheckinReport(long seq, String id, boolean present) {
+    /** @param classes nur für diese Klassen (1.27.0, #276); leer = für das ganze Turnier */
+    public record CheckinReport(long seq, String id, boolean present, java.util.List<String> classes) {
+        public CheckinReport(long seq, String id, boolean present) {
+            this(seq, id, present, java.util.List.of());
+        }
     }
 
     public static final long CHECKIN_POLL_MS = 5_000;
@@ -267,13 +271,32 @@ public final class Publisher implements AutoCloseable {
     }
 
     private static final java.util.regex.Pattern REPORT = java.util.regex.Pattern.compile(
-            "\\{\"n\":(\\d+),\"id\":\"([A-Za-z0-9_-]{1,64})\",\"a\":([01])");
+            "\\{\"n\":(\\d+),\"id\":\"([A-Za-z0-9_-]{1,64})\",\"a\":([01])(?:,\"t\":\\d+,\"k\":\"([^\"]*)\")?");
+
+    /** Klassennamen für Meldungen: URL-kodiert, durch Komma getrennt. */
+    static String encodeClasses(java.util.List<String> names) {
+        return String.join(",", names.stream().map(n -> java.net.URLEncoder.encode(n, java.nio.charset.StandardCharsets.UTF_8)).toList());
+    }
+
+    static java.util.List<String> decodeClasses(String s) {
+        if (s == null || s.isBlank()) return java.util.List.of();
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (String x : s.split(",")) {
+            try {
+                if (!x.isBlank() && out.size() < 100) out.add(java.net.URLDecoder.decode(x, java.nio.charset.StandardCharsets.UTF_8));
+            } catch (IllegalArgumentException e) {
+                // unlesbarer Name: passt zu keiner Klasse
+                out.add("");
+            }
+        }
+        return out;
+    }
 
     static java.util.List<CheckinReport> parseReports(String json) {
         java.util.List<CheckinReport> out = new java.util.ArrayList<>();
         if (json == null) return out;
         java.util.regex.Matcher m = REPORT.matcher(json);
-        while (m.find()) out.add(new CheckinReport(Long.parseLong(m.group(1)), m.group(2), "1".equals(m.group(3))));
+        while (m.find()) out.add(new CheckinReport(Long.parseLong(m.group(1)), m.group(2), "1".equals(m.group(3)), decodeClasses(m.group(4))));
         return out;
     }
 

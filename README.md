@@ -25,6 +25,27 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.27.0
+
+- **Mehrtägige Turniere:** Zum Datum gibt es das freiwillige Feld „bis“. Jede Klasse bekommt ihren Turniertag, Phase 2 und 3 auf
+  Wunsch Tag und Uhrzeit. „Turnier starten“ startet nur die Klassen des heutigen Tages.
+- **Anmeldung je Klasse, je Tag oder für alle Tage:** In der Teilnehmerliste ist jede Klasse ein Knopf mit ihrem Stand, bei
+  mehreren Tagen mit einer Spalte je Tag. Der Verein steht unter dem Namen, der TTR lässt sich unter „Filter und Spalten“ einblenden.
+- **Online-Anmeldung neu gestaltet:** Spielerinnen und Spieler haken ihre Klassen an, Betreuende melden ihren Verein für heute,
+  einen anderen Tag oder alle Tage an. Dafür muss der Live-Server auf 1.27.0 aktualisiert werden.
+- **Neuer Modus „Hamburger Meisterschaft“:** Gruppenphase und KO-System. Die Gruppensieger sind nach Gruppennummer gesetzt und
+  bekommen die Freilose, Erster und Zweiter einer Gruppe stehen in verschiedenen Hälften, Vereine werden getrennt.
+- **Fortgesetztes KO sowie Haupt- und Trostrunde** gibt es jetzt auch als Phase 1, für Einzel und Doppel.
+- **Aufgabe und Nichtantreten nach Regel:** beides getrennt wählbar, gespielte Sätze bleiben erhalten. In Gruppen zählen die Spiele
+  der ausgeschiedenen Partei für niemanden, in Folgephasen spielt sie nicht mehr.
+- **Schweizer System:** Es zählen Siege, Buchholz, Feinbuchholz, direkter Vergleich, dann das Los. Ein Freilos zählt in der
+  Feinbuchholzzahl nicht.
+- **Gruppenranking:** zwei neue Vorlagen; neue Klassen beginnen mit „Sätze, Bälle, direkter Vergleich“.
+- **Schweizer System nach Badeni:** keine doppelten Begegnungen mehr in kleinen Feldern, ab 20 Personen Vorschlag 6 Runden.
+- **Behoben:** Wer im KO, im doppelten KO oder in einem Platzierungsplan aufgab, wurde für spätere Spiele wieder aufgerufen. Einige
+  Fenster zeigten unnötige Bildlaufleisten.
+- Bereits ausgeloste Klassen werten und losen weiter wie bisher.
+
 ## Neu in 1.26.0
 
 - **Schweizer System genau nach Regel:** Bei gleichen Siegen und gleicher Buchholzzahl entscheidet der direkte Vergleich. Ein

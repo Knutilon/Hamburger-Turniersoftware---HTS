@@ -33,7 +33,22 @@ public final class TournamentStore {
     /** Kurzinfo eines Turniers für die Übersicht (ohne alle Teilnehmenden laden zu müssen). */
     public record Summary(String id, String name, LocalDate date, LocalDateTime startedAt,
                           int participants, int classes, Path file, int tables, boolean test, boolean handicap,
-                          boolean imported, LocalDateTime importedAt) {
+                          boolean imported, LocalDateTime importedAt, LocalDate endDate) {
+
+        public Summary(String id, String name, LocalDate date, LocalDateTime startedAt,
+                       int participants, int classes, Path file, int tables, boolean test, boolean handicap,
+                       boolean imported, LocalDateTime importedAt) {
+            this(id, name, date, startedAt, participants, classes, file, tables, test, handicap, imported, importedAt, null);
+        }
+
+        /** 1.27.0 (#275): letzter Turniertag (bei eintägigen Turnieren {@link #date()}). */
+        public LocalDate lastDate() {
+            return endDate != null && date != null && endDate.isAfter(date) ? endDate : date;
+        }
+
+        public String dateText() {
+            return Tournament.dateRange(date, endDate);
+        }
 
         public Summary(String id, String name, LocalDate date, LocalDateTime startedAt,
                        int participants, int classes, Path file, int tables, boolean test, boolean handicap) {
@@ -178,7 +193,8 @@ public final class TournamentStore {
                         c.folders() != null && "true".equals(c.folders().get("test")),
                         c.folders() != null && "true".equals(c.folders().get("handicap")),
                         c.folders() != null && "true".equals(c.folders().get("imported")),
-                        c.folders() == null ? null : TournamentFile.Content.time(c.folders().get("imported-at"))));
+                        c.folders() == null ? null : TournamentFile.Content.time(c.folders().get("imported-at")),
+                        c.folders() == null ? null : TournamentFile.Content.day(c.folders().get("end-date"))));
             } catch (IOException e) {
                 problems.add(new Problem(f, e.getMessage()));
             }

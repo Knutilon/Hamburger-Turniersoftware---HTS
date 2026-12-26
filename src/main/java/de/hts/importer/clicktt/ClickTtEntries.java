@@ -49,6 +49,9 @@ public final class ClickTtEntries {
                 PlayingClass nc = tournament.addClass(new PlayingClass(ci.name(), d, ClassType.guess(ci.name(), ci.sex()), null, null));
                 nc.setImportedFromXml(true);
                 if (ci.doubles() && ci.name().toLowerCase(java.util.Locale.ROOT).contains("mixed")) nc.setMixed(true);     // 1.22.0 (#240)
+                if (tournament.isMultiDay() && ci.start() != null && tournament.isTournamentDay(ci.start().toLocalDate())) {
+                    nc.setDay(ci.start().toLocalDate());                    // 1.27.0 (#275): Tag der Klasse aus click-TT
+                }
                 nc.setFeeCents(ci.feeCents());                              // 1.0 (#82): Startgebühr aus click-TT
                 newClasses++;
             } else {

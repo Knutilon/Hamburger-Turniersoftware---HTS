@@ -37,11 +37,12 @@ import java.util.List;
  * <p>Je Satz ein Feld: „11:8“, „7:11“, „12:14“ – oder kurz „8“ bzw. „+8“ (→ 11:8), „-7“ (→ 7:11), „0“ (→ 11:0),
  * „10“ (→ 12:10); ohne Vorzeichen gilt „+“ (0.38). Mit Enter geht es zum nächsten Satz. Die erste Zahl gehört immer zur erstgenannten Partei.
  * Ungültige Sätze (z. B. 13:14) werden rot markiert; gespeichert werden kann erst ein vollständiges, gültiges Ergebnis.
- * Alternativ kann eine Aufgabe markiert werden – dann gilt 11:0 je Gewinnsatz für den Gegner.
+ * Aufgabe während des Spiels: gespielte Sätze bleiben, der angefangene zählt X:11, der Rest 0:11 (1.27.0, #271); nicht
+ * angetreten: alle Sätze 0:11.
  */
 public final class ResultDialog extends Dialog<ResultDialog.Result> {
 
-    /** @param retired 0 = keine Aufgabe, 1 = A gibt auf, 2 = B gibt auf */
+    /** @param retired 0 = keine Aufgabe, 1/2 = A/B gibt auf, 3/4 = A/B nicht angetreten */
     public record Result(List<int[]> sets, int retired) {
     }
 
@@ -52,6 +53,8 @@ public final class ResultDialog extends Dialog<ResultDialog.Result> {
     private final RadioButton noRetire = new RadioButton("keine Aufgabe");
     private final RadioButton retireA = new RadioButton();
     private final RadioButton retireB = new RadioButton();
+    private final RadioButton absentA = new RadioButton();
+    private final RadioButton absentB = new RadioButton();
     private final int winningSets;
     private final String nameA;
     private final String nameB;
@@ -127,24 +130,31 @@ public final class ResultDialog extends Dialog<ResultDialog.Result> {
         noRetire.setToggleGroup(retire);
         retireA.setToggleGroup(retire);
         retireB.setToggleGroup(retire);
-        retireA.setText(nameA + " gibt auf");
-        retireB.setText(nameB + " gibt auf");
-        for (RadioButton rb : new RadioButton[]{retireA, retireB}) {
+        absentA.setToggleGroup(retire);
+        absentB.setToggleGroup(retire);
+        retireA.setText(nameA + " gibt während des Spiels auf");
+        retireB.setText(nameB + " gibt während des Spiels auf");
+        absentA.setText(nameA + " ist nicht angetreten");
+        absentB.setText(nameB + " ist nicht angetreten");
+        for (RadioButton rb : new RadioButton[]{retireA, retireB, absentA, absentB}) {
             rb.setWrapText(true);
             rb.setMaxWidth(330);
             rb.setMinHeight(Region.USE_PREF_SIZE);
         }
         noRetire.setSelected(true);
         retire.selectedToggleProperty().addListener((o, a, b) -> update());
-        Label retireLabel = new Label("Aufgabe:");
+        Label retireLabel = new Label("Aufgabe oder nicht angetreten:");
         retireLabel.getStyleClass().add("class-name");
-        Label retireHint = new Label("Bei Aufgabe werden auch alle noch offenen Spiele dieser Partei in dieser Phase für die Gegner "
-                + "gewertet (3:0).");
+        de.hts.tournament.PlayingClass mc = t.findClass(m.getClassName()).orElse(null);
+        boolean annul = mc != null && t.isAnnulling(mc) && m.getGroupIndex() >= 0;
+        Label retireHint = new Label("Aufgabe: Die gespielten Sätze eintragen, beim angefangenen Satz den Stand (z. B. 5:7). "
+                + (annul ? "Die Partei scheidet aus: Ihre Gruppenspiele zählen für niemanden, sie steht auf dem letzten Platz."
+                : "Die Partei scheidet aus: Ihre übrigen Spiele dieser Phase gehen kampflos an die Gegner."));
         retireHint.getStyleClass().add("hint");
         retireHint.setWrapText(true);
         retireHint.setMaxWidth(330);
         retireHint.setMinHeight(Region.USE_PREF_SIZE);
-        VBox retireBox = new VBox(4, retireLabel, noRetire, retireA, retireB, retireHint);
+        VBox retireBox = new VBox(4, retireLabel, noRetire, retireA, retireB, absentA, absentB, retireHint);
 
         summary.getStyleClass().add("result-summary");
         summary.setWrapText(true);
@@ -167,8 +177,9 @@ public final class ResultDialog extends Dialog<ResultDialog.Result> {
 
         // vorhandenes Ergebnis übernehmen (Korrektur)
         if (m.getRetired() != 0) {
-            (m.getRetired() == 1 ? retireA : retireB).setSelected(true);
-        } else {
+            (m.isNoShow() ? m.getRetired() == 1 ? absentA : absentB : m.getRetired() == 1 ? retireA : retireB).setSelected(true);
+        }
+        if (m.getRetired() == 0 || m.hasPlayedSets()) {
             List<int[]> pts = prefill != null ? prefill : m.getPoints();
             for (int i = 0; i < pts.size() && i < fields.size(); i++) fields.get(i).setText(Scoring.format(pts.get(i)));
         }
@@ -180,7 +191,7 @@ public final class ResultDialog extends Dialog<ResultDialog.Result> {
             fields.forEach(this::normalize);
             update();
             if (evaluation == null || !evaluation.isComplete()) {
-                error.setText(evaluation == null ? "Bitte die Sätze eingeben." : evaluation.message());
+                error.setText(evaluation == null ? retireProblem == null ? "Bitte die Sätze eingeben." : retireProblem : evaluation.message());
                 e.consume();
             }
         });
@@ -279,8 +290,23 @@ public final class ResultDialog extends Dialog<ResultDialog.Result> {
     private int retiredSide() {
         if (retireA.isSelected()) return 1;
         if (retireB.isSelected()) return 2;
+        if (absentA.isSelected()) return 3;
+        if (absentB.isSelected()) return 4;
         return 0;
     }
+
+    /** Sätze mit Wertung der Aufgabe; {@code null} = passt nicht zusammen (Grund in {@link #retireProblem}). */
+    private List<int[]> retiredSets(int retired) {
+        retireProblem = null;
+        try {
+            return Scoring.retire(retired > Scoring.NO_SHOW ? List.of() : currentSets(), retired, winningSets);
+        } catch (IllegalArgumentException e) {
+            retireProblem = e.getMessage();
+            return null;
+        }
+    }
+
+    private String retireProblem;
 
     /** Kurzeingabe in die Langform umwandeln, z. B. „+8“ bzw. „8“ → „11:8“. */
     private void normalize(TextField f) {
@@ -335,8 +361,8 @@ public final class ResultDialog extends Dialog<ResultDialog.Result> {
         try {
             for (int i = 0; i < fields.size(); i++) {
                 TextField f = fields.get(i);
-                boolean off = retired != 0 || (decidedAt >= 0 && i > decidedAt);
-                if (off && decidedAt >= 0 && retired == 0 && !f.getText().isBlank()) f.setText("");
+                boolean off = retired > Scoring.NO_SHOW || (decidedAt >= 0 && i > decidedAt);
+                if (off && decidedAt >= 0 && retired <= Scoring.NO_SHOW && !f.getText().isBlank()) f.setText("");
                 f.setDisable(off);
             }
         } finally {
@@ -350,24 +376,33 @@ public final class ResultDialog extends Dialog<ResultDialog.Result> {
             TextField f = fields.get(i);
             f.getStyleClass().removeAll("set-invalid", "set-a", "set-b");
             if (f.getText().isBlank()) {
-                if (retired == 0 && i < lastFilled) f.getStyleClass().add("set-invalid");
+                if (retired <= Scoring.NO_SHOW && i < lastFilled) f.getStyleClass().add("set-invalid");
                 continue;
             }
             int[] s = Scoring.parseSet(f.getText());
+            boolean running = s != null && retired != 0 && i == lastFilled && Math.max(s[0], s[1]) <= 10;   // angefangener Satz bei Aufgabe
+            if (running) continue;
             if (s == null || !Scoring.isValidSet(s[0], s[1])) {
                 f.getStyleClass().add("set-invalid");
             } else {
                 f.getStyleClass().add(s[0] > s[1] ? "set-a" : "set-b");
             }
         }
-        List<int[]> sets = retired != 0 ? Scoring.walkover(retired, winningSets) : currentSets();
+        List<int[]> sets = retired != 0 ? retiredSets(retired) : currentSets();
+        if (sets == null) {
+            evaluation = null;
+            summary.setText((Scoring.retiredSide(retired) == 1 ? nameA : nameB) + " gibt auf – bitte die Sätze prüfen.");
+            error.setText(retireProblem);
+            return;
+        }
         evaluation = Scoring.evaluate(sets, winningSets);
         setsA = evaluation.setsA();
         setsB = evaluation.setsB();
         String text;
         if (retired != 0) {
-            text = (retired == 1 ? nameA : nameB) + " gibt auf – Wertung " + (retired == 1 ? "0:" + winningSets : winningSets + ":0")
-                    + " für " + (retired == 1 ? nameB : nameA) + ".";
+            int side = Scoring.retiredSide(retired);
+            text = (side == 1 ? nameA : nameB) + (retired > Scoring.NO_SHOW ? " ist nicht angetreten" : " gibt auf") + " – Wertung "
+                    + setsA + ":" + setsB + " (" + String.join(", ", sets.stream().map(Scoring::format).toList()) + ").";
         } else if (evaluation.isComplete()) {
             text = "Satzverhältnis " + setsA + ":" + setsB + " – Sieger: " + (evaluation.winner() == 1 ? nameA : nameB)
                     + " (Bälle " + evaluation.pointsA() + ":" + evaluation.pointsB() + ")";

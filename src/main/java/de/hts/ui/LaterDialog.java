@@ -51,6 +51,11 @@ public final class LaterDialog extends Dialog<LaterDialog.Choice> {
     }
 
     public LaterDialog(Window owner, Tournament t, Player p) {
+        this(owner, t, p, null);
+    }
+
+    /** @param only nur für diese Klassen (1.27.0, #276); {@code null} = für alle */
+    public LaterDialog(Window owner, Tournament t, Player p, java.util.List<de.hts.tournament.PlayingClass> only) {
         initOwner(owner);
         setTitle(p.getDisplayName() + " kommt später");
         setHeaderText(null);
@@ -58,10 +63,13 @@ public final class LaterDialog extends Dialog<LaterDialog.Choice> {
         head.getStyleClass().add("dialog-title");
         head.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
         String classes = String.join(", ", p.getClassNames().isEmpty() ? p.getRegistrations() : p.getClassNames());
+        if (only != null) classes = String.join(", ", only.stream().map(de.hts.tournament.PlayingClass::getName).toList());
+        Attendance was = only == null || only.isEmpty() ? p.getAttendance() : p.getAttendance(only.get(0).getName());
+        LocalTime wasAt = only == null || only.isEmpty() ? p.getLaterAt() : p.getLaterAt(only.get(0).getName());
         Label sub = new Label(classes.isEmpty() ? "noch in keiner Klasse" : classes);
         sub.getStyleClass().add("hint");
         sub.setWrapText(true);
-        Label before = new Label(p.getAttendance() == Attendance.PRESENT ? "✓ angemeldet" : p.getAttendance().getLabel());
+        Label before = new Label(was == Attendance.PRESENT ? "✓ angemeldet" : was.getLabel());
         before.getStyleClass().add("chip");
         Label arrow = new Label("→");
         Label after = new Label("◷ kommt später");
@@ -76,12 +84,12 @@ public final class LaterDialog extends Dialog<LaterDialog.Choice> {
         info.setMinHeight(Region.USE_PREF_SIZE);
         Label tl = new Label("voraussichtlich ab (optional)");
         tl.getStyleClass().add("class-name");
-        TextField time = new TextField(p.getLaterAt() == null ? "" : p.getLaterAt().format(HM));
+        TextField time = new TextField(wasAt == null ? "" : wasAt.format(HM));
         time.setPromptText("z. B. 12:30");
         time.setPrefColumnCount(6);
         time.setMaxWidth(120);
         CheckBox remind = Ui.schalter(new CheckBox("Erinnern, wenn die Uhrzeit erreicht ist"));
-        remind.setSelected(p.getLaterAt() == null || p.isLaterRemind());
+        remind.setSelected(wasAt == null || p.isLaterRemind());
         remind.disableProperty().bind(time.textProperty().isEmpty());
         Label err = new Label();
         err.getStyleClass().addAll("publish-state", "publish-error");
@@ -108,6 +116,13 @@ public final class LaterDialog extends Dialog<LaterDialog.Choice> {
         setResultConverter(bt -> bt == ok ? new Choice(parse(time.getText()), remind.isSelected()) : null);
         DialogSizing.fit(this);
         javafx.application.Platform.runLater(time::requestFocus);
+    }
+
+    /** 1.27.0 (#276): nur für diese Klassen. */
+    public static Optional<Choice> ask(Window owner, Tournament t, Player p, java.util.List<de.hts.tournament.PlayingClass> only) {
+        Optional<Choice> c = new LaterDialog(owner, t, p, only).showAndWait();
+        c.ifPresent(ch -> t.setLater(p, only, ch.at(), ch.remind()));
+        return c;
     }
 
     /** Fenster zeigen und bei „Übernehmen“ den Status setzen. */

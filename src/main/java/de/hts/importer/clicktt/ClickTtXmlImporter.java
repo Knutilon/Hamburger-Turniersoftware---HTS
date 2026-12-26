@@ -101,7 +101,13 @@ public class ClickTtXmlImporter {
                                List<String> warnings,
                                java.time.LocalDate date,
                                Integer tables,
-                               boolean played) {
+                               boolean played,
+                               java.time.LocalDate endDate) {
+
+        public ImportResult(String tournamentName, List<Player> players, List<CompetitionInfo> competitions, List<ImportedPair> pairs,
+                            List<String> warnings, java.time.LocalDate date, Integer tables, boolean played) {
+            this(tournamentName, players, competitions, pairs, warnings, date, tables, played, null);
+        }
 
         /** Nur die gewählten Klassen samt ihren Meldungen (0.36: abgewählte Klassen nicht übernehmen). Ändert die Personen dieses Ergebnisses nicht. */
         public ImportResult only(java.util.Set<String> selected) {
@@ -113,7 +119,7 @@ public class ClickTtXmlImporter {
                 if (entries.isEmpty() || entries.stream().anyMatch(selected::contains)) kept.add(p);
             }
             return new ImportResult(tournamentName, kept, competitions.stream().filter(c -> selected.contains(c.name())).toList(),
-                    pairs.stream().filter(p -> selected.contains(p.competition())).toList(), warnings, date, tables, played);
+                    pairs.stream().filter(p -> selected.contains(p.competition())).toList(), warnings, date, tables, played, endDate);
         }
     }
 
@@ -235,10 +241,12 @@ public class ClickTtXmlImporter {
         // 1.23.0 (#243): Datum und Spieltische für „Neues Turnier“; Spiele in der Datei = Ergebnisdatei eines gespielten Turniers
         boolean head = "tournament".equals(root.getTagName());
         java.time.LocalDateTime start = head ? dateTime(attr(root, "start-date")) : null;
+        java.time.LocalDateTime end = head ? dateTime(attr(root, "end-date")) : null;                     // 1.27.0 (#275)
         Integer tables = head ? intAttr(root, "table-count") : null;
         return new ImportResult(tournamentName, new ArrayList<>(playersByKey.values()), competitions, pairs, warnings,
                 start == null ? null : start.toLocalDate(), tables != null && tables > 0 ? tables : null,
-                doc.getElementsByTagName("match").getLength() > 0);
+                doc.getElementsByTagName("match").getLength() > 0,
+                start == null || end == null || !end.toLocalDate().isAfter(start.toLocalDate()) ? null : end.toLocalDate());
     }
 
     // ---------------------------------------------------------------------

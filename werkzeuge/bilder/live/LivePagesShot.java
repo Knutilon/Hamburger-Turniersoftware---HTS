@@ -102,5 +102,43 @@ public class LivePagesShot {
         for (Object[] p : pages) Files.writeString(out.resolve(p[0] + ".html"), (String) cp.invoke(v, p[2], p[3]));
         Files.writeString(out.resolve("tische.html"), (String) tp.invoke(v, false));
         Files.writeString(out.resolve("klassen.html"), (String) tp.invoke(v, true));
+        anmeldung(out, true);
+        anmeldung(out, false);
+    }
+
+    /** 1.27.0 (#276): Online-Anmeldung, zwei Tage und eintägig; die Antwort des Servers steht fest in der Seite. */
+    static void anmeldung(Path out, boolean zwei) throws Exception {
+        java.time.LocalDate d = java.time.LocalDate.now();
+        de.hts.tournament.Tournament t = new de.hts.tournament.Tournament();
+        t.setName("Herbst-Pokal der Jugend");
+        t.setDate(d);
+        if (zwei) t.setEndDate(d.plusDays(1));
+        t.setCheckinUntil(java.time.LocalTime.of(9, 30));
+        java.util.List<de.hts.tournament.PlayingClass> cs = new java.util.ArrayList<>();
+        for (String n : new String[]{"Jugend 15 Einzel", "Jugend 15 Doppel", "Offenes Einzel"}) cs.add(t.addClass(new de.hts.tournament.PlayingClass(n)));
+        cs.get(2).setDay(d.plusDays(1));
+        String[][] ps = {{"Emil", "Harms", "012"}, {"Ole", "Claussen", "0"}, {"Lotta", "Kruse", "0"}, {"Mia", "Meyer", "2"}};
+        for (String[] p : ps) {
+            de.hts.player.Player x = new de.hts.player.Player(p[0], p[1]);
+            x.setClubName("TV Heidekamp");
+            t.getPlayers().add(x);
+            for (char c : p[2].toCharArray()) x.addRegistration(cs.get(c - '0').getName());
+        }
+        t.setAttendance(t.getPlayers().get(0), java.util.List.of(cs.get(0)), de.hts.player.Attendance.PRESENT, null);
+        t.checkInOn(t.getPlayers().get(2), d);
+        LiveServer v = LiveServer.forTest(t).home(() -> "/");
+        var page = LiveServer.class.getDeclaredMethod("checkinPage", boolean.class);
+        var data = LiveServer.class.getDeclaredMethod("checkinData", boolean.class);
+        page.setAccessible(true);
+        data.setAccessible(true);
+        String html = (String) page.invoke(v, true), json = (String) data.invoke(v, true);
+        String stub = "<script>window.fetch=function(){return Promise.resolve({json:function(){return Promise.resolve(" + json + ");}});};</script>";
+        String self = "<script>setTimeout(function(){document.querySelector('[data-role=self]').click();var q=document.getElementById('cq');q.value='Harms';"
+                + "q.dispatchEvent(new Event('input'));document.querySelector('#hits a').click();},100);</script>";
+        String coach = "<script>setTimeout(function(){document.querySelector('[data-role=coach]').click();var c=document.getElementById('club');c.value='TV Heidekamp';"
+                + "c.dispatchEvent(new Event('change'));document.getElementById('all').click();},100);</script>";
+        String n = zwei ? "" : "-eintaegig";
+        Files.writeString(out.resolve("anmeldung-selbst" + n + ".html"), html.replaceFirst("<h2>", stub + "<h2>").replace("</body>", self + "</body>"));
+        Files.writeString(out.resolve("anmeldung-betreut" + n + ".html"), html.replaceFirst("<h2>", stub + "<h2>").replace("</body>", coach + "</body>"));
     }
 }

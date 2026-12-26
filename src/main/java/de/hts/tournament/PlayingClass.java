@@ -228,7 +228,7 @@ public final class PlayingClass {
     // --- Gruppenphase: Platzierung und Folgephase -----------------------------
 
     /** 1.24.0 (#245): Reihenfolge der Kriterien für das Gruppenranking. */
-    private java.util.List<GroupRanking.Criterion> ranking = GroupRanking.Preset.SETS_POINTS.getOrder();
+    private java.util.List<GroupRanking.Criterion> ranking = GroupRanking.Preset.REGULAR.getOrder();   // 1.27.0 (#273)
     /** Was nach der Gruppenphase folgt: NONE, KNOCKOUT oder GROUPS. */
     private TournamentMode nextPhase = TournamentMode.NONE;
     /** Wie viele je Gruppe in die nächste Phase einziehen. */
@@ -313,6 +313,22 @@ public final class PlayingClass {
     public boolean isAvoidSameClub() { return avoidSameClub; }
     public void setAvoidSameClub(boolean b) { avoidSameClub = b; }
 
+    /** 1.27.0 (#279): Gruppenphase und KO nach dem Modus „Hamburger Meisterschaft“. */
+    private boolean championship;
+    public boolean isChampionship() { return championship; }
+    public void setChampionship(boolean b) { championship = b; }
+
+    /** 1.27.0 (#271): aktueller Stand der Wertungsregeln; wird bei der Auslosung je Klasse festgehalten. */
+    public static final int CURRENT_RULES = 1;
+    private int rules;
+
+    /**
+     * 1.27.0 (#271): Regelstand der Auslosung – 0 = vor 1.27.0 (Aufgabe: übrige Spiele zählen 3:0 für die Gegner), ab 1 werden
+     * in Gruppen alle Spiele einer ausgeschiedenen Partei annulliert, und sie spielt auch in Folgephasen nicht mehr.
+     */
+    public int getRules() { return rules; }
+    public void setRules(int r) { rules = Math.max(0, r); }
+
     /** Parteien, die aufgegeben haben (werden nicht mehr gepaart). */
     private final java.util.Set<String> withdrawn = new java.util.LinkedHashSet<>();
 
@@ -365,6 +381,15 @@ public final class PlayingClass {
     public java.time.LocalDateTime getScheduleStart() { return scheduleStart; }
     public void setScheduleStart(java.time.LocalDateTime t) { scheduleStart = t == null ? null : t.withSecond(0).withNano(0); }
     public java.util.Set<String> getAskedRounds() { return askedRounds; }
+
+    /** 1.27.0 (#275): Turniertag der Klasse (nur an der Hauptklasse; {@code null} = erster Tag). */
+    private LocalDate day;
+    public LocalDate getDay() { return day; }
+    public void setDay(LocalDate d) { day = d; }
+
+    /** 1.27.0 (#275): eigener Beginn der Phasen 2 und 3 (nur an der Hauptklasse): Phasennummer → Zeitpunkt. */
+    private final java.util.Map<Integer, java.time.LocalDateTime> phaseStarts = new java.util.TreeMap<>();
+    public java.util.Map<Integer, java.time.LocalDateTime> getPhaseStarts() { return phaseStarts; }
 
     public void setQualification(int direct, int ko, int rounds) { qualDirect = Math.max(0, direct); qualKo = Math.max(0, ko); qualRounds = Math.max(0, rounds); }
     /** Qualifikation: Nachrücker je Gruppe direkt aus der Gruppenphase (ohne Spiel), z. B. Dritte + Vierte = 2. */

@@ -85,6 +85,23 @@ final class DialogSizing {
         if (w.getY() < screen.getMinY()) w.setY(screen.getMinY());
     }
 
+    /**
+     * 1.27.0: Bildlauffläche so groß wie ihr Inhalt samt umbrochener Texte (sonst rechnet sie einzeilig und scrollt unnötig); passt er
+     * nicht auf den Bildschirm, kommt die Breite der senkrechten Leiste dazu – sonst verdeckt sie den rechten Rand.
+     */
+    private static void measure(DialogPane pane, Window w, Rectangle2D screen) {
+        if (!(pane.getContent() instanceof javafx.scene.control.ScrollPane sp) || !(sp.getContent() instanceof Region c)
+                || !sp.getStyleClass().contains("dialog-scroll")) return;
+        double own = Math.ceil(Math.max(c.prefWidth(-1), c.minWidth(-1)));
+        double width = Math.max(own, sp.getViewportBounds().getWidth());
+        double height = Math.ceil(c.prefHeight(width)), frame = Math.max(0, w.getHeight() - sp.getHeight());
+        boolean scrolls = height + frame > screen.getHeight();
+        sp.setPrefViewportWidth(own + (scrolls ? 18 : 0));
+        sp.setPrefViewportHeight(height);
+        double side = Math.max(0, w.getWidth() - pane.getWidth());                       // breiter Titel: umbrechen statt hinausragen
+        if (pane.prefWidth(-1) + side > screen.getWidth()) pane.setPrefWidth(screen.getWidth() - side);
+    }
+
     private static void resize(DialogPane pane, boolean[] state) {
         Platform.runLater(() -> {
             if (pane.getScene() == null) return;
@@ -113,6 +130,7 @@ final class DialogSizing {
                     if (need > w.getHeight()) w.setHeight(Math.min(need, screen.getHeight()));
                     return;
                 }
+                measure(pane, w, screen);
                 w.sizeToScene();
                 // 0.38: nie seitlich verschoben öffnen (Inhalt war links abgeschnitten)
                 if (pane.getContent() instanceof javafx.scene.control.ScrollPane sp) sp.setHvalue(sp.getHmin());
