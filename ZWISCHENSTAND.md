@@ -79,9 +79,13 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    nach einer Aufgabe je Runde eine kampflose Niederlage. Neuer Regelstand (SwissSystem.RULES 2), Badeni und ältere Klassen unverändert.
 4. **Gruppenranking: zwei regelgerechte Vorlagen** (#273): Spiele, Sätze, Bälle, direkter Vergleich (neuer Standard für neue Klassen) und Spiele,
    Sätze, direkter Vergleich, Bälle; danach sofort das Los. Keine Paragrafen als Namen in der Oberfläche.
+5. **Fortgesetztes KO und Trostrunde ab Phase 1** (#274, Nutzer 26.12.2026): für Einzel und Doppel, Bedienung wie die Pläne in Phase 2.
+6. **Mehrtägige Turniere** (#275, Nutzer: „von bis“): freiwilliges Enddatum, Tag je Klasse, Startzeit mit Tag auch für Phase 2 und 3,
+   Wochentag in der Anzeige, Live-Server „vergangen“ erst nach dem letzten Tag.
+7. **Anmeldung je Klasse, je Tag oder für alle Tage** (#276, Nutzer: „anmelden pro Klasse möglich, pro Tag möglich oder für alle Tage“): Stand je
+   Person und Klasse speichern; Startsperre, Listen, Online-Anmeldung, Austauschdatei anpassen. Bedienung vorher als Design zeigen.
 
-NICHT eingetragen (Nutzer hat dazu nichts gewählt, 26.12.2026): Schweizer System für Doppel, Trostrunde und fortgesetztes KO ab Phase 1,
-mehrtägige Turniere.
+NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
 
