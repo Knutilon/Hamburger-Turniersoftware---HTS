@@ -83,7 +83,8 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 6. **Mehrtägige Turniere** (#275, Nutzer: „von bis“): freiwilliges Enddatum, Tag je Klasse, Startzeit mit Tag auch für Phase 2 und 3,
    Wochentag in der Anzeige, Live-Server „vergangen“ erst nach dem letzten Tag.
 7. **Anmeldung je Klasse, je Tag oder für alle Tage** (#276, Nutzer: „anmelden pro Klasse möglich, pro Tag möglich oder für alle Tage“): Stand je
-   Person und Klasse speichern; Startsperre, Listen, Online-Anmeldung, Austauschdatei anpassen. Bedienung vorher als Design zeigen.
+   Person und Klasse speichern; Startsperre, Listen, Online-Anmeldung, Austauschdatei anpassen. ENTSCHIEDEN: Entwurf O2
+   (Nutzer: „O2 ist gut“): je Tag eine Spalte, jede Klasse ein Knopf, „Anmelden“ für den Tag; O1 verworfen, O3 (Handy) noch nicht bestätigt.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
