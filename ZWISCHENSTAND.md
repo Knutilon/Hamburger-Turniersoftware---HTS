@@ -70,7 +70,10 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
 Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.27.x)
 
-(noch leer)
+1. **Mindestpause zwischen zwei Spielen einer Person** (#280, Nutzer 31.12.2026: „featureliste mindestpause“): Minuten je Klasse, 0 = keine
+   (Vorgabe); ab Ende des letzten Spiels über alle Klassen, im Doppel zählt, wer zuletzt gespielt hat. Warteschlange zeigt „Pause bis
+   14:25“, kein automatischer Tisch, danach rückt das Spiel nach; von Hand möglich mit Hinweis. Zweiter Bildschirm und Live gleich.
+   OFFEN: verschiedene Werte je Klasse (Vorschlag: Klasse des nächsten Spiels); Unterschreiten bei freiem Tisch (Vorschlag: nein).
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
