@@ -85,6 +85,10 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    letzte beendete Runde mit Sätzen und Freilos. Entwürfe P1, P2 (nebeneinander), P3 (eigene Seite) im Canvas; AUSWAHL OFFEN.
 5. **FEHLER Kopfzeile der Präsentationsansicht im Dunkelmodus** (#293, gefunden 01.01.2027): weiße Schrift auf hellem Grund (`.pres-bar` mit
    -hts-navy); Leiste und Fortschrittsbalken brauchen dunkle Farben in hts-dunkel.css.
+6. **Schweizer System: „Runde starten“ und „Klasse beenden“** (#294, Nutzer 01.01.2027): nächste Runde nicht mehr automatisch auslosen und
+   einreihen, erst auf „Runde starten“ in der Klassenansicht. „Phase vorzeitig beenden“ entfällt dort, nach jeder beendeten Runde
+   steht stattdessen „Klasse beenden“; keine Mindestzahl an Runden. „Weitere Runde“ wird damit überflüssig.
+   OFFEN: auch für Badeni (Vorschlag: ja); Rundenvorschlag nur noch Anzeige (Vorschlag: ja).
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
