@@ -138,16 +138,16 @@ class Version030Test {
         players(t, "B", 4, 1800).forEach(p -> t.assign(p, b));
 
         List<PresentationPlan.Station> all = PresentationPlan.all(t);
-        assertEquals(List.of("tables", "next16", "phase:A"), all.stream().map(PresentationPlan.Station::key).toList(),
+        assertEquals(List.of("tables", "next16", "qr-live", "qr-checkin", "phase:A"), all.stream().map(PresentationPlan.Station::key).toList(),
                 "nicht ausgeloste Klassen fehlen, ausgeloste stehen am Ende");
-        assertTrue(all.get(2).upcoming());
-        assertFalse(PresentationPlan.isOn(t, all.get(2)), "zunächst ausgeschaltet");
+        assertTrue(all.get(4).upcoming());
+        assertFalse(PresentationPlan.isOn(t, all.get(4)), "zunächst ausgeschaltet");
         assertEquals(PresentationPlan.ClassState.DRAWN, PresentationPlan.stateOf(t, a));
         assertEquals(PresentationPlan.ClassState.NOT_DRAWN, PresentationPlan.stateOf(t, b));
 
         t.setPresentationOn("phase:A", true);
         Tournament back = roundTrip(t);
-        assertTrue(PresentationPlan.isOn(back, PresentationPlan.all(back).get(2)), "Einschalten wird gespeichert");
+        assertTrue(PresentationPlan.isOn(back, PresentationPlan.all(back).get(4)), "Einschalten wird gespeichert");
 
         Tournament t2 = new Tournament();
         t2.setTableCount(4);

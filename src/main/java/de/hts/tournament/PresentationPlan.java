@@ -15,7 +15,7 @@ import java.util.List;
  * Stationen der Präsentationsansicht (zweiter Bildschirm) in der Reihenfolge der Rotation:
  * <ol>
  *   <li>laufende Klassen mit ihrer laufenden (bzw. angehaltenen) Phase, auf Wunsch mit ihrer Warteschlange (1.0, #81),</li>
- *   <li>die Tischansicht und „Die nächsten Spiele“ (alle Klassen, Anzahl einstellbar),</li>
+ *   <li>die Tischansicht und „Die nächsten Spiele“ (alle Klassen, Anzahl einstellbar), dazu auf Wunsch die QR-Codes (#295),</li>
  *   <li>beendete Phasen (laufender wie beendeter Klassen),</li>
  *   <li>die Endergebnisse beendeter Klassen,</li>
  *   <li>ausgeloste, noch nicht gestartete Klassen (standardmäßig ausgeschaltet).</li>
@@ -24,7 +24,7 @@ import java.util.List;
  */
 public final class PresentationPlan {
 
-    public enum Kind { PHASE, TABLES, NEXT, RESULT, QUEUE }
+    public enum Kind { PHASE, TABLES, NEXT, RESULT, QUEUE, QR_LIVE, QR_CHECKIN }
 
     /** Zustand einer Klasse für die Auswahl der Ansichten. */
     public enum ClassState {
@@ -53,6 +53,8 @@ public final class PresentationPlan {
 
     public static final String TABLES = "tables";
     public static final String NEXT = "next16";
+    /** 1.28.0 (#295): Seiten mit QR-Code – Livespielstand und Online-Anmeldung (standardmäßig aus, getrennt schaltbar). */
+    public static final String QR_LIVE = "qr-live", QR_CHECKIN = "qr-checkin";
 
     private PresentationPlan() {
     }
@@ -117,6 +119,8 @@ public final class PresentationPlan {
         List<Station> out = new ArrayList<>(running);
         out.add(new Station(TABLES, Kind.TABLES, null, false, false));
         out.add(new Station(NEXT, Kind.NEXT, null, false, false));
+        out.add(new Station(QR_LIVE, Kind.QR_LIVE, null, false, false));
+        out.add(new Station(QR_CHECKIN, Kind.QR_CHECKIN, null, false, false));
         out.addAll(done);
         out.addAll(results);
         out.addAll(upcoming);
@@ -127,7 +131,8 @@ public final class PresentationPlan {
     public static boolean isOn(Tournament t, Station s) {
         if (t.getPresentationOn().contains(s.key())) return true;
         if (t.getPresentationOff().contains(s.key())) return false;
-        return !s.upcoming() && s.kind() != Kind.QUEUE;          // Warteschlange je Klasse: standardmäßig aus
+        // Warteschlange je Klasse und QR-Codes: standardmäßig aus
+        return !s.upcoming() && s.kind() != Kind.QUEUE && s.kind() != Kind.QR_LIVE && s.kind() != Kind.QR_CHECKIN;
     }
 
     /** Nur die eingeschalteten Stationen. */

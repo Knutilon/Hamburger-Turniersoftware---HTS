@@ -110,6 +110,25 @@ public final class TournamentDialog extends Dialog<TournamentDialog.Result> {
         return worldField.getText() == null ? "" : worldField.getText().strip();
     }
 
+    /** 1.28.0 (#297): Gebühren über HTS abrechnen? */
+    private final javafx.scene.control.CheckBox feesBox = Ui.schalter(new javafx.scene.control.CheckBox("Gebührenabrechnung aktiv"));
+    private java.util.function.Predicate<de.hts.persistence.TournamentStore.Summary> feesOf;
+
+    public boolean feesActive() {
+        return feesBox.isSelected();
+    }
+
+    public TournamentDialog withFeesActive(boolean on) {
+        feesBox.setSelected(on);
+        return this;
+    }
+
+    /** Beim Kopieren gilt erst einmal die Einstellung des Originals. */
+    public TournamentDialog withCopyFees(java.util.function.Predicate<de.hts.persistence.TournamentStore.Summary> of) {
+        feesOf = of;
+        return this;
+    }
+
     public int lateFeeCents() {
         Integer c = de.hts.importer.clicktt.ClickTtXmlImporter.feeCents(lateFeeField.getText());
         return c == null ? 0 : c;
@@ -328,6 +347,7 @@ public final class TournamentDialog extends Dialog<TournamentDialog.Result> {
             source.valueProperty().addListener((o, a, b) -> {
                 handicapBox.setDisable(b != null);
                 if (b != null) handicapBox.setSelected(b.handicap());
+                feesBox.setSelected(b == null || feesOf == null || feesOf.test(b));
             });
             grid.addRow(6, new Label("Kopie von:"), source);
             grid.addRow(7, new Label("Übernehmen:"), copyMode);
@@ -338,7 +358,17 @@ public final class TournamentDialog extends Dialog<TournamentDialog.Result> {
                 "optional, einmal je Person, die nicht in der click-TT-Datei stand (nicht im Vorgabeturnier)"));
         lateBox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         lateFeeField.setPromptText("z. B. 2,00");
-        grid.addRow(8, lateLabel, lateBox);
+        feesBox.setSelected(true);
+        if (!isNew) {
+            Label feesLabel = new Label("Startgebühren:");
+            javafx.scene.layout.VBox feesCell = new javafx.scene.layout.VBox(4, feesBox, hintLabel(
+                    "aus: Angemeldet genügt für die Klassen, Gebühren und Zahlungen bleiben gespeichert"));
+            grid.addRow(8, feesLabel, feesCell);
+            feesLabel.visibleProperty().bind(handicapBox.selectedProperty().not());
+            feesCell.visibleProperty().bind(handicapBox.selectedProperty().not());
+        }
+        grid.addRow(9, lateLabel, lateBox);
+        lateFeeField.disableProperty().bind(feesBox.selectedProperty().not());
         lateLabel.visibleProperty().bind(handicapBox.selectedProperty().not());
         lateBox.visibleProperty().bind(handicapBox.selectedProperty().not());
         // 1.8.0 (#151): Link zur Turnierwelt (myTischtennis)
@@ -370,14 +400,14 @@ public final class TournamentDialog extends Dialog<TournamentDialog.Result> {
         worldOpen.managedProperty().bind(worldOpen.visibleProperty());
         javafx.scene.layout.VBox worldBox = new javafx.scene.layout.VBox(4, worldField, worldHint, worldWarn, worldOpen);
         Label worldLabel = new Label("Turnierwelt-Link:");
-        grid.addRow(9, worldLabel, worldBox);
+        grid.addRow(10, worldLabel, worldBox);
         untilField.setPromptText("z. B. 10:30");
         untilField.setPrefColumnCount(6);
         untilField.setMaxWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
         javafx.scene.layout.HBox untilBox = new javafx.scene.layout.HBox(8, untilField,
                 hintLabel("optional – Uhrzeit an jedem Turniertag, bis zu der die Online-Anmeldung über den QR-Code möglich ist (einschalten unter „Live im Internet“)"));
         untilBox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
-        grid.addRow(10, new Label("Online-Anmeldung bis:"), untilBox);
+        grid.addRow(11, new Label("Online-Anmeldung bis:"), untilBox);
         organizerBox.getItems().setAll(de.hts.persistence.Organizer.all());                  // 1.24.0 (#249)
         organizerBox.setValue(de.hts.persistence.Organizer.defaultProfile());
         organizerShown.set(organizerBox.getItems().size() > 1);
@@ -388,14 +418,14 @@ public final class TournamentDialog extends Dialog<TournamentDialog.Result> {
         organizerLabel.managedProperty().bind(organizerShown);
         organizerCell.visibleProperty().bind(organizerShown);
         organizerCell.managedProperty().bind(organizerShown);
-        grid.addRow(11, organizerLabel, organizerCell);
-        grid.add(error, 0, 12, 2, 1);
+        grid.addRow(12, organizerLabel, organizerCell);
+        grid.add(error, 0, 13, 2, 1);
         ButtonType ok = new ButtonType(isNew ? "Anlegen" : "Übernehmen", ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(ok, ButtonType.CANCEL);
         if (isNew) {                                                    // 1.23.0 (#243): zwei Reiter, XML oder von Hand
             pane = new NewTournamentPane(this, new NewTournamentPane.Fields(nameField, datePicker, endPicker, tablesField, worldField,
                     lateFeeField, untilField, testBox, handicapBox, source.getItems().isEmpty() ? null : source, copyMode,
-                    where, browse, worldWarn, error, organizerShown.get() ? organizerBox : null), (Button) getDialogPane().lookupButton(ok));
+                    feesBox, where, browse, worldWarn, error, organizerShown.get() ? organizerBox : null), (Button) getDialogPane().lookupButton(ok));
             setHeaderText(null);
             getDialogPane().setHeader(pane.header());
             getDialogPane().setContent(pane.content());

@@ -121,6 +121,8 @@ public final class DrawView {
     private final Button endEarlyBtn = new Button("Phase vorzeitig beenden");
     private final Button undoEndBtn = new Button("Beenden zurücknehmen");
     private final Button restartBtn = new Button("Phase neu starten");
+    /** 1.28.0 (#294): Schweizer System – nach jeder Runde entscheidet die Turnierleitung. */
+    private final Button nextRoundBtn = new Button("Runde starten"), endClassBtn = new Button("Klasse beenden");
     private final Spinner<Integer> roundsSpinner = new Spinner<>(1, 99, 3);
     private final Label swissPreview = new Label();
     private final HBox swissRow;
@@ -261,7 +263,7 @@ public final class DrawView {
     private javafx.scene.layout.FlowPane actionRow;
     private SearchToolRow toolRow;
     /** 1.26.0 (#264): Knöpfe des Schweizer Systems in Zeile 2 */
-    private final Button moreRoundBtn = new Button("Weitere Runde"), pausePlayersBtn = new Button("Spieler pausieren");
+    private final Button pausePlayersBtn = new Button("Spieler pausieren");
     /** 1.26.0 (#264): Schweizer System – Namen in der Tabelle und Spiele für die Suche (nur Hervorhebung) */
     private GroupEntry swissSearch;
     /** 1.26.0 (#263): Zeilen je Partei (Doppel 2) und Satzspalten der Karten im KO-Baum */
@@ -342,6 +344,17 @@ public final class DrawView {
             }
             onChanged.run();
         });
+        nextRoundBtn.getStyleClass().add("navy-pill");
+        endClassBtn.getStyleClass().add("pill");
+        nextRoundBtn.setTooltip(new Tooltip("Nächste Runde nach der aktuellen Tabelle auslosen und einreihen"));
+        endClassBtn.setTooltip(new Tooltip("Klasse nach dieser Runde beenden – das Endergebnis ist die aktuelle Tabelle"));
+        nextRoundBtn.setOnAction(e -> startNextRound());
+        endClassBtn.setOnAction(e -> endSwissClass());
+        for (Button b : List.of(nextRoundBtn, endClassBtn)) {
+            b.managedProperty().bind(b.visibleProperty());
+            b.setMinWidth(Region.USE_PREF_SIZE);
+            b.setVisible(false);
+        }
         restartBtn.getStyleClass().add("pill");
         restartBtn.managedProperty().bind(restartBtn.visibleProperty());
         restartBtn.setMinWidth(Region.USE_PREF_SIZE);
@@ -419,7 +432,7 @@ public final class DrawView {
         // 0.39 (#65): Reihenfolge – „Auslosung verwerfen“ bzw. „Zurück zu Phase …“ ganz links, dann „Neu auslosen“,
         // „bereit“, „starten“ bzw. die Phasen-Knöpfe, „PDF / Drucken“ zuletzt
         actionRow = new javafx.scene.layout.FlowPane(10, 8, discardWrap, backWrap, drawBtn, readyBtn, startBtn, pauseBtn, restartBtn,
-                endEarlyBtn, undoEndBtn, thirdBtn, followBtn, finishBtn, nextPhaseBtn);
+                endEarlyBtn, endClassBtn, nextRoundBtn, undoEndBtn, thirdBtn, followBtn, finishBtn, nextPhaseBtn);
         actionRow.setAlignment(Pos.CENTER_LEFT);
         actionRow.setRowValignment(javafx.geometry.VPos.CENTER);
         settingsSummary.managedProperty().bind(settingsSummary.visibleProperty());
@@ -462,13 +475,10 @@ public final class DrawView {
         settingsSummary.setWrapText(true);                         // lange Infozeile bricht um statt abgeschnitten zu werden
         // 1.25.0 (#257): Zeile 1 Knöpfe zur Phase, rechts die Infozeile; Zeile 2 Suche (füllt den Platz), Gruppenranking, PDF / Drucken
         ActionInfoRow firstRow = new ActionInfoRow(actionRow, settingsSummary);   // 1.26.0 (#262): Knöpfe haben Vorrang
-        moreRoundBtn.getStyleClass().add("pill");
-        moreRoundBtn.setTooltip(new Tooltip("Eine Runde mehr ansetzen – sie wird gepaart, sobald die laufende Runde komplett gespielt ist"));
-        moreRoundBtn.setOnAction(e -> moreSwissRound());
         pausePlayersBtn.getStyleClass().add("pill");
         pausePlayersBtn.setTooltip(new Tooltip("Wer pausiert, wird ab der nächsten Runde nicht gepaart; der Stand bleibt erhalten"));
         pausePlayersBtn.setOnAction(e -> pauseSwissPlayers(current, tournament.groupsOf(current).get(0)));
-        for (Button b : List.of(moreRoundBtn, pausePlayersBtn)) {
+        for (Button b : List.of(pausePlayersBtn)) {
             b.setMinWidth(Region.USE_PREF_SIZE);
             b.managedProperty().bind(b.visibleProperty());
             b.setVisible(false);
@@ -476,7 +486,7 @@ public final class DrawView {
         groupSearch.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(searchRow, Priority.ALWAYS);
         searchRow.setMinWidth(0);
-        toolRow = new SearchToolRow(searchRow, Math.max(250, groupSearch.getMinWidth()), moreRoundBtn, pausePlayersBtn,
+        toolRow = new SearchToolRow(searchRow, Math.max(250, groupSearch.getMinWidth()), pausePlayersBtn,
                 rankingBtn, printBtn, zoomReset);   // 1.25.1 (#261)
         toolRow.setExtra(() -> searchInfo.isVisible() ? 8 + searchInfo.prefWidth(-1) + 8 + clearSearch.prefWidth(-1) : 0);
         searchInfo.setMinWidth(Region.USE_PREF_SIZE);
@@ -699,9 +709,6 @@ public final class DrawView {
                     : summary(c) + open) + state);
             boolean swissOpen = c.getMode() == TournamentMode.SWISS && c.isDrawn() && !presentation && !c.isSideClass() && !first.isFinished();
             pausePlayersBtn.setVisible(swissOpen);
-            // „Weitere Runde“ erst, wenn die letzte eingestellte Runde läuft (Nutzer 25.12.2026)
-            moreRoundBtn.setVisible(swissOpen && started && !c.isEndedEarly() && tournament.swissRound(c) >= tournament.swissRounds(c)
-                    && tournament.swissRounds(c) < de.hts.tournament.SwissSystem.maxRounds(c.getGroups().get(0).size()));
             searchRow.setVisible(c.isDrawn() && (c.getMode() == TournamentMode.GROUPS || c.getMode() == TournamentMode.SWISS
                     || (c.getMode() == TournamentMode.KNOCKOUT && !c.getDraw().isEmpty())));
             clashIds = c.isDrawn() ? tournament.clubClashes(c) : java.util.Set.of();
@@ -762,7 +769,14 @@ public final class DrawView {
             pauseBtn.getStyleClass().removeAll("navy-pill", "pill");
             pauseBtn.getStyleClass().add(c.isPaused() ? "navy-pill" : "pill");
             pauseBtn.setMinWidth(Region.USE_PREF_SIZE);
-            endEarlyBtn.setVisible(!presentation && tournament.endEarlyProblem(c) == null && !complete);
+            // 1.28.0 (#294): im Schweizer System „Klasse beenden“ und „Runde starten“ statt „Phase vorzeitig beenden“
+            boolean swissRun = c.getMode() == TournamentMode.SWISS && c.isStarted() && !c.isEndedEarly() && !presentation && !c.isSideClass() && !first.isFinished();
+            String roundProblem = swissRun ? tournament.swissRoundProblem(c) : null;
+            nextRoundBtn.setVisible(swissRun);
+            nextRoundBtn.setDisable(roundProblem != null);
+            endClassBtn.setVisible(swissRun);
+            endClassBtn.setDisable(!complete);
+            endEarlyBtn.setVisible(!presentation && c.getMode() != TournamentMode.SWISS && tournament.endEarlyProblem(c) == null && !complete);
             undoEndBtn.setVisible(!presentation && c.isEndedEarly() && c.getFollowUpClass() == null);
             restartBtn.setVisible(!presentation && tournament.restartProblem(c) == null && !c.isAwaitingStart()
                     && (tournament.restartResultCount(c) > 0 || c.isEndedEarly()));
@@ -898,11 +912,6 @@ public final class DrawView {
         return buildPlan(c, resultGroup);
     }
 
-    public Node presentSwiss(PlayingClass c) {
-        prepare(c);
-        return groupCard("Tabelle", 0, tournament.groupsOf(c).get(0), tournament.matchesOf(c));
-    }
-
     public Node presentPlacement(PlayingClass c) {
         prepare(c);
         return buildPlacement(c);
@@ -995,6 +1004,7 @@ public final class DrawView {
         }
         String prefix = c.getMode() == TournamentMode.SWISS && c.isStarted()
                 ? " · Runde " + tournament.swissRound(c) + " von " + tournament.swissRounds(c) : "";
+        if (!prefix.isEmpty() && open == 0) return prefix + " beendet";                     // 1.28.0 (#294)
         return prefix + " · " + (open == 0 ? "keine Spiele offen" : Ui.spiele(open) + " offen");
     }
 
@@ -1081,7 +1091,9 @@ public final class DrawView {
             followLabel.setText("Phase " + n + " ist angehalten: Es werden keine neuen Spiele an die Tische gegeben. "
                     + "Laufende Spiele können noch eingetragen werden. „Phase fortsetzen“ reiht die Spiele wieder ein.");
             followRow.setVisible(true);
-            if (c.isStarted() && complete) followBtn.setVisible(true);
+            if (c.isStarted() && complete && c.getMode() != TournamentMode.SWISS) followBtn.setVisible(true);
+        } else if (c.isStarted() && complete && c.getMode() == TournamentMode.SWISS) {
+            followRow.setVisible(false);         // 1.28.0 (#294): „Runde starten“ und „Klasse beenden“
         } else if (c.isStarted() && complete) {
             followBtn.setVisible(true);          // „Phase abschließen“ rechts bei den Knöpfen
             followBtn.setDisable(false);
@@ -1777,15 +1789,51 @@ public final class DrawView {
                 : "Wertung: Punkte (Siege + Freilos), Buchholz, Feinbuchholz, Satz- und Balldifferenz.") + paused;
     }
 
-    private void moreSwissRound() {
+    /** 1.28.0 (#294): nächste Runde auslosen und einreihen – erst auf Knopfdruck. */
+    private void startNextRound() {
         PlayingClass c = current;
+        if (c == null) return;
         try {
-            tournament.addSwissRound(c);
-            status.accept("Eine weitere Runde angesetzt (jetzt " + tournament.swissRounds(c) + " Runden).");
-            onChanged.run();
+            try {
+                tournament.startSwissRound(c, false);
+            } catch (Tournament.RepeatNeeded e) {
+                ButtonType go = new ButtonType("Trotzdem starten", javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
+                if (!confirm("Runde starten", e.getMessage() + "\n\nStattdessen lässt sich die Klasse jetzt beenden.", go)) return;
+                tournament.startSwissRound(c, true);
+            }
+            status.accept("Runde " + tournament.swissRound(c) + " von „" + tournament.rootOf(c).getName() + "“ ausgelost und eingereiht.");
         } catch (IllegalStateException ex) {
             showWarning(ex.getMessage());
         }
+        onChanged.run();
+    }
+
+    /** 1.28.0 (#294): Klasse nach der beendeten Runde abschließen – mit Rückfrage. */
+    private void endSwissClass() {
+        PlayingClass c = current;
+        if (c == null) return;
+        int r = tournament.swissRound(c);
+        ButtonType end = new ButtonType("Klasse beenden", javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
+        if (!confirm("Klasse beenden", "„" + tournament.rootOf(c).getName() + "“ nach Runde " + r + " beenden?\n\nDie aktuelle Tabelle ist dann das "
+                + "Endergebnis, weitere Runden gibt es nicht.", end)) return;
+        try {
+            tournament.finishClass(c);
+            status.accept("„" + tournament.rootOf(c).getName() + "“ nach Runde " + r + " beendet – Endergebnis steht fest.");
+        } catch (IllegalStateException ex) {
+            showWarning(ex.getMessage());
+            return;
+        }
+        onChanged.run();
+        onOpenClass.accept(RESULT_TAB);
+    }
+
+    private boolean confirm(String title, String text, ButtonType ok) {
+        Alert a = new Alert(Alert.AlertType.CONFIRMATION, text, ok, ButtonType.CANCEL);
+        a.initOwner(window());
+        a.setHeaderText(null);
+        a.setTitle(title);
+        DialogSizing.fit(a);
+        return a.showAndWait().orElse(ButtonType.CANCEL) == ok;
     }
 
     /**
@@ -2195,7 +2243,7 @@ public final class DrawView {
             List<Match> ms = groupMatches.stream().filter(m -> m.getRound() == now).toList();
             long done = ms.stream().filter(m -> m.getStatus() == MatchStatus.DONE).count();
             games.setText(groupMatches.stream().noneMatch(m -> m.getStatus() == MatchStatus.DONE) && !current.isStarted() ? "vor der ersten Runde"
-                    : tournament.isPhaseComplete(current) ? "alle Runden gespielt" : done + " von " + Ui.spieleDat(ms.size()) + " der Runde beendet");
+                    : tournament.isSwissRoundDone(current) ? "nach Runde " + now : done + " von " + Ui.spieleDat(ms.size()) + " der Runde beendet");
         }
         games.getStyleClass().add("hint");
         Region sp = new Region();

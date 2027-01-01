@@ -194,13 +194,22 @@ public class Stress {
     }
 
     static void finishAll(long seed, Tournament t, Random r) {
-        for (int round = 0; round < 6; round++) {
+        for (int round = 0; round < 20; round++) {
             boolean any = false;
             for (PlayingClass c : new ArrayList<>(t.getClasses())) {
                 if (c.getFollowUpClass() != null || !c.isStarted() || t.rootOf(c).isFinished()) continue;
                 // letzte Phase: nächste Phase anlegen (zufällig) oder Klasse beenden
                 boolean phaseDone = t.matchesOf(c).stream().allMatch(m -> m.getStatus() == MatchStatus.DONE || !m.isReady());
                 if (!phaseDone) continue;
+                // 1.28.0 (#294): Schweizer System – jede Runde einzeln starten, zufällig früher oder später aufhören
+                if (c.getMode() == TournamentMode.SWISS && t.swissRoundProblem(c) == null && r.nextInt(7) > 0) {
+                    final PlayingClass sc = c;
+                    if (step(seed, "Runde starten " + c.getName(), () -> t.startSwissRound(sc, true))) {
+                        any = true;
+                        sim(seed, t, r, "Schweizer Runde");
+                        continue;
+                    }
+                }
                 PlayingClass root = t.rootOf(c);
                 int depth = 0;
                 for (PlayingClass x = root; x.getFollowUpClass() != null; x = t.findClass(x.getFollowUpClass()).orElseThrow()) depth++;

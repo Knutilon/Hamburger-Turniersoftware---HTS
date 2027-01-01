@@ -51,7 +51,8 @@ class Version1270Test {
     }
 
     static List<Match> open(Tournament t, PlayingClass c) {
-        return t.matchesOf(c).stream().filter(m -> m.isReady() && (m.getStatus() == MatchStatus.ACTIVE || m.getStatus() == MatchStatus.QUEUED)).toList();
+        List<Match> ms = t.matchesOf(c).stream().filter(m -> m.isReady() && (m.getStatus() == MatchStatus.ACTIVE || m.getStatus() == MatchStatus.QUEUED)).toList();
+        return ms.isEmpty() && PhaseFixtures.nextSwissRound(t, c) ? open(t, c) : ms;
     }
 
     /** Spiel x gegen y: x gewinnt 3:0. */

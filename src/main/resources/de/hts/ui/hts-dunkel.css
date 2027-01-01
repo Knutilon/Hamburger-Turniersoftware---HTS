@@ -396,3 +396,12 @@
 .group-match-row.swiss-running { -fx-background-color: #5fd3a8, #1f3d33; }
 .group-match-row.swiss-paused { -fx-background-color: #d79a1b, #3a3220; }
 .seed { -fx-background-color: #dfe5ea; -fx-text-fill: #1f2933; }
+
+/* 1.28.0 (#293): Kopfleiste der Präsentationsansicht dunkel; (#292, #295) letzte Runde und QR-Codes */
+.pres-bar { -fx-background-color: #262d35; }
+.pres-progress .track { -fx-background-color: #3a424c; }
+.swiss-board { -fx-background-color: #262d35; }
+.swiss-board-winner { -fx-background-color: #1f3d33; }
+.swiss-board-winner .swiss-board-total { -fx-text-fill: #7ddcb2; }
+.pres-qr-live { -fx-background-color: #1f3d33; -fx-text-fill: #7ddcb2; }
+.pres-qr-checkin { -fx-background-color: #4a3a12; -fx-text-fill: #ffd98a; }

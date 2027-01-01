@@ -363,7 +363,7 @@ class Version120Test {
         // weitere Runde und Pausieren
         String paused = table.get(8).entrant().id();
         t.setSwissPaused(c, List.of(paused));
-        t.addSwissRound(c);
+        t.startSwissRound(c, false);
         assertEquals(6, t.swissRound(c));
         assertTrue(t.matchesOf(c).stream().filter(m -> m.getRound() == 6).noneMatch(m -> paused.equals(m.getA()) || paused.equals(m.getB())));
         assertEquals(4, t.matchesOf(c).stream().filter(m -> m.getRound() == 6).count(), "8 Spielende, kein Freilos");

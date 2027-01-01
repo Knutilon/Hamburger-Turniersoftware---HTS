@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.27.0 (26.12.2026)
+# Zwischenstand HTS 1.28.0 (01.01.2027)
 
 NEUE SITZUNG: Werkzeuge liegen seit 24.12.2026 im Ordner `werkzeuge/` (Anleitung und Checkliste: `werkzeuge/LIESMICH.md`,
 Einrichten: `werkzeuge/einrichten.sh`). Ältere Pfade weiter unten ($S/…, /home/claude/work/shot…) sind nur noch Verlauf.
@@ -65,43 +65,12 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 - click-TT-Upload der Ergebnisdatei: Praxistest erfolgreich (Nutzer 15.11.2026); Einschränkung unter „Bekannte
   Grenzen“ in der Doku gestrichen (mit 1.1.0 ausgeliefert).
 
-## Feature-Sammlung für 1.28.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
+## Feature-Sammlung für 1.29.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
 
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
-Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.27.x)
+Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.28.x)
 
-(Nutzer 01.01.2027: „dringende featureliste für 1.28.0 alle anderen features ins backlog“ – nur die folgenden Punkte.)
-
-1. **FEHLER zitternde Fenster auf kleinen Bildschirmen** (#290, Nutzer 01.01.2027, seit 1.27.0): DialogSizing.measure gibt der Bildlauffläche
-   mehr Höhe als der Bildschirm hat, Größenberechnung läuft endlos (Neues Turnier, Ergebnisfenster mit Zahlenfeld, alle zu hohen
-   Fenster). Korrektur geprüft: setPrefViewportHeight auf screen.getHeight() - frame begrenzen. Zitter-Prüfung für alle Fenster ergänzen.
-2. **Präsentationsansicht: Bildschirm auswählen** (#291, Nutzer 01.01.2027): Auswahl Bildschirm 1, 2, 3 mit Auflösung, „Identifizieren“,
-   Startknopf nennt das Ziel, Wahl wird je Rechner gemerkt, Wechsel auch während der Anzeige.
-3. **Präsentationsansicht: Ergebnisse der letzten Runde** (#292, Nutzer 01.01.2027), Schweizer System und Badeni: neben der Tabelle die
-   letzte beendete Runde mit Sätzen und Freilos. ENTSCHIEDEN: Entwürfe P1 (Schweizer System) und P2 (Badeni), nebeneinander (Nutzer:
-   „Weg A passt für beide Systeme“); P3 (eigene Seite) verworfen. Große Felder blättern, Anordnung bleibt.
-4. **FEHLER Kopfzeile der Präsentationsansicht im Dunkelmodus** (#293, gefunden 01.01.2027): weiße Schrift auf hellem Grund (`.pres-bar` mit
-   -hts-navy); Leiste und Fortschrittsbalken brauchen dunkle Farben in hts-dunkel.css.
-5. **Schweizer System: „Runde starten“ und „Klasse beenden“** (#294, Nutzer 01.01.2027): nächste Runde nicht mehr automatisch auslosen und
-   einreihen, erst auf „Runde starten“ in der Klassenansicht. „Phase vorzeitig beenden“ entfällt dort, nach jeder beendeten Runde
-   steht stattdessen „Klasse beenden“; keine Mindestzahl an Runden. „Weitere Runde“ wird damit überflüssig.
-   OFFEN: auch für Badeni (Vorschlag: ja); Rundenvorschlag nur noch Anzeige (Vorschlag: ja).
-6. **QR-Codes auf dem zweiten Bildschirm: Livespielstand und Online-Anmeldung** (#295, Nutzer 01.01.2027: „mach bitte beides“, „als getrennte
-   Einstellungen“): zwei Schalter in „Live im Internet“ (Karte „Dieses Turnier veröffentlichen“ bzw. „Online-Anmeldung“), je eine
-   eigene Seite im Wechsel der Präsentationsansicht mit großem Code, Turnier und Logo. Livespielstand läuft, solange veröffentlicht
-   ist, Anmeldung nur, solange sie offen ist. Dieselben Schalter auch in der Liste der Präsentationsansicht.
-7. **FEHLER Schalter und Text nicht auf gleicher Höhe** (#296, Nutzer 01.01.2027, Seite „Tische“, Spielzettel automatisch drucken): bei kleinem
-   Fenster sitzt der Schalter tiefer als der Text. Soll: erste Textzeile mittig zum Schalter, Folgezeilen bündig; für alle Schalter
-   (`Ui.schalter`), Bildprüfung misst die Höhe mit.
-8. **Gebührenabrechnung freiwillig** (#297, Nutzer 01.01.2027: „mit umsetzen bei kompilieren“): Schalter „Gebührenabrechnung aktiv“ beim
-   Anlegen des Turniers und auf der Seite „Teilnehmende“. An: wie bisher. Aus: „angemeldet“ reicht, um in den Klassen unter „Verfügbar“
-   zu stehen; Gebühren-Spalten, Zahlungsaktionen und Warnungen vor offenen Gebühren entfallen. Schon eingetragene Gebühren und
-   Zahlungen bleiben gespeichert und sind nach dem Wiedereinschalten da. Vorhandene Turniere: an.
-
-Für die nächste Version vorgemerkt (kam während des „kompilieren“ von 1.28.0, nur „auf Liste“):
-
-- **Teilnehmende, mehrere Tage: je Tag ein Filter „offen“** (#298, Nutzer 01.01.2027): statt „Samstag offen“ und „Samstag angemeldet“ je
-  Turniertag ein Filter „Samstag offen“, „Sonntag offen“, „Montag offen“ mit Anzahl. „Alle“, „Später“ und „Abgemeldet“ bleiben.
+(leer)
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
@@ -160,6 +129,12 @@ NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weite
 
 ## Umgesetzt
 
+- 1.28.0 umgesetzt (01.01.2027, Nutzer: „kompilieren“): #290 bis #298, kein Server-Update nötig. Technik: Tournament.startSwissRound /
+  swissRoundProblem / RepeatNeeded statt automatischem advanceSwiss; isPhaseComplete gilt im Schweizer System nach jeder Runde,
+  finishClass setzt swissRounds auf die gespielten Runden. SwissBoard (Tabelle und letzte Runde), PresentationScreens (Wahl je Rechner,
+  Preferences), PresentationQr (Seiten `qr-live`, `qr-checkin`, Vorgabe aus). Attribut `fees-active="false"` in der Turnierdatei.
+  Ui.schalter richtet den Schalter an der ersten Textzeile aus, Ui.firstLine für getrennte Texte. Belastungstest auf Wunsch des
+  Nutzers ausgelassen (Stress.java ist auf „Runde starten“ umgestellt). Shot1280 prüft auch zitternde Fenster und Schalterhöhe.
 - 1.27.0 umgesetzt (26.12.2026, Nutzer: „kompilieren“): #270 bis #279, NEUES SERVER-PAKET. Technik: PlayingClass.rules (CURRENT_RULES 1,
   Attribut `rules`) und SwissSystem.RULES 2 (auch für Badeni): ältere Klassen werten wie bisher. Aufgabe: Scoring.retire (3/4 = nicht
   angetreten), Match.noShow/voided, Tournament.settleWithdrawn/carryWithdrawn/isAnnulling. ChampionshipDraw (Hamburger Meisterschaft),

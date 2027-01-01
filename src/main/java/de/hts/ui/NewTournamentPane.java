@@ -52,7 +52,7 @@ final class NewTournamentPane {
     /** Die Eingabefelder; Prüfung und Ergebnis bleiben im {@link TournamentDialog}. {@code source} = {@code null}: nichts zu kopieren. */
     record Fields(TextField name, DatePicker date, DatePicker end, TextField tables, TextField world, TextField lateFee, TextField until,
                   CheckBox test, CheckBox handicap, ComboBox<TournamentStore.Summary> source, ComboBox<TournamentStore.CopyMode> copyMode,
-                  Label where, Button browse, Label worldWarn, Label error, ComboBox<?> organizer) {
+                  CheckBox fees, Label where, Button browse, Label worldWarn, Label error, ComboBox<?> organizer) {
     }
 
     private static final DateTimeFormatter START = DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm 'Uhr'");
@@ -113,12 +113,20 @@ final class NewTournamentPane {
             refresh();
         });
         Region late = field("Nachmeldegebühr (€)", f.lateFee());
-        late.visibleProperty().bind(f.handicap().selectedProperty().not().or(xmlTab.selectedProperty()));
+        late.setMaxWidth(190);
+        late.visibleProperty().bind(f.fees().selectedProperty());
+        HBox feesSwitch = option(f.fees(), "Gebührenabrechnung aktiv", "An: Nur Bezahlte kommen in die Klassen. Aus: Angemeldet genügt.");
+        HBox.setHgrow(feesSwitch, Priority.ALWAYS);
+        HBox feesRow = new HBox(16, feesSwitch, late);                 // 1.28.0 (#297)
+        feesRow.setAlignment(Pos.CENTER_LEFT);
+        VBox feesCard = card(feesRow);
+        feesCard.visibleProperty().bind(f.handicap().selectedProperty().not().or(xmlTab.selectedProperty()));
+        feesCard.managedProperty().bind(feesCard.visibleProperty());
         f.name().setPromptText("z. B. 12. Vereinsturnier");
         f.world().setPromptText("optional");
         VBox world = field("Turnierwelt-Link", f.world());
         world.getChildren().add(f.worldWarn());
-        extras.getChildren().addAll(columns(world, late, field("Online-Anmeldung bis", f.until())), testAndFile());
+        extras.getChildren().addAll(columns(world, field("Online-Anmeldung bis", f.until())), feesCard, testAndFile());
         classes.getStyleClass().add("xml-classes");
         warnings.getStyleClass().add("warning");
         f.error().setWrapText(true);
@@ -366,13 +374,15 @@ final class NewTournamentPane {
         });
         HBox row = new HBox(10, box, t);
         row.setAlignment(Pos.TOP_LEFT);
+        HBox.setHgrow(t, Priority.ALWAYS);
+        Ui.firstLine(box, head);
         return row;
     }
 
     private Node moreGraphic() {
         Label head = new Label((moreOpen ? "▾  " : "▸  ") + "Weitere Einstellungen");
         head.getStyleClass().add("field-label");
-        Label text = hint(new Label("Turnierdatei, Testturnier, Nachmeldegebühr, Turnierwelt-Link, Online-Anmeldung"));
+        Label text = hint(new Label("Turnierdatei, Testturnier, Gebühren, Turnierwelt-Link, Online-Anmeldung"));
         text.setWrapText(false);                               // mit Umbruch rechnet der Knopf seine Höhe mit Breite 0
         VBox v = new VBox(1, head, text);
         v.setMouseTransparent(true);
@@ -436,11 +446,11 @@ final class NewTournamentPane {
         return g;
     }
 
-    private static GridPane columns(Region a, Region b, Region c) {
+    private static GridPane columns(Region a, Region b) {
         GridPane g = new GridPane();
         g.setHgap(12);
-        g.getColumnConstraints().addAll(percent(40), percent(28), percent(32));
-        g.addRow(0, a, b, c);
+        g.getColumnConstraints().addAll(percent(66), percent(34));
+        g.addRow(0, a, b);
         return g;
     }
 

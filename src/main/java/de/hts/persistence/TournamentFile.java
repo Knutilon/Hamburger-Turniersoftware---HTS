@@ -99,7 +99,7 @@ public final class TournamentFile {
 
     private static Map<String, String> readFolders(Element root) {
         Map<String, String> m = new java.util.LinkedHashMap<>();
-        for (String k : List.of("folder", "dir-pdf", "dir-xml", "test", "tables-off", "pres-secs", "pres-off", "pres-on", "pres-next", "late-fee-cents", "handicap", "hc", "imported", "model", "checkin-token", "slip-design", "slip-sheet", "online-checkin", "checkin-until", "online-marks", "online-marks-classes")) {
+        for (String k : List.of("folder", "dir-pdf", "dir-xml", "test", "tables-off", "pres-secs", "pres-off", "pres-on", "pres-next", "late-fee-cents", "fees-active", "handicap", "hc", "imported", "model", "checkin-token", "slip-design", "slip-sheet", "online-checkin", "checkin-until", "online-marks", "online-marks-classes")) {
             String v = root.getAttribute(k);
             if (v != null && !v.isBlank()) m.put(k, v);
         }
@@ -260,6 +260,7 @@ public final class TournamentFile {
             if (t.getSlipDesign() != de.hts.tournament.SlipDesign.PLAYER) m.put("slip-design", t.getSlipDesign().name());   // 1.4.0 (#108)
             if (t.isSlipsOnA4()) m.put("slip-sheet", "a4");                                    // 1.17.0 (#215)
             if (t.getLateFeeCents() > 0) m.put("late-fee-cents", String.valueOf(t.getLateFeeCents()));               // 1.0 (#82)
+            if (!t.isFeesActive()) m.put("fees-active", "false");                              // 1.28.0 (#297)
             if (!t.getPresentationOff().isEmpty()) m.put("pres-off", String.join("|", t.getPresentationOff()));
             if (!t.getPresentationOn().isEmpty()) m.put("pres-on", String.join("|", t.getPresentationOn()));
             return m;
@@ -325,6 +326,7 @@ public final class TournamentFile {
                     }
                 });
                 try {
+                    if ("false".equals(folders.get("fees-active"))) t.setFeesActive(false);
                     if (folders.get("pres-secs") != null) t.setPresentationSeconds(Integer.parseInt(folders.get("pres-secs").trim()));
                     if (folders.get("pres-next") != null) t.setPresentationNextCount(Integer.parseInt(folders.get("pres-next").trim()));
                     if (folders.get("late-fee-cents") != null) t.setLateFeeCents(Integer.parseInt(folders.get("late-fee-cents").trim()));

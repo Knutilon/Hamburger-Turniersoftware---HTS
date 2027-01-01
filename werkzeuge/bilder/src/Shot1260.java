@@ -64,8 +64,9 @@ public class Shot1260 extends Application {
     step(()->{ t.startClass(tr); play(tr,3); select(tr); }); step(()->tab(1)); step(()->shot("K5-trostrunde"));
     step(()->select(ch)); step(()->tab(1)); step(()->{ rows(2,"Schweizer ausgelost"); ok(find(root,ButtonBase.class,x->"Weitere Runde".equals(x.getText()))==null,"Weitere Runde zu früh"); ok(find(root,Label.class,x->x.getText().contains("noch nicht gestartet")&&x.getText().startsWith("6 Spiele"))!=null,"Runde 1 noch nicht gestartet"); shot("M1-ausgelost"); });
     step(()->{ t.startClass(ch); play(ch,8); select(e); select(ch); }); step(()->tab(1)); step(()->{ ok(find(root,ButtonBase.class,x->"Weitere Runde".equals(x.getText()))==null,"Weitere Runde in Runde 2"); shot("M2-laeuft"); search("Harms"); });
-    step(()->{ shot("M3-suche"); search(""); int r=t.swissRounds(ch); while(t.swissRound(ch)<r) play(ch,1); play(ch,2); select(e); select(ch); }); step(()->tab(1)); step(()->{ rows(2,"Schweizer letzte Runde"); btn(root,"Weitere Runde"); shot("M4-letzte-runde"); btn(root,"Weitere Runde").fire(); });
-    step(()->{ ok(t.swissRounds(ch)==7,"7 Runden"); ok(find(root,ButtonBase.class,x->"Weitere Runde".equals(x.getText()))==null,"Weitere Runde nach dem Ansetzen weg"); play(ch,99); select(e); select(ch); }); step(()->tab(1)); step(()->shot("M5-gespielt"));
+    // 1.28.0 (#294): jede Runde auf Knopfdruck, auch über den Vorschlag hinaus
+    step(()->{ shot("M3-suche"); search(""); play(ch,99); int r=t.swissRounds(ch); while(t.swissRound(ch)<r){ t.startSwissRound(ch,true); play(ch,99); } select(e); select(ch); }); step(()->tab(1)); step(()->{ rows(2,"Schweizer letzte Runde"); shot("M4-letzte-runde"); ok(!btn(root,"Klasse beenden").isDisabled(),"Klasse beenden"); btn(root,"Runde starten").fire(); });
+    step(()->{ ok(t.swissRounds(ch)==7,"7 Runden"); play(ch,99); select(e); select(ch); }); step(()->tab(1)); step(()->shot("M5-gespielt"));
     next(500);
   }
 }

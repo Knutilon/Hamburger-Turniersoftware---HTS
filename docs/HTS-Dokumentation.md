@@ -6,7 +6,7 @@
 
 # HTS – Hamburger Turniersoftware: Handbuch
 
-Stand: Programmversion **1.27.0**
+Stand: Programmversion **1.28.0**
 
 ## 1. Überblick
 
@@ -164,13 +164,13 @@ In der Turnierübersicht legt **Neues Turnier** ein Turnier an. Das Fenster hat 
 **Aus click-TT-Datei (XML):**
 
 1. Die Teilnehmerdatei aus click-TT („Turnierteilnehmer“) in das Fenster ziehen oder mit **XML-Datei auswählen** öffnen.
-2. HTS liest die Datei und füllt Name, Datum und Spieltische aus. Fehlt eine Angabe in der Datei, bleibt das Feld leer und ist zu ergänzen. Alle Felder lassen sich ändern; Turnierwelt-Link, Nachmeldegebühr, „Online-Anmeldung bis“, Testturnier und der Ort der Turnierdatei stehen gleich darunter.
+2. HTS liest die Datei und füllt Name, Datum und Spieltische aus. Fehlt eine Angabe in der Datei, bleibt das Feld leer und ist zu ergänzen. Alle Felder lassen sich ändern; Turnierwelt-Link, „Online-Anmeldung bis“, **Gebührenabrechnung aktiv** mit Nachmeldegebühr, Testturnier und der Ort der Turnierdatei stehen gleich darunter.
 3. Darunter stehen die Klassen der Datei mit Beginn und Anzahl der Meldungen. Ein entfernter Haken lässt eine Klasse weg; wer nur dort gemeldet ist, kommt nicht mit. Mindestens eine Klasse muss gewählt sein.
 4. **Anlegen und importieren** legt das Turnier mit Klassen und Teilnehmenden an. Ein weiterer Import unter „Teilnehmende“ ist nur nötig, wenn sich die Meldungen in click-TT ändern (siehe „Teilnehmende aus click-TT importieren“).
 
 **Andere Datei** tauscht die gewählte Datei aus. Kann HTS eine Datei nicht lesen, steht der Grund im Fenster. Enthält sie schon gespielte Spiele, weist HTS auf „Fertiges Turnier importieren (click-TT)“ hin.
 
-**Von Hand:** Name, Datum und Spieltische selbst eintragen, auf Wunsch ein bestehendes Turnier kopieren oder ein Vorgabeturnier anlegen. **Weitere Einstellungen** klappt Turnierdatei, Testturnier, Nachmeldegebühr, Turnierwelt-Link und Online-Anmeldung auf.
+**Von Hand:** Name, Datum und Spieltische selbst eintragen, auf Wunsch ein bestehendes Turnier kopieren oder ein Vorgabeturnier anlegen. **Weitere Einstellungen** klappt Turnierdatei, Testturnier, Gebührenabrechnung, Turnierwelt-Link und Online-Anmeldung auf.
 
 **Mehrtägige Turniere:** Hinter dem Datum steht das freiwillige Feld **bis**. Mit einem Enddatum zeigt HTS überall den Zeitraum („26.–27.12.2026“) und unter dem Seitentitel den heutigen Turniertag. Welche Klasse an welchem Tag spielt, legt man in der Klasse fest (Abschnitt 4, „Turniertage“).
 
@@ -178,14 +178,14 @@ Wer zwischen den Reitern wechselt, behält Name, Datum und Spieltische des jewei
 
 Jede Karte zeigt Datum, Anzahl Teilnehmende und Klassen sowie den Status.
 
-- **Öffnen** oder Doppelklick öffnet das Turnier, **Bearbeiten** ändert Name, Datum, Spieltische, Nachmeldegebühr, Turnierwelt-Link, Online-Anmeldung und den Ort der Turnierdatei, **Löschen** entfernt die Turnierdatei (Exporte bleiben erhalten). Ein im Internet veröffentlichtes Turnier verschwindet dabei auch von der Live-Seite; ist der Live-Server gerade nicht erreichbar, holt HTS das beim nächsten Start nach.
+- **Öffnen** oder Doppelklick öffnet das Turnier, **Bearbeiten** ändert Name, Datum, Spieltische, Gebührenabrechnung, Nachmeldegebühr, Turnierwelt-Link, Online-Anmeldung und den Ort der Turnierdatei, **Löschen** entfernt die Turnierdatei (Exporte bleiben erhalten). Ein im Internet veröffentlichtes Turnier verschwindet dabei auch von der Live-Seite; ist der Live-Server gerade nicht erreichbar, holt HTS das beim nächsten Start nach.
 - **Kopie von** (Reiter „Von Hand“): Beim Anlegen lässt sich ein bestehendes Turnier als Vorlage wählen – **ohne Auslosung** (Teilnehmende, Klassen, Zuordnungen, Einstellungen, Tische; Standard), **alles** (mit Auslosungen, Spielen und Ergebnissen) oder **nur Teilnehmende**. Das Original bleibt unverändert.
 - **Turnierdatei übernehmen** holt eine vorhandene `.hts`-Datei herein, z. B. von einem anderen Rechner. Das Turnier behält seine **Turnier-ID** – es bleibt dasselbe Turnier, auch im Internet (es entsteht kein zweiter Eintrag auf der Live-Seite). Gibt es auf diesem Rechner schon ein Turnier mit derselben ID, fragt HTS:
   - **Als dasselbe Turnier fortsetzen** – ersetzt das vorhandene Turnier durch den Stand aus der Datei (z. B. wenn es auf einem anderen Laptop weitergespielt wurde);
   - **Als Kopie mit neuer ID** – legt ein zweites, eigenes Turnier an, das nicht automatisch veröffentlicht wird.
 - **Fertiges Turnier importieren (click-TT)** liest eine click-TT-Ergebnisdatei (aus click-TT, poinTT oder HTS) und legt daraus ein neues, abgeschlossenes Turnier an: je Konkurrenz eine Klasse, alle Spiele mit Sätzen und die Platzierungen. Ein Turnier mit Gruppen- und KO-Runde wird als zwei Phasen übernommen, auch wenn die Datei keine „Phase n“ nennt. Wer im KO spielt, aber keine Gruppenspiele hat, gilt als **freigestellt**. KO-Felder mit vielen Freilosen werden aus den Spielen zurückgebaut, fehlende Gruppenspiele (z. B. nach Aufgabe) gelten als „nicht gespielt“. Fehlt ein KO-Spiel in der Datei (z. B. kampflos), ergänzt HTS es als **„kampflos, ohne Spiel“**: Der Weiterkommende gewinnt, der KO-Baum stimmt, und das ergänzte Spiel wird nicht exportiert; der Importbericht nennt es. Zum Schluss vergleicht HTS die Platzierungen der Datei mit dem eigenen Endergebnis und meldet Abweichungen; nicht Angetretene stehen ohne Klasse in der Teilnehmendenliste. Die Karte des Turniers zeigt danach „Fertiges Turnier per XML importiert am …“ mit Datum und Uhrzeit des Imports.
 - **Vorgabeturnier:** Option beim Anlegen im Reiter „Von Hand“ (später nicht umschaltbar); siehe Abschnitt 13.
-- **Testturnier:** Der Schalter beim Anlegen bzw. Bearbeiten markiert ein Übungsturnier (Karte „Testturnier“). Dort trägt der **Würfel-Knopf** in der Kopfleiste alle offenen Spiele der laufenden Phasen zufällig und regelgerecht ein (Best of 5 bzw. 7, Verlängerung bis höchstens 20:18), samt der Folgerunden im KO- und Schweizer System – ohne Spielzettel zu drucken und ohne Phasen abzuschließen. Angehaltene Phasen werden nicht simuliert. Testturniere werden nicht automatisch im Internet veröffentlicht.
+- **Testturnier:** Der Schalter beim Anlegen bzw. Bearbeiten markiert ein Übungsturnier (Karte „Testturnier“). Dort trägt der **Würfel-Knopf** in der Kopfleiste alle offenen Spiele der laufenden Phasen zufällig und regelgerecht ein (Best of 5 bzw. 7, Verlängerung bis höchstens 20:18), samt der Folgerunden im KO-System; im Schweizer System spielt er nur die laufende Runde – ohne Spielzettel zu drucken und ohne Phasen abzuschließen. Angehaltene Phasen werden nicht simuliert. Testturniere werden nicht automatisch im Internet veröffentlicht.
 
 ### Teilnehmende aus click-TT importieren
 
@@ -208,7 +208,7 @@ Ein erneuter Import ergänzt und aktualisiert, löscht aber niemanden. HTS hebt 
 - **Suche:** ein Feld für Name, Jahrgang bzw. Geburtsdatum und Lizenz-Nr.; mehrere Wörter lassen sich kombinieren („Meyer 2012“).
 - **Filter:** Klasse (gemeldet, in der Klasse oder Nachrücker dieser Klasse) und Verein (durchsuchbar) stehen neben der Suche. Unter **Filter und Spalten ▾** liegen Geschlecht und „Nur Nachrücker“. Alle Filter lassen sich kombinieren; passt niemand, setzt **Filter zurücksetzen** alles zurück.
 - **Anwesenheit:** Die Leiste **Alle · Offen · Angemeldet · Später · Abgemeldet** zeigt die Zahlen (passend zu Suche und Filtern) und filtert mit einem Klick.
-- **Mehrere Turniertage:** „Heute offen“ und „Heute angemeldet“ zählen für den heutigen Tag; ist nach einer Klasse gefiltert, zählen alle Zahlen für diese Klasse.
+- **Mehrere Turniertage:** Statt „Offen“ und „Angemeldet“ steht in der Leiste je Turniertag ein Filter, z. B. **Samstag offen** und **Sonntag offen**. Er zeigt alle, die an diesem Tag noch nicht an- oder abgemeldet sind. „Später“ und „Abgemeldet“ zählen alle Tage. Ist nach einer Klasse gefiltert, steht dort wieder „Offen“ und „Angemeldet“ für diese Klasse.
 - **Sortieren** nach Name, TTR und Setzplatz mit einem Klick auf die Überschrift; Personen ohne TTR stehen immer unten.
 - **Spalten:** Name mit Verein darunter, Jahrgang und Geschlecht, danach die Klassen mit ihrem Stand (bei mehreren Turniertagen eine Spalte je Tag). „TTR“, „Geburtsdatum“, „Lizenz-Nr.“ und „Nachrücker“ blendet man unter **Filter und Spalten ▾** ein; HTS merkt sich das. „Setzplatz“ sowie bei Startgebühren „Bezahlt“ und „Gebühr“ erscheinen von selbst.
 - **Setzplatz:** Ist die Liste auf eine aus click-TT importierte Klasse gefiltert, zeigt die Spalte die Rangfolge nach TTR unter den Gemeldeten dieser Klasse. Gleicher TTR ergibt denselben Platz (z. B. 3 und 3, danach 5); ohne TTR stehen alle gemeinsam unten; bei Doppeln zählt der Durchschnitt der Paarung. Endgültig Abgemeldete und Nachrücker bekommen keinen Setzplatz.
@@ -227,7 +227,7 @@ Ein erneuter Import ergänzt und aktualisiert, löscht aber niemanden. HTS hebt 
 
 **Mehrere Turniertage:** Jeder Tag hat eine eigene Spalte, z. B. „Samstag, 26.12. · heute · 13 von 20“ (angemeldet von gemeldet). **Anmelden** gilt dort nur für diesen Tag; „keine Klasse“ heißt, dass die Person an diesem Tag nicht spielt. Ab drei Turniertagen zeigt die Liste den heutigen und den nächsten Tag, andere Tage wählt man neben den Filtern. Starten lässt sich eine Klasse, wenn alle Gemeldeten für diese Klasse an- oder abgemeldet sind; andere Tage spielen dafür keine Rolle.
 
-Rechts neben dem Seitentitel stehen **Importieren / Exportieren ▾** und **Hinzufügen**, bei Startgebühren dazu **Startgebühren ▾**. Im Menü **Importieren / Exportieren ▾** steht bei jedem Eintrag eine kurze Erklärung:
+Rechts neben dem Seitentitel stehen **Importieren / Exportieren ▾** und **Hinzufügen**, davor der Schalter **Gebührenabrechnung aktiv** und bei Startgebühren **Startgebühren ▾**. Im Menü **Importieren / Exportieren ▾** steht bei jedem Eintrag eine kurze Erklärung:
 
 - **XML der Teilnehmenden importieren** (Vorgabeturnier: **CSV der Teilnehmenden importieren** und **CSV-Vorlage speichern**).
 - **Austauschdatei importieren** und **Anmeldungen exportieren:** Anmeldungen mit anderen HTS-Laptops austauschen (Abschnitt 14).
@@ -259,7 +259,7 @@ Das Doppel steht sofort in der Klasse. Wer noch nicht angemeldet ist, bleibt dor
 
 ### Startgebühren
 
-Die Gebühr einer Person ist die Summe der Startgebühren ihrer Einzelklassen (Doppel sind gebührenfrei) plus ggf. die Nachmeldegebühr für alle, die nicht in der click-TT-Datei standen. Die Spalten „Gebühr“ und „Bezahlt“ und alle Zahlungsaktionen erscheinen nur, wenn eine Gebühr über 0 € eingestellt ist – sonst genügt das Anmelden.
+Die Gebühr einer Person ist die Summe der Startgebühren ihrer Einzelklassen (Doppel sind gebührenfrei) plus ggf. die Nachmeldegebühr für alle, die nicht in der click-TT-Datei standen. Die Spalten „Gebühr“ und „Bezahlt“ und alle Zahlungsaktionen erscheinen nur, wenn eine Gebühr über 0 € eingestellt ist – sonst genügt das Anmelden. Wer die Gebühren nicht über HTS abrechnet, schaltet **Gebührenabrechnung aktiv** aus: beim Anlegen des Turniers, unter „Bearbeiten“ oder oben auf der Seite „Teilnehmende“. Dann genügt „angemeldet“, damit jemand in den Klassen unter „Verfügbar“ steht; Gebührenspalten, Zahlungsaktionen und Warnungen entfallen. Eingetragene Gebühren und Zahlungen bleiben gespeichert und gelten nach dem Einschalten wieder.
 
 - **Bezahlen:** über **Weitere Aktionen ▾** in der Aktionsleiste, **⋮** oder Rechtsklick – **Bezahlt – bar**, **Bezahlt – Überweisung**, **Gebühr erlassen** (mit freiwilligem Grund) und **Zahlung rückgängig**. Gesammelt je Verein über **Startgebühren ▾ → Verein abrechnen** mit Quittung als PDF; dazu eine **Kassenübersicht** als PDF (bar, Überweisung, erlassen, offen).
 - **Bezahlt heißt angemeldet:** Wer als bezahlt oder erlassen markiert wird, gilt automatisch als angemeldet – angemeldet heißt aber nicht bezahlt.
@@ -373,7 +373,7 @@ Stehen die Teilnehmenden fest, öffnet **Teilnehmende fertig – Modus festlegen
 
 Doppel werden nach dem Doppel-TTR gesetzt (Abschnitt 4).
 
-**Werkzeugzeile im Phasen-Reiter:** Suche, „Gruppenranking: … ▾“ (nur Gruppen), dann die Knöpfe **Auslosung verwerfen** (bzw. in Phase 2 **Zurück zu Phase 1**), **Neu auslosen**, **bereit**, **starten**, nach dem Start stattdessen die Phasen-Knöpfe (Phase anhalten/fortsetzen, Phase neu starten, Phase vorzeitig beenden, Phase abschließen …), zuletzt **PDF / Drucken ▾** – und am Ende die Infozeile, z. B. „3 Gruppen · 23 Spiele offen“. Die Zeile bricht nur um, wenn der Platz nicht reicht.
+**Werkzeugzeile im Phasen-Reiter:** Suche, „Gruppenranking: … ▾“ (nur Gruppen), dann die Knöpfe **Auslosung verwerfen** (bzw. in Phase 2 **Zurück zu Phase 1**), **Neu auslosen**, **bereit**, **starten**, nach dem Start stattdessen die Phasen-Knöpfe (Phase anhalten/fortsetzen, Phase neu starten, Phase vorzeitig beenden, Phase abschließen …; im Schweizer System **Klasse beenden** und **Runde starten**), zuletzt **PDF / Drucken ▾** – und am Ende die Infozeile, z. B. „3 Gruppen · 23 Spiele offen“. Die Zeile bricht nur um, wenn der Platz nicht reicht.
 
 - **Neu auslosen** lost mit denselben Einstellungen neu. Bei TTR-Setzung kommt dieselbe Einteilung heraus, außer wo der Zufall mitentscheidet: bei gleichem TTR, bei Personen ohne TTR und – selten – bei der Auflösung von Vereinsgleichheiten. Tauschaktionen per Drag & Drop gehen verloren.
 - **Auslosung verwerfen** (Phase 1) bzw. **Zurück zu Phase 1** (Phase 2 wird gelöscht) geht, solange in der letzten Phase noch kein Ergebnis eingetragen ist – auch nach dem Start. Mit Sicherheitsabfrage; Spiele an Tischen werden zurückgerufen, die Tische sind sofort frei.
@@ -444,12 +444,12 @@ Gruppenphase mit festem KO-System danach, nur im Einzel und ab 2 Gruppen.
 ### Schweizer System
 
 - **Runde 1:** Nach Setzung ist die bessere Hälfte nach TTR gesetzt (bei 11 Personen die 6 besten), die übrigen werden ihnen zugelost. Bei ungerader Zahl bleibt eine gesetzte Person ohne Gegner und hat das Freilos. Ohne Setzung ist alles zufällig.
-- **Jede weitere Runde** lost HTS automatisch aus, sobald die vorige komplett gespielt ist: Von oben nach unten spielen möglichst Personen mit gleich vielen Siegen gegeneinander, sonst mit der nächstniedrigeren Siegzahl; bei gleicher Siegzahl treffen Tabellennachbarn aufeinander. Niemand spielt zweimal gegen denselben Gegner. HTS schaut dabei voraus, damit das auch in kleinen Feldern mit vielen Runden aufgeht.
+- **Jede weitere Runde** beginnt erst mit **Runde starten**. Der Knopf ist wählbar, sobald alle Spiele der laufenden Runde eingetragen sind; er lost aus und reiht die Spiele ein. Von oben nach unten spielen möglichst Personen mit gleich vielen Siegen gegeneinander, sonst mit der nächstniedrigeren Siegzahl; bei gleicher Siegzahl treffen Tabellennachbarn aufeinander. Niemand spielt zweimal gegen denselben Gegner. HTS schaut dabei voraus, damit das auch in kleinen Feldern mit vielen Runden aufgeht.
 - Bei ungerader Zahl gibt es je Runde ein **Freilos**, ab Runde 2 für die niedrigste Siegzahl und höchstens eines je Person. Es zählt als Sieg.
-- Nach der letzten Runde gibt es nur das Endergebnis, keine weitere Phase.
+- **Klasse beenden** geht nach jeder beendeten Runde; eine Mindestzahl an Runden gibt es nicht. Die aktuelle Tabelle ist dann das Endergebnis, eine weitere Phase folgt nicht.
+- **Anzahl der Runden:** Die eingestellte Zahl („Runde 2 von 6“) ist nur ein Vorschlag; mit **Runde starten** geht es auch darüber hinaus. Ginge eine Runde nur mit einer Begegnung, die es schon gab, fragt HTS vorher nach.
 - **Ansicht:** Links steht die Tabelle, rechts daneben (bei wenig Platz darunter) stehen die Spiele: oben die aktuelle Runde, darunter die früheren, das Freilos jeweils am Ende der Runde. Laufende Spiele sind grün mit Tisch. Rechts neben den Knöpfen steht z. B. „Runde 2 von 6 · 4 Spiele offen“; das Info-Symbol erklärt Auslosung und Wertung. Die **Suche** hebt eine Person in Tabelle und Spielen hervor. Die Plätze 1–3 liegen in runden Chips in Gold, Silber und Bronze.
 - **Spieler pausieren:** wählt Personen, die ab der nächsten Runde nicht gepaart werden; ihr Stand bleibt erhalten.
-- **Weitere Runde:** Der Knopf erscheint, sobald die letzte eingestellte Runde läuft, und hängt eine Runde an.
 - **Ältere Turniere:** Klassen, die mit einer HTS-Version vor 1.27 ausgelost wurden, behalten ihre damalige Auslosung und Wertung.
 
 ### Schweizer System nach Badeni
@@ -461,7 +461,7 @@ Nach der Unterlage des BaTTV (A. Enichlmayr). Alle spielen in einem Feld; je Run
 - **Freilos** (ungerades Feld): der Beste der unteren Hälfte der Reihung, niemand zweimal; es zählt als Sieg.
 - **Keine Wiederholungen:** Wäre eine Paarung schon gespielt, kommt der nächstmögliche Gegner. HTS schaut voraus, damit das auch in kleinen Feldern bis zur letzten Runde aufgeht.
 - **Reihung:** Siege, TTR, Satzdifferenz, Balldifferenz, festes Los – ohne Buchholz (in Tabelle, Präsentationsansicht und PDF steht deshalb der TTR).
-- **Runden:** Vorschlag 5, ab 20 Personen 6. Ab 43 Personen erinnert ein Hinweis an „Weitere Runde“ und „Spieler pausieren“. **Weitere Runde** erscheint, sobald die letzte eingestellte Runde läuft, und hängt eine Runde an (z. B. als Platzierungsrunde).
+- **Runden:** Vorschlag 5, ab 20 Personen 6. Ab 43 Personen erinnert ein Hinweis an „Spieler pausieren“. Wie im Schweizer System beginnt jede Runde mit **Runde starten**, und **Klasse beenden** geht nach jeder beendeten Runde.
 - **Spieler pausieren:** wählt Personen, die ab der nächsten Runde nicht gepaart werden; ihr Stand bleibt erhalten.
 
 ### Doppeltes K.-o.-System
@@ -636,10 +636,12 @@ Auf der Karte eines freien Tisches schaltet **Tisch deaktivieren** ihn ab: Er be
 
 ### Präsentationsansicht (zweiter Bildschirm)
 
-Die Seite **Präsentationsansicht** zeigt das Turnier auf einem zweiten Bildschirm (Beamer, Fernseher) – randlos, mit großer Schrift und ohne Bedienelemente. **Auf zweitem Bildschirm starten** startet die Anzeige; **Vorschau im Fenster** zeigt dieselbe Anzeige zum Ausprobieren. **Esc** oder **Anzeige beenden** schließt sie. Die Anzeige aktualisiert sich bei jedem neuen Ergebnis. Die Zeile oben in der Karte zeigt, ob sie läuft und welche Ansicht gerade zu sehen ist.
+Die Seite **Präsentationsansicht** zeigt das Turnier auf einem zweiten Bildschirm (Beamer, Fernseher) – randlos, mit großer Schrift und ohne Bedienelemente. **Auf Bildschirm 2 starten** startet die Anzeige; **Vorschau im Fenster** zeigt dieselbe Anzeige zum Ausprobieren. **Esc** oder **Anzeige beenden** schließt sie. Die Anzeige aktualisiert sich bei jedem neuen Ergebnis. Die Zeile oben in der Karte zeigt, ob sie läuft und welche Ansicht gerade zu sehen ist.
 
+- **Anzeige auf:** wählt den Bildschirm (1, 2, 3 …, mit Auflösung). **Identifizieren** zeigt auf jedem Bildschirm für drei Sekunden groß seine Nummer. HTS merkt sich die Wahl auf diesem Rechner; ist der Bildschirm nicht angeschlossen, nimmt HTS den ersten, der nicht der Hauptbildschirm ist. Während der Anzeige verschiebt eine andere Wahl sie sofort.
 - **Wechselzeit:** Sekunden je Seite (5–600, Standard 20); ein Balken zeigt den Ablauf.
-- **Ansichten einstellen:** Links steht eine Liste mit **Tische und die nächsten Spiele** und allen Klassen – jeweils mit Stand (läuft, ausgelost, beendet …) und z. B. „2 von 3 Ansichten an“. Ein Klick auf einen Eintrag zeigt rechts dessen Ansichten als Schalter mit kurzer Erklärung: bei „Tische und die nächsten Spiele“ die Tische und **Die nächsten Spiele (alle Klassen)** mit einstellbarer Anzahl (4–48, Standard 16), bei einer Klasse alle Phasen, die Warteschlange dieser Klasse und das Endergebnis. Was noch nicht geht, ist ausgegraut und nennt den Grund (z. B. „erscheint, sobald die Klasse beendet ist“). **Alle an** und **Alle aus** schalten alle Ansichten des Eintrags um. Laufende und beendete Klassen sind zunächst eingeschaltet. Bei vielen Klassen scrollt nur die Liste. Die Auswahl wird mit dem Turnier gespeichert.
+- **Ansichten einstellen:** Links steht eine Liste mit **Tische, nächste Spiele und QR-Codes** und allen Klassen – jeweils mit Stand (läuft, ausgelost, beendet …) und z. B. „2 von 3 Ansichten an“. Ein Klick auf einen Eintrag zeigt rechts dessen Ansichten als Schalter mit kurzer Erklärung: bei „Tische, nächste Spiele und QR-Codes“ die Tische, **Die nächsten Spiele (alle Klassen)** mit einstellbarer Anzahl (4–48, Standard 16) und die beiden QR-Codes, bei einer Klasse alle Phasen, die Warteschlange dieser Klasse und das Endergebnis. Was noch nicht geht, ist ausgegraut und nennt den Grund (z. B. „erscheint, sobald die Klasse beendet ist“). **Alle an** und **Alle aus** schalten alle Ansichten des Eintrags um. Laufende und beendete Klassen sind zunächst eingeschaltet. Bei vielen Klassen scrollt nur die Liste. Die Auswahl wird mit dem Turnier gespeichert.
+- **QR-Codes:** zwei eigene Seiten mit großem Code, getrennt schaltbar und zunächst aus. **QR-Code für den Livespielstand** führt zu den Live-Seiten und läuft, solange das Turnier veröffentlicht ist. **QR-Code für die Online-Anmeldung** („Hier anmelden bis 10:30 Uhr“) läuft nur, solange die Anmeldung offen ist. Beide Schalter stehen auch unter „Live im Internet“.
 - **Reihenfolge** (auch im Hinweis „Reihenfolge“ neben der Wechselzeit): laufende Phasen, Tische und die nächsten Spiele, beendete Phasen, Endergebnisse, zuletzt eingeschaltete, noch nicht gestartete Klassen.
 - Bei Klassen mit Zeitplan stehen die Startzeiten der Runden dabei; zurückgestellte Spiele sind als „zurückgestellt“ markiert.
 
@@ -650,7 +652,8 @@ Die Seiten richten sich nach der Auflösung des zweiten Bildschirms; nie wird ei
 | Gruppen | höchstens 4 je Bildschirm in einem 2×2-Raster |
 | Tische | so groß wie möglich; reicht der Platz nicht, mehrere Seiten mit ganzen Tischen |
 | KO-System | höchstens 4 Runden nebeneinander ab der ersten Runde mit offenem Spiel |
-| Qualifikation, Schweizer System, Platzierungsspiele | Seitenwechsel nur zwischen ganzen Karten bzw. Tabellenzeilen |
+| Schweizer System, Badeni | links die Tabelle, rechts die Ergebnisse der letzten beendeten Runde mit allen Sätzen, auch während die nächste läuft; große Felder blättern |
+| Qualifikation, Platzierungsspiele | Seitenwechsel nur zwischen ganzen Karten bzw. Tabellenzeilen |
 | Endergebnis | 20 Plätze je Seite |
 
 ## 7. Ergebnisse erfassen und korrigieren
@@ -984,7 +987,7 @@ HTS löscht hier nichts von selbst, weil sich mehrere Rechner eines Vereins eine
 1. Im Turnier → **Live im Internet**: **Dieses Turnier veröffentlichen** (bei neuen und importierten Turnieren schon eingeschaltet, bei Kopien und Testturnieren nicht).
 2. HTS lädt nach jeder Änderung den Stand hoch – höchstens alle 30 Sekunden, damit auch über das Handy wenig Datenvolumen anfällt. Die Live-Seiten zeigen den Stand also mit bis zu etwa einer halben Minute Verzögerung. Unten rechts steht z. B. „Live: veröffentlicht vor 5 s“; bei einem Funkloch „keine Verbindung – wird nachgeholt“.
 3. **Kopieren** neben der Adresse übernimmt sie in die Zwischenablage, z. B. für die Vereinsseite; **Seite öffnen** zeigt die Live-Seite im Browser. Die Adresse lautet: `https://<Server>/live/<Turniername>_<TT>_<MM>_<JJJJ>`.
-4. **QR-Code-Aushang drucken:** A4-Blatt mit großem QR-Code zur Live-Seite, Turniername, Datum, Adresse und Logo – zum Aushängen in der Halle. Beim **Turnier starten** erinnert HTS daran.
+4. **QR-Code-Aushang drucken:** A4-Blatt mit großem QR-Code zur Live-Seite, Turniername, Datum, Adresse und Logo – zum Aushängen in der Halle. Beim **Turnier starten** erinnert HTS daran. Der Schalter **QR-Code auf dem zweiten Bildschirm zeigen** nimmt denselben Code als eigene Seite in die Präsentationsansicht auf.
 5. **Turnierwelt-Link:** Unter **Bearbeiten** des Turniers lässt sich die Adresse der Turnierseite auf mytischtennis.de eintragen; sie erscheint auf den Live-Seiten als **zur Turnierwelt ↗**.
 
 **Datenschutz:**
@@ -1041,7 +1044,7 @@ HTS schickt Gruppentabellen, Warteschlange und Endergebnisse fertig berechnet mi
 Am Turniertag melden sich Teilnehmende über einen QR-Code selbst an oder ab; Betreuerinnen und Betreuer können ihren ganzen Verein anmelden. Das läuft über den Live-Server – das Turnier muss dafür veröffentlicht werden (Abschnitt 11).
 
 1. **Uhrzeit festlegen:** beim Anlegen bzw. unter **Bearbeiten** das Feld **Online-Anmeldung bis** (z. B. 10:30) oder auf der Seite **Live im Internet** im Feld „Offen bis“ der Karte „Online-Anmeldung“.
-2. **Einschalten:** Schalter **Online-Anmeldung**; er ist frei, sobald das Turnier veröffentlicht und die Uhrzeit eingetragen ist. Darunter stehen der Anmelde-Link mit **Kopieren**, **QR-Code-Aushang drucken** (A4 mit Turniername, Datum, „Hier anmelden bis 10:30 Uhr“ und Logo) und **Neuen Link erzeugen** (der alte Link und gedruckte QR-Codes werden sofort ungültig).
+2. **Einschalten:** Schalter **Online-Anmeldung**; er ist frei, sobald das Turnier veröffentlicht und die Uhrzeit eingetragen ist. Darunter stehen der Anmelde-Link mit **Kopieren**, **QR-Code-Aushang drucken** (A4 mit Turniername, Datum, „Hier anmelden bis 10:30 Uhr“ und Logo) und **Neuen Link erzeugen** (der alte Link und gedruckte QR-Codes werden sofort ungültig). **QR-Code auf dem zweiten Bildschirm zeigen, solange die Anmeldung offen ist** nimmt den Code als eigene Seite in die Präsentationsansicht auf.
 3. **Am Turniertag – Ich spiele selbst:** Code scannen, eigenen Namen suchen und auswählen. Die Klassen stehen mit ihrem Stand da, die offenen des heutigen Tages sind schon angehakt. **Ausgewählte anmelden** meldet genau diese an, **zurücknehmen** nimmt eine einzelne Anmeldung zurück, **Ich komme nicht** alle.
 4. **Am Turniertag – Ich betreue:** Verein wählen, Personen anhaken (oder **Alle auswählen**) und gemeinsam an- oder abmelden.
 5. **Mehrere Turniertage:** Jeder Tag hat eine eigene Karte, **Für alle Tage anmelden** erledigt alles auf einmal. Betreuende schalten zwischen **Heute**, den weiteren Tagen und **Alle Tage** um; wer an dem Tag keine Klasse hat, ist nicht wählbar.

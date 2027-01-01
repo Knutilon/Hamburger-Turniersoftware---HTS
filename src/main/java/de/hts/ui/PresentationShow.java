@@ -88,7 +88,10 @@ public final class PresentationShow {
     private record Part(Station station, String title, boolean finished, Supplier<Node> content, Fit fit, int page, int pages) {
     }
 
-    private PresentationShow(Tournament tournament, Screen screen, boolean preview, Runnable onClosed) {
+    private final PresentationQr qr;
+
+    private PresentationShow(Tournament tournament, PresentationQr qr, Screen screen, boolean preview, Runnable onClosed) {
+        this.qr = qr;
         this.tournament = tournament;
         this.painter = DrawView.forPresentation(tournament);
         this.onClosed = onClosed;
@@ -105,6 +108,15 @@ public final class PresentationShow {
         HBox.setHgrow(sp2, Priority.ALWAYS);
         HBox bar = new HBox(16, name, sp1, titleLabel, stateChip, pageLabel, sp2, clock);
         bar.setAlignment(Pos.CENTER_LEFT);
+        for (Label l : List.of(stateChip, pageLabel, clock)) l.setMinWidth(Region.USE_PREF_SIZE);
+        for (Label l : List.of(name, titleLabel)) {                     // auf kleinen Bildschirmen umbrechen statt abkürzen
+            l.setWrapText(true);
+            l.setMinHeight(Region.USE_PREF_SIZE);
+        }
+        // kein Umbruch mitten im Wort
+        name.minWidthProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(() -> longestWord(name.getText(), 20), name.textProperty()));
+        titleLabel.minWidthProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(() -> longestWord(titleLabel.getText(), 26), titleLabel.textProperty()));
+        titleLabel.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
         bar.getStyleClass().add("pres-bar");
         progress.setMaxWidth(Double.MAX_VALUE);
         progress.getStyleClass().add("pres-progress");
@@ -125,10 +137,7 @@ public final class PresentationShow {
         stage.getIcons().add(AppHeader.logo(32));
         if (!preview) {
             stage.initStyle(StageStyle.UNDECORATED);
-            stage.setX(b.getMinX());
-            stage.setY(b.getMinY());
-            stage.setWidth(b.getWidth());
-            stage.setHeight(b.getHeight());
+            place(screen);
         }
         stage.setOnHidden(e -> {
             timerStop();
@@ -139,12 +148,44 @@ public final class PresentationShow {
     }
 
     /** Anzeige starten: auf {@code screen} randlos bzw. als Vorschau in einem normalen Fenster. */
-    public static PresentationShow start(Tournament t, Screen screen, boolean preview, Runnable onClosed) {
-        PresentationShow s = new PresentationShow(t, screen, preview, onClosed);
+    public static PresentationShow start(Tournament t, PresentationQr qr, Screen screen, boolean preview, Runnable onClosed) {
+        PresentationShow s = new PresentationShow(t, qr, screen, preview, onClosed);
         s.stage.show();
         s.next();
         s.timer.play();
         return s;
+    }
+
+    private static double longestWord(String text, double size) {
+        double w = 0;
+        for (String x : text.split("\\s+")) w = Math.max(w, Ui.textWidth(x, true, size));
+        return Math.ceil(w) + 6;
+    }
+
+    private void place(Screen screen) {
+        Rectangle2D b = screen.getBounds();
+        stage.setX(b.getMinX());
+        stage.setY(b.getMinY());
+        stage.setWidth(b.getWidth());
+        stage.setHeight(b.getHeight());
+    }
+
+    /** 1.28.0 (#291): laufende Anzeige auf einen anderen Bildschirm verschieben – sie plant ihre Seiten dort neu. */
+    void moveTo(Screen screen) {
+        place(screen);
+        javafx.application.Platform.runLater(() -> {
+            Part now = partIndex >= 0 && partIndex < parts.size() ? parts.get(partIndex) : null;
+            parts = plan();
+            partIndex = 0;
+            for (int i = 0; now != null && i < parts.size(); i++) {
+                if (parts.get(i).station().key().equals(now.station().key())) {
+                    partIndex = i;
+                    break;
+                }
+            }
+            subPage = 0;
+            render();
+        });
     }
 
     public void close() {
@@ -311,7 +352,7 @@ public final class PresentationShow {
                 } else if (m == TournamentMode.QUALIFICATION) {
                     out.add(new Part(s, title, s.finished(), () -> painter.presentQualification(ph), Fit.PAGED, 0, 1));
                 } else if (m == TournamentMode.SWISS && ph.isDrawn()) {
-                    out.add(new Part(s, title, s.finished(), () -> painter.presentSwiss(ph), Fit.PAGED, 0, 1));
+                    swissParts(s, ph, title, out);
                 } else if (m == TournamentMode.PLACEMENT) {
                     out.add(new Part(s, title, s.finished(), () -> painter.presentPlacement(ph), Fit.PAGED, 0, 1));
                 } else if (m == TournamentMode.PLAN && ph.getPlan() != null) {
@@ -332,6 +373,12 @@ public final class PresentationShow {
                 // erscheint direkt bei ihrer Phase (siehe PHASE)
             }
             case TABLES -> tableParts(s, out);
+            case QR_LIVE -> {
+                if (qr.live().get() != null) out.add(new Part(s, "Livespielstand", false, () -> qr.livePage(tournament), Fit.WHOLE, 0, 1));
+            }
+            case QR_CHECKIN -> {
+                if (qr.checkin().get() != null) out.add(new Part(s, "Online-Anmeldung", false, () -> qr.checkinPage(tournament), Fit.WHOLE, 0, 1));
+            }
             case NEXT -> {
                 // 1.0 (#81): Anzahl einstellbar (4–48), je Seite höchstens 16 Spiele
                 List<Match> q = tournament.queueView().next();
@@ -400,6 +447,24 @@ public final class PresentationShow {
                 }, Fit.GRID, k, pages));
             }
             if (withQueue) groupQueue(s, ph, rootName, from, to, out);
+        }
+    }
+
+    /**
+     * 1.28.0 (#292): Schweizer System und Badeni – Tabelle und Ergebnisse der letzten beendeten Runde nebeneinander. Passt nicht alles in
+     * gut lesbarer Größe, blättern beide gemeinsam; hat eine Seite weniger Teile, fängt sie wieder vorn an.
+     */
+    private void swissParts(Station s, PlayingClass ph, String title, List<Part> out) {
+        SwissBoard first = new SwissBoard(tournament, ph);
+        int n = first.rowCount(), m = first.gameCount();
+        double[] a = area(), d = measure(first.page(0, n, 0, m));
+        double scale = Math.min(1.2, a[0] / d[0]), free = a[1] / scale - SwissBoard.HEAD;
+        int perRows = Math.max(5, (int) (free / SwissBoard.ROW)), perGames = Math.max(3, (int) (free / SwissBoard.GAME));
+        int pr = Math.max(1, (n + perRows - 1) / perRows), pg = Math.max(1, (m + perGames - 1) / perGames), pages = Math.max(pr, pg);
+        int rows = (n + pr - 1) / pr, games = (m + pg - 1) / pg;      // gleichmäßig verteilt
+        for (int k = 0; k < pages; k++) {
+            int rf = (k % pr) * rows, gf = (k % pg) * games;
+            out.add(new Part(s, title, s.finished(), () -> new SwissBoard(tournament, ph).page(rf, rf + rows, gf, gf + Math.max(1, games)), Fit.WHOLE, k, pages));
         }
     }
 

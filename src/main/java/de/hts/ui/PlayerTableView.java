@@ -107,6 +107,19 @@ public final class PlayerTableView {
     private final RadioMenuItem anySex = new RadioMenuItem("alle");
     private final CheckMenuItem reserveItem = new CheckMenuItem("Nur Nachrücker");
     private Presence presence = Presence.ALL;
+    /** 1.28.0 (#298): mehrtägig je Turniertag „Samstag offen“; gewählter Tag bzw. {@code null}. */
+    private java.time.LocalDate openDay;
+    private final Map<java.time.LocalDate, ToggleButton> dayButtons = new java.util.LinkedHashMap<>();
+    private final ToggleGroup presenceGroup = new ToggleGroup();
+    /** So breit wie ihre Knöpfe; erst bei zu vielen Tagen bricht die Leiste um. */
+    private final FlowPane segments = new FlowPane(2, 2) {
+        @Override
+        protected double computePrefWidth(double h) {
+            double w = getInsets().getLeft() + getInsets().getRight() - getHgap();
+            for (javafx.scene.Node n : getManagedChildren()) w += Math.ceil(n.prefWidth(-1)) + getHgap();
+            return Math.min(w + 1, getPrefWrapLength());
+        }
+    };
     private final Map<Presence, ToggleButton> presenceButtons = new EnumMap<>(Presence.class);
 
     private final BorderPane root = new BorderPane();
@@ -316,10 +329,10 @@ public final class PlayerTableView {
         searchBar.setRowValignment(javafx.geometry.VPos.CENTER);
         searchBar.getStyleClass().add("search-bar");
 
-        HBox segments = new HBox(2);
         segments.getStyleClass().addAll("segmented", "presence-bar");
         segments.setMaxWidth(Region.USE_PREF_SIZE);
-        ToggleGroup group = new ToggleGroup();
+        ToggleGroup group = presenceGroup;
+        segments.prefWrapLengthProperty().bind(javafx.beans.binding.Bindings.max(300, searchBar.widthProperty().subtract(40)));
         for (Presence x : Presence.values()) {
             ToggleButton b = new ToggleButton(x.label);
             b.getStyleClass().add("segment");
@@ -333,7 +346,13 @@ public final class PlayerTableView {
         group.selectedToggleProperty().addListener((o, a, b) -> {
             if (b == null) {                                        // immer genau eine Auswahl
                 a.setSelected(true);
-            } else if (b.getUserData() != presence) {
+            } else if (b.getUserData() instanceof java.time.LocalDate d) {
+                openDay = d;
+                presence = Presence.OPEN;
+                if (!batch && !shownDays().contains(d)) dayChoice.setValue(d);       // die Spalte dieses Tages zeigen
+                updateFilter();
+            } else if (b.getUserData() != presence || openDay != null) {
+                openDay = null;
                 presence = (Presence) b.getUserData();
                 updateFilter();
             }
@@ -546,11 +565,50 @@ public final class PlayerTableView {
         return all.get(Math.max(0, Math.min(i, all.size() - 2)));
     }
 
-    /** Tag, auf den sich die Zahlen der Leiste beziehen: heute, sonst der erste gezeigte. */
-    private java.time.LocalDate baseDay() {
-        List<java.time.LocalDate> shown = shownDays();
-        java.time.LocalDate now = tournament.currentDay(java.time.LocalDate.now());
-        return shown.contains(now) ? now : shown.get(0);
+    /**
+     * 1.28.0 (#298): Ohne gewählte Klasse steht bei mehreren Turniertagen je Tag ein Filter „Samstag offen“ in der Leiste statt „Offen“ und
+     * „Angemeldet“ für einen einzigen Tag.
+     */
+    private void updateDayButtons(boolean perDay) {
+        List<java.time.LocalDate> days = perDay ? tournament.days() : List.of();
+        if (new ArrayList<>(dayButtons.keySet()).equals(days)) return;
+        boolean wasDay = openDay != null, wasPlain = openDay == null && (presence == Presence.OPEN || presence == Presence.PRESENT);
+        boolean old = batch;
+        batch = true;
+        try {
+            dayButtons.clear();
+            for (java.time.LocalDate d : days) {
+                ToggleButton b = new ToggleButton();
+                b.getStyleClass().add("segment");
+                b.setMinWidth(Region.USE_PREF_SIZE);
+                b.setUserData(d);
+                b.setToggleGroup(presenceGroup);
+                dayButtons.put(d, b);
+            }
+            List<javafx.scene.Node> bar = new ArrayList<>();
+            for (Presence x : Presence.values()) {
+                if (perDay && x == Presence.OPEN) bar.addAll(dayButtons.values());
+                else if (!perDay || x != Presence.PRESENT) bar.add(presenceButtons.get(x));
+            }
+            segments.getChildren().setAll(bar);
+            // die Auswahl geht mit: „Offen“ bleibt „offen“, sonst „Alle“
+            if (perDay && wasPlain && presence == Presence.OPEN && !days.isEmpty()) {
+                java.time.LocalDate now = tournament.currentDay(java.time.LocalDate.now());
+                dayButtons.get(days.contains(now) ? now : days.get(0)).setSelected(true);
+            } else if (perDay && openDay != null && dayButtons.containsKey(openDay)) {
+                dayButtons.get(openDay).setSelected(true);
+            } else if (!perDay && wasDay) {
+                presenceButtons.get(Presence.OPEN).setSelected(true);
+            } else if (wasDay || perDay && wasPlain) {
+                presenceButtons.get(Presence.ALL).setSelected(true);
+            }
+        } finally {
+            batch = old;
+        }
+    }
+
+    private static boolean isOpen(Player p, Attendance a) {
+        return Presence.of(p, a) == Presence.OPEN;
     }
 
     private java.time.LocalDate dayAt(int col) {
@@ -576,7 +634,10 @@ public final class PlayerTableView {
             de.hts.tournament.PlayingClass c = tournament.findClass(cls).orElse(null);
             return Presence.of(p, c == null ? p.getAttendance() : tournament.attendanceIn(p, c));
         }
-        return Presence.of(p, tournament.attendanceOn(p, baseDay()));
+        if (!tournament.isMultiDay()) return Presence.of(p, tournament.attendanceOn(p, shownDays().get(0)));
+        // mehrtägig: später bzw. abgemeldet an mindestens einem Tag; „offen“ zählt je Tag
+        List<Presence> of = tournament.days().stream().map(d -> Presence.of(p, tournament.attendanceOn(p, d))).toList();
+        return of.contains(Presence.LATER) ? Presence.LATER : of.contains(Presence.WITHDRAWN) ? Presence.WITHDRAWN : Presence.ALL;
     }
 
     private void changed(Player p) {
@@ -974,6 +1035,9 @@ public final class PlayerTableView {
         seeds = cls == null ? Map.of() : seedSource.apply(cls);
         if (seedCol.isVisible() == seeds.isEmpty()) seedCol.setVisible(!seeds.isEmpty());
 
+        boolean perDay = tournament.isMultiDay() && cls == null;
+        updateDayButtons(perDay);
+        Map<java.time.LocalDate, Integer> openCounts = new java.util.HashMap<>();
         int[] counts = new int[Presence.values().length];
         Set<Player> show = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         for (Player p : source) {
@@ -981,13 +1045,13 @@ public final class PlayerTableView {
             Presence of = presenceOf(p, cls);
             counts[Presence.ALL.ordinal()]++;
             if (of != Presence.ALL) counts[of.ordinal()]++;
-            if (presence == Presence.ALL || of == presence) show.add(p);
+            for (java.time.LocalDate d : dayButtons.keySet()) if (isOpen(p, tournament.attendanceOn(p, d))) openCounts.merge(d, 1, Integer::sum);
+            if (presence == Presence.ALL || (openDay != null ? isOpen(p, tournament.attendanceOn(p, openDay)) : of == presence)) show.add(p);
         }
-        // 1.27.0 (#276): mehrtägig zählen Offen und Angemeldet für den gezeigten Tag, mit gewählter Klasse für diese Klasse
-        java.time.LocalDate base = baseDay();
-        String when = !tournament.isMultiDay() || cls != null ? "" : base.equals(java.time.LocalDate.now()) ? "Heute " : de.hts.tournament.Tournament.dayName(base) + " ";
-        presenceButtons.forEach((k, b) -> b.setText((k == Presence.OPEN || k == Presence.PRESENT) && !when.isEmpty()
-                ? when + k.label.toLowerCase(java.util.Locale.GERMAN) + " " + counts[k.ordinal()] : k.label + " " + counts[k.ordinal()]));
+        presenceButtons.forEach((k, b) -> b.setText(k.label + " " + counts[k.ordinal()]));
+        // mehr als eine Woche: gleiche Wochentage mit Datum unterscheiden
+        dayButtons.forEach((d, b) -> b.setText((dayButtons.size() > 7 ? de.hts.tournament.Tournament.dayLabel(d) : de.hts.tournament.Tournament.dayName(d))
+                + " offen " + openCounts.getOrDefault(d, 0)));
         int active = (sex == Sex.UNKNOWN ? 0 : 1) + (onlyReserve ? 1 : 0);
         moreFilter.setText(active == 0 ? "Filter und Spalten" : active == 1 ? "Filter und Spalten (1 Filter aktiv)"
                 : "Filter und Spalten (" + active + " Filter aktiv)");
@@ -1018,6 +1082,7 @@ public final class PlayerTableView {
             clubFilter.setValue(ALL_CLUBS);
             onlyPending.setSelected(false);
             presence = Presence.ALL;
+            openDay = null;
             presenceButtons.get(Presence.ALL).setSelected(true);
         } finally {
             batch = false;

@@ -1125,7 +1125,60 @@ public final class Tournament {
         matches.addAll(created);
     }
 
-    /** Ist eine Runde komplett gespielt, wird die nächste nach der aktuellen Tabelle gepaart und eingereiht. */
+    /** 1.28.0 (#294): Sind alle Spiele der angesetzten Runden gespielt? Dann geht es mit „Runde starten“ oder „Klasse beenden“ weiter. */
+    public boolean isSwissRoundDone(PlayingClass c) {
+        List<Match> ms = matchesOf(c);
+        return c.getMode() == TournamentMode.SWISS && c.isStarted() && !ms.isEmpty() && ms.stream().allMatch(m -> m.getStatus() == MatchStatus.DONE);
+    }
+
+    /** 1.28.0 (#294): Warum die nächste Runde nicht gestartet werden kann – sonst {@code null}. */
+    public String swissRoundProblem(PlayingClass c) {
+        if (c.getMode() != TournamentMode.SWISS) return "Nur im Schweizer System bzw. Badeni.";
+        if (rootOf(c).isFinished() || c.isEndedEarly()) return "Die Klasse ist schon beendet.";
+        if (rootOf(c).isOutsourced()) return OUTSOURCED_MSG;
+        if (!c.isStarted()) return "Die Klasse ist noch nicht gestartet.";
+        if (!isSwissRoundDone(c)) return "Erst alle Spiele der laufenden Runde eintragen.";
+        if (c.isPaused()) return "Die Phase ist angehalten – erst fortsetzen.";
+        if (swissRound(c) >= SwissSystem.maxRounds(c.getGroups().get(0).size())) return "Jede Person hat schon gegen alle anderen gespielt.";
+        long free = c.getGroups().get(0).stream().filter(id -> !c.getWithdrawn().contains(id) && !c.getSwissPaused().contains(id)).count();
+        return free < 2 ? "Es sind weniger als 2 Personen übrig, die nicht pausieren." : null;
+    }
+
+    /** Die nächste Runde geht nicht ohne eine Begegnung, die es schon gab. */
+    public static final class RepeatNeeded extends IllegalStateException {
+        RepeatNeeded() {
+            super("Ohne eine Begegnung, die es schon gab, lässt sich keine weitere Runde auslosen.");
+        }
+    }
+
+    /**
+     * 1.28.0 (#294): „Runde starten“ – lost die nächste Runde nach der aktuellen Tabelle aus und reiht sie ein, auch vor ihrer Zeit im
+     * Zeitplan und über die empfohlene Rundenzahl hinaus.
+     *
+     * @throws RepeatNeeded wenn es nur mit einer Wiederholung geht und {@code allowRepeat} nicht gesetzt ist (nichts geändert)
+     */
+    public void startSwissRound(PlayingClass c, boolean allowRepeat) {
+        String problem = swissRoundProblem(c);
+        if (problem != null) throw new IllegalStateException(problem);
+        int next = swissRound(c) + 1, before = matches.size(), byes = c.getSwissByes().size(), rounds = c.getSwissRounds();
+        java.util.Set<String> played = SwissSystem.playedPairs(matchesOf(c));
+        if (next > swissRounds(c)) c.setSwissRounds(next);
+        advanceSwiss(c);
+        List<Match> created = matchesOf(c).stream().filter(m -> m.getRound() == next).toList();
+        if (!allowRepeat && created.stream().anyMatch(m -> played.contains(SwissSystem.key(m.getA(), m.getB())))) {
+            matches.subList(before, matches.size()).clear();
+            List<String> old = new java.util.ArrayList<>(c.getSwissByes().subList(0, byes));
+            c.setSwissByes(old);
+            c.setSwissRounds(rounds);
+            throw new RepeatNeeded();
+        }
+        for (Match m : created) c.getReleasedRounds().add(roundKey(c, m));
+        queueReady(c);
+        dispatch();
+        markModified();
+    }
+
+    /** Paart die nächste Runde nach der aktuellen Tabelle, wenn die laufende komplett gespielt ist. */
     private void advanceSwiss(PlayingClass c) {
         if (c.getMode() != TournamentMode.SWISS) return;
         int round = swissRound(c);
@@ -1151,7 +1204,6 @@ public final class Tournament {
         } else {
             addSwissRound(c, round + 1, SwissSystem.nextRound(ranked, SwissSystem.playedPairs(matchesOf(c)), hadBye));
         }
-        if (c.isStarted()) queueReady(c);
     }
 
     // --- Auslosung von Hand ändern (vor dem Start der Phase) ---------------------
@@ -2892,7 +2944,6 @@ public final class Tournament {
     /** Alle Gruppenspiele abgeschlossen? */
     public boolean isGroupPhaseComplete(PlayingClass c) {
         if (c.getGroups().isEmpty()) return false;
-        if (c.getMode() == TournamentMode.SWISS && swissRound(c) < swissRounds(c)) return false;
         List<Match> ms = matchesOf(c);
         return !ms.isEmpty() && ms.stream().allMatch(m -> m.getStatus() == MatchStatus.DONE);
     }
@@ -2945,8 +2996,7 @@ public final class Tournament {
         if (c.getMode() == TournamentMode.PLAN) {
             return c.getPlan() != null && isPlanComplete(c) && matchesOf(c).stream().allMatch(m -> m.getStatus() == MatchStatus.DONE);
         }
-        if (c.getMode() == TournamentMode.SWISS && swissRound(c) < swissRounds(c)) return false;
-        List<Match> ms = matchesOf(c);
+        List<Match> ms = matchesOf(c);                                  // 1.28.0 (#294): im Schweizer System nach jeder Runde
         return c.isDrawn() && ms.stream().allMatch(m -> m.getStatus() == MatchStatus.DONE)
                 && (!ms.isEmpty() || !c.getDraw().isEmpty());
     }
@@ -3093,6 +3143,7 @@ public final class Tournament {
             throw new IllegalStateException("Die Klasse kann erst beendet werden, wenn alle Spiele abgeschlossen sind.");
         }
         last.setNextPhase(TournamentMode.NONE);
+        if (last.getMode() == TournamentMode.SWISS) last.setSwissRounds(Math.max(1, swissRound(last)));   // 1.28.0 (#294): so viele waren es
         PlayingClass root = rootOf(c);
         if (!root.isFinished()) root.setFinishedAt(LocalDateTime.now().withNano(0));
         markModified();
@@ -5357,18 +5408,6 @@ public final class Tournament {
 
     // --- Badeni (#95) ------------------------------------------------------------------------------------
 
-    /** Weitere Runde im Schweizer System/Badeni (z. B. als Platzierungsrunde), solange die Klasse nicht beendet ist. */
-    public void addSwissRound(PlayingClass c) {
-        if (c.getMode() != TournamentMode.SWISS) throw new IllegalStateException("Nur im Schweizer System bzw. Badeni.");
-        if (rootOf(c).isFinished()) throw new IllegalStateException("Die Klasse ist schon beendet.");
-        int n = c.getGroups().isEmpty() ? 0 : c.getGroups().get(0).size();
-        int rounds = swissRounds(c);
-        if (rounds >= SwissSystem.maxRounds(n)) throw new IllegalStateException("Mehr Runden gehen nicht ohne Wiederholungen.");
-        c.setSwissRounds(rounds + 1);
-        advanceSwiss(c);
-        dispatch();
-        markModified();
-    }
 
     /** Pausierende festlegen (werden ab der nächsten Runde nicht ausgelost; ihr Stand bleibt). */
     public void setSwissPaused(PlayingClass c, java.util.Collection<String> ids) {
@@ -5675,7 +5714,6 @@ public final class Tournament {
         findClass(m.getClassName()).ifPresent(c -> {
             if (c.getMode() == TournamentMode.PLAN) resolvePlan(c);
         });
-        findClass(m.getClassName()).ifPresent(this::advanceSwiss);
         findClass(m.getClassName()).ifPresent(this::advanceQualification);
         findClass(m.getClassName()).ifPresent(c -> {           // 1.0 (#77): nächste Runde nach Zeitplan freigeben/erfragen
             if (c.isStarted() && hasSchedule(c)) queueReady(c);
@@ -6025,7 +6063,6 @@ public final class Tournament {
         if (m.isKnockout() && c != null) resolveKnockout(c);
         if (c != null && c.getMode() == TournamentMode.PLAN) resolvePlan(c);
         if (c != null && newQuitter != null && !newQuitter.equals(oldQuitter)) {   // 1.26 (#268): Runde kann dadurch komplett sein
-            advanceSwiss(c);
             advanceQualification(c);
         }
         // 1.3 (#107): Folgephase neu berechnen – weicht sie ab, erscheint der Reiter „Phase n+1 – Korrektur“
@@ -7279,7 +7316,22 @@ public final class Tournament {
     /** Wird in diesem Turnier überhaupt eine Gebühr erhoben (Klassen- oder Nachmeldegebühr)? */
     public boolean hasFees() {
         // 1.9.0 (#166): nur echte Gebühren (> 0 €) – Startgebühr 0 bzw. leer = ohne Bezahlen
-        return lateFeeCents > 0 || classes.stream().anyMatch(c -> !c.isPhase() && !c.isDoubles() && c.getFeeCents() != null && c.getFeeCents() > 0);
+        return feesActive && (lateFeeCents > 0
+                || classes.stream().anyMatch(c -> !c.isPhase() && !c.isDoubles() && c.getFeeCents() != null && c.getFeeCents() > 0));
+    }
+
+    private boolean feesActive = true;
+
+    /**
+     * 1.28.0 (#297): Werden Gebühren über HTS abgerechnet? Aus: „angemeldet“ genügt für die Klassen; eingetragene Gebühren und
+     * Zahlungen bleiben gespeichert und gelten nach dem Einschalten wieder.
+     */
+    public boolean isFeesActive() { return feesActive; }
+
+    public void setFeesActive(boolean on) {
+        if (on == feesActive) return;
+        feesActive = on;
+        markModified();
     }
 
     /**
@@ -7297,7 +7349,7 @@ public final class Tournament {
 
     /** Gebühr der Person in Cent: Summe ihrer Klassen plus ggf. Nachmeldegebühr; endgültig Abgemeldete zahlen nichts. */
     public int feeOf(Player p) {
-        if (p.getAttendance() == Attendance.WITHDRAWN || p.isReserveOnly()) return 0;
+        if (!feesActive || p.getAttendance() == Attendance.WITHDRAWN || p.isReserveOnly()) return 0;
         List<PlayingClass> cs = feeClassesOf(p).stream().filter(c -> p.getAttendance(c.getName()) != Attendance.WITHDRAWN).toList();   // 1.27.0 (#276)
         int sum = cs.stream().mapToInt(PlayingClass::getFeeCents).sum();
         if (lateFeeCents > 0 && isLateEntry(p) && (!cs.isEmpty() || !p.getClassNames().isEmpty())) sum += lateFeeCents;

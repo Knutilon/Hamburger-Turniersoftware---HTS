@@ -119,6 +119,7 @@ public final class TablesView {
         apLabel.setOnMouseClicked(e -> autoPrint.setSelected(!autoPrint.isSelected()));
         HBox apRow = new HBox(6, autoPrint, apLabel);
         apRow.setAlignment(Pos.TOP_LEFT);
+        Ui.firstLine(autoPrint, apLabel);   // 1.28.0 (#296)
         HBox countBox = new HBox(10, countLabel, tableCount);
         countBox.setAlignment(Pos.CENTER_LEFT);
         countBox.setMinWidth(Region.USE_PREF_SIZE);

@@ -111,7 +111,7 @@ public final class WorkspaceView {
         this.tablesView = new TablesView(tournament, this::setStatus, this::onRunningChanged);
         tablesView.setResultSettler(this::settleResult);                       // 1.20.0 (#228)
         this.matchesView = new MatchesView(tournament, this::setStatus, this::onRunningChanged);
-        this.presentationView = new PresentationView(tournament, this::setStatus);
+        this.presentationView = new PresentationView(tournament, presentationQr(), this::setStatus);
         this.certificatesView = new CertificatesView(tournament, this::setStatus);
         // 1.4.1: Klassen, die beim Öffnen schon beendet sind (auch aus älteren Dateien), lösen keine Frage mehr aus
         for (PlayingClass c : tournament.rootClasses()) {
@@ -818,7 +818,7 @@ public final class WorkspaceView {
             };
             arrange.run();
             card.widthProperty().addListener((o, a, b) -> Platform.runLater(arrange));
-            card.getChildren().add(row);
+            card.getChildren().addAll(row, qrSwitch("live-qr", "QR-Code auf dem zweiten Bildschirm zeigen", de.hts.tournament.PresentationPlan.QR_LIVE));
         }
         card.getChildren().add(liveText("Tische, Gruppen, KO-Baum und Ergebnisse für alle, die zuschauen. Vornamen erscheinen abgekürzt, z. B. „M. Mustermann“."));
         String world = Tournament.validWorldUrl(tournament.getWorldUrl());              // 1.8.0 (#151)
@@ -940,11 +940,35 @@ public final class WorkspaceView {
                 refreshLivePage(null);
                 setStatus("Neuer Anmelde-Link erzeugt – bitte den QR-Code-Aushang neu drucken.");
             });
-            card.getChildren().addAll(addressBox(url, "Anmelde-Link"), new javafx.scene.layout.FlowPane(8, 8, poster, renew));
+            card.getChildren().addAll(addressBox(url, "Anmelde-Link"), new javafx.scene.layout.FlowPane(8, 8, poster, renew),
+                    qrSwitch("checkin-qr", "QR-Code auf dem zweiten Bildschirm zeigen, solange die Anmeldung offen ist", de.hts.tournament.PresentationPlan.QR_CHECKIN));
         }
         card.getChildren().add(liveText("Spielende melden sich per QR-Code an oder ab, Betreuende auch für ihren ganzen Verein. Endgültig abmelden kann "
                 + "nur die Turnierleitung. Änderbar bleibt die Anwesenheit, bis Phase 1 der Klasse gestartet ist."));
         return card;
+    }
+
+    /** 1.28.0 (#295): eigene Seite mit QR-Code in der Präsentationsansicht – derselbe Schalter steht auch dort in der Liste. */
+    private Node qrSwitch(String id, String text, String key) {
+        javafx.scene.control.CheckBox on = Ui.schalter(new javafx.scene.control.CheckBox(text));
+        on.setId(id);
+        on.setWrapText(true);
+        on.setMinHeight(Region.USE_PREF_SIZE);
+        on.setSelected(tournament.getPresentationOn().contains(key));
+        on.selectedProperty().addListener((o, a, b) -> {
+            tournament.setPresentationOn(key, b);
+            setStatus(b ? "Der QR-Code erscheint als eigene Seite in der Präsentationsansicht." : "Der QR-Code erscheint nicht mehr in der Präsentationsansicht.");
+        });
+        return on;
+    }
+
+    private PresentationQr presentationQr() {
+        return new PresentationQr(
+                () -> web().configured() && tournament.isPublish()
+                        ? de.hts.web.Publisher.publicUrl(web().server(), tournament.getName(), tournament.getDate()) : null,
+                () -> web().configured() && tournament.isPublish() && tournament.isOnlineCheckinOpen(java.time.LocalDateTime.now())
+                        ? de.hts.web.Publisher.normalize(web().server()) + "/anmeldung/" + tournament.getCheckinToken() : null,
+                this::organizerLogo);
     }
 
     private Region privacyCard() {
@@ -1235,6 +1259,7 @@ public final class WorkspaceView {
                 participantActions = buildParticipantActions();
                 participants.setActions(participantActions);
             }
+            if (!tournament.isHandicap()) topActions.getChildren().add(feesSwitch());       // 1.28.0 (#297)
             topActions.getChildren().addAll(feesMenu(), filesMenu(), add);
             pageContent.getChildren().setAll(participantsCard);
             participants.refresh();
@@ -2128,6 +2153,22 @@ public final class WorkspaceView {
         i.setDisable(disabled);
         i.setOnAction(e -> action.run());
         return i;
+    }
+
+    /** 1.28.0 (#297): Gebühren über HTS abrechnen oder nicht – aus genügt „angemeldet“ für die Klassen. */
+    private Node feesSwitch() {
+        javafx.scene.control.CheckBox on = Ui.schalter(new javafx.scene.control.CheckBox("Gebührenabrechnung aktiv"));
+        on.setMinWidth(Region.USE_PREF_SIZE);
+        on.setSelected(tournament.isFeesActive());
+        on.setTooltip(new Tooltip("An: In die Klassen kommen vor dem Turnierstart nur Bezahlte.\nAus: Angemeldet genügt. Eingetragene Gebühren und "
+                + "Zahlungen bleiben gespeichert."));
+        on.selectedProperty().addListener((o, a, b) -> {
+            tournament.setFeesActive(b);
+            setStatus(b ? "Gebührenabrechnung ein – nur Bezahlte sind verfügbar."
+                    : "Gebührenabrechnung aus – angemeldet genügt.");
+            Platform.runLater(() -> showPage(Page.PARTICIPANTS));
+        });
+        return on;
     }
 
     /** 1.0 (#82): Startgebühren – Verein abrechnen, Kassenübersicht (nur, wenn das Turnier Gebühren hat). */

@@ -476,7 +476,7 @@ final class ModeDialog extends Dialog<Boolean> {
                         + " · mindestens " + de.hts.tournament.BadeniSystem.MIN_ROUNDS + " Runden empfohlen; weitere Runden lassen "
                         + "sich später anhängen. Keine Phase 2 – das Endergebnis ist die Tabelle."
                         + (n >= de.hts.tournament.BadeniSystem.PAUSE_HINT_FROM ? "\nTipp für große Felder: 5 Runden für alle einstellen, danach mit "
-                        + "„Spieler pausieren“ und „Weitere Runde“ nur noch einen Teil weiterspielen lassen." : "");
+                        + "„Spieler pausieren“ und „Runde starten“ nur noch einen Teil weiterspielen lassen." : "");
             } else if (o.plan() != null && Tournament.planProblemPhase1(o.plan(), n, planOptions(cutoff, thirdMain, thirdCons)) != null) {
                 text = "⚠ " + Tournament.planProblemPhase1(o.plan(), n, planOptions(cutoff, thirdMain, thirdCons));
                 blocked.set(true);

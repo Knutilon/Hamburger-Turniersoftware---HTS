@@ -137,7 +137,7 @@ class Version1260Test {
                 PlayingClass c = swiss(t, n, SwissSystem.maxRounds(n), s);
                 t.startClass(c);
                 Random r = new Random(s);
-                while (!open(t, c).isEmpty()) for (Match m : open(t, c)) win(t, m, r.nextBoolean());
+                do for (Match m : open(t, c)) win(t, m, r.nextBoolean()); while (PhaseFixtures.nextSwissRound(t, c));
                 assertEquals(SwissSystem.maxRounds(n), t.swissRound(c));
                 Set<String> seen = new HashSet<>();
                 for (Match m : t.matchesOf(c)) assertTrue(seen.add(SwissSystem.key(m.getA(), m.getB())), n + " Personen, Start " + s);
@@ -219,13 +219,16 @@ class Version1260Test {
             if (badeni) t.drawBadeni(c, new Random(1));
             t.setTableCount(1);
             t.startClass(c);
-            while (t.swissRound(c) == 1) win(t, open(t, c).stream().filter(m -> m.getStatus().atTable()).findFirst().orElseThrow(), true);
+            while (!open(t, c).isEmpty()) win(t, open(t, c).stream().filter(m -> m.getStatus().atTable()).findFirst().orElseThrow(), true);
+            t.startSwissRound(c, false);
             while (open(t, c).size() > 1) win(t, open(t, c).stream().filter(m -> m.getStatus().atTable()).findFirst().orElseThrow(), true);
             Match last = open(t, c).get(0);
             if (last.getStatus().atTable()) t.withdrawMatch(last);
             String q = last.getA();
             Match first = t.matchesOf(c).stream().filter(m -> m.getRound() == 1 && (q.equals(m.getA()) || q.equals(m.getB()))).findFirst().orElseThrow();
             t.correctResult(first, new ArrayList<>(), q.equals(first.getA()) ? 1 : 2);
+            assertTrue(t.isSwissRoundDone(c));
+            t.startSwissRound(c, false);
             assertEquals(3, t.swissRound(c), badeni ? "Badeni" : "Schweizer System");
             assertFalse(open(t, c).isEmpty());
             assertTrue(open(t, c).stream().noneMatch(m -> q.equals(m.getA()) || q.equals(m.getB())));

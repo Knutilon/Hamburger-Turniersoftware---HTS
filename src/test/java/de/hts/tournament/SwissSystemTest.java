@@ -47,7 +47,10 @@ class SwissSystemTest {
         for (int guard = 0; guard < 1000; guard++) {
             Match open = t.matchesOf(c).stream()
                     .filter(m -> m.getStatus() == MatchStatus.ACTIVE || m.getStatus() == MatchStatus.QUEUED).findFirst().orElse(null);
-            if (open == null) return;
+            if (open == null) {
+                if (!PhaseFixtures.nextSwissRound(t, c)) return;
+                continue;
+            }
             boolean aWins = t.entrant(open, open.getA()).ttr() > t.entrant(open, open.getB()).ttr();
             t.recordResult(open, aWins ? 3 : 0, aWins ? 0 : 3);
         }
@@ -127,10 +130,11 @@ class SwissSystemTest {
         t.setTableCount(10);
         PlayingClass c = swiss(t, 7, 3);
         t.startClass(c);
-        // nur die 1. Runde spielen -> Runde 2 entsteht
+        // nur die 1. Runde spielen, Runde 2 starten
         for (Match m : new ArrayList<>(t.matchesOf(c))) {
             if (m.getStatus() != MatchStatus.DONE) t.recordResult(m, 3, 1);
         }
+        t.startSwissRound(c, false);
         assertEquals(2, t.swissRound(c));
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         TournamentFile.write(out, TournamentFile.Content.of(t));

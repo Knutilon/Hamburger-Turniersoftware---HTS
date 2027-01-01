@@ -25,6 +25,24 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.28.0
+
+- **Schweizer System und Badeni – Runden auf Knopfdruck:** Die nächste Runde beginnt erst mit „Runde starten“. Nach jeder beendeten
+  Runde lässt sich die Klasse auch beenden; eine Mindestzahl an Runden gibt es nicht. „Phase vorzeitig beenden“ und „Weitere Runde“
+  entfallen dort.
+- **Präsentationsansicht – Bildschirm wählen:** „Anzeige auf“ Bildschirm 1, 2 oder 3; „Identifizieren“ zeigt die Nummern. Die Wahl
+  wird je Rechner gemerkt und wirkt auch während der Anzeige.
+- **Präsentationsansicht – letzte Runde:** Im Schweizer System und in Badeni stehen neben der Tabelle die Ergebnisse der letzten
+  beendeten Runde mit allen Sätzen.
+- **QR-Codes auf dem zweiten Bildschirm:** je eine eigene Seite für den Livespielstand und die Online-Anmeldung, getrennt schaltbar
+  unter „Live im Internet“ und in der Präsentationsansicht.
+- **Gebührenabrechnung freiwillig:** Schalter beim Anlegen, unter „Bearbeiten“ und auf der Seite „Teilnehmende“. Aus: „angemeldet“
+  genügt für die Klassen, Gebühren und Zahlungen bleiben gespeichert.
+- **Mehrere Turniertage:** Unter „Teilnehmende“ gibt es je Tag einen Filter, z. B. „Samstag offen“ und „Sonntag offen“.
+- **Behoben:** zitternde Fenster auf kleinen Bildschirmen, schlecht lesbare Kopfzeile der Präsentationsansicht im Dunkelmodus,
+  Schalter und Text nicht auf gleicher Höhe.
+- Der Live-Server braucht kein Update, wenn er schon auf 1.27.0 läuft.
+
 ## Neu in 1.27.0
 
 - **Mehrtägige Turniere:** Zum Datum gibt es das freiwillige Feld „bis“. Jede Klasse bekommt ihren Turniertag, Phase 2 und 3 auf

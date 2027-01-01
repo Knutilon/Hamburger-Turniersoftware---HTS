@@ -1009,14 +1009,23 @@ public final class OverviewView {
     // --- Aktionen ----------------------------------------------------------
 
     private void createTournament() {
-        TournamentDialog dlg = new TournamentDialog(stage, null, null, null, true, null, false, new java.util.ArrayList<>(allTournaments));
+        TournamentDialog dlg = new TournamentDialog(stage, null, null, null, true, null, false, new java.util.ArrayList<>(allTournaments))
+                .withCopyFees(s -> {
+                    try {
+                        return store.load(s).isFeesActive();
+                    } catch (IOException | RuntimeException e) {
+                        return true;
+                    }
+                });
         dlg.showAndWait().ifPresent(r -> {
             try {
                 Tournament t = r.copyFrom() != null
                         ? store.copy(r.copyFrom(), r.copyMode(), r.name(), r.date(), r.tables(), r.test(), r.fileDir())
                         : store.create(r.name(), r.date(), r.tables(), r.fileDir(), r.test(), r.handicap());
                 t.setEndDate(dlg.endDate());                             // 1.27.0 (#275)
-                if (dlg.endDate() != null) store.save(t);
+                boolean fees = dlg.feesActive() || t.isHandicap(), feesChanged = fees != t.isFeesActive();
+                t.setFeesActive(fees);                                   // 1.28.0 (#297)
+                if (dlg.endDate() != null || feesChanged) store.save(t);
                 if (dlg.lateFeeCents() > 0 || !dlg.worldUrl().isEmpty() || dlg.checkinUntil() != null || dlg.organizer() != null) {
                     if (dlg.organizer() != null) dlg.organizer().assignTo(t);   // 1.24.0 (#249)
                     t.setLateFeeCents(dlg.lateFeeCents());               // 1.0 (#82)
@@ -1068,12 +1077,14 @@ public final class OverviewView {
         }
         TournamentDialog dlg = new TournamentDialog(stage, s.name(), s.date(), s.tables(), false, s.file(), s.test(), List.of(), s.handicap())
                 .withLateFee(loaded.getLateFeeCents()).withWorldUrl(loaded.getWorldUrl())
-                .withCheckinUntil(loaded.getCheckinUntil()).withOrganizerOf(loaded).withEndDate(loaded.getEndDate());
+                .withCheckinUntil(loaded.getCheckinUntil()).withOrganizerOf(loaded).withEndDate(loaded.getEndDate())
+                .withFeesActive(loaded.isFeesActive());
         dlg.showAndWait().ifPresent(r -> {
             try {
                 Tournament t = loaded;
                 java.nio.file.Path xmlCopy = store.clickTtCopy(t);       // 1.23.0 (#243): beim Umbenennen mitnehmen
                 t.setLateFeeCents(dlg.lateFeeCents());                   // 1.0 (#82)
+                t.setFeesActive(dlg.feesActive());                       // 1.28.0 (#297)
                 t.setWorldUrl(dlg.worldUrl());                           // 1.8.0 (#151)
                 t.setCheckinUntil(dlg.checkinUntil());                   // 1.9.0 (#164)
                 if (dlg.organizer() != null) dlg.organizer().assignTo(t);   // 1.24.0 (#249)

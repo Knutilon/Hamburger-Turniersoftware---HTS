@@ -95,7 +95,35 @@ public final class Ui {
      */
     public static <T extends javafx.scene.control.CheckBox> T schalter(T cb) {
         if (!cb.getStyleClass().contains("schalter")) cb.getStyleClass().add("schalter");
+        // 1.28.0 (#296): Schalter immer auf Höhe der ersten Textzeile, auch wenn der Text umbricht
+        cb.needsLayoutProperty().addListener((o, a, b) -> {
+            if (b) return;
+            javafx.scene.Node box = cb.lookup(".box"), text = cb.lookup(".text");
+            if (box == null || text == null || cb.getText() == null || cb.getText().isEmpty()) return;
+            double mid = text.getBoundsInParent().getMinY() + lineHeight(cb.getFont()) / 2;
+            box.setTranslateY(Math.round(mid - box.getLayoutY() - box.getLayoutBounds().getHeight() / 2));
+        });
         return cb;
+    }
+
+    /** 1.28.0 (#296): Schalter ohne eigenen Text vor einem (umbrechenden) Text: mittig zu dessen erster Zeile. */
+    public static void firstLine(javafx.scene.control.CheckBox cb, javafx.scene.control.Label text) {
+        Runnable align = () -> {
+            javafx.scene.Parent p = cb.getParent();
+            if (p == null || text.getScene() == null || cb.getHeight() <= 0) return;
+            double top = text.localToScene(0, text.getInsets().getTop()).getY(), own = cb.localToScene(0, 0).getY() - cb.getTranslateY();
+            cb.setTranslateY(Math.round(top + lineHeight(text.getFont()) / 2 - own - cb.getHeight() / 2));
+        };
+        for (javafx.beans.Observable x : new javafx.beans.Observable[]{text.layoutYProperty(), text.heightProperty(), cb.layoutYProperty(),
+                cb.heightProperty(), text.fontProperty()}) {
+            x.addListener(o -> javafx.application.Platform.runLater(align));
+        }
+    }
+
+    private static double lineHeight(javafx.scene.text.Font f) {
+        MEASURE.setFont(f);
+        MEASURE.setText("Ag");
+        return MEASURE.getLayoutBounds().getHeight();
     }
 
     /**

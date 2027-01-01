@@ -42,12 +42,23 @@ final class PhaseFixtures {
     }
 
     /** Höherer TTR gewinnt 3:1 bzw. 3:0. */
+    /** Sind alle Spiele gespielt: nächste Runde bis zum Rundenvorschlag starten (#294); {@code false}, wenn es nicht weitergeht. */
+    static boolean nextSwissRound(Tournament t, PlayingClass c) {
+        if (t.swissRoundProblem(c) != null || t.swissRound(c) >= t.swissRounds(c)) return false;
+        t.startSwissRound(c, true);
+        return true;
+    }
+
     static void playAll(Tournament t, PlayingClass c) {
         for (int guard = 0; guard < 5000; guard++) {
             Match open = t.matchesOf(c).stream()
                     .filter(m -> m.isReady() && (m.getStatus() == MatchStatus.ACTIVE || m.getStatus() == MatchStatus.QUEUED))
                     .findFirst().orElse(null);
-            if (open == null) return;
+            if (open == null) {
+                // 1.28.0 (#294): im Schweizer System beginnt jede Runde auf Knopfdruck – hier bis zum Rundenvorschlag
+                if (!nextSwissRound(t, c)) return;
+                continue;
+            }
             play(t, open);
         }
     }

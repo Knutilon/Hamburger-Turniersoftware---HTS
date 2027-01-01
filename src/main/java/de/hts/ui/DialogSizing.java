@@ -97,7 +97,8 @@ final class DialogSizing {
         double height = Math.ceil(c.prefHeight(width)), frame = Math.max(0, w.getHeight() - sp.getHeight());
         boolean scrolls = height + frame > screen.getHeight();
         sp.setPrefViewportWidth(own + (scrolls ? 18 : 0));
-        sp.setPrefViewportHeight(height);
+        // 1.28.0 (#290): nie höher als der Bildschirm – sonst wird das Fenster gekürzt, die Leiste kommt und geht, und alles beginnt von vorn
+        sp.setPrefViewportHeight(Math.max(60, Math.min(height, Math.floor(screen.getHeight() - frame))));
         double side = Math.max(0, w.getWidth() - pane.getWidth());                       // breiter Titel: umbrechen statt hinausragen
         if (pane.prefWidth(-1) + side > screen.getWidth()) pane.setPrefWidth(screen.getWidth() - side);
     }
