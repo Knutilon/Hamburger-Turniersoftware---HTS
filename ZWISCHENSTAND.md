@@ -76,9 +76,10 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    Leiste aus sp.getWidth(); AS_NEEDED erst, wenn der Nutzer die Größe selbst ändert.
 2. **Ergebniseingabe breiter** (#300, Nutzer 01.01.2027: „mach doch standardisiert das Pop-up eher breiter“): content 820 statt 660, mit
    Zahlenfeld 1080 (alles nebeneinander), nie breiter als der Bildschirm; Aufgabe-Texte bis 470 breit.
-3. **Live-Seiten: Schweizer System und Badeni ohne Kachel** (#301, Nutzer 01.01.2027, für 1.28.1, NEUES SERVER-PAKET): statt der kleinen
-   Kachel „Antippen für die Tabelle“ (LiveServer.groupTile) die ganze Tabelle sofort offen, daneben die Spiele nach Runden (laufende
-   Runde mit Tischen oben, frühere mit Sätzen, Freilos am Ende); Handy untereinander; hell und dunkel. Aufbau ist mein VORSCHLAG.
+3. **Live-Seiten: Schweizer System und Badeni wie auf dem zweiten Bildschirm** (#301, Nutzer 01.01.2027, für 1.28.1, NEUES SERVER-PAKET): statt
+   der Kachel „Antippen für die Tabelle“ (LiveServer.groupTile) Aufbau wie SwissBoard (#292), „nur dass alle Runden angezeigt werden“:
+   links die ganze Tabelle, rechts die Ergebnisse aller Runden, neueste oben (laufende mit Tischen), Freilos am Ende; Handy
+   untereinander; hell und dunkel.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
