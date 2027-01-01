@@ -89,9 +89,10 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    einreihen, erst auf „Runde starten“ in der Klassenansicht. „Phase vorzeitig beenden“ entfällt dort, nach jeder beendeten Runde
    steht stattdessen „Klasse beenden“; keine Mindestzahl an Runden. „Weitere Runde“ wird damit überflüssig.
    OFFEN: auch für Badeni (Vorschlag: ja); Rundenvorschlag nur noch Anzeige (Vorschlag: ja).
-7. **QR-Code der Online-Anmeldung auf dem zweiten Bildschirm** (#295, Nutzer 01.01.2027): Schalter in „Live im Internet“ (Karte
-   „Online-Anmeldung“), eigene Seite im Wechsel der Präsentationsansicht mit großem Code, Uhrzeit, Turnier und Logo; läuft nur, solange
-   die Online-Anmeldung offen ist. Derselbe Schalter auch in der Liste der Präsentationsansicht.
+7. **QR-Codes auf dem zweiten Bildschirm: Livespielstand und Online-Anmeldung** (#295, Nutzer 01.01.2027: „mach bitte beides“, „als getrennte
+   Einstellungen“): zwei Schalter in „Live im Internet“ (Karte „Dieses Turnier veröffentlichen“ bzw. „Online-Anmeldung“), je eine
+   eigene Seite im Wechsel der Präsentationsansicht mit großem Code, Turnier und Logo. Livespielstand läuft, solange veröffentlicht
+   ist, Anmeldung nur, solange sie offen ist. Dieselben Schalter auch in der Liste der Präsentationsansicht.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
