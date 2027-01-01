@@ -70,7 +70,11 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
 Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.28.x)
 
-(leer)
+1. **FEHLER „Klasse bearbeiten“ zittert** (#303, Nutzer 01.01.2027, gemeldet mit 1.28.0; 1.28.1 noch bei 125 % und 1000 px Höhe): Korrektur geprüft
+   (49 Größen ruhig): DialogSizing.repeated – dieselbe Größe ohne neue Eingabe nie zweimal einstellen. Messprogramm erst nach 3 s zählen
+   lassen, sonst zählt das normale Öffnen mit.
+2. **Fenster „Klasse bearbeiten“ überarbeiten, neues Kriterium TTR von/bis** (#304, Nutzer 01.01.2027): Entwurf **Q1** im Design-Canvas (zweispaltig,
+   Umschalter, Erklärungen hinter „?“), Bestätigung des Nutzers steht aus. TTR wirkt wie Jahrgang (PlayingClass.fit: NO bzw. UNKNOWN ohne TTR).
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
