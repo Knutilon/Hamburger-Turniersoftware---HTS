@@ -93,6 +93,9 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    Einstellungen“): zwei Schalter in „Live im Internet“ (Karte „Dieses Turnier veröffentlichen“ bzw. „Online-Anmeldung“), je eine
    eigene Seite im Wechsel der Präsentationsansicht mit großem Code, Turnier und Logo. Livespielstand läuft, solange veröffentlicht
    ist, Anmeldung nur, solange sie offen ist. Dieselben Schalter auch in der Liste der Präsentationsansicht.
+8. **FEHLER Schalter und Text nicht auf gleicher Höhe** (#296, Nutzer 01.01.2027, Seite „Tische“, Spielzettel automatisch drucken): bei kleinem
+   Fenster sitzt der Schalter tiefer als der Text. Soll: erste Textzeile mittig zum Schalter, Folgezeilen bündig; für alle Schalter
+   (`Ui.schalter`), Bildprüfung misst die Höhe mit.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
