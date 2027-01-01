@@ -98,6 +98,11 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    zu stehen; Gebühren-Spalten, Zahlungsaktionen und Warnungen vor offenen Gebühren entfallen. Schon eingetragene Gebühren und
    Zahlungen bleiben gespeichert und sind nach dem Wiedereinschalten da. Vorhandene Turniere: an.
 
+Für die nächste Version vorgemerkt (kam während des „kompilieren“ von 1.28.0, nur „auf Liste“):
+
+- **Teilnehmende, mehrere Tage: je Tag ein Filter „offen“** (#298, Nutzer 01.01.2027): statt „Samstag offen“ und „Samstag angemeldet“ je
+  Turniertag ein Filter „Samstag offen“, „Sonntag offen“, „Montag offen“ mit Anzahl. „Alle“, „Später“ und „Abgemeldet“ bleiben.
+
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
 ## Backlog – NICHT kompilieren (Nutzer 18.11.2026 / 19.12.2026: bei KEINEM „kompilieren“ berücksichtigen, bis ein Punkt ausdrücklich in die Feature-Sammlung geholt wird)
