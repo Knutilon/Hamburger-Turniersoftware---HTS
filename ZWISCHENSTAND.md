@@ -76,6 +76,11 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    (Vorgabe); ab Ende des letzten Spiels über alle Klassen, im Doppel zählt, wer zuletzt gespielt hat. Warteschlange zeigt „Pause bis
    14:25“, kein automatischer Tisch, danach rückt das Spiel nach; von Hand möglich mit Hinweis. Zweiter Bildschirm und Live gleich.
    OFFEN: verschiedene Werte je Klasse (Vorschlag: Klasse des nächsten Spiels); Unterschreiten bei freiem Tisch (Vorschlag: nein).
+2. **FEHLER zitternde Fenster auf kleinen Bildschirmen** (#290, Nutzer 01.01.2027, seit 1.27.0): DialogSizing.measure gibt der Bildlauffläche
+   mehr Höhe als der Bildschirm hat, Größenberechnung läuft endlos (Neues Turnier, Ergebnisfenster mit Zahlenfeld, alle zu hohen
+   Fenster). Korrektur geprüft: setPrefViewportHeight auf screen.getHeight() - frame begrenzen. Zitter-Prüfung für alle Fenster ergänzen.
+3. **Präsentationsansicht: Bildschirm auswählen** (#291, Nutzer 01.01.2027): Auswahl Bildschirm 1, 2, 3 mit Auflösung, „Identifizieren“,
+   Startknopf nennt das Ziel, Wahl wird je Rechner gemerkt, Wechsel auch während der Anzeige.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
