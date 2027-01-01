@@ -72,29 +72,25 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 
 (Nutzer 01.01.2027: „dringende featureliste für 1.28.0 alle anderen features ins backlog“ – nur die folgenden Punkte.)
 
-1. **Mindestpause zwischen zwei Spielen einer Person** (#280, Nutzer 31.12.2026: „featureliste mindestpause“): Minuten je Klasse, 0 = keine
-   (Vorgabe); ab Ende des letzten Spiels über alle Klassen, im Doppel zählt, wer zuletzt gespielt hat. Warteschlange zeigt „Pause bis
-   14:25“, kein automatischer Tisch, danach rückt das Spiel nach; von Hand möglich mit Hinweis. Zweiter Bildschirm und Live gleich.
-   OFFEN: verschiedene Werte je Klasse (Vorschlag: Klasse des nächsten Spiels); Unterschreiten bei freiem Tisch (Vorschlag: nein).
-2. **FEHLER zitternde Fenster auf kleinen Bildschirmen** (#290, Nutzer 01.01.2027, seit 1.27.0): DialogSizing.measure gibt der Bildlauffläche
+1. **FEHLER zitternde Fenster auf kleinen Bildschirmen** (#290, Nutzer 01.01.2027, seit 1.27.0): DialogSizing.measure gibt der Bildlauffläche
    mehr Höhe als der Bildschirm hat, Größenberechnung läuft endlos (Neues Turnier, Ergebnisfenster mit Zahlenfeld, alle zu hohen
    Fenster). Korrektur geprüft: setPrefViewportHeight auf screen.getHeight() - frame begrenzen. Zitter-Prüfung für alle Fenster ergänzen.
-3. **Präsentationsansicht: Bildschirm auswählen** (#291, Nutzer 01.01.2027): Auswahl Bildschirm 1, 2, 3 mit Auflösung, „Identifizieren“,
+2. **Präsentationsansicht: Bildschirm auswählen** (#291, Nutzer 01.01.2027): Auswahl Bildschirm 1, 2, 3 mit Auflösung, „Identifizieren“,
    Startknopf nennt das Ziel, Wahl wird je Rechner gemerkt, Wechsel auch während der Anzeige.
-4. **Präsentationsansicht: Ergebnisse der letzten Runde** (#292, Nutzer 01.01.2027), Schweizer System und Badeni: neben der Tabelle die
+3. **Präsentationsansicht: Ergebnisse der letzten Runde** (#292, Nutzer 01.01.2027), Schweizer System und Badeni: neben der Tabelle die
    letzte beendete Runde mit Sätzen und Freilos. ENTSCHIEDEN: Entwürfe P1 (Schweizer System) und P2 (Badeni), nebeneinander (Nutzer:
    „Weg A passt für beide Systeme“); P3 (eigene Seite) verworfen. Große Felder blättern, Anordnung bleibt.
-5. **FEHLER Kopfzeile der Präsentationsansicht im Dunkelmodus** (#293, gefunden 01.01.2027): weiße Schrift auf hellem Grund (`.pres-bar` mit
+4. **FEHLER Kopfzeile der Präsentationsansicht im Dunkelmodus** (#293, gefunden 01.01.2027): weiße Schrift auf hellem Grund (`.pres-bar` mit
    -hts-navy); Leiste und Fortschrittsbalken brauchen dunkle Farben in hts-dunkel.css.
-6. **Schweizer System: „Runde starten“ und „Klasse beenden“** (#294, Nutzer 01.01.2027): nächste Runde nicht mehr automatisch auslosen und
+5. **Schweizer System: „Runde starten“ und „Klasse beenden“** (#294, Nutzer 01.01.2027): nächste Runde nicht mehr automatisch auslosen und
    einreihen, erst auf „Runde starten“ in der Klassenansicht. „Phase vorzeitig beenden“ entfällt dort, nach jeder beendeten Runde
    steht stattdessen „Klasse beenden“; keine Mindestzahl an Runden. „Weitere Runde“ wird damit überflüssig.
    OFFEN: auch für Badeni (Vorschlag: ja); Rundenvorschlag nur noch Anzeige (Vorschlag: ja).
-7. **QR-Codes auf dem zweiten Bildschirm: Livespielstand und Online-Anmeldung** (#295, Nutzer 01.01.2027: „mach bitte beides“, „als getrennte
+6. **QR-Codes auf dem zweiten Bildschirm: Livespielstand und Online-Anmeldung** (#295, Nutzer 01.01.2027: „mach bitte beides“, „als getrennte
    Einstellungen“): zwei Schalter in „Live im Internet“ (Karte „Dieses Turnier veröffentlichen“ bzw. „Online-Anmeldung“), je eine
    eigene Seite im Wechsel der Präsentationsansicht mit großem Code, Turnier und Logo. Livespielstand läuft, solange veröffentlicht
    ist, Anmeldung nur, solange sie offen ist. Dieselben Schalter auch in der Liste der Präsentationsansicht.
-8. **FEHLER Schalter und Text nicht auf gleicher Höhe** (#296, Nutzer 01.01.2027, Seite „Tische“, Spielzettel automatisch drucken): bei kleinem
+7. **FEHLER Schalter und Text nicht auf gleicher Höhe** (#296, Nutzer 01.01.2027, Seite „Tische“, Spielzettel automatisch drucken): bei kleinem
    Fenster sitzt der Schalter tiefer als der Text. Soll: erste Textzeile mittig zum Schalter, Folgezeilen bündig; für alle Schalter
    (`Ui.schalter`), Bildprüfung misst die Höhe mit.
 
@@ -130,6 +126,10 @@ NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weite
   Siegern, Teilnehmerzahl und Vereinswertung.
 - Turnierserie mit Gesamtwertung (Issue #289, Brainstorming 31.12.2026): Mehrere Turniere zählen zusammen, mit Punkten
   je Platz, z. B. für eine Vereins- oder Jugendserie.
+- **Mindestpause zwischen zwei Spielen einer Person** (#280, Nutzer 31.12.2026: „featureliste mindestpause“; 01.01.2027 ins Backlog verschoben): Minuten je Klasse, 0 = keine
+  (Vorgabe); ab Ende des letzten Spiels über alle Klassen, im Doppel zählt, wer zuletzt gespielt hat. Warteschlange zeigt „Pause bis
+  14:25“, kein automatischer Tisch, danach rückt das Spiel nach; von Hand möglich mit Hinweis. Zweiter Bildschirm und Live gleich.
+  OFFEN: verschiedene Werte je Klasse (Vorschlag: Klasse des nächsten Spiels); Unterschreiten bei freiem Tisch (Vorschlag: nein).
 - (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
 
 ## Entfallen (Nutzer 18.11.2026: Ansatz über gemieteten Hetzner-Server CX23 statt dessen)
