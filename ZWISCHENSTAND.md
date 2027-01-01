@@ -81,6 +81,10 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    Fenster). Korrektur geprüft: setPrefViewportHeight auf screen.getHeight() - frame begrenzen. Zitter-Prüfung für alle Fenster ergänzen.
 3. **Präsentationsansicht: Bildschirm auswählen** (#291, Nutzer 01.01.2027): Auswahl Bildschirm 1, 2, 3 mit Auflösung, „Identifizieren“,
    Startknopf nennt das Ziel, Wahl wird je Rechner gemerkt, Wechsel auch während der Anzeige.
+4. **Präsentationsansicht: Ergebnisse der letzten Runde** (#292, Nutzer 01.01.2027), Schweizer System und Badeni: neben der Tabelle die
+   letzte beendete Runde mit Sätzen und Freilos. Entwürfe P1, P2 (nebeneinander), P3 (eigene Seite) im Canvas; AUSWAHL OFFEN.
+5. **FEHLER Kopfzeile der Präsentationsansicht im Dunkelmodus** (#293, gefunden 01.01.2027): weiße Schrift auf hellem Grund (`.pres-bar` mit
+   -hts-navy); Leiste und Fortschrittsbalken brauchen dunkle Farben in hts-dunkel.css.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
