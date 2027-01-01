@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.28.0 (01.01.2027)
+# Zwischenstand HTS 1.28.1 (01.01.2027)
 
 NEUE SITZUNG: Werkzeuge liegen seit 24.12.2026 im Ordner `werkzeuge/` (Anleitung und Checkliste: `werkzeuge/LIESMICH.md`,
 Einrichten: `werkzeuge/einrichten.sh`). Ältere Pfade weiter unten ($S/…, /home/claude/work/shot…) sind nur noch Verlauf.
@@ -70,16 +70,7 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
 Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.28.x)
 
-1. **FEHLER Fenster zittern in Grenzfällen weiter** (#299, Nutzer 01.01.2027 „prüfst du ob der Bildschirm bei der Ergebniseingabe immer noch
-   zittert“): Ist das Fenster fast so hoch wie der Bildschirm, kommt und geht die senkrechte Leiste (AS_NEEDED) endlos. Korrektur geprüft
-   (90 Bildschirmgrößen): in DialogSizing.measure setVbarPolicy(scrolls ? ALWAYS : NEVER), Rand der Bildlauffläche mitrechnen, Breite ohne
-   Leiste aus sp.getWidth(); AS_NEEDED erst, wenn der Nutzer die Größe selbst ändert.
-2. **Ergebniseingabe breiter** (#300, Nutzer 01.01.2027: „mach doch standardisiert das Pop-up eher breiter“): content 820 statt 660, mit
-   Zahlenfeld 1080 (alles nebeneinander), nie breiter als der Bildschirm; Aufgabe-Texte bis 470 breit.
-3. **Live-Seiten: Schweizer System und Badeni wie auf dem zweiten Bildschirm** (#301, Nutzer 01.01.2027, für 1.28.1, NEUES SERVER-PAKET): statt
-   der Kachel „Antippen für die Tabelle“ (LiveServer.groupTile) Aufbau wie SwissBoard (#292), „nur dass alle Runden angezeigt werden“:
-   links die ganze Tabelle, rechts die Ergebnisse aller Runden, neueste oben (laufende mit Tischen), Freilos am Ende; Handy
-   untereinander; hell und dunkel.
+(leer)
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
@@ -138,6 +129,9 @@ NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weite
 
 ## Umgesetzt
 
+- 1.28.1 umgesetzt (01.01.2027, Nutzer: „28.1. kompilieren“): #299 bis #301, NEUES SERVER-PAKET. Technik: DialogSizing entscheidet einmal,
+  ob gescrollt wird (Leiste ALWAYS bzw. NEVER, AS_NEEDED erst nach Größenänderung durch den Nutzer); ResultDialog 820 bzw. mit
+  Zahlenfeld 1080 breit; LiveServer.swissBoard statt groupTile (Reihenfolge aus ShownResults, Freilose/Buchholz/Bälle rechnet der Server).
 - 1.28.0 umgesetzt (01.01.2027, Nutzer: „kompilieren“): #290 bis #298, kein Server-Update nötig. Technik: Tournament.startSwissRound /
   swissRoundProblem / RepeatNeeded statt automatischem advanceSwiss; isPhaseComplete gilt im Schweizer System nach jeder Runde,
   finishClass setzt swissRounds auf die gespielten Runden. SwissBoard (Tabelle und letzte Runde), PresentationScreens (Wahl je Rechner,

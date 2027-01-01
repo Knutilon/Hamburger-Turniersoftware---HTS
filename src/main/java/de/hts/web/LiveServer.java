@@ -413,6 +413,11 @@ public final class LiveServer {
             .kk .ks{display:flex;justify-content:space-between;gap:10px;color:#5f6874;font-size:13px;margin:2px 0 7px}.kk .bar{height:6px;margin:0 0 9px;border-radius:3px}.kk .bar i{height:6px;border-radius:3px;background:#1fb574}
             .kk a.kn{position:relative;z-index:1;display:flex;align-items:center;gap:11px;background:#e4f7ef;border-radius:10px;padding:7px 10px;margin-bottom:6px;color:inherit;text-decoration:none;font-weight:700}.kk .kn span{flex:none;min-width:32px;height:32px;padding:0 6px;border-radius:9px;background:#187250;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}.kk .kn span.lg{font-size:12px;max-width:96px;height:auto;min-height:32px;text-align:center}
             .kk a.kz{position:relative;z-index:1;display:flex;gap:8px;align-items:baseline;padding:5px 0;color:inherit;text-decoration:none;font-size:14px}.kk .kz small{flex:none;width:84px}.kk .kz span{flex:1;min-width:0}.kk .kz b.e{color:#125c40}
+            .sw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}.swr{display:grid;gap:14px}@media(min-width:980px){.sw{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}}
+            .sw .gh{align-items:baseline;padding-bottom:8px}.swx{overflow-x:auto}.swt td:first-child,.swt th:first-child{text-align:center;padding-left:8px;width:42px}.md{display:inline-block;min-width:26px;line-height:26px;border-radius:999px;font-style:normal;text-align:center;color:#3d2e00}.md1{background:#e9c44a}.md2{background:#cfd4dc}.md3{background:#d79a62}
+            .gc .sg{display:block;color:inherit;text-decoration:none;border-top:1px solid #e4e6ea;padding:5px 6px}.sp1{display:flex;align-items:center;gap:10px;min-height:28px;padding:0 9px;border-radius:8px}.sp1 b{flex:1;min-width:0;font-weight:400;overflow-wrap:anywhere}.sp1.w b{font-weight:700}.sp1.w{background:#d6f3e6}.sp1 strong{min-width:18px;text-align:right;font-size:17px}.sp1.w strong{color:#125c40}
+            .st1{display:flex;gap:3px;color:#5f6874;font-size:13px}.st1 i,.st1 em{min-width:20px;text-align:right;font-style:normal}.st1 em{font-weight:700;color:#1f2933}.sg.mine,.sp1.mine{box-shadow:inset 3px 0 0 #1fb574}
+            @media(max-width:559px){.swx{padding-right:6px}.swt .ba{display:none}.swt td,.swt th{padding-left:4px;padding-right:4px}.swt td:last-child,.swt th:last-child{padding-right:10px}}
             """ + LiveServer.DARK_CSS;
 
     /**
@@ -440,6 +445,7 @@ public final class LiveServer {
             .gc,.kr,.tb1,.nk,.kk{background:#1f252c;border-color:#3a424c}.gc.run2,.km.run{border-color:#5fd3a8}.km.run{background:#1f252c;color:#e3e8ec}.gc td,.gc th,.gf,.gc .ml,.tr{border-top-color:#2f363e}.kr h3{color:#f3f5f7}
             .run2 .gf,.kk a.kn{background:#173d30}.km .s.w{background:#1f4a3a}.km.bye{background:#2a3139;border-color:transparent}.tr.fr .nr{background:#2a3139;color:#a3adb8}
             .ex em,.gc tr.up td:first-child,.gf .nw b,.gf button,.nk em,.kk .kz b.e{color:#8fe3c9}.gf button{background:none}.kk .kh i{border-color:#8fe3c9}.tr .nr,.kk .kn span{background:#1f8560}
+            .gc .sg{border-top-color:#2f363e}.sp1.w{background:#1f4a3a}.sp1.w strong{color:#8fe3c9}.st1{color:#a3adb8}.st1 em{color:#f3f5f7}
             @media(max-width:699px){.th1 .stp{background:none;color:#a3adb8}.tr .c,.tr .c small{color:#a3adb8}}}
             """;
 
@@ -982,15 +988,15 @@ public final class LiveServer {
         ms.removeIf(t::isInactiveMatch);
         ms.sort(Comparator.comparingInt(Match::getNumber));
         TournamentMode mode = phase.getMode();
-        if (mode == TournamentMode.GROUPS || mode == TournamentMode.PLACEMENT || mode == TournamentMode.SWISS) {
+        if (mode == TournamentMode.SWISS && !phase.getGroups().isEmpty()) {
+            b.append(swissBoard(phase, ms, person));
+        } else if (mode == TournamentMode.GROUPS || mode == TournamentMode.PLACEMENT) {
             if (mode == TournamentMode.GROUPS) b.append(exemptCard(phase, person));            // 1.9.0 (#161)
-            b.append(mode == TournamentMode.SWISS ? "<div class=\"grid\">" : "<div class=\"g3\">");
+            b.append("<div class=\"g3\">");
             Map<String, Integer> marks = t.advanceMarks(phase);
-            int groups = mode == TournamentMode.SWISS ? Math.min(1, phase.getGroups().size()) : phase.getGroups().size();
-            for (int g = 0; g < groups; g++) {
+            for (int g = 0; g < phase.getGroups().size(); g++) {
                 final int gi = g;
-                List<Match> gm = mode == TournamentMode.SWISS ? ms : ms.stream().filter(m -> m.getGroupIndex() == gi).toList();
-                b.append(mode == TournamentMode.SWISS ? groupTile(phase, g, "Tabelle", gm, person) : groupCard(phase, g, gm, marks, person));
+                b.append(groupCard(phase, g, ms.stream().filter(m -> m.getGroupIndex() == gi).toList(), marks, person));
             }
             b.append("</div>");
             if (mode == TournamentMode.PLACEMENT) {
@@ -1281,28 +1287,88 @@ public final class LiveServer {
         return b.append("</div></div>").toString();
     }
 
-    /** Kachel (Schweizer System): zu → Status, Fortschritt, Erster; 1× antippen → Tabelle; „Spiele anzeigen“ → Spiele. */
-    private String groupTile(PlayingClass phase, int g, String title, List<Match> gm, String person) {
-        long counted = gm.stream().filter(m -> m.getStatus() != MatchStatus.CANCELLED).count();
-        long done = gm.stream().filter(m -> m.getStatus() == MatchStatus.DONE).count();
-        boolean running = gm.stream().anyMatch(m -> m.getStatus().atTable());
-        String status = !phase.isStarted() ? "<span class=\"chip wait\">wartet</span>"
-                : counted > 0 && done == counted ? "<span class=\"chip done\">beendet</span>"
-                : running || done > 0 ? "<span class=\"chip run\">läuft</span>" : "<span class=\"chip wait\">wartet</span>";
-        List<GroupStanding.Row> rows = ShownResults.table(t, phase, g);
-        String lead = rows.isEmpty() || done == 0 ? "noch keine Ergebnisse" : "1. " + esc(rows.get(0).entrant().name());
-        int pct = counted == 0 ? 0 : (int) Math.round(100.0 * done / counted);
-        StringBuilder b = new StringBuilder("<div class=\"tile\" data-key=\"").append(esc(phase.getName())).append('|').append(g).append("\">")
-                .append("<div class=\"th\"><b>").append(esc(title)).append("</b>").append(status).append("</div>")
-                .append("<div class=\"bar\"><i style=\"width:").append(pct).append("%\"></i></div><div class=\"muted\">").append(done)
-                .append(" von ").append(counted).append(" Spielen</div><div class=\"lead\">").append(lead).append("</div>")
-                .append("<div class=\"muted more\">Antippen für die Tabelle</div>")
-                .append("<div class=\"tb\">").append(standingsTable(phase, g, person));
-        String label = "Spiele anzeigen (" + counted + ")";
-        b.append("<button type=\"button\" class=\"gm\" data-l=\"").append(esc(label)).append("\">").append(esc(label)).append("</button></div>");
-        b.append("<div class=\"ml\">");
-        for (Match m : gm) b.append(matchLine(m, person));
+    /**
+     * 1.28.1 (#301): Schweizer System und Badeni wie auf dem zweiten Bildschirm – links die ganze Tabelle, rechts die Ergebnisse aller
+     * Runden, die neueste oben; auf schmalen Geräten untereinander.
+     */
+    private String swissBoard(PlayingClass c, List<Match> ms, String person) {
+        boolean badeni = c.isBadeni(), team = t.rootOf(c).isTeam();
+        int now = t.swissRound(c);
+        java.util.function.IntFunction<List<Match>> of = r -> ms.stream().filter(m -> m.getRound() == r).toList();
+        List<Match> cur = of.apply(now);
+        long done = cur.stream().filter(m -> m.getStatus() == MatchStatus.DONE).count(), all = cur.stream().filter(m -> m.getStatus() != MatchStatus.CANCELLED).count();
+        String stand = !c.isStarted() ? "noch nicht gestartet" : done == all ? "nach Runde " + now
+                : done > 0 ? done + " von " + all + (all == 1 ? " Spiel" : " Spielen") + " der Runde " + now + " beendet" : now > 1 ? "nach Runde " + (now - 1) : "vor der ersten Runde";
+        // Reihenfolge und Plätze kommen fertig aus HTS; Freilose, Buchholz und Bälle ergänzt der Server
+        Map<String, GroupStanding.Row> full = new java.util.HashMap<>();
+        for (GroupStanding.Row r : t.standings(c, 0)) full.put(r.entrant().id(), r);
+        StringBuilder b = new StringBuilder("<div class=\"sw\"><section class=\"gc swt\"><div class=\"gh\"><b>Tabelle</b><small>").append(esc(stand)).append("</small></div>")
+                .append("<div class=\"swx\"><table><tr><th>Pl.</th><th>").append(team ? "Team" : "Name").append("</th><th class=\"n\">Siege</th>")
+                .append(badeni ? "<th class=\"n\">" + (team ? "Ø TTR" : "TTR") + "</th>" : "").append("<th class=\"n\">Spiele</th><th class=\"n\">")
+                .append(team ? "Partien" : "Sätze").append("</th>").append(team ? "" : "<th class=\"n ba\">Bälle</th>")
+                .append(badeni ? "" : "<th class=\"n\">BHZ</th><th class=\"n\">FBHZ</th>").append("</tr>");
+        for (GroupStanding.Row r : ShownResults.table(t, c, 0)) {
+            GroupStanding.Row f = full.getOrDefault(r.entrant().id(), r);
+            boolean medal = r.played() > 0 && r.place() <= 3;
+            b.append("<tr").append(person != null && involves(r.entrant(), person) ? " class=\"mine\"" : "").append("><td>")
+                    .append(medal ? "<i class=\"md md" + r.place() + "\">" + r.place() + "</i>" : String.valueOf(r.place())).append("</td><td><b>").append(esc(r.entrant().name())).append("</b>")
+                    .append(r.entrant().detail() == null || r.entrant().detail().isBlank() ? "" : " <small>" + esc(r.entrant().detail()) + "</small>")
+                    .append("</td><td class=\"n\"><b>").append(f.score()).append("</b></td>");
+            if (badeni) b.append("<td class=\"n\">").append(r.entrant().ttr() == null ? "–" : r.entrant().ttr()).append("</td>");
+            b.append("<td class=\"n\">").append(r.won()).append(':').append(r.lost()).append("</td><td class=\"n\">").append(r.setsWon()).append(':').append(r.setsLost()).append("</td>");
+            if (!team) b.append("<td class=\"n ba\">").append(f.pointsWon()).append(':').append(f.pointsLost()).append("</td>");
+            if (!badeni) b.append("<td class=\"n\">").append(f.buchholz() == null ? "–" : f.buchholz()).append("</td><td class=\"n\">")
+                    .append(f.fineBuchholz() == null ? "–" : f.fineBuchholz()).append("</td>");
+            b.append("</tr>");
+        }
+        b.append("</table></div></section><div class=\"swr\">");
+        for (int r = now; r >= 1; r--) {
+            List<Match> games = of.apply(r);
+            long d = games.stream().filter(m -> m.getStatus() == MatchStatus.DONE).count(), n = games.stream().filter(m -> m.getStatus() != MatchStatus.CANCELLED).count();
+            b.append("<section class=\"gc").append(d < n && c.isStarted() ? " run2" : "").append("\"><div class=\"gh\"><b>Runde ").append(r).append("</b><small>")
+                    .append(!c.isStarted() ? "ausgelost" : d == n ? "beendet" : d + " von " + n + (n == 1 ? " Spiel" : " Spielen") + " beendet").append("</small></div>");
+            for (Match m : games) b.append(swissGame(m, person));
+            List<String> byes = c.getSwissByes();
+            String bye = r <= byes.size() ? byes.get(r - 1) : null;
+            GroupStanding.Row free = bye == null ? null : full.get(bye);
+            if (free != null) {
+                b.append("<div class=\"sg\"><div class=\"sp1").append(person != null && involves(free.entrant(), person) ? " mine" : "").append("\"><b>").append(esc(free.entrant().name()))
+                        .append("</b><small>Freilos</small></div></div>");
+            }
+            b.append("</section>");
+        }
         return b.append("</div></div>").toString();
+    }
+
+    /** Ein Spiel als zwei Zeilen: Name, Sätze, Satzverhältnis; der Gewinner grün. Noch nicht gespielt: Tisch bzw. Stand. */
+    private String swissGame(Match m, String person) {
+        boolean done = m.getStatus() == MatchStatus.DONE;
+        StringBuilder b = new StringBuilder("<a class=\"sg").append(person != null && t.personsOf(m).contains(person) ? " mine" : "").append("\" href=\"").append(matchHref(m)).append("\">");
+        for (int side = 1; side <= 2; side++) {
+            String id = side == 1 ? m.getA() : m.getB();
+            boolean won = done && id != null && id.equals(m.winner());
+            b.append("<div class=\"sp1").append(won ? " w" : "").append("\"><b>").append(nameOf(m, id)).append("</b>");
+            if (done) {
+                if (m.getRetired() == side) b.append("<small>").append(m.isNoShow() ? "nicht angetreten" : m.hasPlayedSets() ? "Aufgabe" : "kampflos").append("</small>");
+                if (m.getRetired() == 0 || m.hasPlayedSets()) {
+                    b.append("<span class=\"st1\">");
+                    for (int[] p : m.getPoints()) {
+                        int mine = p[side - 1], other = p[2 - side];
+                        b.append(mine > other ? "<em>" + mine + "</em>" : "<i>" + mine + "</i>");
+                    }
+                    b.append("</span>");
+                }
+                Integer sets = side == 1 ? m.getSetsA() : m.getSetsB();
+                b.append("<strong>").append(m.isVoided() || sets == null ? "–" : sets).append("</strong>");
+            } else if (side == 1) {
+                String at = m.getStatus().atTable() && m.getTable() != null ? "<span class=\"chip run\">" + esc(t.tableName(m.getTable())) + "</span>"
+                        : m.getStatus() == MatchStatus.CANCELLED ? "<span class=\"chip\">nicht gespielt</span>"
+                        : m.getStatus() == MatchStatus.QUEUED ? "<span class=\"chip queue\">" + (m.isDeferred() ? "zurückgestellt" : "eingereiht") + "</span>" : "<span class=\"chip\">geplant</span>";
+                b.append(at);
+            }
+            b.append("</div>");
+        }
+        return b.append("</a>").toString();
     }
 
     private String resultBody(PlayingClass root) {

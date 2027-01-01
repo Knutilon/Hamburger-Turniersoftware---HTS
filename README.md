@@ -25,6 +25,15 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.28.1
+
+- **Live-Seiten im Schweizer System und nach Badeni:** Statt einer kleinen Kachel steht jetzt links die ganze Tabelle und rechts stehen
+  die Ergebnisse aller Runden mit allen Sätzen, die neueste oben. Auf dem Handy stehen die Runden unter der Tabelle. Dafür muss der
+  Live-Server auf 1.28.1 aktualisiert werden.
+- **Ergebniseingabe:** Das Fenster ist breiter und dadurch niedriger. Mit Zahlenfeld steht alles nebeneinander.
+- **Behoben:** Fenster konnten noch zittern, wenn sie fast genau so hoch waren wie der Bildschirm, zum Beispiel bei der
+  Ergebniseingabe.
+
 ## Neu in 1.28.0
 
 - **Schweizer System und Badeni – Runden auf Knopfdruck:** Die nächste Runde beginnt erst mit „Runde starten“. Nach jeder beendeten

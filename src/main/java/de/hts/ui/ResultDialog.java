@@ -138,7 +138,7 @@ public final class ResultDialog extends Dialog<ResultDialog.Result> {
         absentB.setText(nameB + " ist nicht angetreten");
         for (RadioButton rb : new RadioButton[]{retireA, retireB, absentA, absentB}) {
             rb.setWrapText(true);
-            rb.setMaxWidth(330);
+            rb.setMaxWidth(470);
             rb.setMinHeight(Region.USE_PREF_SIZE);
         }
         noRetire.setSelected(true);
@@ -152,7 +152,7 @@ public final class ResultDialog extends Dialog<ResultDialog.Result> {
                 : "Die Partei scheidet aus: Ihre übrigen Spiele dieser Phase gehen kampflos an die Gegner."));
         retireHint.getStyleClass().add("hint");
         retireHint.setWrapText(true);
-        retireHint.setMaxWidth(330);
+        retireHint.setMaxWidth(470);
         retireHint.setMinHeight(Region.USE_PREF_SIZE);
         VBox retireBox = new VBox(4, retireLabel, noRetire, retireA, retireB, absentA, absentB, retireHint);
 
@@ -172,7 +172,10 @@ public final class ResultDialog extends Dialog<ResultDialog.Result> {
         VBox content = new VBox(12, inputs, summary, error, hint);
         content.setPadding(new Insets(10));
         content.setAlignment(Pos.TOP_LEFT);
-        content.setPrefWidth(doublesMatch ? 760 : 660);
+        // 1.28.1 (#300): breiter, damit das Fenster niedrig bleibt; mit Zahlenfeld stehen Sätze, Aufgabe und Zahlenfeld nebeneinander
+        double room = (owner == null ? javafx.stage.Screen.getPrimary() : javafx.stage.Screen.getScreensForRectangle(owner.getX() + owner.getWidth() / 2,
+                owner.getY() + owner.getHeight() / 2, 1, 1).stream().findFirst().orElse(javafx.stage.Screen.getPrimary())).getVisualBounds().getWidth() - 60;
+        content.setPrefWidth(Math.max(660, Math.min(room, pad.isVisible() ? 1080 : 820)));
         getDialogPane().setContent(content);
 
         // vorhandenes Ergebnis übernehmen (Korrektur)

@@ -93,9 +93,13 @@ final class DialogSizing {
         if (!(pane.getContent() instanceof javafx.scene.control.ScrollPane sp) || !(sp.getContent() instanceof Region c)
                 || !sp.getStyleClass().contains("dialog-scroll")) return;
         double own = Math.ceil(Math.max(c.prefWidth(-1), c.minWidth(-1)));
-        double width = Math.max(own, sp.getViewportBounds().getWidth());
-        double height = Math.ceil(c.prefHeight(width)), frame = Math.max(0, w.getHeight() - sp.getHeight());
-        boolean scrolls = height + frame > screen.getHeight();
+        double width = Math.max(own, sp.getWidth() - sp.getInsets().getLeft() - sp.getInsets().getRight() - 18);
+        double height = Math.ceil(c.prefHeight(width)), frame = Math.max(0, w.getHeight() - sp.getHeight())
+                + sp.getInsets().getTop() + sp.getInsets().getBottom();
+        // 1.28.1 (#299): Ob gescrollt wird, steht nach dieser Rechnung fest. Erschiene die Leiste nach Bedarf, änderte sie die Breite und
+        // damit die Höhe des Inhalts – in Grenzfällen wechselte die Größe dann ohne Ende.
+        boolean scrolls = height + frame + 2 > screen.getHeight();
+        sp.setVbarPolicy(scrolls ? javafx.scene.control.ScrollPane.ScrollBarPolicy.ALWAYS : javafx.scene.control.ScrollPane.ScrollBarPolicy.NEVER);
         sp.setPrefViewportWidth(own + (scrolls ? 18 : 0));
         // 1.28.0 (#290): nie höher als der Bildschirm – sonst wird das Fenster gekürzt, die Leiste kommt und geht, und alles beginnt von vorn
         sp.setPrefViewportHeight(Math.max(60, Math.min(height, Math.floor(screen.getHeight() - frame))));
@@ -114,7 +118,13 @@ final class DialogSizing {
             }
             if (!(w.getProperties().containsKey("hts.sizeWatch"))) {
                 w.getProperties().put("hts.sizeWatch", Boolean.TRUE);
-                javafx.beans.value.ChangeListener<Number> watch = (o, a, b) -> { if (!state[0]) state[1] = true; };
+                javafx.beans.value.ChangeListener<Number> watch = (o, a, b) -> {
+                    if (state[0] || state[1]) return;
+                    state[1] = true;
+                    if (pane.getContent() instanceof javafx.scene.control.ScrollPane sp && sp.getStyleClass().contains("dialog-scroll")) {
+                        sp.setVbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.AS_NEEDED);
+                    }
+                };
                 w.widthProperty().addListener(watch);
                 w.heightProperty().addListener(watch);
                 // 1.23.0: Manche Systeme melden die neue Größe erst später – dann nachziehen
@@ -126,6 +136,9 @@ final class DialogSizing {
             try {
                 Rectangle2D screen = screenOf(w);
                 if (state[1]) {
+                    if (pane.getContent() instanceof javafx.scene.control.ScrollPane sp && sp.getStyleClass().contains("dialog-scroll")) {
+                        sp.setVbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.AS_NEEDED);
+                    }
                     // Nutzer hat die Größe selbst gewählt: nicht zurücksetzen, nur bei zu wenig Höhe mitwachsen
                     double need = pane.prefHeight(pane.getWidth()) + (w.getHeight() - pane.getHeight());
                     if (need > w.getHeight()) w.setHeight(Math.min(need, screen.getHeight()));

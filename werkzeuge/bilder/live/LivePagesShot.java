@@ -67,6 +67,8 @@ public class LivePagesShot {
         t.setThirdPlace(ko, true);
         PlayingClass ch = cls(t, "Herren C Einzel", ps.subList(0, 13));
         t.drawSwiss(ch, true, new Random(3));
+        PlayingClass bad = cls(t, "Erwachsene Einzel", ps.subList(4, 16));
+        t.drawBadeni(bad, new Random(3));
         PlayingClass ende = cls(t, "Mädchen 13 Einzel", ps.subList(16, 24));
         t.drawKnockout(ende, true, new Random(3));
         PlayingClass gk = cls(t, "Jugend 13 Einzel", ps.subList(8, 24));
@@ -88,13 +90,19 @@ public class LivePagesShot {
         t.startClass(g);
         play(t, g, 23);
         t.startClass(ch);
-        play(t, ch, 5);
+        play(t, ch, 99);
+        t.startSwissRound(ch, true);
+        play(t, ch, 99);
+        t.startSwissRound(ch, true);
+        play(t, ch, 2);
+        t.startClass(bad);
+        play(t, bad, 99);
         if (!p2.isStarted()) t.startClass(p2);
         play(t, p2, 2);
         Tournament s = TournamentFile.readForServer(new ByteArrayInputStream(TournamentFile.publishBytes(t)));
         LiveServer v = LiveServer.forTest(s).home(() -> "/");
         Object[][] pages = {{"gruppen", "classPage", "Jugend 15 Einzel", null}, {"ko", "classPage", "Mädchen 15 Einzel", null}, {"gruppen-ko", "classPage", "Jugend 13 Einzel", "1"},
-                {"schweizer", "classPage", "Herren C Einzel", null}, {"ergebnis", "classPage", "Mädchen 13 Einzel", "e"}, {"vorher", "classPage", "Senioren Einzel", null}};
+                {"schweizer", "classPage", "Herren C Einzel", null}, {"badeni", "classPage", "Erwachsene Einzel", null}, {"ergebnis", "classPage", "Mädchen 13 Einzel", "e"}, {"vorher", "classPage", "Senioren Einzel", null}};
         var cp = LiveServer.class.getDeclaredMethod("classPage", String.class, String.class);
         var tp = LiveServer.class.getDeclaredMethod("tablesPage", boolean.class);
         cp.setAccessible(true);
