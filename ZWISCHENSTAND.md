@@ -93,6 +93,10 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 7. **FEHLER Schalter und Text nicht auf gleicher Höhe** (#296, Nutzer 01.01.2027, Seite „Tische“, Spielzettel automatisch drucken): bei kleinem
    Fenster sitzt der Schalter tiefer als der Text. Soll: erste Textzeile mittig zum Schalter, Folgezeilen bündig; für alle Schalter
    (`Ui.schalter`), Bildprüfung misst die Höhe mit.
+8. **Gebührenabrechnung freiwillig** (#297, Nutzer 01.01.2027: „mit umsetzen bei kompilieren“): Schalter „Gebührenabrechnung aktiv“ beim
+   Anlegen des Turniers und auf der Seite „Teilnehmende“. An: wie bisher. Aus: „angemeldet“ reicht, um in den Klassen unter „Verfügbar“
+   zu stehen; Gebühren-Spalten, Zahlungsaktionen und Warnungen vor offenen Gebühren entfallen. Schon eingetragene Gebühren und
+   Zahlungen bleiben gespeichert und sind nach dem Wiedereinschalten da. Vorhandene Turniere: an.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
