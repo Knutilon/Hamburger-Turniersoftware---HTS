@@ -82,7 +82,8 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 3. **Präsentationsansicht: Bildschirm auswählen** (#291, Nutzer 01.01.2027): Auswahl Bildschirm 1, 2, 3 mit Auflösung, „Identifizieren“,
    Startknopf nennt das Ziel, Wahl wird je Rechner gemerkt, Wechsel auch während der Anzeige.
 4. **Präsentationsansicht: Ergebnisse der letzten Runde** (#292, Nutzer 01.01.2027), Schweizer System und Badeni: neben der Tabelle die
-   letzte beendete Runde mit Sätzen und Freilos. Entwürfe P1, P2 (nebeneinander), P3 (eigene Seite) im Canvas; AUSWAHL OFFEN.
+   letzte beendete Runde mit Sätzen und Freilos. ENTSCHIEDEN: Entwürfe P1 (Schweizer System) und P2 (Badeni), nebeneinander (Nutzer:
+   „Weg A passt für beide Systeme“); P3 (eigene Seite) verworfen. Große Felder blättern, Anordnung bleibt.
 5. **FEHLER Kopfzeile der Präsentationsansicht im Dunkelmodus** (#293, gefunden 01.01.2027): weiße Schrift auf hellem Grund (`.pres-bar` mit
    -hts-navy); Leiste und Fortschrittsbalken brauchen dunkle Farben in hts-dunkel.css.
 6. **Schweizer System: „Runde starten“ und „Klasse beenden“** (#294, Nutzer 01.01.2027): nächste Runde nicht mehr automatisch auslosen und
