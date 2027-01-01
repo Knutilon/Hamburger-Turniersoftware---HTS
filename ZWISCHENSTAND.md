@@ -70,6 +70,8 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
 Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.27.x)
 
+(Nutzer 01.01.2027: „dringende featureliste für 1.28.0 alle anderen features ins backlog“ – nur die folgenden Punkte.)
+
 1. **Mindestpause zwischen zwei Spielen einer Person** (#280, Nutzer 31.12.2026: „featureliste mindestpause“): Minuten je Klasse, 0 = keine
    (Vorgabe); ab Ende des letzten Spiels über alle Klassen, im Doppel zählt, wer zuletzt gespielt hat. Warteschlange zeigt „Pause bis
    14:25“, kein automatischer Tisch, danach rückt das Spiel nach; von Hand möglich mit Hinweis. Zweiter Bildschirm und Live gleich.
@@ -86,6 +88,27 @@ NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weite
   zu bestätigen) – erst auf Zuruf.
 - ENGLISCHE OBERFLÄCHE (Issue #227, Nutzer 16.12.2026): Deutsch/Englisch für HTS (Reiter „Programm“) und Live-Seite
   (Sprachwahl, Standard nach Browser); Texte in Sprachdateien; PDFs in der gewählten Sprache; Begriffe nach ITTF.
+- Zeitprognose: voraussichtliches Ende je Klasse (Issue #281, Brainstorming 31.12.2026): HTS misst die Dauer der
+  gespielten Spiele und rechnet hoch, wann eine Klasse endet („endet etwa 16:40 Uhr“), auch für mehr oder weniger
+  Tische. Vor dem Start zeigt sie, ob der Zeitplan mit den vorhandenen Tischen aufgeht.
+- Benachrichtigung aufs Handy: „Du bist gleich dran“ (Issue #282, Brainstorming 31.12.2026): Auf der Live-Seite „Meine
+  Spiele“ lässt sich „Bescheid sagen“ einschalten; gemeldet werden „Du bist gleich dran“ und der Tisch. Braucht ein
+  Server-Update; nicht jedes Handy unterstützt es gleich gut.
+- Ansage per Sprachausgabe (Issue #283, Brainstorming 31.12.2026): Der Laptop sagt Paarung und Tisch über die
+  Hallenanlage an, „zweiter Aufruf“ auf Knopfdruck.
+- Aufruf-Uhr: Hinweis, wenn ein Spiel nicht beginnt (Issue #284, Brainstorming 31.12.2026): Ist ein aufgerufenes Spiel
+  nach einer einstellbaren Zeit (z. B. 5 Minuten) nicht begonnen, wird die Tischkarte gelb; von dort geht es direkt zu
+  „nicht angetreten“.
+- Schiedsrichter einteilen (Issue #285, Brainstorming 31.12.2026): HTS schlägt Verlierer des letzten Spiels am Tisch
+  oder Spielfreie der Gruppe als Schiedsrichter vor und druckt den Namen auf den Zettel.
+- Letzten Schritt rückgängig machen (Issue #286, Brainstorming 31.12.2026): Der letzte Schritt lässt sich
+  zurücknehmen, z. B. ein falscher Tisch oder eine falsche Zuordnung.
+- Siegerehrung auf dem zweiten Bildschirm (Issue #287, Brainstorming 31.12.2026): Die Plätze 3, 2 und 1 erscheinen
+  nacheinander groß auf dem zweiten Bildschirm; dazu eine Liste für Pokale und Urkunden.
+- Turnierbericht als fertiger Text (Issue #288, Brainstorming 31.12.2026): Text für Vereinsseite oder Presse mit
+  Siegern, Teilnehmerzahl und Vereinswertung.
+- Turnierserie mit Gesamtwertung (Issue #289, Brainstorming 31.12.2026): Mehrere Turniere zählen zusammen, mit Punkten
+  je Platz, z. B. für eine Vereins- oder Jugendserie.
 - (#101) → am 24.11.2026 in die Feature-Sammlung übernommen und in 1.6.0 umgesetzt (siehe Umgesetzt).
 
 ## Entfallen (Nutzer 18.11.2026: Ansatz über gemieteten Hetzner-Server CX23 statt dessen)
