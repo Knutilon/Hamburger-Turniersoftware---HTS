@@ -25,6 +25,12 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.28.2 (nur Live-Server)
+
+- **Behoben – Live-Seiten bei vielen Klassen:** Die Klassenknöpfe brechen am Rechner und Tablet in weitere Zeilen um, statt
+  abgeschnitten zu werden. Auf dem Handy steht die gewählte Klasse beim Öffnen sichtbar in der Leiste.
+- Das Programm HTS ist gegenüber 1.28.1 unverändert; es genügt, den Live-Server zu aktualisieren.
+
 ## Neu in 1.28.1
 
 - **Live-Seiten im Schweizer System und nach Badeni:** Statt einer kleinen Kachel steht jetzt links die ganze Tabelle und rechts stehen

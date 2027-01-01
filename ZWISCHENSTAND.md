@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.28.1 (01.01.2027)
+# Zwischenstand HTS 1.28.2 (01.01.2027)
 
 NEUE SITZUNG: Werkzeuge liegen seit 24.12.2026 im Ordner `werkzeuge/` (Anleitung und Checkliste: `werkzeuge/LIESMICH.md`,
 Einrichten: `werkzeuge/einrichten.sh`). Ältere Pfade weiter unten ($S/…, /home/claude/work/shot…) sind nur noch Verlauf.
@@ -70,9 +70,7 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
 Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.28.x)
 
-1. **FEHLER Live-Seiten: Klassenknöpfe abgeschnitten** (#302, Nutzer 01.01.2027, NEUES SERVER-PAKET): `nav.chips` scrollt ohne sichtbare Leiste,
-   am Rechner sind nur etwa 5 Knöpfe erreichbar. Korrektur geprüft (6, 12, 25 Klassen): ab 700 px `flex-wrap:wrap;overflow:visible`, auf dem
-   Handy beim Laden die gewählte Klasse in die Mitte scrollen (scrollLeft).
+(leer)
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
@@ -131,6 +129,8 @@ NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weite
 
 ## Umgesetzt
 
+- 1.28.2 umgesetzt (01.01.2027, Nutzer: „nur den server korrigiert kompilieren“): #302, NUR SERVER-PAKET ausgeliefert; die Desktop-Pakete bleiben
+  bei 1.28.1. `nav.chips` bricht ab 700 px um, auf dem Handy wird die gewählte Klasse in die Mitte gescrollt.
 - 1.28.1 umgesetzt (01.01.2027, Nutzer: „28.1. kompilieren“): #299 bis #301, NEUES SERVER-PAKET. Technik: DialogSizing entscheidet einmal,
   ob gescrollt wird (Leiste ALWAYS bzw. NEVER, AS_NEEDED erst nach Größenänderung durch den Nutzer); ResultDialog 820 bzw. mit
   Zahlenfeld 1080 breit; LiveServer.swissBoard statt groupTile (Reihenfolge aus ShownResults, Freilose/Buchholz/Bälle rechnet der Server).

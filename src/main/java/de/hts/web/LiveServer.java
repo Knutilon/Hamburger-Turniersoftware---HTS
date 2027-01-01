@@ -381,6 +381,7 @@ public final class LiveServer {
             .th1 .sbox{margin:0;flex:1 1 244px;min-width:244px;max-width:330px}.th1 .sbox input{height:42px;border-color:transparent;background:#f0f0f0;border-radius:999px;padding:0 18px;font-size:16px}
             .th1 .stp{flex:none;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:#e4f7ef;color:#125c40}
             .dot::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#1fb574;margin-right:6px;vertical-align:1px}
+            @media(min-width:700px){nav.chips{flex-wrap:wrap;overflow:visible}}
             .th1 nav.chips{max-width:1200px;gap:8px;padding:12px 0 0}.th1 nav.chips a{padding:8px 15px;font-size:14px;font-weight:600}.th1 nav.chips a.on.dot::before{background:#fff}
             @media(max-width:699px){.th1 .ti{flex-basis:calc(100% - 60px)}.th1 .sbox{order:3;flex:1 1 100%;max-width:none}.th1 .stp{padding:0;background:none;color:#5f6874;font-weight:400;margin-left:58px;margin-top:-10px}.th1 .stp::before{display:none}.th1 .bk{align-self:flex-start}.th1.nh .stp{margin-left:0}}
             .hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:6px 0 12px}.hd .rt{color:#5f6874;font-size:14px}
@@ -455,6 +456,8 @@ public final class LiveServer {
      */
     private static final String TILE_JS = """
             <script>(function(){var s={},view='tree';
+            (function(){var c=document.querySelector('nav.chips'),o=c&&c.querySelector('.on');
+            if(o)c.scrollLeft+=o.getBoundingClientRect().left-c.getBoundingClientRect().left-(c.clientWidth-o.offsetWidth)/2;})();
             function ap(){document.querySelectorAll('.tile[data-key]').forEach(function(t){var v=s[t.dataset.key]||0;
             t.classList.toggle('open',v>=1);t.classList.toggle('games',v>=2);var b=t.querySelector('.gm');if(b)b.textContent=v>=2?'Spiele ausblenden':b.dataset.l;});
             document.querySelectorAll('.gc[data-key]').forEach(function(t){t.classList.toggle('games',!!s[t.dataset.key]);var b=t.querySelector('.gf button');if(b)b.setAttribute('aria-expanded',s[t.dataset.key]?'true':'false');});
