@@ -70,7 +70,12 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
 Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.28.x)
 
-(leer)
+1. **FEHLER Fenster zittern in Grenzfällen weiter** (#299, Nutzer 01.01.2027 „prüfst du ob der Bildschirm bei der Ergebniseingabe immer noch
+   zittert“): Ist das Fenster fast so hoch wie der Bildschirm, kommt und geht die senkrechte Leiste (AS_NEEDED) endlos. Korrektur geprüft
+   (90 Bildschirmgrößen): in DialogSizing.measure setVbarPolicy(scrolls ? ALWAYS : NEVER), Rand der Bildlauffläche mitrechnen, Breite ohne
+   Leiste aus sp.getWidth(); AS_NEEDED erst, wenn der Nutzer die Größe selbst ändert.
+2. **Ergebniseingabe breiter** (#300, Nutzer 01.01.2027: „mach doch standardisiert das Pop-up eher breiter“): content 820 statt 660, mit
+   Zahlenfeld 1080 (alles nebeneinander), nie breiter als der Bildschirm; Aufgabe-Texte bis 470 breit.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
