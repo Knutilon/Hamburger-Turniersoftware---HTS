@@ -85,6 +85,9 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    Attribut in der Turnierdatei; Publisher (Adresse über LiveSlug) und LiveHost (slug ~573, bySlug ~902) müssen es auswerten; belegte Adressen
    lehnt der Server ab (kein Übernehmen fremder Adressen mit Ausrichter-Schlüssel). BRAUCHT HTS UND SERVER-UPDATE, deshalb 1.29.3 mit allen
    Paketen, falls beide Punkte zusammen kompiliert werden.
+3. **Klassen, „Verfügbar“: standardmäßig nur die für die Klasse Gemeldeten** (#313, Nutzer 02.01.2027): ClassMembersPane, Menü „Anzeigen“ oben als
+   Auswahl (genau eine): „Nur für die Klasse Gemeldete“ (Vorgabe, samt Nachrückern), „Alle, die in die Klasse passen“, „Auch wer nicht in die
+   Klasse passt“. Klasse ganz ohne Meldungen: von selbst „Alle, die passen“. Suche weist auf Treffer außerhalb der Auswahl hin. Nur HTS.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
