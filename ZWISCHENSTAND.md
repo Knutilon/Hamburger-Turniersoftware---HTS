@@ -77,7 +77,8 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    Design-Canvas (zweispaltig, Umschalter, Erklärungen hinter „?“), ohne Auswahl „Erwachsene/Jugend“ (Jahrgang genügt; alte Jugendklassen
    ohne Jahrgang: von = Turnierjahr − 20). Import (ClickTtXmlImporter.CompetitionInfo): `age-to` → Jahrgang von, `age-from` → Jahrgang bis,
    `ttr-from`/`ttr-to` → TTR von/bis; „keine Grenze“ (0, ab 3000, jüngster ≥ Turnierjahr, ältester ≤ 1906) bleibt leer; erneuter Import
-   überschreibt eigene Änderungen nicht. TTR wirkt wie Jahrgang (PlayingClass.fit: NO bzw. UNKNOWN ohne Wert), nur Markierung.
+   überschreibt eigene Änderungen nicht. Umschalter heißt „Geschlecht“ statt „Wer darf mitspielen“ (Nutzer 02.01.2027), Werte „weiblich“ und
+   „alle“ (Nutzer schrieb „Erwachsene“ – Rückfrage offen). TTR wirkt wie Jahrgang (PlayingClass.fit: NO bzw. UNKNOWN ohne Wert), nur Markierung.
 3. **Klassen, „Verfügbar“: Gemeldete hervorheben** (#305, Nutzer 02.01.2027): wer für diese Klasse gemeldet ist, zartgrüne Zeile mit
    Zusatz „gemeldet“ (Hellblau bleibt für „nicht bezahlt“); Knopf „Anwesende übernehmen“ heißt „Gemeldete übernehmen“ (ClassMembersPane
    Zeile 101 und Hinweis 627, Handbuch), Wirkung unverändert.
