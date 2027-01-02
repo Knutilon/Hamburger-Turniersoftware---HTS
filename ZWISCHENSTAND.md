@@ -80,7 +80,7 @@ VERSION 1.30.0 statt 1.29.3 (Nutzer 02.01.2027), Pakete: Windows, Linux, macOS u
 Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.29.x)
 
 1. **Live-Seiten: Einzelansicht eines Spiels im Stil der Rundenkarten** (#311, Nutzer 02.01.2027: „1.29.3“, „nicht kompilieren“): LiveServer.matchPage
-   nach Entwurf S1 bis S3 im Design-Canvas (noch zu bestätigen): Name/Verein, Sätze in Spalten, Satzstand groß, Gewinner grün; Tisch bzw. Stand
+   nach Entwurf S1 bis S3 im Design-Canvas (bestätigt, Nutzer 02.01.2027: „passt so“): Name/Verein, Sätze in Spalten, Satzstand groß, Gewinner grün; Tisch bzw. Stand
    rechts oben. Nur der Server ist betroffen.
 2. **Live im Internet: Adresse von Hand ändern** (#312, Nutzer 02.01.2027: „umzug nicht weitere URL“): Knopf „Ändern“ neben „Kopieren“, nur der letzte
    Teil der Adresse; die alte Adresse gilt danach nicht mehr, keine Weiterleitung, vorher Hinweis auf verteilte Links und gedruckte QR-Codes.
