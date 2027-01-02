@@ -78,6 +78,11 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 1. **Live-Seiten: Einzelansicht eines Spiels im Stil der Rundenkarten** (#311, Nutzer 02.01.2027: „1.29.3“, „nicht kompilieren“): LiveServer.matchPage
    nach Entwurf S1 bis S3 im Design-Canvas (noch zu bestätigen): Name/Verein, Sätze in Spalten, Satzstand groß, Gewinner grün; Tisch bzw. Stand
    rechts oben. NUR SERVER-PAKET, Version 1.29.3. Wartet auf „kompilieren“.
+2. **Live im Internet: Adresse von Hand ändern** (#312, Nutzer 02.01.2027: „umzug nicht weitere URL“): Knopf „Ändern“ neben „Kopieren“, nur der letzte
+   Teil der Adresse; die alte Adresse gilt danach nicht mehr, keine Weiterleitung, vorher Hinweis auf verteilte Links und gedruckte QR-Codes.
+   Attribut in der Turnierdatei; Publisher (Adresse über LiveSlug) und LiveHost (slug ~573, bySlug ~902) müssen es auswerten; belegte Adressen
+   lehnt der Server ab (kein Übernehmen fremder Adressen mit Ausrichter-Schlüssel). BRAUCHT HTS UND SERVER-UPDATE, deshalb 1.29.3 mit allen
+   Paketen, falls beide Punkte zusammen kompiliert werden.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
