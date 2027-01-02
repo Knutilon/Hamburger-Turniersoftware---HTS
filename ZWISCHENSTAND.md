@@ -75,6 +75,9 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    lassen, sonst zählt das normale Öffnen mit.
 2. **Fenster „Klasse bearbeiten“ überarbeiten, neues Kriterium TTR von/bis** (#304, Nutzer 01.01.2027): Entwurf **Q1** im Design-Canvas (zweispaltig,
    Umschalter, Erklärungen hinter „?“), Bestätigung des Nutzers steht aus. TTR wirkt wie Jahrgang (PlayingClass.fit: NO bzw. UNKNOWN ohne TTR).
+3. **Klassen, „Verfügbar“: Gemeldete hervorheben** (#305, Nutzer 02.01.2027): wer für diese Klasse gemeldet ist, zartgrüne Zeile mit
+   Zusatz „gemeldet“ (Hellblau bleibt für „nicht bezahlt“); Knopf „Anwesende übernehmen“ heißt „Gemeldete übernehmen“ (ClassMembersPane
+   Zeile 101 und Hinweis 627, Handbuch), Wirkung unverändert.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
