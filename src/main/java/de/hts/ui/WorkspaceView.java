@@ -508,7 +508,7 @@ public final class WorkspaceView {
             publisher = new de.hts.web.Publisher(web().server(), web().key(), tournament.getId(),
                     Platform::runLater, () -> de.hts.persistence.TournamentFile.publishBytes(tournament),
                     () -> organizerLogo());
-            publisher.setTransform(de.hts.persistence.TournamentFile::abbreviateFirstNames);     // 1.8.0 (#156): immer abgekürzt
+            publisher.setTransform(de.hts.persistence.TournamentFile::forLiveServer);            // 1.8.0 (#156), 1.29.1 (#308): Vornamen gekürzt, außer das Turnier schreibt sie aus
             publisher.setOrganizer(() -> organizerName());          // 1.8.0 (#150)
             publisher.setCheckinPoll(this::checkinPollActive, this::applyOnlineReports);         // 1.9.0 (#164)
             publisher.setResultPoll(tournament::isResultEntry, this::applyResultReports);        // 1.20.0 (#228)
@@ -818,9 +818,9 @@ public final class WorkspaceView {
             };
             arrange.run();
             card.widthProperty().addListener((o, a, b) -> Platform.runLater(arrange));
-            card.getChildren().addAll(row, qrSwitch("live-qr", "QR-Code auf dem zweiten Bildschirm zeigen", de.hts.tournament.PresentationPlan.QR_LIVE));
+            card.getChildren().addAll(row, qrSwitch("live-qr", "QR-Code auf dem zweiten Bildschirm zeigen", de.hts.tournament.PresentationPlan.QR_LIVE), fullNames());
         }
-        card.getChildren().add(liveText("Tische, Gruppen, KO-Baum und Ergebnisse für alle, die zuschauen. Vornamen erscheinen abgekürzt, z. B. „M. Mustermann“."));
+        card.getChildren().add(liveText("Tische, Gruppen, KO-Baum und Ergebnisse für alle, die zuschauen."));
         String world = Tournament.validWorldUrl(tournament.getWorldUrl());              // 1.8.0 (#151)
         if (world != null) {
             javafx.scene.control.Hyperlink wl = new javafx.scene.control.Hyperlink("Turnierwelt (myTischtennis): " + world);
@@ -949,6 +949,33 @@ public final class WorkspaceView {
     }
 
     /** 1.28.0 (#295): eigene Seite mit QR-Code in der Präsentationsansicht – derselbe Schalter steht auch dort in der Liste. */
+    /** 1.29.1 (#308): Schalter „Vornamen ausschreiben“ mit Beispiel; eingeschaltet mit Hinweis auf die Sichtbarkeit. */
+    private Node fullNames() {
+        javafx.scene.control.CheckBox on = Ui.schalter(new javafx.scene.control.CheckBox("Vornamen ausschreiben"));
+        on.setId("live-full-names");
+        on.setWrapText(true);
+        on.setMinHeight(Region.USE_PREF_SIZE);
+        on.setSelected(tournament.isLiveFullNames());
+        Label example = liveText("Auf den Live-Seiten steht „Mustermann, Max“ statt „Mustermann, M.“. Doppel bleiben gekürzt.");
+        Label seen = new Label("Die vollen Namen sind für alle im Internet sichtbar, auch in der Online-Anmeldung.");
+        seen.setWrapText(true);
+        seen.setMinHeight(Region.USE_PREF_SIZE);
+        HBox note = new HBox(seen);
+        note.getStyleClass().add("live-need");
+        note.setMaxWidth(Region.USE_PREF_SIZE);
+        note.visibleProperty().bind(on.selectedProperty());
+        note.managedProperty().bind(on.selectedProperty());
+        on.selectedProperty().addListener((o, a, b) -> {
+            tournament.setLiveFullNames(b);
+            if (publisher != null) publisher.changed();
+            setStatus(b ? "Vornamen erscheinen im Internet ausgeschrieben, sobald der nächste Stand gesendet ist."
+                    : "Vornamen erscheinen im Internet wieder gekürzt, sobald der nächste Stand gesendet ist.");
+        });
+        VBox below = new VBox(6, example, note);
+        below.setPadding(new javafx.geometry.Insets(0, 0, 0, 34));
+        return new VBox(2, on, below);
+    }
+
     private Node qrSwitch(String id, String text, String key) {
         javafx.scene.control.CheckBox on = Ui.schalter(new javafx.scene.control.CheckBox(text));
         on.setId(id);

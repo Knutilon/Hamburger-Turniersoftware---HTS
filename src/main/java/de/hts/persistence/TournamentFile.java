@@ -107,7 +107,7 @@ public final class TournamentFile {
             if (root.hasAttribute(k)) m.put(k, root.getAttribute(k));
         }
         for (String k : List.of("cert-top", "cert-tab", "cert-asked", "cert-printed", "publish", "publish-abbrev",
-                "published-once", "turnierwelt", "flat", "cert-space", "cert-space-cm", "result-entry", "result-token", "cert-name", "imported-at", "queue-mode", "organizer", "organizer-name", "end-date")) {
+                "published-once", "turnierwelt", "flat", "cert-space", "cert-space-cm", "result-entry", "result-token", "live-full-names", "cert-name", "imported-at", "queue-mode", "organizer", "organizer-name", "end-date")) {
             if (root.hasAttribute(k)) m.put(k, root.getAttribute(k));
         }
         if (!m.containsKey("model")) m.put("legacy", "true");         // Datei vor 0.35 → beim Laden umstellen
@@ -208,6 +208,7 @@ public final class TournamentFile {
             m.put("model", "35");                       // 0.35: Anwesenheit / „In der Klasse“ erst nach Übernahme
             m.put("checkin-token", t.getCheckinToken());
             if (t.isOnlineCheckin()) m.put("online-checkin", "true");                     // 1.9.0 (#164)
+            if (t.isLiveFullNames()) m.put("live-full-names", "true");                   // 1.29.1 (#308)
             if (t.isResultEntry()) m.put("result-entry", "true");                         // 1.20.0 (#228)
             if (t.hasResultToken()) m.put("result-token", t.getResultToken());
             if (t.getCheckinUntil() != null) m.put("checkin-until", t.getCheckinUntil().toString());
@@ -302,6 +303,7 @@ public final class TournamentFile {
                     // ungültige Uhrzeit: keine Online-Anmeldung
                 }
                 t.restoreCheckin("true".equals(folders.get("online-checkin")), until, folders.get("checkin-token"));
+                t.restoreLiveFullNames("true".equals(folders.get("live-full-names")));                  // 1.29.1 (#308)
                 t.restoreResultEntry("true".equals(folders.get("result-entry")), folders.get("result-token"));   // 1.20.0 (#228)
                 if (folders.get("online-marks") != null) {
                     for (String mk : folders.get("online-marks").split("\\|")) {
@@ -1339,12 +1341,13 @@ public final class TournamentFile {
     /**
      * Turnierstand für den Live-Server fertig machen. 1.24.0 (#250): Tabellen, Warteschlange und Endergebnisse stehen fertig
      * darin (berechnet aus der Kopie, also ebenfalls mit abgekürzten Vornamen). 1.5.0 (#138): Datenschutz – in einer Kopie des Turnierstands die Vornamen abkürzen („Max“ → „M.“); darf im
-     * Hintergrund laufen, das Turnier selbst bleibt unverändert.
+     * Hintergrund laufen, das Turnier selbst bleibt unverändert. 1.29.1 (#308): bleibt ausgeschrieben, wenn das Turnier es so
+     * eingestellt hat.
      */
-    public static byte[] abbreviateFirstNames(byte[] data) {
+    public static byte[] forLiveServer(byte[] data) {
         try {
             Tournament copy = read(new java.io.ByteArrayInputStream(data)).toTournament();
-            for (Player p : copy.getPlayers()) {
+            if (!copy.isLiveFullNames()) for (Player p : copy.getPlayers()) {
                 String f = p.getFirstname();
                 if (f != null && !f.isBlank()) p.setFirstname(f.strip().substring(0, 1) + ".");
             }

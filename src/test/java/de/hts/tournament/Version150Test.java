@@ -161,7 +161,7 @@ class Version150Test {
         Tournament t = new Tournament();
         ko(t, "Jungen 19", 4);
         byte[] raw = TournamentFile.publishBytes(t);
-        Tournament pub = TournamentFile.read(new ByteArrayInputStream(TournamentFile.abbreviateFirstNames(raw))).toTournament();
+        Tournament pub = TournamentFile.read(new ByteArrayInputStream(TournamentFile.forLiveServer(raw))).toTournament();
         assertTrue(pub.getPlayers().stream().allMatch(p -> p.getFirstname().equals("V.")));
         assertTrue(t.getPlayers().stream().allMatch(p -> p.getFirstname().startsWith("Vorname")), "Turnier selbst unverändert");
     }

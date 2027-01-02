@@ -181,7 +181,7 @@ class Version1240Test {
     void serverZeigtWasHtsMitschickt() throws Exception {
         Tournament t = running();
         t.pullMatch(t.queue().get(t.queue().size() - 1));
-        String xml = new String(TournamentFile.abbreviateFirstNames(TournamentFile.publishBytes(t)), StandardCharsets.UTF_8);
+        String xml = new String(TournamentFile.forLiveServer(TournamentFile.publishBytes(t)), StandardCharsets.UTF_8);
         assertFalse(xml.contains("Maximiliane"), "auch in den Ergebnissen abgekürzt");
         Tournament s = onServer(xml.getBytes(StandardCharsets.UTF_8));
         PlayingClass sc = s.findClass("Herren C").orElseThrow();
@@ -202,7 +202,7 @@ class Version1240Test {
         Tournament t = running();
         byte[] alt = TournamentFile.publishBytes(t);                       // wie von einem HTS vor 1.24.0
         assertNull(onServer(alt).getShownResults());
-        String xml = new String(TournamentFile.abbreviateFirstNames(alt), StandardCharsets.UTF_8);
+        String xml = new String(TournamentFile.forLiveServer(alt), StandardCharsets.UTF_8);
         int i = xml.indexOf("<shown>");
         String kaputt = xml.substring(0, i) + xml.substring(i).replaceAll(" v=\"[^\"]*\"", " v=\"x\"").replaceAll(" m=\"[^\"]*\"", " m=\"weg\"");
         for (Tournament s : List.of(onServer(alt), onServer(kaputt.getBytes(StandardCharsets.UTF_8)))) {

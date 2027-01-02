@@ -407,6 +407,7 @@ public final class TournamentStore {
         if (!keep) {                                       // Kopie: eigenes Turnier, nicht automatisch im Internet
             t.setPublishedOnce(false);
             t.setPublish(false);
+            t.setLiveFullNames(false);
         }
         t.setFolder(null);
         if (!placeFlat(t, null)) t.setFolder(uniqueFolder(t.getName()).toString());
@@ -489,6 +490,7 @@ public final class TournamentStore {
         t.setFlatLayout(false);
         t.setPublishedOnce(false);
         t.setPublish(false);                                // 1.18.0 (#219): Kopien erben die Veröffentlichung nicht
+        t.setLiveFullNames(false);                          // 1.29.1 (#308): auch das Ausschreiben je Turnier neu entscheiden
         boolean flat = placeFlat(t, fileDir);
         if (!flat) t.setFolder(uniqueFolder(name).toString());
         switch (mode == null ? CopyMode.WITHOUT_DRAW : mode) {

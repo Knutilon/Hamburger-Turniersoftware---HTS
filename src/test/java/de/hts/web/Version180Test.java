@@ -91,7 +91,7 @@ class Version180Test {
 
     private static void publish(Srv s, Tournament t, String organizer) throws Exception {
         try (Publisher p = new Publisher(s.base(), KEY, t.getId(), Runnable::run, () -> TournamentFile.publishBytes(t), () -> null, 50, 100)) {
-            p.setTransform(TournamentFile::abbreviateFirstNames);
+            p.setTransform(TournamentFile::forLiveServer);
             p.setOrganizer(() -> organizer);
             long until = System.currentTimeMillis() + 5000;
             while (p.status().state() != Publisher.State.OK && System.currentTimeMillis() < until) Thread.sleep(50);

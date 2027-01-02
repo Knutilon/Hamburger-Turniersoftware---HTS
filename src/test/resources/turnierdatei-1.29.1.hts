@@ -1,0 +1,1213 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<hts-tournament checkin-token="q9kwrfwdcqz3crzbdrn227jyjx" date="2026-11-14" end-date="2026-11-15" format-version="7" hts-version="1.29.1" late-fee-cents="200" model="35" publish-abbrev="true" started-at="2027-01-02T14:01:16" tables="8" tname.1="Center Court" winning-sets="3">
+  <table-exclusions>
+    <table nr="8">
+      <excluded-class name="Herren Doppel"/>
+    </table>
+  </table-exclusions>
+  <classes>
+    <class avoid-same-club="true" discipline="singles" follow-up="Herren A – Phase 2" group-count="3" group-seeding="SNAKE" group-size="2" groups-by="count" lot-seed="-8254985153167821497" mode="groups" name="Herren A" next-phase="KNOCKOUT" qualifiers="2" ranking="wins,sets,points,direct" ready="true" rules="1" started-at="2027-01-02T14:01:16" tiebreak="SETS_POINTS" type="adults">
+      <group-draw seeded="true">
+        <group>
+          <member ref="17b98d4cf40a"/>
+          <member ref="c54513b0f8e6"/>
+          <member ref="d3150d22e47d"/>
+          <member ref="f4dc30dba6b3"/>
+        </group>
+        <group>
+          <member ref="ddec34154303"/>
+          <member ref="e7dbac04a846"/>
+          <member ref="24f942694051"/>
+          <member ref="85510b793809"/>
+        </group>
+        <group>
+          <member ref="ba92986bed86"/>
+          <member ref="ba08a3c416a0"/>
+          <member ref="982f58a5b3c6"/>
+          <member ref="cbe0a669e1c4"/>
+        </group>
+      </group-draw>
+    </class>
+    <class avoid-same-club="true" discipline="singles" group-count="2" group-seeding="SNAKE" group-size="2" groups-by="size" lot-seed="3396159355183123429" mode="knockout" name="Herren A – Phase 2" next-phase="NONE" qualifiers="2" ranking="wins,sets,points,direct" ready="true" recipe="kind|KNOCKOUT|2|0" recipe-seed="-4971030886054769832" rules="1" seed-labels="ddec34154303=B1,17b98d4cf40a=A1,ba92986bed86=C1,c54513b0f8e6=A2,e7dbac04a846=B2,ba08a3c416a0=C2" source="Herren A" started-at="2027-01-02T14:01:16" tiebreak="SETS_POINTS" type="adults">
+      <draw seeded="true">
+        <slot ref="ddec34154303"/>
+        <slot bye="true"/>
+        <slot ref="c54513b0f8e6"/>
+        <slot ref="ba08a3c416a0"/>
+        <slot ref="17b98d4cf40a"/>
+        <slot bye="true"/>
+        <slot ref="ba92986bed86"/>
+        <slot ref="e7dbac04a846"/>
+      </draw>
+    </class>
+    <class avoid-same-club="true" discipline="singles" follow-up="Jugend Q – Phase 2" group-count="4" group-seeding="SNAKE" group-size="4" groups-by="count" lot-seed="-2991082949287265551" mode="groups" name="Jugend Q" next-phase="QUALIFICATION" qual="1,2,2,0" qualifiers="3" ranking="wins,sets,points,direct" ready="true" rules="1" started-at="2027-01-02T14:01:16" tiebreak="SETS_POINTS" type="adults">
+      <group-draw seeded="true">
+        <group>
+          <member ref="ff078817429f"/>
+          <member ref="43a7cd00b194"/>
+          <member ref="49f33c4a2938"/>
+          <member ref="26bef50a757e"/>
+        </group>
+        <group>
+          <member ref="db9be4c2ad5e"/>
+          <member ref="166b25ee3e72"/>
+          <member ref="ed32bb44f25f"/>
+          <member ref="70f1466c7353"/>
+        </group>
+        <group>
+          <member ref="57176c95dfac"/>
+          <member ref="ffe4f01e6dfc"/>
+          <member ref="e2e9ff9712a3"/>
+          <member ref="793f7c2d85a9"/>
+        </group>
+        <group>
+          <member ref="23f1d1a33047"/>
+          <member ref="16dd17e2c79b"/>
+          <member ref="86e3eea98062"/>
+          <member ref="43cd5020be07"/>
+        </group>
+      </group-draw>
+    </class>
+    <class avoid-same-club="true" discipline="singles" group-count="2" group-seeding="SNAKE" group-size="4" groups-by="size" lot-seed="-8539822807454768877" mode="qualification" name="Jugend Q – Phase 2" next-phase="NONE" qual="1,2,2,0" qual-field="16dd17e2c79b=3,43a7cd00b194=0,166b25ee3e72=1,ffe4f01e6dfc=2,e2e9ff9712a3=2,ed32bb44f25f=1,49f33c4a2938=0,86e3eea98062=3" qual-ko-counts="2,2,2,2" qual-place="16dd17e2c79b=2,43a7cd00b194=2,166b25ee3e72=2,ffe4f01e6dfc=2,e2e9ff9712a3=3,ed32bb44f25f=3,49f33c4a2938=3,86e3eea98062=3" qualified-direct="23f1d1a33047,ff078817429f,57176c95dfac,db9be4c2ad5e" qualifiers="2" ranking="wins,sets,points,direct" ready="true" recipe="qual|1|2|false|0" recipe-seed="-4966073432109750152" rules="1" seed-labels="23f1d1a33047=D1,ff078817429f=A1,57176c95dfac=C1,db9be4c2ad5e=B1,16dd17e2c79b=D2,43a7cd00b194=A2,166b25ee3e72=B2,ffe4f01e6dfc=C2,e2e9ff9712a3=C3,ed32bb44f25f=B3,49f33c4a2938=A3,86e3eea98062=D3" source="Jugend Q" started-at="2027-01-02T14:01:16" swiss-byes="-" tiebreak="SETS_POINTS" type="adults"/>
+    <class avoid-same-club="true" discipline="singles" fee-cents="800" group-count="2" group-seeding="SNAKE" group-size="4" groups-by="size" name="Damen Einzel" next-phase="NONE" qualifiers="2" ranking="wins,sets,points,direct" schedule-minutes="20" schedule-start="2026-11-15T14:30" tiebreak="SETS_POINTS" type="adults"/>
+    <class avoid-same-club="true" discipline="doubles" group-count="2" group-seeding="SNAKE" group-size="4" groups-by="size" mode="knockout" name="Herren Doppel" next-phase="NONE" qualifiers="2" ranking="wins,sets,points,direct" ready="true" rules="1" started-at="2027-01-02T14:01:16" tiebreak="SETS_POINTS" type="adults">
+      <draw seeded="true">
+        <slot ref="pair:12348510a475"/>
+        <slot ref="pair:4d2e6d2ca3e8"/>
+        <slot ref="pair:c134047e94c5"/>
+        <slot ref="pair:cba0d81b2c74"/>
+      </draw>
+    </class>
+    <class avoid-same-club="true" discipline="singles" follow-up="Senioren HT – Phase 2" group-count="4" group-seeding="SNAKE" group-size="4" groups-by="count" lot-seed="-5619847129684068961" mode="groups" name="Senioren HT" next-phase="PLAN" qualifiers="2" ranking="wins,sets,points,direct" ready="true" rules="1" started-at="2027-01-02T14:01:16" tiebreak="SETS_POINTS" type="adults">
+      <group-draw seeded="true">
+        <group>
+          <member ref="0d68edf2d1f0"/>
+          <member ref="5e519fd76e87"/>
+          <member ref="662a5666410f"/>
+          <member ref="e019a4c03d2a"/>
+        </group>
+        <group>
+          <member ref="bc705a2509ad"/>
+          <member ref="472538a21a1f"/>
+          <member ref="19958cbb6e68"/>
+          <member ref="11fe8143185e"/>
+        </group>
+        <group>
+          <member ref="f1f522ca6334"/>
+          <member ref="47f60cb46ec6"/>
+          <member ref="6618687fb83f"/>
+          <member ref="18832153a429"/>
+        </group>
+        <group>
+          <member ref="81e5dc533a8f"/>
+          <member ref="3cbdf2825e21"/>
+          <member ref="d8e08d1dda12"/>
+          <member ref="08c29394e2aa"/>
+        </group>
+      </group-draw>
+    </class>
+    <class avoid-same-club="true" discipline="singles" group-count="2" group-seeding="SNAKE" group-size="4" groups-by="size" lot-seed="-6824612282610403371" mode="plan" name="Senioren HT – Phase 2" next-phase="NONE" qualifiers="2" ranking="wins,sets,points,direct" ready="true" recipe="plan|MAIN_CONSOLATION|1,2|3,4|true|false|0" recipe-seed="-4975988339999789512" rules="1" seed-labels="81e5dc533a8f=D1,0d68edf2d1f0=A1,f1f522ca6334=C1,bc705a2509ad=B1,3cbdf2825e21=D2,5e519fd76e87=A2,472538a21a1f=B2,47f60cb46ec6=C2,6618687fb83f=C3,19958cbb6e68=B3,662a5666410f=A3,d8e08d1dda12=D3,11fe8143185e=B4,18832153a429=C4,e019a4c03d2a=A4,08c29394e2aa=D4" source="Senioren HT" started-at="2027-01-02T14:01:16" tiebreak="SETS_POINTS" type="adults">
+      <plan kind="MAIN_CONSOLATION">
+        <plan-result title="Hauptrunde"/>
+        <plan-result title="Trostrunde"/>
+        <plan-section result="0" title="Hauptrunde"/>
+        <plan-section result="1" title="Trostrunde"/>
+        <plan-seed origin="81e5dc533a8f" ref="81e5dc533a8f" result="0"/>
+        <plan-seed origin="47f60cb46ec6" ref="47f60cb46ec6" result="0"/>
+        <plan-seed origin="bc705a2509ad" ref="bc705a2509ad" result="0"/>
+        <plan-seed origin="3cbdf2825e21" ref="3cbdf2825e21" result="0"/>
+        <plan-seed origin="0d68edf2d1f0" ref="0d68edf2d1f0" result="0"/>
+        <plan-seed origin="472538a21a1f" ref="472538a21a1f" result="0"/>
+        <plan-seed origin="f1f522ca6334" ref="f1f522ca6334" result="0"/>
+        <plan-seed origin="5e519fd76e87" ref="5e519fd76e87" result="0"/>
+        <plan-seed origin="6618687fb83f" ref="6618687fb83f" result="1"/>
+        <plan-seed origin="08c29394e2aa" ref="08c29394e2aa" result="1"/>
+        <plan-seed origin="d8e08d1dda12" ref="d8e08d1dda12" result="1"/>
+        <plan-seed origin="11fe8143185e" ref="11fe8143185e" result="1"/>
+        <plan-seed origin="19958cbb6e68" ref="19958cbb6e68" result="1"/>
+        <plan-seed origin="e019a4c03d2a" ref="e019a4c03d2a" result="1"/>
+        <plan-seed origin="662a5666410f" ref="662a5666410f" result="1"/>
+        <plan-seed origin="18832153a429" ref="18832153a429" result="1"/>
+        <plan-node a="S0" b="S1" depth="1" key="n1" lose="5-8" no="1" section="0" stage="Viertelfinale"/>
+        <plan-node a="S2" b="S3" depth="1" key="n2" lose="5-8" no="2" section="0" stage="Viertelfinale"/>
+        <plan-node a="S4" b="S5" depth="1" key="n3" lose="5-8" no="3" section="0" stage="Viertelfinale"/>
+        <plan-node a="S6" b="S7" depth="1" key="n4" lose="5-8" no="4" section="0" stage="Viertelfinale"/>
+        <plan-node a="S8" b="S9" depth="1" key="n9" lose="5-8" no="5" section="1" stage="Viertelfinale"/>
+        <plan-node a="S10" b="S11" depth="1" key="n10" lose="5-8" no="6" section="1" stage="Viertelfinale"/>
+        <plan-node a="S12" b="S13" depth="1" key="n11" lose="5-8" no="7" section="1" stage="Viertelfinale"/>
+        <plan-node a="S14" b="S15" depth="1" key="n12" lose="5-8" no="8" section="1" stage="Viertelfinale"/>
+        <plan-node a="W:n1" b="W:n2" depth="2" key="n5" no="9" section="0" stage="Halbfinale"/>
+        <plan-node a="W:n3" b="W:n4" depth="2" key="n6" no="10" section="0" stage="Halbfinale"/>
+        <plan-node a="W:n9" b="W:n10" depth="2" key="n13" lose="3-4" no="11" section="1" stage="Halbfinale"/>
+        <plan-node a="W:n11" b="W:n12" depth="2" key="n14" lose="3-4" no="12" section="1" stage="Halbfinale"/>
+        <plan-node a="W:n5" b="W:n6" depth="3" key="n7" lose="2-2" no="13" section="0" stage="Finale" win="1-1"/>
+        <plan-node a="L:n5" b="L:n6" depth="3" key="n8" lose="4-4" no="14" section="0" stage="Spiel um Platz 3" win="3-3"/>
+        <plan-node a="W:n13" b="W:n14" depth="3" key="n15" lose="2-2" no="15" section="1" stage="Finale" win="1-1"/>
+      </plan>
+    </class>
+    <class avoid-same-club="true" discipline="singles" follow-up="Mädchen LS – Phase 2" group-count="4" group-seeding="SNAKE" group-size="4" groups-by="count" lot-seed="4917906997369108551" mode="groups" name="Mädchen LS" next-phase="GROUPS" qualifiers="4" ranking="wins,sets,points,direct" ready="true" rules="1" started-at="2027-01-02T14:01:16" tiebreak="SETS_POINTS" type="adults">
+      <group-draw seeded="true">
+        <group>
+          <member ref="2b0d4ce957e0"/>
+          <member ref="3b21dbb0066e"/>
+          <member ref="ab4b0402074f"/>
+          <member ref="e9da141b972e"/>
+        </group>
+        <group>
+          <member ref="8aac4ed5ebae"/>
+          <member ref="9e5cbb98d792"/>
+          <member ref="86c405cb0b94"/>
+          <member ref="8e538753e8d8"/>
+        </group>
+        <group>
+          <member ref="968b6bd13756"/>
+          <member ref="149994aaf5ac"/>
+          <member ref="a58001e7ab8d"/>
+          <member ref="09cd53e6c04f"/>
+        </group>
+        <group>
+          <member ref="aab2cf657210"/>
+          <member ref="c2f81ab54da8"/>
+          <member ref="10c51d722bf1"/>
+          <member ref="02c28b951695"/>
+        </group>
+      </group-draw>
+    </class>
+    <class avoid-same-club="true" discipline="singles" follow-up="Mädchen LS – Phase 3" group-count="2" group-name-offset="4" group-seeding="SNAKE" group-size="4" groups-by="size" lot-seed="-1490920809027969563" mode="groups" name="Mädchen LS – Phase 2" next-phase="PLAN" qualifiers="2" ranking="wins,sets,points,direct" ready="true" recipe="tier|2|4|true" recipe-seed="-4977640823216473640" rules="1" seed-labels="2b0d4ce957e0=A1,aab2cf657210=D1,3b21dbb0066e=A2,c2f81ab54da8=D2,8aac4ed5ebae=B1,968b6bd13756=C1,9e5cbb98d792=B2,149994aaf5ac=C2,ab4b0402074f=A3,10c51d722bf1=D3,e9da141b972e=A4,02c28b951695=D4,86c405cb0b94=B3,a58001e7ab8d=C3,8e538753e8d8=B4,09cd53e6c04f=C4" source="Mädchen LS" started-at="2027-01-02T14:01:16" tiebreak="SETS_POINTS" tier-sizes="2,2" type="adults">
+      <group-draw seeded="true">
+        <group>
+          <member ref="2b0d4ce957e0"/>
+          <member ref="aab2cf657210"/>
+          <member ref="3b21dbb0066e"/>
+          <member ref="c2f81ab54da8"/>
+        </group>
+        <group>
+          <member ref="8aac4ed5ebae"/>
+          <member ref="968b6bd13756"/>
+          <member ref="9e5cbb98d792"/>
+          <member ref="149994aaf5ac"/>
+        </group>
+        <group>
+          <member ref="ab4b0402074f"/>
+          <member ref="10c51d722bf1"/>
+          <member ref="e9da141b972e"/>
+          <member ref="02c28b951695"/>
+        </group>
+        <group>
+          <member ref="86c405cb0b94"/>
+          <member ref="a58001e7ab8d"/>
+          <member ref="8e538753e8d8"/>
+          <member ref="09cd53e6c04f"/>
+        </group>
+      </group-draw>
+    </class>
+    <class avoid-same-club="true" discipline="singles" group-count="2" group-seeding="SNAKE" group-size="4" groups-by="size" lot-seed="-346438601921575433" mode="plan" name="Mädchen LS – Phase 3" next-phase="NONE" qualifiers="2" ranking="wins,sets,points,direct" ready="true" recipe="plan|FINAL_BY_PLACE|-|||||" recipe-seed="-4972683369271453960" rules="1" seed-labels="2b0d4ce957e0=E1,8aac4ed5ebae=F1,aab2cf657210=E2,968b6bd13756=F2,c2f81ab54da8=E3,149994aaf5ac=F3,3b21dbb0066e=E4,9e5cbb98d792=F4,ab4b0402074f=G1,86c405cb0b94=H1,10c51d722bf1=G2,a58001e7ab8d=H2,02c28b951695=G3,09cd53e6c04f=H3,e9da141b972e=G4,8e538753e8d8=H4" source="Mädchen LS – Phase 2" started-at="2027-01-02T14:01:16" tiebreak="SETS_POINTS" type="adults">
+      <plan kind="FINAL_BY_PLACE">
+        <plan-result title="Endergebnis"/>
+        <plan-section result="0" title="Plätze 1–2"/>
+        <plan-section result="0" title="Plätze 3–4"/>
+        <plan-section result="0" title="Plätze 5–6"/>
+        <plan-section result="0" title="Plätze 7–8"/>
+        <plan-section result="0" title="Plätze 9–10"/>
+        <plan-section result="0" title="Plätze 11–12"/>
+        <plan-section result="0" title="Plätze 13–14"/>
+        <plan-section result="0" title="Plätze 15–16"/>
+        <plan-seed origin="2b0d4ce957e0" ref="2b0d4ce957e0" result="0"/>
+        <plan-seed origin="8aac4ed5ebae" ref="8aac4ed5ebae" result="0"/>
+        <plan-seed origin="aab2cf657210" ref="aab2cf657210" result="0"/>
+        <plan-seed origin="968b6bd13756" ref="968b6bd13756" result="0"/>
+        <plan-seed origin="c2f81ab54da8" ref="c2f81ab54da8" result="0"/>
+        <plan-seed origin="149994aaf5ac" ref="149994aaf5ac" result="0"/>
+        <plan-seed origin="3b21dbb0066e" ref="3b21dbb0066e" result="0"/>
+        <plan-seed origin="9e5cbb98d792" ref="9e5cbb98d792" result="0"/>
+        <plan-seed origin="ab4b0402074f" ref="ab4b0402074f" result="0"/>
+        <plan-seed origin="86c405cb0b94" ref="86c405cb0b94" result="0"/>
+        <plan-seed origin="10c51d722bf1" ref="10c51d722bf1" result="0"/>
+        <plan-seed origin="a58001e7ab8d" ref="a58001e7ab8d" result="0"/>
+        <plan-seed origin="02c28b951695" ref="02c28b951695" result="0"/>
+        <plan-seed origin="09cd53e6c04f" ref="09cd53e6c04f" result="0"/>
+        <plan-seed origin="e9da141b972e" ref="e9da141b972e" result="0"/>
+        <plan-seed origin="8e538753e8d8" ref="8e538753e8d8" result="0"/>
+        <plan-node a="S0" b="S1" depth="1" key="n1" lose="2-2" no="1" section="0" stage="Spiel um Platz 1" win="1-1"/>
+        <plan-node a="S2" b="S3" depth="1" key="n2" lose="4-4" no="2" section="1" stage="Spiel um Platz 3" win="3-3"/>
+        <plan-node a="S4" b="S5" depth="1" key="n3" lose="6-6" no="3" section="2" stage="Spiel um Platz 5" win="5-5"/>
+        <plan-node a="S6" b="S7" depth="1" key="n4" lose="8-8" no="4" section="3" stage="Spiel um Platz 7" win="7-7"/>
+        <plan-node a="S8" b="S9" depth="1" key="n5" lose="10-10" no="5" section="4" stage="Spiel um Platz 9" win="9-9"/>
+        <plan-node a="S10" b="S11" depth="1" key="n6" lose="12-12" no="6" section="5" stage="Spiel um Platz 11" win="11-11"/>
+        <plan-node a="S12" b="S13" depth="1" key="n7" lose="14-14" no="7" section="6" stage="Spiel um Platz 13" win="13-13"/>
+        <plan-node a="S14" b="S15" depth="1" key="n8" lose="16-16" no="8" section="7" stage="Spiel um Platz 15" win="15-15"/>
+      </plan>
+    </class>
+    <class avoid-same-club="true" badeni="true" discipline="singles" group-count="2" group-seeding="SNAKE" group-size="4" groups-by="size" lot-seed="3486796989200682567" mode="swiss" name="Jugend Badeni" next-phase="NONE" qualifiers="2" ranking="wins,sets,points,direct" ready="true" rules="1" started-at="2027-01-02T14:01:16" swiss-byes="dc367a7ea0e4" swiss-paused="fc1d1e8f7944" swiss-rules="2" tiebreak="SETS_POINTS" type="adults">
+      <group-draw seeded="true">
+        <group>
+          <member ref="60a7ad2eaee8"/>
+          <member ref="59f8fc4f8003"/>
+          <member ref="ee8f704c8776"/>
+          <member ref="d39840d7a8ca"/>
+          <member ref="dc367a7ea0e4"/>
+          <member ref="7983786a9446"/>
+          <member ref="a6d68fa579cc"/>
+          <member ref="4a59ec67a2ad"/>
+          <member ref="fc1d1e8f7944"/>
+        </group>
+      </group-draw>
+    </class>
+    <class avoid-same-club="true" discipline="singles" group-count="2" group-seeding="SNAKE" group-size="4" groups-by="size" mode="plan" name="Damen DKO" next-phase="NONE" qualifiers="2" ranking="wins,sets,points,direct" ready="true" recipe="phase1|false|false|2147483647" recipe-seed="0" rules="1" started-at="2027-01-02T14:01:16" tiebreak="SETS_POINTS" type="adults">
+      <plan kind="DOUBLE">
+        <plan-result title="Endergebnis"/>
+        <plan-section result="0" title="Siegerrunde"/>
+        <plan-section result="0" title="Trostrunde"/>
+        <plan-section result="0" title="Finale"/>
+        <plan-seed origin="5cbef02e4f3b" ref="5cbef02e4f3b" result="0"/>
+        <plan-seed result="0"/>
+        <plan-seed origin="7214edf79a10" ref="7214edf79a10" result="0"/>
+        <plan-seed origin="87bac7015c73" ref="87bac7015c73" result="0"/>
+        <plan-seed origin="56202b05735c" ref="56202b05735c" result="0"/>
+        <plan-seed origin="09568ec2ca89" ref="09568ec2ca89" result="0"/>
+        <plan-seed result="0"/>
+        <plan-seed origin="ef7c5903c83b" ref="ef7c5903c83b" result="0"/>
+        <plan-node a="S0" b="-" depth="1" key="n1" no="1" section="0" stage="Siegerrunde · Viertelfinale"/>
+        <plan-node a="S2" b="S3" depth="1" key="n2" no="2" section="0" stage="Siegerrunde · Viertelfinale"/>
+        <plan-node a="S4" b="S5" depth="1" key="n3" no="3" section="0" stage="Siegerrunde · Viertelfinale"/>
+        <plan-node a="-" b="S7" depth="1" key="n4" no="4" section="0" stage="Siegerrunde · Viertelfinale"/>
+        <plan-node a="W:n1" b="W:n2" depth="2" key="n5" no="5" section="0" stage="Siegerrunde · Halbfinale"/>
+        <plan-node a="W:n3" b="W:n4" depth="2" key="n6" no="6" section="0" stage="Siegerrunde · Halbfinale"/>
+        <plan-node a="L:n1" b="L:n2" depth="2" key="n8" lose="7-8" no="7" section="1" stage="Trostrunde · Runde 1"/>
+        <plan-node a="L:n3" b="L:n4" depth="2" key="n9" lose="7-8" no="8" section="1" stage="Trostrunde · Runde 1"/>
+        <plan-node a="W:n5" b="W:n6" depth="3" key="n7" no="9" section="0" stage="Siegerrunde · Finale"/>
+        <plan-node a="W:n8" b="L:n6" depth="3" key="n10" lose="5-6" no="10" section="1" stage="Trostrunde · Runde 2"/>
+        <plan-node a="W:n9" b="L:n5" depth="3" key="n11" lose="5-6" no="11" section="1" stage="Trostrunde · Runde 2"/>
+        <plan-node a="W:n10" b="W:n11" depth="4" key="n12" lose="4-4" no="12" section="1" stage="Trostrunde · Runde 3"/>
+        <plan-node a="W:n12" b="L:n7" depth="5" key="n13" lose="3-3" no="13" section="1" stage="Trostrunde · Runde 4"/>
+        <plan-node a="W:n7" b="W:n13" depth="6" key="n14" lose="2-2" no="14" section="2" stage="Finale" win="1-1"/>
+        <plan-node a="W:n7" b="W:n13" cond="IFB:n14" depth="6" key="n15" lose="2-2" no="15" section="2" stage="Stichkampf" win="1-1"/>
+      </plan>
+    </class>
+    <class avoid-same-club="true" discipline="singles" exempt="4a0e1f51848c,f98c7676960d,bfb86d856af4,3de0b056b4fe" exempt-places="3" follow-up="Jungen 15 Frei – Phase 2" group-count="4" group-seeding="SNAKE" group-size="2" groups-by="count" lot-seed="7546671177765911961" mode="groups" name="Jungen 15 Frei" next-phase="KNOCKOUT" qualifiers="3" ranking="wins,sets,points,direct" ready="true" rules="1" started-at="2027-01-02T14:01:16" tiebreak="SETS_POINTS" type="adults">
+      <group-draw seeded="true">
+        <group>
+          <member ref="58467640415e"/>
+          <member ref="844f1066209c"/>
+          <member ref="05178c58bfcf"/>
+          <member ref="786dd4d3e77e"/>
+        </group>
+        <group>
+          <member ref="dab8db199e83"/>
+          <member ref="ccfde189397c"/>
+          <member ref="75d656abd935"/>
+          <member ref="45494ae6f546"/>
+        </group>
+        <group>
+          <member ref="4e911c82e0d6"/>
+          <member ref="5ff4fd14a216"/>
+          <member ref="62986d2deb99"/>
+          <member ref="9f5fdf265d04"/>
+        </group>
+        <group>
+          <member ref="6089500b243f"/>
+          <member ref="1ffe78f20a91"/>
+          <member ref="9cbbb86ceffa"/>
+          <member ref="d10e69c9251c"/>
+        </group>
+      </group-draw>
+    </class>
+    <class avoid-same-club="true" discipline="singles" group-count="2" group-seeding="SNAKE" group-size="2" groups-by="size" lot-seed="-8327920095870060195" mode="knockout" name="Jungen 15 Frei – Phase 2" next-phase="NONE" qualifiers="2" ranking="wins,sets,points,direct" ready="true" recipe="kind|KNOCKOUT|3|0" recipe-seed="-4979293306433157768" rules="1" seed-labels="4a0e1f51848c=S1,f98c7676960d=S2,bfb86d856af4=S3,3de0b056b4fe=S4,6089500b243f=D1,58467640415e=A1,4e911c82e0d6=C1,dab8db199e83=B1,1ffe78f20a91=D2,844f1066209c=A2,ccfde189397c=B2,5ff4fd14a216=C2,62986d2deb99=C3,75d656abd935=B3,05178c58bfcf=A3,9cbbb86ceffa=D3" source="Jungen 15 Frei" started-at="2027-01-02T14:01:16" tiebreak="SETS_POINTS" type="adults">
+      <draw seeded="true">
+        <slot ref="4a0e1f51848c"/>
+        <slot ref="9cbbb86ceffa"/>
+        <slot ref="dab8db199e83"/>
+        <slot ref="1ffe78f20a91"/>
+        <slot ref="58467640415e"/>
+        <slot ref="5ff4fd14a216"/>
+        <slot ref="3de0b056b4fe"/>
+        <slot ref="62986d2deb99"/>
+        <slot ref="bfb86d856af4"/>
+        <slot ref="05178c58bfcf"/>
+        <slot ref="4e911c82e0d6"/>
+        <slot ref="ccfde189397c"/>
+        <slot ref="6089500b243f"/>
+        <slot ref="844f1066209c"/>
+        <slot ref="f98c7676960d"/>
+        <slot ref="75d656abd935"/>
+      </draw>
+    </class>
+    <class avoid-same-club="true" discipline="singles" follow-up="Herren K – Phase 2 (2)" group-count="4" group-seeding="SNAKE" group-size="2" groups-by="count" lot-seed="5008696627822898645" mode="groups" name="Herren K" next-phase="KNOCKOUT" qualifiers="2" ranking="wins,sets,points,direct" ready="true" rules="1" started-at="2027-01-02T14:01:16" tiebreak="SETS_POINTS" type="adults">
+      <group-draw seeded="true">
+        <group>
+          <member ref="6528a5911318"/>
+          <member ref="4a010f394eb9"/>
+          <member ref="2d75743d0e96"/>
+          <member ref="d436123454d5"/>
+        </group>
+        <group>
+          <member ref="bed5da9171cf"/>
+          <member ref="c4dbe5eaefd3"/>
+          <member ref="b0a0ca6ccce7"/>
+          <member ref="0465b64dbbd5"/>
+        </group>
+        <group>
+          <member ref="fb22e7617f1f"/>
+          <member ref="71ce346c5b8f"/>
+          <member ref="72bf8d25e261"/>
+          <member ref="df53c60658f5"/>
+        </group>
+        <group>
+          <member ref="db32d47c77c4"/>
+          <member ref="87c2c80bcdd2"/>
+          <member ref="a3559472aef4"/>
+          <member ref="915b03f16ef2"/>
+        </group>
+      </group-draw>
+    </class>
+    <class avoid-same-club="true" deactivated="true" discipline="singles" group-count="2" group-seeding="SNAKE" group-size="2" groups-by="size" lot-seed="7258912244398178127" mode="knockout" name="Herren K – Phase 2" next-phase="NONE" qualifiers="2" ranking="wins,sets,points,direct" ready="true" recipe="kind|KNOCKOUT|2|0" recipe-seed="-4980945789649841896" rules="1" seed-labels="db32d47c77c4=D1,6528a5911318=A1,fb22e7617f1f=C1,bed5da9171cf=B1,87c2c80bcdd2=D2,4a010f394eb9=A2,c4dbe5eaefd3=B2,71ce346c5b8f=C2" source="Herren K" started-at="2027-01-02T14:01:16" tiebreak="SETS_POINTS" type="adults">
+      <draw seeded="true">
+        <slot ref="db32d47c77c4"/>
+        <slot ref="71ce346c5b8f"/>
+        <slot ref="bed5da9171cf"/>
+        <slot ref="87c2c80bcdd2"/>
+        <slot ref="6528a5911318"/>
+        <slot ref="c4dbe5eaefd3"/>
+        <slot ref="fb22e7617f1f"/>
+        <slot ref="4a010f394eb9"/>
+      </draw>
+    </class>
+    <class avoid-same-club="true" discipline="singles" group-count="2" group-seeding="SNAKE" group-size="2" groups-by="size" lot-seed="7258912244398178127" mode="knockout" name="Herren K – Phase 2 (2)" next-phase="NONE" qualifiers="2" ranking="wins,sets,points,direct" ready="true" recipe="kind|KNOCKOUT|2|0" recipe-seed="-4980945789649841896" rules="1" seed-labels="2d75743d0e96=A1,db32d47c77c4=D1,fb22e7617f1f=C1,bed5da9171cf=B1,87c2c80bcdd2=D2,c4dbe5eaefd3=B2,71ce346c5b8f=C2,6528a5911318=A2" source="Herren K" started-at="2027-01-02T14:01:16" tiebreak="SETS_POINTS" type="adults">
+      <draw seeded="true">
+        <slot ref="2d75743d0e96"/>
+        <slot ref="71ce346c5b8f"/>
+        <slot ref="bed5da9171cf"/>
+        <slot ref="87c2c80bcdd2"/>
+        <slot ref="db32d47c77c4"/>
+        <slot ref="6528a5911318"/>
+        <slot ref="fb22e7617f1f"/>
+        <slot ref="c4dbe5eaefd3"/>
+      </draw>
+    </class>
+    <class avoid-same-club="true" correction-of="Herren K – Phase 2 (2)" discipline="singles" group-count="2" group-seeding="SNAKE" group-size="2" groups-by="size" lot-seed="7258912244398178127" mode="knockout" name="Herren K – Phase 2 (3)" next-phase="NONE" qualifiers="2" ranking="wins,sets,points,direct" recipe="kind|KNOCKOUT|2|0" recipe-seed="-4980945789649841896" rules="1" seed-labels="2d75743d0e96=A1,b0a0ca6ccce7=B1,db32d47c77c4=D1,fb22e7617f1f=C1,87c2c80bcdd2=D2,71ce346c5b8f=C2,6528a5911318=A2,bed5da9171cf=B2" source="Herren K" tiebreak="SETS_POINTS" type="adults">
+      <draw seeded="true">
+        <slot ref="2d75743d0e96"/>
+        <slot ref="bed5da9171cf"/>
+        <slot ref="fb22e7617f1f"/>
+        <slot ref="87c2c80bcdd2"/>
+        <slot ref="b0a0ca6ccce7"/>
+        <slot ref="6528a5911318"/>
+        <slot ref="db32d47c77c4"/>
+        <slot ref="71ce346c5b8f"/>
+      </draw>
+    </class>
+    <class avoid-same-club="true" day="2026-11-15" discipline="singles" group-count="2" group-seeding="SNAKE" group-size="4" groups-by="size" name="Sonntag Einzel" next-phase="NONE" phase-start-2="2026-11-15T14:00" qualifiers="2" ranking="wins,sets,points,direct" tiebreak="SETS_POINTS" type="adults"/>
+    <class avoid-same-club="true" discipline="singles" group-count="2" group-seeding="SNAKE" group-size="4" groups-by="size" mode="plan" name="Herren Trost" next-phase="NONE" qualifiers="2" ranking="wins,sets,points,direct" ready="true" recipe="phase1|true|false|0" recipe-seed="0" rules="1" started-at="2027-01-02T14:01:16" tiebreak="SETS_POINTS" type="adults">
+      <plan kind="MAIN_CONSOLATION">
+        <plan-result title="Hauptrunde"/>
+        <plan-result title="Trostrunde"/>
+        <plan-section result="0" title="Hauptrunde"/>
+        <plan-section result="1" title="Trostrunde"/>
+        <plan-seed origin="62e989c8b232" ref="62e989c8b232" result="0"/>
+        <plan-seed result="0"/>
+        <plan-seed origin="082b06f093e5" ref="082b06f093e5" result="0"/>
+        <plan-seed origin="4f37d2a4d37b" ref="4f37d2a4d37b" result="0"/>
+        <plan-seed origin="981875a963b0" ref="981875a963b0" result="0"/>
+        <plan-seed result="0"/>
+        <plan-seed result="0"/>
+        <plan-seed origin="4f4f0de561d6" ref="4f4f0de561d6" result="0"/>
+        <plan-seed origin="397ab7182866" ref="397ab7182866" result="0"/>
+        <plan-seed result="0"/>
+        <plan-seed result="0"/>
+        <plan-seed origin="536b3b337bf8" ref="536b3b337bf8" result="0"/>
+        <plan-seed origin="32e9c0122e1f" ref="32e9c0122e1f" result="0"/>
+        <plan-seed result="0"/>
+        <plan-seed result="0"/>
+        <plan-seed origin="eabd401938a7" ref="eabd401938a7" result="0"/>
+        <plan-node a="S0" b="-" depth="1" key="n1" lose="9-16" no="1" section="0" stage="Achtelfinale"/>
+        <plan-node a="S2" b="S3" depth="1" key="n2" no="2" section="0" stage="Achtelfinale"/>
+        <plan-node a="S4" b="-" depth="1" key="n3" lose="9-16" no="3" section="0" stage="Achtelfinale"/>
+        <plan-node a="-" b="S7" depth="1" key="n4" lose="9-16" no="4" section="0" stage="Achtelfinale"/>
+        <plan-node a="S8" b="-" depth="1" key="n5" lose="9-16" no="5" section="0" stage="Achtelfinale"/>
+        <plan-node a="-" b="S11" depth="1" key="n6" lose="9-16" no="6" section="0" stage="Achtelfinale"/>
+        <plan-node a="S12" b="-" depth="1" key="n7" lose="9-16" no="7" section="0" stage="Achtelfinale"/>
+        <plan-node a="-" b="S15" depth="1" key="n8" lose="9-16" no="8" section="0" stage="Achtelfinale"/>
+        <plan-node a="W:n1" b="W:n2" depth="2" key="n9" lose="5-8" no="9" section="0" stage="Viertelfinale"/>
+        <plan-node a="W:n3" b="W:n4" depth="2" key="n10" lose="5-8" no="10" section="0" stage="Viertelfinale"/>
+        <plan-node a="W:n5" b="W:n6" depth="2" key="n11" lose="5-8" no="11" section="0" stage="Viertelfinale"/>
+        <plan-node a="W:n7" b="W:n8" depth="2" key="n12" lose="5-8" no="12" section="0" stage="Viertelfinale"/>
+        <plan-node a="W:n9" b="W:n10" depth="3" key="n13" no="13" section="0" stage="Halbfinale"/>
+        <plan-node a="W:n11" b="W:n12" depth="3" key="n14" no="14" section="0" stage="Halbfinale"/>
+        <plan-node a="F:n1&gt;n9" b="L:n2" depth="3" key="n17" lose="5-8" no="15" section="1" stage="Viertelfinale"/>
+        <plan-node a="F:n3&gt;n10" b="F:n4&gt;n10" depth="3" key="n18" lose="5-8" no="16" section="1" stage="Viertelfinale"/>
+        <plan-node a="F:n5&gt;n11" b="F:n6&gt;n11" depth="3" key="n19" lose="5-8" no="17" section="1" stage="Viertelfinale"/>
+        <plan-node a="F:n7&gt;n12" b="F:n8&gt;n12" depth="3" key="n20" lose="5-8" no="18" section="1" stage="Viertelfinale"/>
+        <plan-node a="W:n13" b="W:n14" depth="4" key="n15" lose="2-2" no="19" section="0" stage="Finale" win="1-1"/>
+        <plan-node a="L:n13" b="L:n14" depth="4" key="n16" lose="4-4" no="20" section="0" stage="Spiel um Platz 3" win="3-3"/>
+        <plan-node a="W:n17" b="W:n18" depth="4" key="n21" lose="3-4" no="21" section="1" stage="Halbfinale"/>
+        <plan-node a="W:n19" b="W:n20" depth="4" key="n22" lose="3-4" no="22" section="1" stage="Halbfinale"/>
+        <plan-node a="W:n21" b="W:n22" depth="5" key="n23" lose="2-2" no="23" section="1" stage="Finale" win="1-1"/>
+      </plan>
+    </class>
+    <class avoid-same-club="true" championship="true" discipline="singles" follow-up="Meisterschaft – Phase 2" group-count="2" group-seeding="HEADS" group-size="2" groups-by="size" lot-seed="-1850048448781994455" mode="groups" name="Meisterschaft" next-phase="KNOCKOUT" qualifiers="2" ranking="wins,sets,points,direct" ready="true" rules="1" started-at="2027-01-02T14:01:16" tiebreak="SETS_POINTS" type="adults" withdrawn="181a89749b25">
+      <group-draw seeded="true">
+        <group>
+          <member ref="181a89749b25"/>
+          <member ref="fcb6e75e6dde"/>
+          <member ref="04d88ef19389"/>
+          <member ref="93f4bb33ff09"/>
+        </group>
+        <group>
+          <member ref="97a633046812"/>
+          <member ref="573dd841ec4a"/>
+          <member ref="2f36a15d5ba9"/>
+          <member ref="ec77be38e7f4"/>
+        </group>
+        <group>
+          <member ref="93942f44d1b7"/>
+          <member ref="3d9c2034e59a"/>
+          <member ref="afd73159923f"/>
+          <member ref="9e3fd10b2bcc"/>
+        </group>
+        <group>
+          <member ref="bde0ec489236"/>
+          <member ref="76d4fea68dbf"/>
+          <member ref="20136b9358b9"/>
+          <member ref="ea995ed76737"/>
+        </group>
+      </group-draw>
+    </class>
+    <class avoid-same-club="true" discipline="singles" group-count="2" group-seeding="SNAKE" group-size="2" groups-by="size" lot-seed="1983226549354939433" mode="knockout" name="Meisterschaft – Phase 2" next-phase="NONE" qualifiers="2" ranking="wins,sets,points,direct" ready="true" recipe="kind|KNOCKOUT|2|0" recipe-seed="-4933023754891165703" rules="1" seed-labels="fcb6e75e6dde=A1,97a633046812=B1,93942f44d1b7=C1,bde0ec489236=D1,04d88ef19389=A2,573dd841ec4a=B2,3d9c2034e59a=C2,76d4fea68dbf=D2" source="Meisterschaft" started-at="2027-01-02T14:01:16" tiebreak="SETS_POINTS" type="adults">
+      <draw seeded="true">
+        <slot ref="fcb6e75e6dde"/>
+        <slot ref="573dd841ec4a"/>
+        <slot ref="3d9c2034e59a"/>
+        <slot ref="bde0ec489236"/>
+        <slot ref="93942f44d1b7"/>
+        <slot ref="76d4fea68dbf"/>
+        <slot ref="04d88ef19389"/>
+        <slot ref="97a633046812"/>
+      </draw>
+    </class>
+  </classes>
+  <players>
+    <player attendance="present" birthyear="1991" club-name="Verein B" firstname="VorHerren A1" id="17b98d4cf40a" internal-nr="Herren A-1" lastname="NachHerren A1" licence-nr="9000111" sex="m" ttr="1838">
+      <entry competition="Herren A" order="1798894876530000"/>
+      <entry competition="Herren Doppel" order="1798894876689000"/>
+    </player>
+    <player attendance="present" birthyear="1992" club-name="Verein C" firstname="VorHerren A2" id="ddec34154303" internal-nr="Herren A-2" lastname="NachHerren A2" licence-nr="9000112" sex="m" ttr="1768">
+      <entry competition="Herren A" order="1798894876531000"/>
+      <entry competition="Herren Doppel" order="1798894876689001"/>
+    </player>
+    <player attendance="present" birthyear="1993" club-name="Verein D" firstname="VorHerren A3" id="cbe0a669e1c4" internal-nr="Herren A-3" lastname="NachHerren A3" licence-nr="9000113" sex="m" ttr="1211">
+      <entry competition="Herren A" order="1798894876531001"/>
+      <entry competition="Herren Doppel" order="1798894876689002"/>
+    </player>
+    <player attendance="present" birthyear="1994" club-name="Verein E" firstname="VorHerren A4" id="982f58a5b3c6" internal-nr="Herren A-4" lastname="NachHerren A4" licence-nr="9000114" sex="m" ttr="1355">
+      <entry competition="Herren A" order="1798894876531002"/>
+      <entry competition="Herren Doppel" order="1798894876689003"/>
+    </player>
+    <player attendance="present" birthyear="1995" club-name="Verein F" firstname="VorHerren A5" id="f4dc30dba6b3" internal-nr="Herren A-5" lastname="NachHerren A5" licence-nr="9000115" sex="m" ttr="1133">
+      <entry competition="Herren A" order="1798894876531003"/>
+      <entry competition="Herren Doppel" order="1798894876689004"/>
+    </player>
+    <player attendance="present" birthyear="1996" club-name="Verein A" firstname="VorHerren A6" id="e7dbac04a846" internal-nr="Herren A-6" lastname="NachHerren A6" licence-nr="9000116" sex="m" ttr="1607">
+      <entry competition="Herren A" order="1798894876531004"/>
+      <entry competition="Herren Doppel" order="1798894876689005"/>
+    </player>
+    <player attendance="present" birthyear="1997" club-name="Verein B" firstname="VorHerren A7" id="24f942694051" internal-nr="Herren A-7" lastname="NachHerren A7" licence-nr="9000117" sex="m" ttr="1440">
+      <entry competition="Herren A" order="1798894876531005"/>
+      <entry competition="Herren Doppel" order="1798894876689006"/>
+    </player>
+    <player attendance="present" birthyear="1998" club-name="Verein C" firstname="VorHerren A8" id="c54513b0f8e6" internal-nr="Herren A-8" lastname="NachHerren A8" licence-nr="9000118" sex="m" ttr="1633">
+      <entry competition="Herren A" order="1798894876531006"/>
+      <entry competition="Herren Doppel" order="1798894876689007"/>
+    </player>
+    <player attendance="present" birthyear="1999" club-name="Verein D" firstname="VorHerren A9" id="d3150d22e47d" internal-nr="Herren A-9" lastname="NachHerren A9" licence-nr="9000119" sex="m" ttr="1493">
+      <entry competition="Herren A" order="1798894876531007"/>
+    </player>
+    <player attendance="present" birthyear="2000" club-name="Verein E" firstname="VorHerren A10" id="85510b793809" internal-nr="Herren A-10" lastname="NachHerren A10" licence-nr="90001110" sex="m" ttr="1207">
+      <entry competition="Herren A" order="1798894876531008"/>
+    </player>
+    <player attendance="present" birthyear="2001" club-name="Verein F" firstname="VorHerren A11" id="ba92986bed86" internal-nr="Herren A-11" lastname="NachHerren A11" licence-nr="90001111" sex="m" ttr="1714">
+      <entry competition="Herren A" order="1798894876531009"/>
+    </player>
+    <player attendance="present" birthyear="2002" club-name="Verein A" firstname="VorHerren A12" id="ba08a3c416a0" internal-nr="Herren A-12" lastname="NachHerren A12" licence-nr="90001112" sex="m" ttr="1694">
+      <entry competition="Herren A" order="1798894876531010"/>
+    </player>
+    <player attendance="present" birthyear="1991" club-name="Verein B" firstname="VorJugend Q1" id="793f7c2d85a9" internal-nr="Jugend Q-1" lastname="NachJugend Q1" licence-nr="9000121" sex="m" ttr="1166">
+      <entry competition="Jugend Q" order="1798894876637000"/>
+    </player>
+    <player attendance="present" birthyear="1992" club-name="Verein C" firstname="VorJugend Q2" id="e2e9ff9712a3" internal-nr="Jugend Q-2" lastname="NachJugend Q2" licence-nr="9000122" sex="m" ttr="1312">
+      <entry competition="Jugend Q" order="1798894876637001"/>
+    </player>
+    <player attendance="present" birthyear="1993" club-name="Verein D" firstname="VorJugend Q3" id="23f1d1a33047" internal-nr="Jugend Q-3" lastname="NachJugend Q3" licence-nr="9000123" sex="m" ttr="1656">
+      <entry competition="Jugend Q" order="1798894876637002"/>
+    </player>
+    <player attendance="present" birthyear="1994" club-name="Verein E" firstname="VorJugend Q4" id="70f1466c7353" internal-nr="Jugend Q-4" lastname="NachJugend Q4" licence-nr="9000124" sex="m" ttr="1233">
+      <entry competition="Jugend Q" order="1798894876637003"/>
+    </player>
+    <player attendance="present" birthyear="1995" club-name="Verein F" firstname="VorJugend Q5" id="ffe4f01e6dfc" internal-nr="Jugend Q-5" lastname="NachJugend Q5" licence-nr="9000125" sex="m" ttr="1524">
+      <entry competition="Jugend Q" order="1798894876637004"/>
+    </player>
+    <player attendance="present" birthyear="1996" club-name="Verein A" firstname="VorJugend Q6" id="16dd17e2c79b" internal-nr="Jugend Q-6" lastname="NachJugend Q6" licence-nr="9000126" sex="m" ttr="1611">
+      <entry competition="Jugend Q" order="1798894876637005"/>
+    </player>
+    <player attendance="present" birthyear="1997" club-name="Verein B" firstname="VorJugend Q7" id="ff078817429f" internal-nr="Jugend Q-7" lastname="NachJugend Q7" licence-nr="9000127" sex="m" ttr="1950">
+      <entry competition="Jugend Q" order="1798894876637006"/>
+    </player>
+    <player attendance="present" birthyear="1998" club-name="Verein C" firstname="VorJugend Q8" id="db9be4c2ad5e" internal-nr="Jugend Q-8" lastname="NachJugend Q8" licence-nr="9000128" sex="m" ttr="1915">
+      <entry competition="Jugend Q" order="1798894876637007"/>
+    </player>
+    <player attendance="present" birthyear="1999" club-name="Verein D" firstname="VorJugend Q9" id="166b25ee3e72" internal-nr="Jugend Q-9" lastname="NachJugend Q9" licence-nr="9000129" sex="m" ttr="1396">
+      <entry competition="Jugend Q" order="1798894876637008"/>
+    </player>
+    <player attendance="present" birthyear="2000" club-name="Verein E" firstname="VorJugend Q10" id="57176c95dfac" internal-nr="Jugend Q-10" lastname="NachJugend Q10" licence-nr="90001210" sex="m" ttr="1821">
+      <entry competition="Jugend Q" order="1798894876637009"/>
+    </player>
+    <player attendance="present" birthyear="2001" club-name="Verein F" firstname="VorJugend Q11" id="26bef50a757e" internal-nr="Jugend Q-11" lastname="NachJugend Q11" licence-nr="90001211" sex="m" ttr="1168">
+      <entry competition="Jugend Q" order="1798894876637010"/>
+    </player>
+    <player attendance="present" birthyear="2002" club-name="Verein A" firstname="VorJugend Q12" id="ed32bb44f25f" internal-nr="Jugend Q-12" lastname="NachJugend Q12" licence-nr="90001212" sex="m" ttr="1372">
+      <entry competition="Jugend Q" order="1798894876637011"/>
+    </player>
+    <player attendance="present" birthyear="2003" club-name="Verein B" firstname="VorJugend Q13" id="43cd5020be07" internal-nr="Jugend Q-13" lastname="NachJugend Q13" licence-nr="90001213" sex="m" ttr="1261">
+      <entry competition="Jugend Q" order="1798894876637012"/>
+    </player>
+    <player attendance="present" birthyear="2004" club-name="Verein C" firstname="VorJugend Q14" id="43a7cd00b194" internal-nr="Jugend Q-14" lastname="NachJugend Q14" licence-nr="90001214" sex="m" ttr="1407">
+      <entry competition="Jugend Q" order="1798894876637013"/>
+    </player>
+    <player attendance="present" birthyear="2005" club-name="Verein D" firstname="VorJugend Q15" id="49f33c4a2938" internal-nr="Jugend Q-15" lastname="NachJugend Q15" licence-nr="90001215" sex="m" ttr="1395">
+      <entry competition="Jugend Q" order="1798894876637014"/>
+    </player>
+    <player attendance="present" birthyear="2006" club-name="Verein E" firstname="VorJugend Q16" id="86e3eea98062" internal-nr="Jugend Q-16" lastname="NachJugend Q16" licence-nr="90001216" sex="m" ttr="1364">
+      <entry competition="Jugend Q" order="1798894876637015"/>
+    </player>
+    <player attendance="present" birthyear="1991" club-name="Verein B" firstname="VorDamen1" id="2f626d8b4a14" internal-nr="Damen-1" lastname="NachDamen1" later-at="10:15" licence-nr="9000131" paid="cash" paid-at="2027-01-02T14:01:16" paid-cents="800" sex="m" ttr="1392">
+      <entry competition="Damen Einzel" from="registration" order="1798894876687000"/>
+      <registration competition="Sonntag Einzel"/>
+      <class-attendance competition="Damen Einzel" state="present"/>
+      <class-attendance competition="Sonntag Einzel" later-at="10:15" state="later"/>
+    </player>
+    <player attendance="present" birthyear="1992" club-name="Verein C" firstname="VorDamen2" id="1c4bb74102ad" internal-nr="Damen-2" lastname="NachDamen2" licence-nr="9000132" paid="waived" paid-at="2027-01-02T14:01:16" paid-cents="800" sex="w" ttr="1200" waived-reason="Helfer">
+      <entry competition="Damen Einzel" from="registration" order="1798894876687001"/>
+      <registration competition="Sonntag Einzel"/>
+    </player>
+    <player attendance="withdrawn" birthyear="1993" club-name="Verein D" firstname="VorDamen3" id="f060c50ee7f7" internal-nr="Damen-3" lastname="NachDamen3" licence-nr="9000133" sex="m" ttr="1375">
+      <registration competition="Damen Einzel"/>
+    </player>
+    <player attendance="withdraw-requested" birthyear="1994" club-name="Verein E" firstname="VorDamen4" id="639062820c05" internal-nr="Damen-4" lastname="NachDamen4" licence-nr="9000134" sex="w" ttr="1398">
+      <registration competition="Damen Einzel"/>
+    </player>
+    <player attendance="later" birthyear="1995" club-name="Verein F" firstname="VorDamen5" id="e24457fe3323" internal-nr="Damen-5" lastname="NachDamen5" later-at="12:30" later-remind="true" licence-nr="9000135" sex="m" ttr="1263">
+      <registration competition="Damen Einzel"/>
+    </player>
+    <player birthyear="1996" club-name="Verein A" firstname="VorDamen6" id="a6991cf314b9" internal-nr="Damen-6" lastname="NachDamen6" licence-nr="9000136" sex="w" ttr="1210">
+      <waiting-list competition="Damen Einzel"/>
+    </player>
+    <player attendance="present" birthyear="1991" club-name="Verein B" firstname="VorSenioren HT1" id="3cbdf2825e21" internal-nr="Senioren HT-1" lastname="NachSenioren HT1" licence-nr="9000141" sex="m" ttr="1615">
+      <entry competition="Senioren HT" order="1798894876705000"/>
+    </player>
+    <player attendance="present" birthyear="1992" club-name="Verein C" firstname="VorSenioren HT2" id="662a5666410f" internal-nr="Senioren HT-2" lastname="NachSenioren HT2" licence-nr="9000142" sex="m" ttr="1484">
+      <entry competition="Senioren HT" order="1798894876705001"/>
+    </player>
+    <player attendance="present" birthyear="1993" club-name="Verein D" firstname="VorSenioren HT3" id="08c29394e2aa" internal-nr="Senioren HT-3" lastname="NachSenioren HT3" licence-nr="9000143" sex="m" ttr="1267">
+      <entry competition="Senioren HT" order="1798894876705002"/>
+    </player>
+    <player attendance="present" birthyear="1994" club-name="Verein E" firstname="VorSenioren HT4" id="81e5dc533a8f" internal-nr="Senioren HT-4" lastname="NachSenioren HT4" licence-nr="9000144" sex="m" ttr="1801">
+      <entry competition="Senioren HT" order="1798894876705003"/>
+    </player>
+    <player attendance="present" birthyear="1995" club-name="Verein F" firstname="VorSenioren HT5" id="11fe8143185e" internal-nr="Senioren HT-5" lastname="NachSenioren HT5" licence-nr="9000145" sex="m" ttr="1198">
+      <entry competition="Senioren HT" order="1798894876705004"/>
+    </player>
+    <player attendance="present" birthyear="1996" club-name="Verein A" firstname="VorSenioren HT6" id="19958cbb6e68" internal-nr="Senioren HT-6" lastname="NachSenioren HT6" licence-nr="9000146" sex="m" ttr="1408">
+      <entry competition="Senioren HT" order="1798894876706000"/>
+    </player>
+    <player attendance="present" birthyear="1997" club-name="Verein B" firstname="VorSenioren HT7" id="18832153a429" internal-nr="Senioren HT-7" lastname="NachSenioren HT7" licence-nr="9000147" sex="m" ttr="1216">
+      <entry competition="Senioren HT" order="1798894876706001"/>
+    </player>
+    <player attendance="present" birthyear="1998" club-name="Verein C" firstname="VorSenioren HT8" id="d8e08d1dda12" internal-nr="Senioren HT-8" lastname="NachSenioren HT8" licence-nr="9000148" sex="m" ttr="1273">
+      <entry competition="Senioren HT" order="1798894876706002"/>
+    </player>
+    <player attendance="present" birthyear="1999" club-name="Verein D" firstname="VorSenioren HT9" id="6618687fb83f" internal-nr="Senioren HT-9" lastname="NachSenioren HT9" licence-nr="9000149" sex="m" ttr="1425">
+      <entry competition="Senioren HT" order="1798894876706003"/>
+    </player>
+    <player attendance="present" birthyear="2000" club-name="Verein E" firstname="VorSenioren HT10" id="47f60cb46ec6" internal-nr="Senioren HT-10" lastname="NachSenioren HT10" licence-nr="90001410" sex="m" ttr="1787">
+      <entry competition="Senioren HT" order="1798894876706004"/>
+    </player>
+    <player attendance="present" birthyear="2001" club-name="Verein F" firstname="VorSenioren HT11" id="0d68edf2d1f0" internal-nr="Senioren HT-11" lastname="NachSenioren HT11" licence-nr="90001411" sex="m" ttr="1937">
+      <entry competition="Senioren HT" order="1798894876706005"/>
+    </player>
+    <player attendance="present" birthyear="2002" club-name="Verein A" firstname="VorSenioren HT12" id="5e519fd76e87" internal-nr="Senioren HT-12" lastname="NachSenioren HT12" licence-nr="90001412" sex="m" ttr="1681">
+      <entry competition="Senioren HT" order="1798894876706006"/>
+    </player>
+    <player attendance="present" birthyear="2003" club-name="Verein B" firstname="VorSenioren HT13" id="e019a4c03d2a" internal-nr="Senioren HT-13" lastname="NachSenioren HT13" licence-nr="90001413" sex="m" ttr="1122">
+      <entry competition="Senioren HT" order="1798894876707000"/>
+    </player>
+    <player attendance="present" birthyear="2004" club-name="Verein C" firstname="VorSenioren HT14" id="f1f522ca6334" internal-nr="Senioren HT-14" lastname="NachSenioren HT14" licence-nr="90001414" sex="m" ttr="1858">
+      <entry competition="Senioren HT" order="1798894876707001"/>
+    </player>
+    <player attendance="present" birthyear="2005" club-name="Verein D" firstname="VorSenioren HT15" id="bc705a2509ad" internal-nr="Senioren HT-15" lastname="NachSenioren HT15" licence-nr="90001415" sex="m" ttr="1862">
+      <entry competition="Senioren HT" order="1798894876708000"/>
+    </player>
+    <player attendance="present" birthyear="2006" club-name="Verein E" firstname="VorSenioren HT16" id="472538a21a1f" internal-nr="Senioren HT-16" lastname="NachSenioren HT16" licence-nr="90001416" sex="m" ttr="1736">
+      <entry competition="Senioren HT" order="1798894876708001"/>
+    </player>
+    <player attendance="present" birthyear="1991" club-name="Verein B" firstname="VorMädchen LS1" id="c2f81ab54da8" internal-nr="Mädchen LS-1" lastname="NachMädchen LS1" licence-nr="9000151" sex="m" ttr="1841">
+      <entry competition="Mädchen LS" order="1798894876763000"/>
+    </player>
+    <player attendance="present" birthyear="1992" club-name="Verein C" firstname="VorMädchen LS2" id="a58001e7ab8d" internal-nr="Mädchen LS-2" lastname="NachMädchen LS2" licence-nr="9000152" sex="m" ttr="1372">
+      <entry competition="Mädchen LS" order="1798894876763001"/>
+    </player>
+    <player attendance="present" birthyear="1993" club-name="Verein D" firstname="VorMädchen LS3" id="149994aaf5ac" internal-nr="Mädchen LS-3" lastname="NachMädchen LS3" licence-nr="9000153" sex="m" ttr="1938">
+      <entry competition="Mädchen LS" order="1798894876763002"/>
+    </player>
+    <player attendance="present" birthyear="1994" club-name="Verein E" firstname="VorMädchen LS4" id="968b6bd13756" internal-nr="Mädchen LS-4" lastname="NachMädchen LS4" licence-nr="9000154" sex="m" ttr="1967">
+      <entry competition="Mädchen LS" order="1798894876763003"/>
+    </player>
+    <player attendance="present" birthyear="1995" club-name="Verein F" firstname="VorMädchen LS5" id="9e5cbb98d792" internal-nr="Mädchen LS-5" lastname="NachMädchen LS5" licence-nr="9000155" sex="m" ttr="1785">
+      <entry competition="Mädchen LS" order="1798894876763004"/>
+    </player>
+    <player attendance="present" birthyear="1996" club-name="Verein A" firstname="VorMädchen LS6" id="aab2cf657210" internal-nr="Mädchen LS-6" lastname="NachMädchen LS6" licence-nr="9000156" sex="m" ttr="1960">
+      <entry competition="Mädchen LS" order="1798894876763005"/>
+    </player>
+    <player attendance="present" birthyear="1997" club-name="Verein B" firstname="VorMädchen LS7" id="8e538753e8d8" internal-nr="Mädchen LS-7" lastname="NachMädchen LS7" licence-nr="9000157" sex="m" ttr="1159">
+      <entry competition="Mädchen LS" order="1798894876763006"/>
+    </player>
+    <player attendance="present" birthyear="1998" club-name="Verein C" firstname="VorMädchen LS8" id="02c28b951695" internal-nr="Mädchen LS-8" lastname="NachMädchen LS8" licence-nr="9000158" sex="m" ttr="1170">
+      <entry competition="Mädchen LS" order="1798894876763007"/>
+    </player>
+    <player attendance="present" birthyear="1999" club-name="Verein D" firstname="VorMädchen LS9" id="86c405cb0b94" internal-nr="Mädchen LS-9" lastname="NachMädchen LS9" licence-nr="9000159" sex="m" ttr="1384">
+      <entry competition="Mädchen LS" order="1798894876763008"/>
+    </player>
+    <player attendance="present" birthyear="2000" club-name="Verein E" firstname="VorMädchen LS10" id="10c51d722bf1" internal-nr="Mädchen LS-10" lastname="NachMädchen LS10" licence-nr="90001510" sex="m" ttr="1380">
+      <entry competition="Mädchen LS" order="1798894876763009"/>
+    </player>
+    <player attendance="present" birthyear="2001" club-name="Verein F" firstname="VorMädchen LS11" id="2b0d4ce957e0" internal-nr="Mädchen LS-11" lastname="NachMädchen LS11" licence-nr="90001511" sex="m" ttr="1977">
+      <entry competition="Mädchen LS" order="1798894876763010"/>
+    </player>
+    <player attendance="present" birthyear="2002" club-name="Verein A" firstname="VorMädchen LS12" id="8aac4ed5ebae" internal-nr="Mädchen LS-12" lastname="NachMädchen LS12" licence-nr="90001512" sex="m" ttr="1977">
+      <entry competition="Mädchen LS" order="1798894876763011"/>
+    </player>
+    <player attendance="present" birthyear="2003" club-name="Verein B" firstname="VorMädchen LS13" id="09cd53e6c04f" internal-nr="Mädchen LS-13" lastname="NachMädchen LS13" licence-nr="90001513" sex="m" ttr="1165">
+      <entry competition="Mädchen LS" order="1798894876763012"/>
+    </player>
+    <player attendance="present" birthyear="2004" club-name="Verein C" firstname="VorMädchen LS14" id="ab4b0402074f" internal-nr="Mädchen LS-14" lastname="NachMädchen LS14" licence-nr="90001514" sex="m" ttr="1606">
+      <entry competition="Mädchen LS" order="1798894876763013"/>
+    </player>
+    <player attendance="present" birthyear="2005" club-name="Verein D" firstname="VorMädchen LS15" id="3b21dbb0066e" internal-nr="Mädchen LS-15" lastname="NachMädchen LS15" licence-nr="90001515" sex="m" ttr="1628">
+      <entry competition="Mädchen LS" order="1798894876763014"/>
+    </player>
+    <player attendance="present" birthyear="2006" club-name="Verein E" firstname="VorMädchen LS16" id="e9da141b972e" internal-nr="Mädchen LS-16" lastname="NachMädchen LS16" licence-nr="90001516" sex="m" ttr="1126">
+      <entry competition="Mädchen LS" order="1798894876764000"/>
+    </player>
+    <player attendance="present" birthyear="1991" club-name="Verein B" firstname="VorBadeni1" id="fc1d1e8f7944" internal-nr="Badeni-1" lastname="NachBadeni1" licence-nr="9000161" sex="m" ttr="1151">
+      <entry competition="Jugend Badeni" order="1798894876812000"/>
+    </player>
+    <player attendance="present" birthyear="1992" club-name="Verein C" firstname="VorBadeni2" id="7983786a9446" internal-nr="Badeni-2" lastname="NachBadeni2" licence-nr="9000162" sex="m" ttr="1332">
+      <entry competition="Jugend Badeni" order="1798894876812001"/>
+    </player>
+    <player attendance="present" birthyear="1993" club-name="Verein D" firstname="VorBadeni3" id="4a59ec67a2ad" internal-nr="Badeni-3" lastname="NachBadeni3" licence-nr="9000163" sex="m" ttr="1175">
+      <entry competition="Jugend Badeni" order="1798894876812002"/>
+    </player>
+    <player attendance="present" birthyear="1994" club-name="Verein E" firstname="VorBadeni4" id="dc367a7ea0e4" internal-nr="Badeni-4" lastname="NachBadeni4" licence-nr="9000164" sex="m" ttr="1350">
+      <entry competition="Jugend Badeni" order="1798894876812003"/>
+    </player>
+    <player attendance="present" birthyear="1995" club-name="Verein F" firstname="VorBadeni5" id="d39840d7a8ca" internal-nr="Badeni-5" lastname="NachBadeni5" licence-nr="9000165" sex="m" ttr="1353">
+      <entry competition="Jugend Badeni" order="1798894876812004"/>
+    </player>
+    <player attendance="present" birthyear="1996" club-name="Verein A" firstname="VorBadeni6" id="ee8f704c8776" internal-nr="Badeni-6" lastname="NachBadeni6" licence-nr="9000166" sex="m" ttr="1842">
+      <entry competition="Jugend Badeni" order="1798894876812005"/>
+    </player>
+    <player attendance="present" birthyear="1997" club-name="Verein B" firstname="VorBadeni7" id="a6d68fa579cc" internal-nr="Badeni-7" lastname="NachBadeni7" licence-nr="9000167" sex="m" ttr="1213">
+      <entry competition="Jugend Badeni" order="1798894876812006"/>
+    </player>
+    <player attendance="present" birthyear="1998" club-name="Verein C" firstname="VorBadeni8" id="59f8fc4f8003" internal-nr="Badeni-8" lastname="NachBadeni8" licence-nr="9000168" sex="m" ttr="1870">
+      <entry competition="Jugend Badeni" order="1798894876812007"/>
+    </player>
+    <player attendance="present" birthyear="1999" club-name="Verein D" firstname="VorBadeni9" id="60a7ad2eaee8" internal-nr="Badeni-9" lastname="NachBadeni9" licence-nr="9000169" sex="m" ttr="1950">
+      <entry competition="Jugend Badeni" order="1798894876812008"/>
+    </player>
+    <player attendance="present" birthyear="1991" club-name="Verein B" firstname="VorDKO1" id="7214edf79a10" internal-nr="DKO-1" lastname="NachDKO1" licence-nr="9000171" sex="m" ttr="1376">
+      <entry competition="Damen DKO" order="1798894876824000"/>
+    </player>
+    <player attendance="present" birthyear="1992" club-name="Verein C" firstname="VorDKO2" id="09568ec2ca89" internal-nr="DKO-2" lastname="NachDKO2" licence-nr="9000172" sex="w" ttr="1220">
+      <entry competition="Damen DKO" order="1798894876824001"/>
+    </player>
+    <player attendance="present" birthyear="1993" club-name="Verein D" firstname="VorDKO3" id="ef7c5903c83b" internal-nr="DKO-3" lastname="NachDKO3" licence-nr="9000173" sex="m" ttr="1794">
+      <entry competition="Damen DKO" order="1798894876824002"/>
+    </player>
+    <player attendance="present" birthyear="1994" club-name="Verein E" firstname="VorDKO4" id="56202b05735c" internal-nr="DKO-4" lastname="NachDKO4" licence-nr="9000174" sex="w" ttr="1516">
+      <entry competition="Damen DKO" order="1798894876824003"/>
+    </player>
+    <player attendance="present" birthyear="1995" club-name="Verein F" firstname="VorDKO5" id="5cbef02e4f3b" internal-nr="DKO-5" lastname="NachDKO5" licence-nr="9000175" sex="m" ttr="1992">
+      <entry competition="Damen DKO" order="1798894876824004"/>
+    </player>
+    <player attendance="present" birthyear="1996" club-name="Verein A" firstname="VorDKO6" id="87bac7015c73" internal-nr="DKO-6" lastname="NachDKO6" licence-nr="9000176" sex="w" ttr="1493">
+      <entry competition="Damen DKO" order="1798894876824005"/>
+    </player>
+    <player attendance="present" birthyear="1991" club-name="Verein B" firstname="VorFrei1" id="05178c58bfcf" internal-nr="Frei-1" lastname="NachFrei1" licence-nr="9000181" sex="m" ttr="1600">
+      <entry competition="Jungen 15 Frei" order="1798894876834000"/>
+    </player>
+    <player attendance="present" birthyear="1992" club-name="Verein C" firstname="VorFrei2" id="75d656abd935" internal-nr="Frei-2" lastname="NachFrei2" licence-nr="9000182" sex="m" ttr="1504">
+      <entry competition="Jungen 15 Frei" order="1798894876834001"/>
+    </player>
+    <player attendance="present" birthyear="1993" club-name="Verein D" firstname="VorFrei3" id="6089500b243f" internal-nr="Frei-3" lastname="NachFrei3" licence-nr="9000183" sex="m" ttr="1738">
+      <entry competition="Jungen 15 Frei" order="1798894876834002"/>
+    </player>
+    <player attendance="present" birthyear="1994" club-name="Verein E" firstname="VorFrei4" id="3de0b056b4fe" internal-nr="Frei-4" lastname="NachFrei4" licence-nr="9000184" sex="m" ttr="1970">
+      <entry competition="Jungen 15 Frei" order="1798894876834003"/>
+    </player>
+    <player attendance="present" birthyear="1995" club-name="Verein F" firstname="VorFrei5" id="58467640415e" internal-nr="Frei-5" lastname="NachFrei5" licence-nr="9000185" sex="m" ttr="1927">
+      <entry competition="Jungen 15 Frei" order="1798894876834004"/>
+    </player>
+    <player attendance="present" birthyear="1996" club-name="Verein A" firstname="VorFrei6" id="5ff4fd14a216" internal-nr="Frei-6" lastname="NachFrei6" licence-nr="9000186" sex="m" ttr="1692">
+      <entry competition="Jungen 15 Frei" order="1798894876834005"/>
+    </player>
+    <player attendance="present" birthyear="1997" club-name="Verein B" firstname="VorFrei7" id="9f5fdf265d04" internal-nr="Frei-7" lastname="NachFrei7" licence-nr="9000187" sex="m" ttr="1328">
+      <entry competition="Jungen 15 Frei" order="1798894876834006"/>
+    </player>
+    <player attendance="present" birthyear="1998" club-name="Verein C" firstname="VorFrei8" id="786dd4d3e77e" internal-nr="Frei-8" lastname="NachFrei8" licence-nr="9000188" sex="m" ttr="1228">
+      <entry competition="Jungen 15 Frei" order="1798894876834007"/>
+    </player>
+    <player attendance="present" birthyear="1999" club-name="Verein D" firstname="VorFrei9" id="bfb86d856af4" internal-nr="Frei-9" lastname="NachFrei9" licence-nr="9000189" sex="m" ttr="1978">
+      <entry competition="Jungen 15 Frei" order="1798894876834008"/>
+    </player>
+    <player attendance="present" birthyear="2000" club-name="Verein E" firstname="VorFrei10" id="9cbbb86ceffa" internal-nr="Frei-10" lastname="NachFrei10" licence-nr="90001810" sex="m" ttr="1580">
+      <entry competition="Jungen 15 Frei" order="1798894876834009"/>
+    </player>
+    <player attendance="present" birthyear="2001" club-name="Verein F" firstname="VorFrei11" id="ccfde189397c" internal-nr="Frei-11" lastname="NachFrei11" licence-nr="90001811" sex="m" ttr="1640">
+      <entry competition="Jungen 15 Frei" order="1798894876834010"/>
+    </player>
+    <player attendance="present" birthyear="2002" club-name="Verein A" firstname="VorFrei12" id="844f1066209c" internal-nr="Frei-12" lastname="NachFrei12" licence-nr="90001812" sex="m" ttr="1661">
+      <entry competition="Jungen 15 Frei" order="1798894876834011"/>
+    </player>
+    <player attendance="present" birthyear="2003" club-name="Verein B" firstname="VorFrei13" id="1ffe78f20a91" internal-nr="Frei-13" lastname="NachFrei13" licence-nr="90001813" sex="m" ttr="1715">
+      <entry competition="Jungen 15 Frei" order="1798894876834012"/>
+    </player>
+    <player attendance="present" birthyear="2004" club-name="Verein C" firstname="VorFrei14" id="4e911c82e0d6" internal-nr="Frei-14" lastname="NachFrei14" licence-nr="90001814" sex="m" ttr="1772">
+      <entry competition="Jungen 15 Frei" order="1798894876834013"/>
+    </player>
+    <player attendance="present" birthyear="2005" club-name="Verein D" firstname="VorFrei15" id="45494ae6f546" internal-nr="Frei-15" lastname="NachFrei15" licence-nr="90001815" sex="m" ttr="1248">
+      <entry competition="Jungen 15 Frei" order="1798894876834014"/>
+    </player>
+    <player attendance="present" birthyear="2006" club-name="Verein E" firstname="VorFrei16" id="62986d2deb99" internal-nr="Frei-16" lastname="NachFrei16" licence-nr="90001816" sex="m" ttr="1440">
+      <entry competition="Jungen 15 Frei" order="1798894876834015"/>
+    </player>
+    <player attendance="present" birthyear="2007" club-name="Verein F" firstname="VorFrei17" id="f98c7676960d" internal-nr="Frei-17" lastname="NachFrei17" licence-nr="90001817" sex="m" ttr="1982">
+      <entry competition="Jungen 15 Frei" order="1798894876834016"/>
+    </player>
+    <player attendance="present" birthyear="2008" club-name="Verein A" firstname="VorFrei18" id="dab8db199e83" internal-nr="Frei-18" lastname="NachFrei18" licence-nr="90001818" sex="m" ttr="1791">
+      <entry competition="Jungen 15 Frei" order="1798894876834017"/>
+    </player>
+    <player attendance="present" birthyear="2009" club-name="Verein B" firstname="VorFrei19" id="4a0e1f51848c" internal-nr="Frei-19" lastname="NachFrei19" licence-nr="90001819" sex="m" ttr="1997">
+      <entry competition="Jungen 15 Frei" order="1798894876834018"/>
+    </player>
+    <player attendance="present" birthyear="1990" club-name="Verein C" firstname="VorFrei20" id="d10e69c9251c" internal-nr="Frei-20" lastname="NachFrei20" licence-nr="90001820" sex="m" ttr="1369">
+      <entry competition="Jungen 15 Frei" order="1798894876834019"/>
+    </player>
+    <player attendance="present" birthyear="1991" club-name="Verein B" firstname="VorHerren K1" id="87c2c80bcdd2" internal-nr="Herren K-1" lastname="NachHerren K1" licence-nr="9000191" sex="m" ttr="1825">
+      <entry competition="Herren K" order="1798894876852000"/>
+    </player>
+    <player attendance="present" birthyear="1992" club-name="Verein C" firstname="VorHerren K2" id="72bf8d25e261" internal-nr="Herren K-2" lastname="NachHerren K2" licence-nr="9000192" sex="m" ttr="1444">
+      <entry competition="Herren K" order="1798894876852001"/>
+    </player>
+    <player attendance="present" birthyear="1993" club-name="Verein D" firstname="VorHerren K3" id="a3559472aef4" internal-nr="Herren K-3" lastname="NachHerren K3" licence-nr="9000193" sex="m" ttr="1456">
+      <entry competition="Herren K" order="1798894876852002"/>
+    </player>
+    <player attendance="present" birthyear="1994" club-name="Verein E" firstname="VorHerren K4" id="915b03f16ef2" internal-nr="Herren K-4" lastname="NachHerren K4" licence-nr="9000194" sex="m" ttr="1184">
+      <entry competition="Herren K" order="1798894876852003"/>
+    </player>
+    <player attendance="present" birthyear="1995" club-name="Verein F" firstname="VorHerren K5" id="b0a0ca6ccce7" internal-nr="Herren K-5" lastname="NachHerren K5" licence-nr="9000195" sex="m" ttr="1614">
+      <entry competition="Herren K" order="1798894876852004"/>
+    </player>
+    <player attendance="present" birthyear="1996" club-name="Verein A" firstname="VorHerren K6" id="df53c60658f5" internal-nr="Herren K-6" lastname="NachHerren K6" licence-nr="9000196" sex="m" ttr="1291">
+      <entry competition="Herren K" order="1798894876852005"/>
+    </player>
+    <player attendance="present" birthyear="1997" club-name="Verein B" firstname="VorHerren K7" id="0465b64dbbd5" internal-nr="Herren K-7" lastname="NachHerren K7" licence-nr="9000197" sex="m" ttr="1270">
+      <entry competition="Herren K" order="1798894876852006"/>
+    </player>
+    <player attendance="present" birthyear="1998" club-name="Verein C" firstname="VorHerren K8" id="bed5da9171cf" internal-nr="Herren K-8" lastname="NachHerren K8" licence-nr="9000198" sex="m" ttr="1973">
+      <entry competition="Herren K" order="1798894876852007"/>
+    </player>
+    <player attendance="present" birthyear="1999" club-name="Verein D" firstname="VorHerren K9" id="6528a5911318" internal-nr="Herren K-9" lastname="NachHerren K9" licence-nr="9000199" sex="m" ttr="1990">
+      <entry competition="Herren K" order="1798894876852008"/>
+    </player>
+    <player attendance="present" birthyear="2000" club-name="Verein E" firstname="VorHerren K10" id="d436123454d5" internal-nr="Herren K-10" lastname="NachHerren K10" licence-nr="90001910" sex="m" ttr="1122">
+      <entry competition="Herren K" order="1798894876852009"/>
+    </player>
+    <player attendance="present" birthyear="2001" club-name="Verein F" firstname="VorHerren K11" id="4a010f394eb9" internal-nr="Herren K-11" lastname="NachHerren K11" licence-nr="90001911" sex="m" ttr="1680">
+      <entry competition="Herren K" order="1798894876852010"/>
+    </player>
+    <player attendance="present" birthyear="2002" club-name="Verein A" firstname="VorHerren K12" id="db32d47c77c4" internal-nr="Herren K-12" lastname="NachHerren K12" licence-nr="90001912" sex="m" ttr="1904">
+      <entry competition="Herren K" order="1798894876852011"/>
+    </player>
+    <player attendance="present" birthyear="2003" club-name="Verein B" firstname="VorHerren K13" id="71ce346c5b8f" internal-nr="Herren K-13" lastname="NachHerren K13" licence-nr="90001913" sex="m" ttr="1811">
+      <entry competition="Herren K" order="1798894876852012"/>
+    </player>
+    <player attendance="present" birthyear="2004" club-name="Verein C" firstname="VorHerren K14" id="2d75743d0e96" internal-nr="Herren K-14" lastname="NachHerren K14" licence-nr="90001914" sex="m" ttr="1572">
+      <entry competition="Herren K" order="1798894876852013"/>
+    </player>
+    <player attendance="present" birthyear="2005" club-name="Verein D" firstname="VorHerren K15" id="fb22e7617f1f" internal-nr="Herren K-15" lastname="NachHerren K15" licence-nr="90001915" sex="m" ttr="1914">
+      <entry competition="Herren K" order="1798894876852014"/>
+    </player>
+    <player attendance="present" birthyear="2006" club-name="Verein E" firstname="VorHerren K16" id="c4dbe5eaefd3" internal-nr="Herren K-16" lastname="NachHerren K16" licence-nr="90001916" sex="m" ttr="1730">
+      <entry competition="Herren K" order="1798894876852015"/>
+    </player>
+    <player attendance="present" birthyear="1991" club-name="Verein B" firstname="VorTrost1" id="4f37d2a4d37b" internal-nr="Trost-1" lastname="NachTrost1" licence-nr="9000201" sex="m" ttr="1153">
+      <entry competition="Herren Trost" order="1798894876882000"/>
+    </player>
+    <player attendance="present" birthyear="1992" club-name="Verein C" firstname="VorTrost2" id="4f4f0de561d6" internal-nr="Trost-2" lastname="NachTrost2" licence-nr="9000202" sex="m" ttr="1836">
+      <entry competition="Herren Trost" order="1798894876882001"/>
+    </player>
+    <player attendance="present" birthyear="1993" club-name="Verein D" firstname="VorTrost3" id="eabd401938a7" internal-nr="Trost-3" lastname="NachTrost3" licence-nr="9000203" sex="m" ttr="1901">
+      <entry competition="Herren Trost" order="1798894876882002"/>
+    </player>
+    <player attendance="present" birthyear="1994" club-name="Verein E" firstname="VorTrost4" id="62e989c8b232" internal-nr="Trost-4" lastname="NachTrost4" licence-nr="9000204" sex="m" ttr="1961">
+      <entry competition="Herren Trost" order="1798894876882003"/>
+    </player>
+    <player attendance="present" birthyear="1995" club-name="Verein F" firstname="VorTrost5" id="082b06f093e5" internal-nr="Trost-5" lastname="NachTrost5" licence-nr="9000205" sex="m" ttr="1105">
+      <entry competition="Herren Trost" order="1798894876882004"/>
+    </player>
+    <player attendance="present" birthyear="1996" club-name="Verein A" firstname="VorTrost6" id="32e9c0122e1f" internal-nr="Trost-6" lastname="NachTrost6" licence-nr="9000206" sex="m" ttr="1295">
+      <entry competition="Herren Trost" order="1798894876882005"/>
+    </player>
+    <player attendance="present" birthyear="1997" club-name="Verein B" firstname="VorTrost7" id="981875a963b0" internal-nr="Trost-7" lastname="NachTrost7" licence-nr="9000207" sex="m" ttr="1833">
+      <entry competition="Herren Trost" order="1798894876882006"/>
+    </player>
+    <player attendance="present" birthyear="1998" club-name="Verein C" firstname="VorTrost8" id="536b3b337bf8" internal-nr="Trost-8" lastname="NachTrost8" licence-nr="9000208" sex="m" ttr="1355">
+      <entry competition="Herren Trost" order="1798894876882007"/>
+    </player>
+    <player attendance="present" birthyear="1999" club-name="Verein D" firstname="VorTrost9" id="397ab7182866" internal-nr="Trost-9" lastname="NachTrost9" licence-nr="9000209" sex="m" ttr="1893">
+      <entry competition="Herren Trost" order="1798894876882008"/>
+    </player>
+    <player attendance="present" birthyear="1991" club-name="Verein B" firstname="VorMeister1" id="2f36a15d5ba9" internal-nr="Meister-1" lastname="NachMeister1" licence-nr="9000211" sex="m" ttr="1378">
+      <entry competition="Meisterschaft" order="1798894876886000"/>
+    </player>
+    <player attendance="present" birthyear="1992" club-name="Verein C" firstname="VorMeister2" id="573dd841ec4a" internal-nr="Meister-2" lastname="NachMeister2" licence-nr="9000212" sex="m" ttr="1724">
+      <entry competition="Meisterschaft" order="1798894876886001"/>
+    </player>
+    <player attendance="present" birthyear="1993" club-name="Verein D" firstname="VorMeister3" id="3d9c2034e59a" internal-nr="Meister-3" lastname="NachMeister3" licence-nr="9000213" sex="m" ttr="1620">
+      <entry competition="Meisterschaft" order="1798894876886002"/>
+    </player>
+    <player attendance="present" birthyear="1994" club-name="Verein E" firstname="VorMeister4" id="ec77be38e7f4" internal-nr="Meister-4" lastname="NachMeister4" licence-nr="9000214" sex="m" ttr="1227">
+      <entry competition="Meisterschaft" order="1798894876886003"/>
+    </player>
+    <player attendance="present" birthyear="1995" club-name="Verein F" firstname="VorMeister5" id="bde0ec489236" internal-nr="Meister-5" lastname="NachMeister5" licence-nr="9000215" sex="m" ttr="1744">
+      <entry competition="Meisterschaft" order="1798894876886004"/>
+    </player>
+    <player attendance="present" birthyear="1996" club-name="Verein A" firstname="VorMeister6" id="93942f44d1b7" internal-nr="Meister-6" lastname="NachMeister6" licence-nr="9000216" sex="m" ttr="1846">
+      <entry competition="Meisterschaft" order="1798894876886005"/>
+    </player>
+    <player attendance="present" birthyear="1997" club-name="Verein B" firstname="VorMeister7" id="76d4fea68dbf" internal-nr="Meister-7" lastname="NachMeister7" licence-nr="9000217" sex="m" ttr="1724">
+      <entry competition="Meisterschaft" order="1798894876886006"/>
+    </player>
+    <player attendance="present" birthyear="1998" club-name="Verein C" firstname="VorMeister8" id="ea995ed76737" internal-nr="Meister-8" lastname="NachMeister8" licence-nr="9000218" sex="m" ttr="1252">
+      <entry competition="Meisterschaft" order="1798894876886007"/>
+    </player>
+    <player attendance="present" birthyear="1999" club-name="Verein D" firstname="VorMeister9" id="97a633046812" internal-nr="Meister-9" lastname="NachMeister9" licence-nr="9000219" sex="m" ttr="1853">
+      <entry competition="Meisterschaft" order="1798894876886008"/>
+    </player>
+    <player attendance="present" birthyear="2000" club-name="Verein E" firstname="VorMeister10" id="afd73159923f" internal-nr="Meister-10" lastname="NachMeister10" licence-nr="90002110" sex="m" ttr="1381">
+      <entry competition="Meisterschaft" order="1798894876886009"/>
+    </player>
+    <player attendance="present" birthyear="2001" club-name="Verein F" firstname="VorMeister11" id="9e3fd10b2bcc" internal-nr="Meister-11" lastname="NachMeister11" licence-nr="90002111" sex="m" ttr="1225">
+      <entry competition="Meisterschaft" order="1798894876886010"/>
+    </player>
+    <player attendance="present" birthyear="2002" club-name="Verein A" firstname="VorMeister12" id="181a89749b25" internal-nr="Meister-12" lastname="NachMeister12" licence-nr="90002112" sex="m" ttr="1878">
+      <entry competition="Meisterschaft" order="1798894876886011"/>
+    </player>
+    <player attendance="present" birthyear="2003" club-name="Verein B" firstname="VorMeister13" id="04d88ef19389" internal-nr="Meister-13" lastname="NachMeister13" licence-nr="90002113" sex="m" ttr="1381">
+      <entry competition="Meisterschaft" order="1798894876886012"/>
+    </player>
+    <player attendance="present" birthyear="2004" club-name="Verein C" firstname="VorMeister14" id="93f4bb33ff09" internal-nr="Meister-14" lastname="NachMeister14" licence-nr="90002114" sex="m" ttr="1119">
+      <entry competition="Meisterschaft" order="1798894876886013"/>
+    </player>
+    <player attendance="present" birthyear="2005" club-name="Verein D" firstname="VorMeister15" id="20136b9358b9" internal-nr="Meister-15" lastname="NachMeister15" licence-nr="90002115" sex="m" ttr="1414">
+      <entry competition="Meisterschaft" order="1798894876886014"/>
+    </player>
+    <player attendance="present" birthyear="2006" club-name="Verein E" firstname="VorMeister16" id="fcb6e75e6dde" internal-nr="Meister-16" lastname="NachMeister16" licence-nr="90002116" sex="m" ttr="1514">
+      <entry competition="Meisterschaft" order="1798894876886015"/>
+    </player>
+  </players>
+  <matches>
+    <match a="17b98d4cf40a" b="d3150d22e47d" class="Herren A" finished-at="2027-01-02T14:01:16" group="0" id="6ec7fe38b9e2" ko-index="-1" ko-round="-1" number="1" points="11-4,9-11,11-4,11-4" queue="1" round="1" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="c54513b0f8e6" b="f4dc30dba6b3" class="Herren A" finished-at="2027-01-02T14:01:16" group="0" id="a08453691e1c" ko-index="-1" ko-round="-1" number="2" points="11-5,9-11,11-5,11-5" queue="2" round="1" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="ddec34154303" b="24f942694051" class="Herren A" finished-at="2027-01-02T14:01:16" group="1" id="4ddb282d0950" ko-index="-1" ko-round="-1" number="3" points="11-6,9-11,11-6,11-6" queue="3" round="1" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="e7dbac04a846" b="85510b793809" class="Herren A" finished-at="2027-01-02T14:01:16" group="1" id="42c5945f9183" ko-index="-1" ko-round="-1" number="4" points="11-7,9-11,11-7,11-7" queue="4" round="1" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="ba92986bed86" b="982f58a5b3c6" class="Herren A" finished-at="2027-01-02T14:01:16" group="2" id="a97e5ff8500b" ko-index="-1" ko-round="-1" number="5" points="11-8,9-11,11-8,11-8" queue="5" round="1" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="ba08a3c416a0" b="cbe0a669e1c4" class="Herren A" finished-at="2027-01-02T14:01:16" group="2" id="74592aa379f3" ko-index="-1" ko-round="-1" number="6" points="11-9,9-11,11-9,11-9" queue="6" round="1" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="17b98d4cf40a" b="f4dc30dba6b3" class="Herren A" finished-at="2027-01-02T14:01:16" group="0" id="dd54eab18466" ko-index="-1" ko-round="-1" number="7" points="11-3,9-11,11-3,11-3" queue="7" round="2" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="c54513b0f8e6" b="d3150d22e47d" class="Herren A" finished-at="2027-01-02T14:01:16" group="0" id="2105cbb5cdd4" ko-index="-1" ko-round="-1" number="8" points="11-4,9-11,11-4,11-4" queue="8" round="2" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="ddec34154303" b="85510b793809" class="Herren A" finished-at="2027-01-02T14:01:16" group="1" id="4d2df7eebc61" ko-index="-1" ko-round="-1" number="9" points="11-5,9-11,11-5,11-5" queue="9" round="2" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="e7dbac04a846" b="24f942694051" class="Herren A" finished-at="2027-01-02T14:01:16" group="1" id="0145076b5692" ko-index="-1" ko-round="-1" number="10" points="11-6,9-11,11-6,11-6" queue="10" round="2" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="ba92986bed86" b="cbe0a669e1c4" class="Herren A" finished-at="2027-01-02T14:01:16" group="2" id="e1ecd169671a" ko-index="-1" ko-round="-1" number="11" points="11-7,9-11,11-7,11-7" queue="11" round="2" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="ba08a3c416a0" b="982f58a5b3c6" class="Herren A" finished-at="2027-01-02T14:01:16" group="2" id="6670119f80ca" ko-index="-1" ko-round="-1" number="12" points="11-8,9-11,11-8,11-8" queue="12" round="2" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="17b98d4cf40a" b="c54513b0f8e6" class="Herren A" finished-at="2027-01-02T14:01:16" group="0" id="c8c135173128" ko-index="-1" ko-round="-1" number="13" points="11-9,9-11,11-9,11-9" queue="13" round="3" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="d3150d22e47d" b="f4dc30dba6b3" class="Herren A" finished-at="2027-01-02T14:01:16" group="0" id="fd29d553200a" ko-index="-1" ko-round="-1" number="14" points="11-3,9-11,11-3,11-3" queue="14" round="3" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="ddec34154303" b="e7dbac04a846" class="Herren A" finished-at="2027-01-02T14:01:16" group="1" id="095917f85c92" ko-index="-1" ko-round="-1" number="15" points="11-4,9-11,11-4,11-4" queue="15" round="3" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="24f942694051" b="85510b793809" class="Herren A" finished-at="2027-01-02T14:01:16" group="1" id="c7d8ddb2bfe1" ko-index="-1" ko-round="-1" number="16" points="11-5,9-11,11-5,11-5" queue="16" round="3" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="ba92986bed86" b="ba08a3c416a0" class="Herren A" finished-at="2027-01-02T14:01:16" group="2" id="1f0d418f4179" ko-index="-1" ko-round="-1" number="17" points="11-6,9-11,11-6,11-6" queue="17" round="3" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="982f58a5b3c6" b="cbe0a669e1c4" class="Herren A" finished-at="2027-01-02T14:01:16" group="2" id="ea14202c2a82" ko-index="-1" ko-round="-1" number="18" points="11-7,9-11,11-7,11-7" queue="18" round="3" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="c54513b0f8e6" b="ba08a3c416a0" class="Herren A – Phase 2" finished-at="2027-01-02T14:01:16" group="-1" id="961dec7f6317" ko-index="1" ko-round="0" number="1" points="4-11,11-9,4-11,4-11" queue="19" round="1" sets-a="1" sets-b="3" stage="Viertelfinale" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="ba92986bed86" b="e7dbac04a846" class="Herren A – Phase 2" finished-at="2027-01-02T14:01:16" group="-1" id="5bb3d85ee650" ko-index="3" ko-round="0" number="2" points="11-5,9-11,11-5,11-5" queue="20" round="1" sets-a="3" sets-b="1" stage="Viertelfinale" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="ddec34154303" b="ba08a3c416a0" class="Herren A – Phase 2" finished-at="2027-01-02T14:01:16" group="-1" id="b23156f66657" ko-index="0" ko-round="1" number="3" points="11-6,9-11,11-6,11-6" queue="21" round="2" sets-a="3" sets-b="1" stage="Halbfinale" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="17b98d4cf40a" b="ba92986bed86" class="Herren A – Phase 2" group="-1" id="ecf351876dbe" ko-index="1" ko-round="1" number="4" queue="22" round="2" stage="Halbfinale" started-at="2027-01-02T14:01:16" status="ACTIVE" table="2"/>
+    <match a="ddec34154303" class="Herren A – Phase 2" group="-1" id="aea8683e7c05" ko-index="0" ko-round="2" number="5" queue="0" round="3" stage="Finale" status="PLANNED"/>
+    <match a="ff078817429f" b="49f33c4a2938" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="0" id="a198348ba1e4" ko-index="-1" ko-round="-1" number="1" points="11-4,9-11,11-4,11-4" queue="23" round="1" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="43a7cd00b194" b="26bef50a757e" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="0" id="adad2ecc82bc" ko-index="-1" ko-round="-1" number="2" points="11-5,9-11,11-5,11-5" queue="24" round="1" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="db9be4c2ad5e" b="ed32bb44f25f" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="1" id="eb84af8ea551" ko-index="-1" ko-round="-1" number="3" points="11-6,9-11,11-6,11-6" queue="25" round="1" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="166b25ee3e72" b="70f1466c7353" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="1" id="979ff1582cb3" ko-index="-1" ko-round="-1" number="4" points="11-7,9-11,11-7,11-7" queue="26" round="1" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="57176c95dfac" b="e2e9ff9712a3" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="2" id="5c044551d5af" ko-index="-1" ko-round="-1" number="5" points="11-8,9-11,11-8,11-8" queue="27" round="1" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="ffe4f01e6dfc" b="793f7c2d85a9" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="2" id="640f8dbeab71" ko-index="-1" ko-round="-1" number="6" points="11-9,9-11,11-9,11-9" queue="28" round="1" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="23f1d1a33047" b="86e3eea98062" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="3" id="397cc51d7536" ko-index="-1" ko-round="-1" number="7" points="11-3,9-11,11-3,11-3" queue="29" round="1" sets-a="3" sets-b="1" stage="Gruppe D" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="16dd17e2c79b" b="43cd5020be07" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="3" id="f1fde3bf7563" ko-index="-1" ko-round="-1" number="8" points="11-4,9-11,11-4,11-4" queue="30" round="1" sets-a="3" sets-b="1" stage="Gruppe D" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="ff078817429f" b="26bef50a757e" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="0" id="7366de0bda29" ko-index="-1" ko-round="-1" number="9" points="11-5,9-11,11-5,11-5" queue="31" round="2" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="43a7cd00b194" b="49f33c4a2938" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="0" id="f518e5ab43f0" ko-index="-1" ko-round="-1" number="10" points="11-6,9-11,11-6,11-6" queue="32" round="2" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="db9be4c2ad5e" b="70f1466c7353" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="1" id="c2af80ff7007" ko-index="-1" ko-round="-1" number="11" points="11-7,9-11,11-7,11-7" queue="33" round="2" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="166b25ee3e72" b="ed32bb44f25f" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="1" id="2d07fcd298cd" ko-index="-1" ko-round="-1" number="12" points="11-8,9-11,11-8,11-8" queue="34" round="2" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="57176c95dfac" b="793f7c2d85a9" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="2" id="22c451b4a5e8" ko-index="-1" ko-round="-1" number="13" points="11-9,9-11,11-9,11-9" queue="35" round="2" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="ffe4f01e6dfc" b="e2e9ff9712a3" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="2" id="6567901aab42" ko-index="-1" ko-round="-1" number="14" points="11-3,9-11,11-3,11-3" queue="36" round="2" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="23f1d1a33047" b="43cd5020be07" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="3" id="f610e6f6eac4" ko-index="-1" ko-round="-1" number="15" points="11-4,9-11,11-4,11-4" queue="37" round="2" sets-a="3" sets-b="1" stage="Gruppe D" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="16dd17e2c79b" b="86e3eea98062" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="3" id="20df700d8b6e" ko-index="-1" ko-round="-1" number="16" points="11-5,9-11,11-5,11-5" queue="38" round="2" sets-a="3" sets-b="1" stage="Gruppe D" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="ff078817429f" b="43a7cd00b194" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="0" id="26b667a01d3f" ko-index="-1" ko-round="-1" number="17" points="11-6,9-11,11-6,11-6" queue="39" round="3" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="49f33c4a2938" b="26bef50a757e" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="0" id="29743e3d3a5f" ko-index="-1" ko-round="-1" number="18" points="11-7,9-11,11-7,11-7" queue="40" round="3" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="db9be4c2ad5e" b="166b25ee3e72" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="1" id="7015bb6d7a53" ko-index="-1" ko-round="-1" number="19" points="11-8,9-11,11-8,11-8" queue="41" round="3" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="ed32bb44f25f" b="70f1466c7353" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="1" id="81db7f6c2914" ko-index="-1" ko-round="-1" number="20" points="11-9,9-11,11-9,11-9" queue="42" round="3" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="57176c95dfac" b="ffe4f01e6dfc" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="2" id="047539da85c4" ko-index="-1" ko-round="-1" number="21" points="11-3,9-11,11-3,11-3" queue="43" round="3" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="e2e9ff9712a3" b="793f7c2d85a9" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="2" id="3e9a9ed07083" ko-index="-1" ko-round="-1" number="22" points="11-4,9-11,11-4,11-4" queue="44" round="3" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="23f1d1a33047" b="16dd17e2c79b" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="3" id="af885f8be5e6" ko-index="-1" ko-round="-1" number="23" points="11-5,9-11,11-5,11-5" queue="45" round="3" sets-a="3" sets-b="1" stage="Gruppe D" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="86e3eea98062" b="43cd5020be07" class="Jugend Q" finished-at="2027-01-02T14:01:16" group="3" id="35ae57ed70c8" ko-index="-1" ko-round="-1" number="24" points="11-6,9-11,11-6,11-6" queue="46" round="3" sets-a="3" sets-b="1" stage="Gruppe D" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="ffe4f01e6dfc" b="49f33c4a2938" class="Jugend Q – Phase 2" finished-at="2027-01-02T14:01:16" group="-1" id="36726b4dee49" ko-index="-1" ko-round="-1" number="1" points="11-4,9-11,11-4,11-4" queue="47" round="1" sets-a="3" sets-b="1" stage="Qualifikation Runde 1" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="43a7cd00b194" b="ed32bb44f25f" class="Jugend Q – Phase 2" finished-at="2027-01-02T14:01:16" group="-1" id="df2e1f1597d5" ko-index="-1" ko-round="-1" number="2" points="11-5,9-11,11-5,11-5" queue="48" round="1" sets-a="3" sets-b="1" stage="Qualifikation Runde 1" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="166b25ee3e72" b="86e3eea98062" class="Jugend Q – Phase 2" finished-at="2027-01-02T14:01:16" group="-1" id="f67d87c62562" ko-index="-1" ko-round="-1" number="3" points="11-6,9-11,11-6,11-6" queue="49" round="1" sets-a="3" sets-b="1" stage="Qualifikation Runde 1" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="16dd17e2c79b" b="e2e9ff9712a3" class="Jugend Q – Phase 2" finished-at="2027-01-02T14:01:16" group="-1" id="3e6b825b410f" ko-index="-1" ko-round="-1" number="4" points="11-7,9-11,11-7,11-7" queue="50" round="1" sets-a="3" sets-b="1" stage="Qualifikation Runde 1" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="pair:12348510a475" b="pair:4d2e6d2ca3e8" class="Herren Doppel" finished-at="2027-01-02T14:01:16" group="-1" id="21b04de58661" ko-index="0" ko-round="0" number="1" points="11-4,9-11,11-4,11-4" queue="51" round="1" sets-a="3" sets-b="1" stage="Halbfinale" status="DONE"/>
+    <match a="pair:c134047e94c5" b="pair:cba0d81b2c74" class="Herren Doppel" finished-at="2027-01-02T14:01:16" group="-1" id="fe149e86be04" ko-index="1" ko-round="0" number="2" points="5-11,11-9,5-11,5-11" queue="52" round="1" sets-a="1" sets-b="3" stage="Halbfinale" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="pair:12348510a475" b="pair:cba0d81b2c74" class="Herren Doppel" group="-1" id="0e91a432c918" ko-index="0" ko-round="1" number="3" queue="53" round="2" stage="Finale" status="QUEUED"/>
+    <match a="0d68edf2d1f0" b="662a5666410f" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="0" id="790a3aeec622" ko-index="-1" ko-round="-1" number="1" points="11-4,9-11,11-4,11-4" queue="54" round="1" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="5e519fd76e87" b="e019a4c03d2a" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="0" id="0223db247d80" ko-index="-1" ko-round="-1" number="2" points="11-5,9-11,11-5,11-5" queue="55" round="1" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="bc705a2509ad" b="19958cbb6e68" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="1" id="b927853096f6" ko-index="-1" ko-round="-1" number="3" points="11-6,9-11,11-6,11-6" queue="56" round="1" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="472538a21a1f" b="11fe8143185e" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="1" id="00fb7cb46378" ko-index="-1" ko-round="-1" number="4" points="11-7,9-11,11-7,11-7" queue="57" round="1" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="f1f522ca6334" b="6618687fb83f" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="2" id="5eded7bfd047" ko-index="-1" ko-round="-1" number="5" points="11-8,9-11,11-8,11-8" queue="58" round="1" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="47f60cb46ec6" b="18832153a429" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="2" id="c109f211dfa6" ko-index="-1" ko-round="-1" number="6" points="11-9,9-11,11-9,11-9" queue="59" round="1" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="81e5dc533a8f" b="d8e08d1dda12" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="3" id="19b5e07d04aa" ko-index="-1" ko-round="-1" number="7" points="11-3,9-11,11-3,11-3" queue="60" round="1" sets-a="3" sets-b="1" stage="Gruppe D" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="3cbdf2825e21" b="08c29394e2aa" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="3" id="689a89ed0c7e" ko-index="-1" ko-round="-1" number="8" points="11-4,9-11,11-4,11-4" queue="61" round="1" sets-a="3" sets-b="1" stage="Gruppe D" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="0d68edf2d1f0" b="e019a4c03d2a" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="0" id="24c2ba745f7a" ko-index="-1" ko-round="-1" number="9" points="11-5,9-11,11-5,11-5" queue="62" round="2" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="5e519fd76e87" b="662a5666410f" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="0" id="6198f60c904d" ko-index="-1" ko-round="-1" number="10" points="11-6,9-11,11-6,11-6" queue="63" round="2" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="bc705a2509ad" b="11fe8143185e" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="1" id="e2069c4d4420" ko-index="-1" ko-round="-1" number="11" points="11-7,9-11,11-7,11-7" queue="64" round="2" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="472538a21a1f" b="19958cbb6e68" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="1" id="2e2fc17fc72f" ko-index="-1" ko-round="-1" number="12" points="11-8,9-11,11-8,11-8" queue="65" round="2" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="f1f522ca6334" b="18832153a429" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="2" id="bf0a557453b2" ko-index="-1" ko-round="-1" number="13" points="11-9,9-11,11-9,11-9" queue="66" round="2" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="47f60cb46ec6" b="6618687fb83f" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="2" id="fe2ced7dd980" ko-index="-1" ko-round="-1" number="14" points="11-3,9-11,11-3,11-3" queue="67" round="2" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="81e5dc533a8f" b="08c29394e2aa" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="3" id="944c14d19275" ko-index="-1" ko-round="-1" number="15" points="11-4,9-11,11-4,11-4" queue="68" round="2" sets-a="3" sets-b="1" stage="Gruppe D" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="3cbdf2825e21" b="d8e08d1dda12" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="3" id="97d821719cd2" ko-index="-1" ko-round="-1" number="16" points="11-5,9-11,11-5,11-5" queue="69" round="2" sets-a="3" sets-b="1" stage="Gruppe D" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="0d68edf2d1f0" b="5e519fd76e87" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="0" id="0977b1055941" ko-index="-1" ko-round="-1" number="17" points="11-6,9-11,11-6,11-6" queue="70" round="3" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="662a5666410f" b="e019a4c03d2a" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="0" id="9a7444517496" ko-index="-1" ko-round="-1" number="18" points="11-7,9-11,11-7,11-7" queue="71" round="3" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="bc705a2509ad" b="472538a21a1f" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="1" id="73fc9e8b53ca" ko-index="-1" ko-round="-1" number="19" points="11-8,9-11,11-8,11-8" queue="72" round="3" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="19958cbb6e68" b="11fe8143185e" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="1" id="ff8bdbb142bf" ko-index="-1" ko-round="-1" number="20" points="11-9,9-11,11-9,11-9" queue="73" round="3" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="f1f522ca6334" b="47f60cb46ec6" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="2" id="ff18f7019287" ko-index="-1" ko-round="-1" number="21" points="11-3,9-11,11-3,11-3" queue="74" round="3" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="6618687fb83f" b="18832153a429" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="2" id="9e48cab72f96" ko-index="-1" ko-round="-1" number="22" points="11-4,9-11,11-4,11-4" queue="75" round="3" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="81e5dc533a8f" b="3cbdf2825e21" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="3" id="8422c56bb21f" ko-index="-1" ko-round="-1" number="23" points="11-5,9-11,11-5,11-5" queue="76" round="3" sets-a="3" sets-b="1" stage="Gruppe D" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="d8e08d1dda12" b="08c29394e2aa" class="Senioren HT" finished-at="2027-01-02T14:01:16" group="3" id="b9d78de2cce9" ko-index="-1" ko-round="-1" number="24" points="11-6,9-11,11-6,11-6" queue="77" round="3" sets-a="3" sets-b="1" stage="Gruppe D" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="81e5dc533a8f" b="47f60cb46ec6" class="Senioren HT – Phase 2" finished-at="2027-01-02T14:01:16" group="-1" id="7f4b18bbc5d7" ko-index="-1" ko-round="-1" number="1" points="11-4,9-11,11-4,11-4" queue="78" round="1" sets-a="3" sets-b="1" stage="Viertelfinale" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="bc705a2509ad" b="3cbdf2825e21" class="Senioren HT – Phase 2" finished-at="2027-01-02T14:01:16" group="-1" id="bd32bb68fab4" ko-index="-1" ko-round="-1" number="2" points="11-5,9-11,11-5,11-5" queue="79" round="1" sets-a="3" sets-b="1" stage="Viertelfinale" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="0d68edf2d1f0" b="472538a21a1f" class="Senioren HT – Phase 2" finished-at="2027-01-02T14:01:16" group="-1" id="9469feef8785" ko-index="-1" ko-round="-1" number="3" points="11-6,9-11,11-6,11-6" queue="80" round="1" sets-a="3" sets-b="1" stage="Viertelfinale" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="f1f522ca6334" b="5e519fd76e87" class="Senioren HT – Phase 2" finished-at="2027-01-02T14:01:16" group="-1" id="f6c09cc18790" ko-index="-1" ko-round="-1" number="4" points="11-7,9-11,11-7,11-7" queue="81" round="1" sets-a="3" sets-b="1" stage="Viertelfinale" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="6618687fb83f" b="08c29394e2aa" class="Senioren HT – Phase 2" finished-at="2027-01-02T14:01:16" group="-1" id="c721060fbbc8" ko-index="-1" ko-round="-1" number="5" points="11-8,9-11,11-8,11-8" queue="82" round="1" sets-a="3" sets-b="1" stage="Viertelfinale" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="d8e08d1dda12" b="11fe8143185e" class="Senioren HT – Phase 2" group="-1" id="5363fc3a0930" ko-index="-1" ko-round="-1" number="6" queue="83" round="1" stage="Viertelfinale" started-at="2027-01-02T14:01:16" status="ACTIVE" table="7"/>
+    <match a="19958cbb6e68" b="e019a4c03d2a" class="Senioren HT – Phase 2" group="-1" id="eacccead52ef" ko-index="-1" ko-round="-1" number="7" queue="84" round="1" stage="Viertelfinale" started-at="2027-01-02T14:01:16" status="ACTIVE" table="8"/>
+    <match a="662a5666410f" b="18832153a429" class="Senioren HT – Phase 2" group="-1" id="202e90b852f6" ko-index="-1" ko-round="-1" number="8" queue="85" round="1" stage="Viertelfinale" started-at="2027-01-02T14:01:16" status="ACTIVE" table="1"/>
+    <match a="81e5dc533a8f" b="bc705a2509ad" class="Senioren HT – Phase 2" group="-1" id="be184acdb67c" ko-index="-1" ko-round="-1" number="9" queue="86" round="2" stage="Halbfinale" started-at="2027-01-02T14:01:16" status="ACTIVE" table="3"/>
+    <match a="0d68edf2d1f0" b="f1f522ca6334" class="Senioren HT – Phase 2" group="-1" id="f06d9493abef" ko-index="-1" ko-round="-1" number="10" queue="87" round="2" stage="Halbfinale" started-at="2027-01-02T14:01:16" status="ACTIVE" table="4"/>
+    <match a="2b0d4ce957e0" b="ab4b0402074f" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="0" id="016753293c29" ko-index="-1" ko-round="-1" number="1" points="11-4,9-11,11-4,11-4" queue="88" round="1" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="3b21dbb0066e" b="e9da141b972e" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="0" id="5805318f5524" ko-index="-1" ko-round="-1" number="2" points="11-5,9-11,11-5,11-5" queue="89" round="1" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="8aac4ed5ebae" b="86c405cb0b94" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="1" id="e756b853c26c" ko-index="-1" ko-round="-1" number="3" points="11-6,9-11,11-6,11-6" queue="90" round="1" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="9e5cbb98d792" b="8e538753e8d8" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="1" id="33097a51cb9e" ko-index="-1" ko-round="-1" number="4" points="11-7,9-11,11-7,11-7" queue="91" round="1" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="968b6bd13756" b="a58001e7ab8d" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="2" id="5254baed6049" ko-index="-1" ko-round="-1" number="5" points="11-8,9-11,11-8,11-8" queue="92" round="1" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="149994aaf5ac" b="09cd53e6c04f" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="2" id="439f86153b2a" ko-index="-1" ko-round="-1" number="6" points="11-9,9-11,11-9,11-9" queue="93" round="1" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="aab2cf657210" b="10c51d722bf1" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="3" id="97c0a1c348cf" ko-index="-1" ko-round="-1" number="7" points="11-3,9-11,11-3,11-3" queue="94" round="1" sets-a="3" sets-b="1" stage="Gruppe D" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="c2f81ab54da8" b="02c28b951695" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="3" id="41cec7c55cd9" ko-index="-1" ko-round="-1" number="8" points="11-4,9-11,11-4,11-4" queue="95" round="1" sets-a="3" sets-b="1" stage="Gruppe D" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="2b0d4ce957e0" b="e9da141b972e" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="0" id="82f9524be200" ko-index="-1" ko-round="-1" number="9" points="11-5,9-11,11-5,11-5" queue="96" round="2" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="3b21dbb0066e" b="ab4b0402074f" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="0" id="0a1f7a3f968b" ko-index="-1" ko-round="-1" number="10" points="11-6,9-11,11-6,11-6" queue="97" round="2" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="8aac4ed5ebae" b="8e538753e8d8" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="1" id="d2563890bec9" ko-index="-1" ko-round="-1" number="11" points="11-7,9-11,11-7,11-7" queue="98" round="2" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="9e5cbb98d792" b="86c405cb0b94" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="1" id="8010993cf11e" ko-index="-1" ko-round="-1" number="12" points="11-8,9-11,11-8,11-8" queue="99" round="2" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="968b6bd13756" b="09cd53e6c04f" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="2" id="0afc08675280" ko-index="-1" ko-round="-1" number="13" points="11-9,9-11,11-9,11-9" queue="100" round="2" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="149994aaf5ac" b="a58001e7ab8d" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="2" id="f3fac9c04c35" ko-index="-1" ko-round="-1" number="14" points="11-3,9-11,11-3,11-3" queue="101" round="2" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="aab2cf657210" b="02c28b951695" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="3" id="5f105ee9f459" ko-index="-1" ko-round="-1" number="15" points="11-4,9-11,11-4,11-4" queue="102" round="2" sets-a="3" sets-b="1" stage="Gruppe D" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="c2f81ab54da8" b="10c51d722bf1" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="3" id="6febccda16fc" ko-index="-1" ko-round="-1" number="16" points="11-5,9-11,11-5,11-5" queue="103" round="2" sets-a="3" sets-b="1" stage="Gruppe D" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="2b0d4ce957e0" b="3b21dbb0066e" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="0" id="ccbb1ed41690" ko-index="-1" ko-round="-1" number="17" points="11-6,9-11,11-6,11-6" queue="104" round="3" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="ab4b0402074f" b="e9da141b972e" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="0" id="2f9d4ce0c212" ko-index="-1" ko-round="-1" number="18" points="11-7,9-11,11-7,11-7" queue="105" round="3" sets-a="3" sets-b="1" stage="Gruppe A" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="8aac4ed5ebae" b="9e5cbb98d792" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="1" id="4ba4de316331" ko-index="-1" ko-round="-1" number="19" points="11-8,9-11,11-8,11-8" queue="106" round="3" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="86c405cb0b94" b="8e538753e8d8" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="1" id="f0cd5541185b" ko-index="-1" ko-round="-1" number="20" points="11-9,9-11,11-9,11-9" queue="107" round="3" sets-a="3" sets-b="1" stage="Gruppe B" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="968b6bd13756" b="149994aaf5ac" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="2" id="1900d64d1034" ko-index="-1" ko-round="-1" number="21" points="11-3,9-11,11-3,11-3" queue="108" round="3" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="a58001e7ab8d" b="09cd53e6c04f" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="2" id="06132255d506" ko-index="-1" ko-round="-1" number="22" points="11-4,9-11,11-4,11-4" queue="109" round="3" sets-a="3" sets-b="1" stage="Gruppe C" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="aab2cf657210" b="c2f81ab54da8" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="3" id="8cc2a1dca00c" ko-index="-1" ko-round="-1" number="23" points="11-5,9-11,11-5,11-5" queue="110" round="3" sets-a="3" sets-b="1" stage="Gruppe D" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="10c51d722bf1" b="02c28b951695" class="Mädchen LS" finished-at="2027-01-02T14:01:16" group="3" id="addd2dfcd53c" ko-index="-1" ko-round="-1" number="24" points="11-6,9-11,11-6,11-6" queue="111" round="3" sets-a="3" sets-b="1" stage="Gruppe D" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="2b0d4ce957e0" b="3b21dbb0066e" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="0" id="0dc77f374c50" ko-index="-1" ko-round="-1" number="1" points="11-4,9-11,11-4,11-4" queue="112" round="1" sets-a="3" sets-b="1" stage="Gruppe E" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="aab2cf657210" b="c2f81ab54da8" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="0" id="8724853d866c" ko-index="-1" ko-round="-1" number="2" points="11-5,9-11,11-5,11-5" queue="113" round="1" sets-a="3" sets-b="1" stage="Gruppe E" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="8aac4ed5ebae" b="9e5cbb98d792" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="1" id="8c7823fc94af" ko-index="-1" ko-round="-1" number="3" points="11-6,9-11,11-6,11-6" queue="114" round="1" sets-a="3" sets-b="1" stage="Gruppe F" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="968b6bd13756" b="149994aaf5ac" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="1" id="e92a57e32f52" ko-index="-1" ko-round="-1" number="4" points="11-7,9-11,11-7,11-7" queue="115" round="1" sets-a="3" sets-b="1" stage="Gruppe F" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="ab4b0402074f" b="e9da141b972e" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="2" id="29be2d181369" ko-index="-1" ko-round="-1" number="5" points="11-8,9-11,11-8,11-8" queue="116" round="1" sets-a="3" sets-b="1" stage="Gruppe G" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="10c51d722bf1" b="02c28b951695" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="2" id="e0aa17a6c51c" ko-index="-1" ko-round="-1" number="6" points="11-9,9-11,11-9,11-9" queue="117" round="1" sets-a="3" sets-b="1" stage="Gruppe G" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="86c405cb0b94" b="8e538753e8d8" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="3" id="93be9d48dd43" ko-index="-1" ko-round="-1" number="7" points="11-3,9-11,11-3,11-3" queue="118" round="1" sets-a="3" sets-b="1" stage="Gruppe H" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="a58001e7ab8d" b="09cd53e6c04f" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="3" id="c49ffccac34c" ko-index="-1" ko-round="-1" number="8" points="11-4,9-11,11-4,11-4" queue="119" round="1" sets-a="3" sets-b="1" stage="Gruppe H" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="2b0d4ce957e0" b="c2f81ab54da8" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="0" id="53cf2af92bb8" ko-index="-1" ko-round="-1" number="9" points="11-5,9-11,11-5,11-5" queue="120" round="2" sets-a="3" sets-b="1" stage="Gruppe E" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="aab2cf657210" b="3b21dbb0066e" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="0" id="1d8f23006189" ko-index="-1" ko-round="-1" number="10" points="11-6,9-11,11-6,11-6" queue="121" round="2" sets-a="3" sets-b="1" stage="Gruppe E" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="8aac4ed5ebae" b="149994aaf5ac" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="1" id="2bd3bc75a137" ko-index="-1" ko-round="-1" number="11" points="11-7,9-11,11-7,11-7" queue="122" round="2" sets-a="3" sets-b="1" stage="Gruppe F" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="968b6bd13756" b="9e5cbb98d792" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="1" id="4299bdbe2ead" ko-index="-1" ko-round="-1" number="12" points="11-8,9-11,11-8,11-8" queue="123" round="2" sets-a="3" sets-b="1" stage="Gruppe F" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="ab4b0402074f" b="02c28b951695" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="2" id="e507d80383fb" ko-index="-1" ko-round="-1" number="13" points="11-9,9-11,11-9,11-9" queue="124" round="2" sets-a="3" sets-b="1" stage="Gruppe G" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="10c51d722bf1" b="e9da141b972e" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="2" id="f89517a3d229" ko-index="-1" ko-round="-1" number="14" points="11-3,9-11,11-3,11-3" queue="125" round="2" sets-a="3" sets-b="1" stage="Gruppe G" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="86c405cb0b94" b="09cd53e6c04f" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="3" id="4e1f428bfba4" ko-index="-1" ko-round="-1" number="15" points="11-4,9-11,11-4,11-4" queue="126" round="2" sets-a="3" sets-b="1" stage="Gruppe H" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="a58001e7ab8d" b="8e538753e8d8" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="3" id="64678d247c73" ko-index="-1" ko-round="-1" number="16" points="11-5,9-11,11-5,11-5" queue="127" round="2" sets-a="3" sets-b="1" stage="Gruppe H" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="2b0d4ce957e0" b="aab2cf657210" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="0" id="c838bf41b135" ko-index="-1" ko-round="-1" number="17" points="11-6,9-11,11-6,11-6" queue="128" round="3" sets-a="3" sets-b="1" stage="Gruppe E" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="3b21dbb0066e" b="c2f81ab54da8" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="0" id="fb2d443d2405" ko-index="-1" ko-round="-1" number="18" points="7-11,11-9,7-11,7-11" queue="129" round="3" sets-a="1" sets-b="3" stage="Gruppe E" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="8aac4ed5ebae" b="968b6bd13756" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="1" id="21171066e5f7" ko-index="-1" ko-round="-1" number="19" points="11-8,9-11,11-8,11-8" queue="130" round="3" sets-a="3" sets-b="1" stage="Gruppe F" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="9e5cbb98d792" b="149994aaf5ac" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="1" id="bd26068d4ca7" ko-index="-1" ko-round="-1" number="20" points="9-11,11-9,9-11,9-11" queue="131" round="3" sets-a="1" sets-b="3" stage="Gruppe F" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="ab4b0402074f" b="10c51d722bf1" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="2" id="b0835a329469" ko-index="-1" ko-round="-1" number="21" points="11-3,9-11,11-3,11-3" queue="132" round="3" sets-a="3" sets-b="1" stage="Gruppe G" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="e9da141b972e" b="02c28b951695" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="2" id="e8a977f7f317" ko-index="-1" ko-round="-1" number="22" points="4-11,11-9,4-11,4-11" queue="133" round="3" sets-a="1" sets-b="3" stage="Gruppe G" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="86c405cb0b94" b="a58001e7ab8d" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="3" id="38c24ef9e629" ko-index="-1" ko-round="-1" number="23" points="11-5,9-11,11-5,11-5" queue="134" round="3" sets-a="3" sets-b="1" stage="Gruppe H" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="8e538753e8d8" b="09cd53e6c04f" class="Mädchen LS – Phase 2" finished-at="2027-01-02T14:01:16" group="3" id="36db904b71a4" ko-index="-1" ko-round="-1" number="24" points="6-11,11-9,6-11,6-11" queue="135" round="3" sets-a="1" sets-b="3" stage="Gruppe H" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="2b0d4ce957e0" b="8aac4ed5ebae" class="Mädchen LS – Phase 3" finished-at="2027-01-02T14:01:16" group="-1" id="41e56ce9034a" ko-index="-1" ko-round="-1" number="1" points="11-4,9-11,11-4,11-4" queue="136" round="1" sets-a="3" sets-b="1" stage="Spiel um Platz 1" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="aab2cf657210" b="968b6bd13756" class="Mädchen LS – Phase 3" finished-at="2027-01-02T14:01:16" group="-1" id="09d295be7105" ko-index="-1" ko-round="-1" number="2" points="5-11,11-9,5-11,5-11" queue="137" round="1" sets-a="1" sets-b="3" stage="Spiel um Platz 3" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="c2f81ab54da8" b="149994aaf5ac" class="Mädchen LS – Phase 3" finished-at="2027-01-02T14:01:16" group="-1" id="58a94ccf8517" ko-index="-1" ko-round="-1" number="3" points="6-11,11-9,6-11,6-11" queue="138" round="1" sets-a="1" sets-b="3" stage="Spiel um Platz 5" started-at="2027-01-02T14:01:16" status="DONE"/>
+    <match a="3b21dbb0066e" b="9e5cbb98d792" class="Mädchen LS – Phase 3" group="-1" id="aa7a9f359bba" ko-index="-1" ko-round="-1" number="4" queue="139" round="1" stage="Spiel um Platz 7" started-at="2027-01-02T14:01:16" status="ACTIVE" table="6"/>
+    <match a="ab4b0402074f" b="86c405cb0b94" class="Mädchen LS – Phase 3" group="-1" id="81060f8b6a44" ko-index="-1" ko-round="-1" number="5" queue="140" round="1" stage="Spiel um Platz 9" started-at="2027-01-02T14:01:16" status="ACTIVE" table="5"/>
+    <match a="10c51d722bf1" b="a58001e7ab8d" class="Mädchen LS – Phase 3" group="-1" id="14b596f4e0b4" ko-index="-1" ko-round="-1" number="6" queue="141" round="1" stage="Spiel um Platz 11" status="QUEUED"/>
+    <match a="02c28b951695" b="09cd53e6c04f" class="Mädchen LS – Phase 3" group="-1" id="340d86425d1a" ko-index="-1" ko-round="-1" number="7" queue="142" round="1" stage="Spiel um Platz 13" status="QUEUED"/>
+    <match a="e9da141b972e" b="8e538753e8d8" class="Mädchen LS – Phase 3" group="-1" id="181ea6ef949f" ko-index="-1" ko-round="-1" number="8" queue="143" round="1" stage="Spiel um Platz 15" status="QUEUED"/>
+    <match a="60a7ad2eaee8" b="fc1d1e8f7944" class="Jugend Badeni" finished-at="2027-01-02T14:01:16" group="0" id="7de35f182ef4" ko-index="-1" ko-round="-1" number="1" points="11-4,9-11,11-4,11-4" queue="144" round="1" sets-a="3" sets-b="1" stage="Runde 1" status="DONE"/>
+    <match a="59f8fc4f8003" b="4a59ec67a2ad" class="Jugend Badeni" finished-at="2027-01-02T14:01:16" group="0" id="ad4df142725d" ko-index="-1" ko-round="-1" number="2" points="11-5,9-11,11-5,11-5" queue="145" round="1" sets-a="3" sets-b="1" stage="Runde 1" status="DONE"/>
+    <match a="ee8f704c8776" b="a6d68fa579cc" class="Jugend Badeni" finished-at="2027-01-02T14:01:16" group="0" id="0d473044ba31" ko-index="-1" ko-round="-1" number="3" points="11-6,9-11,11-6,11-6" queue="146" round="1" sets-a="3" sets-b="1" stage="Runde 1" status="DONE"/>
+    <match a="d39840d7a8ca" b="7983786a9446" class="Jugend Badeni" finished-at="2027-01-02T14:01:16" group="0" id="08d1fc7d6b7a" ko-index="-1" ko-round="-1" number="4" points="11-7,9-11,11-7,11-7" queue="147" round="1" sets-a="3" sets-b="1" stage="Runde 1" status="DONE"/>
+    <match a="7214edf79a10" b="87bac7015c73" class="Damen DKO" finished-at="2027-01-02T14:01:16" group="-1" id="9732f8e876f4" ko-index="-1" ko-round="-1" number="2" points="5-11,11-9,5-11,5-11" queue="148" round="1" sets-a="1" sets-b="3" stage="Siegerrunde · Viertelfinale" status="DONE"/>
+    <match a="56202b05735c" b="09568ec2ca89" class="Damen DKO" finished-at="2027-01-02T14:01:16" group="-1" id="473a9dd732f8" ko-index="-1" ko-round="-1" number="3" points="11-6,9-11,11-6,11-6" queue="149" round="1" sets-a="3" sets-b="1" stage="Siegerrunde · Viertelfinale" status="DONE"/>
+    <match a="5cbef02e4f3b" b="87bac7015c73" class="Damen DKO" finished-at="2027-01-02T14:01:16" group="-1" id="54994905f4fc" ko-index="-1" ko-round="-1" number="5" points="11-8,9-11,11-8,11-8" queue="150" round="2" sets-a="3" sets-b="1" stage="Siegerrunde · Halbfinale" status="DONE"/>
+    <match a="56202b05735c" b="ef7c5903c83b" class="Damen DKO" finished-at="2027-01-02T14:01:16" group="-1" id="9aee682a28d2" ko-index="-1" ko-round="-1" number="6" points="9-11,11-9,9-11,9-11" queue="151" round="2" sets-a="1" sets-b="3" stage="Siegerrunde · Halbfinale" status="DONE"/>
+    <match a="09568ec2ca89" b="87bac7015c73" class="Damen DKO" group="-1" id="33cdac3e6541" ko-index="-1" ko-round="-1" number="11" queue="152" round="3" stage="Trostrunde · Runde 2" status="QUEUED"/>
+    <match a="5cbef02e4f3b" b="ef7c5903c83b" class="Damen DKO" group="-1" id="ad6bec7f3c61" ko-index="-1" ko-round="-1" number="9" queue="153" round="3" stage="Siegerrunde · Finale" status="QUEUED"/>
+    <match a="7214edf79a10" b="56202b05735c" class="Damen DKO" group="-1" id="256a1145db1d" ko-index="-1" ko-round="-1" number="10" queue="154" round="3" stage="Trostrunde · Runde 2" status="QUEUED"/>
+    <match a="58467640415e" b="05178c58bfcf" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="0" id="88682d9b3cad" ko-index="-1" ko-round="-1" number="1" points="11-4,9-11,11-4,11-4" queue="155" round="1" sets-a="3" sets-b="1" stage="Gruppe A" status="DONE"/>
+    <match a="844f1066209c" b="786dd4d3e77e" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="0" id="9092099198ab" ko-index="-1" ko-round="-1" number="2" points="11-5,9-11,11-5,11-5" queue="156" round="1" sets-a="3" sets-b="1" stage="Gruppe A" status="DONE"/>
+    <match a="dab8db199e83" b="75d656abd935" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="1" id="5032127aea69" ko-index="-1" ko-round="-1" number="3" points="11-6,9-11,11-6,11-6" queue="157" round="1" sets-a="3" sets-b="1" stage="Gruppe B" status="DONE"/>
+    <match a="ccfde189397c" b="45494ae6f546" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="1" id="1b1134d81880" ko-index="-1" ko-round="-1" number="4" points="11-7,9-11,11-7,11-7" queue="158" round="1" sets-a="3" sets-b="1" stage="Gruppe B" status="DONE"/>
+    <match a="4e911c82e0d6" b="62986d2deb99" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="2" id="a0859b9fc0a6" ko-index="-1" ko-round="-1" number="5" points="11-8,9-11,11-8,11-8" queue="159" round="1" sets-a="3" sets-b="1" stage="Gruppe C" status="DONE"/>
+    <match a="5ff4fd14a216" b="9f5fdf265d04" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="2" id="f4f34a6837d2" ko-index="-1" ko-round="-1" number="6" points="11-9,9-11,11-9,11-9" queue="160" round="1" sets-a="3" sets-b="1" stage="Gruppe C" status="DONE"/>
+    <match a="6089500b243f" b="9cbbb86ceffa" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="3" id="7f980257aca4" ko-index="-1" ko-round="-1" number="7" points="11-3,9-11,11-3,11-3" queue="161" round="1" sets-a="3" sets-b="1" stage="Gruppe D" status="DONE"/>
+    <match a="1ffe78f20a91" b="d10e69c9251c" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="3" id="cea1ea368cb5" ko-index="-1" ko-round="-1" number="8" points="11-4,9-11,11-4,11-4" queue="162" round="1" sets-a="3" sets-b="1" stage="Gruppe D" status="DONE"/>
+    <match a="58467640415e" b="786dd4d3e77e" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="0" id="b476be470a23" ko-index="-1" ko-round="-1" number="9" points="11-5,9-11,11-5,11-5" queue="163" round="2" sets-a="3" sets-b="1" stage="Gruppe A" status="DONE"/>
+    <match a="844f1066209c" b="05178c58bfcf" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="0" id="119a54d273ac" ko-index="-1" ko-round="-1" number="10" points="11-6,9-11,11-6,11-6" queue="164" round="2" sets-a="3" sets-b="1" stage="Gruppe A" status="DONE"/>
+    <match a="dab8db199e83" b="45494ae6f546" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="1" id="80352bb0afe0" ko-index="-1" ko-round="-1" number="11" points="11-7,9-11,11-7,11-7" queue="165" round="2" sets-a="3" sets-b="1" stage="Gruppe B" status="DONE"/>
+    <match a="ccfde189397c" b="75d656abd935" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="1" id="c4e08be87250" ko-index="-1" ko-round="-1" number="12" points="11-8,9-11,11-8,11-8" queue="166" round="2" sets-a="3" sets-b="1" stage="Gruppe B" status="DONE"/>
+    <match a="4e911c82e0d6" b="9f5fdf265d04" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="2" id="63b01ee1c889" ko-index="-1" ko-round="-1" number="13" points="11-9,9-11,11-9,11-9" queue="167" round="2" sets-a="3" sets-b="1" stage="Gruppe C" status="DONE"/>
+    <match a="5ff4fd14a216" b="62986d2deb99" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="2" id="6ee7f249c4a4" ko-index="-1" ko-round="-1" number="14" points="11-3,9-11,11-3,11-3" queue="168" round="2" sets-a="3" sets-b="1" stage="Gruppe C" status="DONE"/>
+    <match a="6089500b243f" b="d10e69c9251c" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="3" id="f38b38cf4515" ko-index="-1" ko-round="-1" number="15" points="11-4,9-11,11-4,11-4" queue="169" round="2" sets-a="3" sets-b="1" stage="Gruppe D" status="DONE"/>
+    <match a="1ffe78f20a91" b="9cbbb86ceffa" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="3" id="b5ac2a6c02c5" ko-index="-1" ko-round="-1" number="16" points="11-5,9-11,11-5,11-5" queue="170" round="2" sets-a="3" sets-b="1" stage="Gruppe D" status="DONE"/>
+    <match a="58467640415e" b="844f1066209c" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="0" id="aa435e3c51da" ko-index="-1" ko-round="-1" number="17" points="11-6,9-11,11-6,11-6" queue="171" round="3" sets-a="3" sets-b="1" stage="Gruppe A" status="DONE"/>
+    <match a="05178c58bfcf" b="786dd4d3e77e" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="0" id="ecf9d1b80a86" ko-index="-1" ko-round="-1" number="18" points="11-7,9-11,11-7,11-7" queue="172" round="3" sets-a="3" sets-b="1" stage="Gruppe A" status="DONE"/>
+    <match a="dab8db199e83" b="ccfde189397c" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="1" id="868242c7c9d9" ko-index="-1" ko-round="-1" number="19" points="11-8,9-11,11-8,11-8" queue="173" round="3" sets-a="3" sets-b="1" stage="Gruppe B" status="DONE"/>
+    <match a="75d656abd935" b="45494ae6f546" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="1" id="8c3d790a7fb0" ko-index="-1" ko-round="-1" number="20" points="11-9,9-11,11-9,11-9" queue="174" round="3" sets-a="3" sets-b="1" stage="Gruppe B" status="DONE"/>
+    <match a="4e911c82e0d6" b="5ff4fd14a216" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="2" id="5678ed565031" ko-index="-1" ko-round="-1" number="21" points="11-3,9-11,11-3,11-3" queue="175" round="3" sets-a="3" sets-b="1" stage="Gruppe C" status="DONE"/>
+    <match a="62986d2deb99" b="9f5fdf265d04" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="2" id="a1ac9a16e558" ko-index="-1" ko-round="-1" number="22" points="11-4,9-11,11-4,11-4" queue="176" round="3" sets-a="3" sets-b="1" stage="Gruppe C" status="DONE"/>
+    <match a="6089500b243f" b="1ffe78f20a91" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="3" id="2880f4ace113" ko-index="-1" ko-round="-1" number="23" points="11-5,9-11,11-5,11-5" queue="177" round="3" sets-a="3" sets-b="1" stage="Gruppe D" status="DONE"/>
+    <match a="9cbbb86ceffa" b="d10e69c9251c" class="Jungen 15 Frei" finished-at="2027-01-02T14:01:16" group="3" id="edf18bc707b8" ko-index="-1" ko-round="-1" number="24" points="11-6,9-11,11-6,11-6" queue="178" round="3" sets-a="3" sets-b="1" stage="Gruppe D" status="DONE"/>
+    <match a="4a0e1f51848c" b="9cbbb86ceffa" class="Jungen 15 Frei – Phase 2" finished-at="2027-01-02T14:01:16" group="-1" id="7f75d51027fd" ko-index="0" ko-round="0" number="1" points="11-4,9-11,11-4,11-4" queue="179" round="1" sets-a="3" sets-b="1" stage="Achtelfinale" status="DONE"/>
+    <match a="dab8db199e83" b="1ffe78f20a91" class="Jungen 15 Frei – Phase 2" finished-at="2027-01-02T14:01:16" group="-1" id="fe9a58b1fbd7" ko-index="1" ko-round="0" number="2" points="11-5,9-11,11-5,11-5" queue="180" round="1" sets-a="3" sets-b="1" stage="Achtelfinale" status="DONE"/>
+    <match a="58467640415e" b="5ff4fd14a216" class="Jungen 15 Frei – Phase 2" group="-1" id="167e81edfd32" ko-index="2" ko-round="0" number="3" queue="181" round="1" stage="Achtelfinale" status="QUEUED"/>
+    <match a="3de0b056b4fe" b="62986d2deb99" class="Jungen 15 Frei – Phase 2" group="-1" id="b2b44c51abc1" ko-index="3" ko-round="0" number="4" queue="182" round="1" stage="Achtelfinale" status="QUEUED"/>
+    <match a="bfb86d856af4" b="05178c58bfcf" class="Jungen 15 Frei – Phase 2" group="-1" id="80373e74ee55" ko-index="4" ko-round="0" number="5" queue="183" round="1" stage="Achtelfinale" status="QUEUED"/>
+    <match a="4e911c82e0d6" b="ccfde189397c" class="Jungen 15 Frei – Phase 2" group="-1" id="f429cfbd597c" ko-index="5" ko-round="0" number="6" queue="184" round="1" stage="Achtelfinale" status="QUEUED"/>
+    <match a="6089500b243f" b="844f1066209c" class="Jungen 15 Frei – Phase 2" group="-1" id="70bec2acd0fa" ko-index="6" ko-round="0" number="7" queue="185" round="1" stage="Achtelfinale" status="QUEUED"/>
+    <match a="f98c7676960d" b="75d656abd935" class="Jungen 15 Frei – Phase 2" group="-1" id="551759adef63" ko-index="7" ko-round="0" number="8" queue="186" round="1" stage="Achtelfinale" status="QUEUED"/>
+    <match a="4a0e1f51848c" b="dab8db199e83" class="Jungen 15 Frei – Phase 2" group="-1" id="e6f909d0d3c2" ko-index="0" ko-round="1" number="9" queue="187" round="2" stage="Viertelfinale" status="QUEUED"/>
+    <match class="Jungen 15 Frei – Phase 2" group="-1" id="9d48cf507647" ko-index="1" ko-round="1" number="10" queue="0" round="2" stage="Viertelfinale" status="PLANNED"/>
+    <match class="Jungen 15 Frei – Phase 2" group="-1" id="913c695da144" ko-index="2" ko-round="1" number="11" queue="0" round="2" stage="Viertelfinale" status="PLANNED"/>
+    <match class="Jungen 15 Frei – Phase 2" group="-1" id="bc823c1e5189" ko-index="3" ko-round="1" number="12" queue="0" round="2" stage="Viertelfinale" status="PLANNED"/>
+    <match class="Jungen 15 Frei – Phase 2" group="-1" id="e74fdf066206" ko-index="0" ko-round="2" number="13" queue="0" round="3" stage="Halbfinale" status="PLANNED"/>
+    <match class="Jungen 15 Frei – Phase 2" group="-1" id="4ddb563b8b74" ko-index="1" ko-round="2" number="14" queue="0" round="3" stage="Halbfinale" status="PLANNED"/>
+    <match class="Jungen 15 Frei – Phase 2" group="-1" id="dbee4256569a" ko-index="0" ko-round="3" number="15" queue="0" round="4" stage="Finale" status="PLANNED"/>
+    <match a="6528a5911318" b="2d75743d0e96" class="Herren K" finished-at="2027-01-02T14:01:16" group="0" id="df2003695cab" ko-index="-1" ko-round="-1" number="1" points="2-11,2-11,2-11" queue="188" round="1" sets-a="0" sets-b="3" stage="Gruppe A" status="DONE"/>
+    <match a="4a010f394eb9" b="d436123454d5" class="Herren K" finished-at="2027-01-02T14:01:16" group="0" id="244ffc21487b" ko-index="-1" ko-round="-1" number="2" points="11-5,9-11,11-5,11-5" queue="189" round="1" sets-a="3" sets-b="1" stage="Gruppe A" status="DONE"/>
+    <match a="bed5da9171cf" b="b0a0ca6ccce7" class="Herren K" finished-at="2027-01-02T14:01:16" group="1" id="728913df1d59" ko-index="-1" ko-round="-1" number="3" points="2-11,2-11,2-11" queue="190" round="1" sets-a="0" sets-b="3" stage="Gruppe B" status="DONE"/>
+    <match a="c4dbe5eaefd3" b="0465b64dbbd5" class="Herren K" finished-at="2027-01-02T14:01:16" group="1" id="c33f4356636b" ko-index="-1" ko-round="-1" number="4" points="11-7,9-11,11-7,11-7" queue="191" round="1" sets-a="3" sets-b="1" stage="Gruppe B" status="DONE"/>
+    <match a="fb22e7617f1f" b="72bf8d25e261" class="Herren K" finished-at="2027-01-02T14:01:16" group="2" id="cb88fbfaa5de" ko-index="-1" ko-round="-1" number="5" points="11-8,9-11,11-8,11-8" queue="192" round="1" sets-a="3" sets-b="1" stage="Gruppe C" status="DONE"/>
+    <match a="71ce346c5b8f" b="df53c60658f5" class="Herren K" finished-at="2027-01-02T14:01:16" group="2" id="bbc2ab483900" ko-index="-1" ko-round="-1" number="6" points="11-9,9-11,11-9,11-9" queue="193" round="1" sets-a="3" sets-b="1" stage="Gruppe C" status="DONE"/>
+    <match a="db32d47c77c4" b="a3559472aef4" class="Herren K" finished-at="2027-01-02T14:01:16" group="3" id="99d1fa4985ff" ko-index="-1" ko-round="-1" number="7" points="11-3,9-11,11-3,11-3" queue="194" round="1" sets-a="3" sets-b="1" stage="Gruppe D" status="DONE"/>
+    <match a="87c2c80bcdd2" b="915b03f16ef2" class="Herren K" finished-at="2027-01-02T14:01:16" group="3" id="bc885ee83956" ko-index="-1" ko-round="-1" number="8" points="11-4,9-11,11-4,11-4" queue="195" round="1" sets-a="3" sets-b="1" stage="Gruppe D" status="DONE"/>
+    <match a="6528a5911318" b="d436123454d5" class="Herren K" finished-at="2027-01-02T14:01:16" group="0" id="e63cf3154881" ko-index="-1" ko-round="-1" number="9" points="11-5,9-11,11-5,11-5" queue="196" round="2" sets-a="3" sets-b="1" stage="Gruppe A" status="DONE"/>
+    <match a="4a010f394eb9" b="2d75743d0e96" class="Herren K" finished-at="2027-01-02T14:01:16" group="0" id="19eae76e147f" ko-index="-1" ko-round="-1" number="10" points="2-11,2-11,2-11" queue="197" round="2" sets-a="0" sets-b="3" stage="Gruppe A" status="DONE"/>
+    <match a="bed5da9171cf" b="0465b64dbbd5" class="Herren K" finished-at="2027-01-02T14:01:16" group="1" id="0d6d3f55a9b7" ko-index="-1" ko-round="-1" number="11" points="11-7,9-11,11-7,11-7" queue="198" round="2" sets-a="3" sets-b="1" stage="Gruppe B" status="DONE"/>
+    <match a="c4dbe5eaefd3" b="b0a0ca6ccce7" class="Herren K" finished-at="2027-01-02T14:01:16" group="1" id="c2efe15cea59" ko-index="-1" ko-round="-1" number="12" points="2-11,2-11,2-11" queue="199" round="2" sets-a="0" sets-b="3" stage="Gruppe B" status="DONE"/>
+    <match a="fb22e7617f1f" b="df53c60658f5" class="Herren K" finished-at="2027-01-02T14:01:16" group="2" id="cbbd9b5487d3" ko-index="-1" ko-round="-1" number="13" points="11-9,9-11,11-9,11-9" queue="200" round="2" sets-a="3" sets-b="1" stage="Gruppe C" status="DONE"/>
+    <match a="71ce346c5b8f" b="72bf8d25e261" class="Herren K" finished-at="2027-01-02T14:01:16" group="2" id="130317bef9cd" ko-index="-1" ko-round="-1" number="14" points="11-3,9-11,11-3,11-3" queue="201" round="2" sets-a="3" sets-b="1" stage="Gruppe C" status="DONE"/>
+    <match a="db32d47c77c4" b="915b03f16ef2" class="Herren K" finished-at="2027-01-02T14:01:16" group="3" id="983d0965343b" ko-index="-1" ko-round="-1" number="15" points="11-4,9-11,11-4,11-4" queue="202" round="2" sets-a="3" sets-b="1" stage="Gruppe D" status="DONE"/>
+    <match a="87c2c80bcdd2" b="a3559472aef4" class="Herren K" finished-at="2027-01-02T14:01:16" group="3" id="695f8c7e533a" ko-index="-1" ko-round="-1" number="16" points="11-5,9-11,11-5,11-5" queue="203" round="2" sets-a="3" sets-b="1" stage="Gruppe D" status="DONE"/>
+    <match a="6528a5911318" b="4a010f394eb9" class="Herren K" finished-at="2027-01-02T14:01:16" group="0" id="a7f77ea3df5f" ko-index="-1" ko-round="-1" number="17" points="11-6,9-11,11-6,11-6" queue="204" round="3" sets-a="3" sets-b="1" stage="Gruppe A" status="DONE"/>
+    <match a="2d75743d0e96" b="d436123454d5" class="Herren K" finished-at="2027-01-02T14:01:16" group="0" id="e0d0e33bdd1b" ko-index="-1" ko-round="-1" number="18" points="11-7,9-11,11-7,11-7" queue="205" round="3" sets-a="3" sets-b="1" stage="Gruppe A" status="DONE"/>
+    <match a="bed5da9171cf" b="c4dbe5eaefd3" class="Herren K" finished-at="2027-01-02T14:01:16" group="1" id="3bcdf3772b8c" ko-index="-1" ko-round="-1" number="19" points="11-8,9-11,11-8,11-8" queue="206" round="3" sets-a="3" sets-b="1" stage="Gruppe B" status="DONE"/>
+    <match a="b0a0ca6ccce7" b="0465b64dbbd5" class="Herren K" finished-at="2027-01-02T14:01:16" group="1" id="aa0d66af58b3" ko-index="-1" ko-round="-1" number="20" points="11-9,9-11,11-9,11-9" queue="207" round="3" sets-a="3" sets-b="1" stage="Gruppe B" status="DONE"/>
+    <match a="fb22e7617f1f" b="71ce346c5b8f" class="Herren K" finished-at="2027-01-02T14:01:16" group="2" id="79acff8dec1b" ko-index="-1" ko-round="-1" number="21" points="11-3,9-11,11-3,11-3" queue="208" round="3" sets-a="3" sets-b="1" stage="Gruppe C" status="DONE"/>
+    <match a="72bf8d25e261" b="df53c60658f5" class="Herren K" finished-at="2027-01-02T14:01:16" group="2" id="f428b0987f68" ko-index="-1" ko-round="-1" number="22" points="11-4,9-11,11-4,11-4" queue="209" round="3" sets-a="3" sets-b="1" stage="Gruppe C" status="DONE"/>
+    <match a="db32d47c77c4" b="87c2c80bcdd2" class="Herren K" finished-at="2027-01-02T14:01:16" group="3" id="efe78dc49ae4" ko-index="-1" ko-round="-1" number="23" points="11-5,9-11,11-5,11-5" queue="210" round="3" sets-a="3" sets-b="1" stage="Gruppe D" status="DONE"/>
+    <match a="a3559472aef4" b="915b03f16ef2" class="Herren K" finished-at="2027-01-02T14:01:16" group="3" id="a59ec9579b4e" ko-index="-1" ko-round="-1" number="24" points="11-6,9-11,11-6,11-6" queue="211" round="3" sets-a="3" sets-b="1" stage="Gruppe D" status="DONE"/>
+    <match a="db32d47c77c4" b="71ce346c5b8f" class="Herren K – Phase 2" finished-at="2027-01-02T14:01:16" group="-1" id="695f0f41edee" ko-index="0" ko-round="0" number="1" points="11-4,9-11,11-4,11-4" queue="212" round="1" sets-a="3" sets-b="1" stage="Viertelfinale" status="DONE"/>
+    <match a="bed5da9171cf" b="87c2c80bcdd2" class="Herren K – Phase 2" finished-at="2027-01-02T14:01:16" group="-1" id="c0094c3d1806" ko-index="1" ko-round="0" number="2" points="11-5,9-11,11-5,11-5" queue="213" round="1" sets-a="3" sets-b="1" stage="Viertelfinale" status="DONE"/>
+    <match a="6528a5911318" b="c4dbe5eaefd3" class="Herren K – Phase 2" group="-1" id="138ecf1352b7" ko-index="2" ko-round="0" number="3" queue="214" round="1" stage="Viertelfinale" status="CANCELLED"/>
+    <match a="fb22e7617f1f" b="4a010f394eb9" class="Herren K – Phase 2" group="-1" id="f3f110314fe0" ko-index="3" ko-round="0" number="4" queue="215" round="1" stage="Viertelfinale" status="CANCELLED"/>
+    <match a="db32d47c77c4" b="bed5da9171cf" class="Herren K – Phase 2" group="-1" id="5120bc7907e7" ko-index="0" ko-round="1" number="5" queue="216" round="2" stage="Halbfinale" status="CANCELLED"/>
+    <match class="Herren K – Phase 2" group="-1" id="1a2da03b1cd1" ko-index="1" ko-round="1" number="6" queue="0" round="2" stage="Halbfinale" status="CANCELLED"/>
+    <match class="Herren K – Phase 2" group="-1" id="5161fa6b4de1" ko-index="0" ko-round="2" number="7" queue="0" round="3" stage="Finale" status="CANCELLED"/>
+    <match a="2d75743d0e96" b="71ce346c5b8f" class="Herren K – Phase 2 (2)" group="-1" id="690c6293156f" ko-index="0" ko-round="0" number="1" queue="217" round="1" stage="Viertelfinale" status="QUEUED"/>
+    <match a="bed5da9171cf" b="87c2c80bcdd2" class="Herren K – Phase 2 (2)" finished-at="2027-01-02T14:01:16" group="-1" id="6fd8a214898b" ko-index="1" ko-round="0" number="2" points="11-5,9-11,11-5,11-5" queue="0" round="1" sets-a="3" sets-b="1" stage="Viertelfinale" status="DONE"/>
+    <match a="db32d47c77c4" b="6528a5911318" class="Herren K – Phase 2 (2)" group="-1" id="51d7b395ec82" ko-index="2" ko-round="0" number="3" queue="218" round="1" stage="Viertelfinale" status="QUEUED"/>
+    <match a="fb22e7617f1f" b="c4dbe5eaefd3" class="Herren K – Phase 2 (2)" group="-1" id="3cf357be3bb2" ko-index="3" ko-round="0" number="4" queue="219" round="1" stage="Viertelfinale" status="QUEUED"/>
+    <match b="bed5da9171cf" class="Herren K – Phase 2 (2)" group="-1" id="cc4ca01df2a7" ko-index="0" ko-round="1" number="5" queue="0" round="2" stage="Halbfinale" status="PLANNED"/>
+    <match class="Herren K – Phase 2 (2)" group="-1" id="fb5cc4c13aed" ko-index="1" ko-round="1" number="6" queue="0" round="2" stage="Halbfinale" status="PLANNED"/>
+    <match class="Herren K – Phase 2 (2)" group="-1" id="2bd9d5800047" ko-index="0" ko-round="2" number="7" queue="0" round="3" stage="Finale" status="PLANNED"/>
+    <match a="2d75743d0e96" b="bed5da9171cf" class="Herren K – Phase 2 (3)" group="-1" id="a48d1d1cb2bf" ko-index="0" ko-round="0" number="1" queue="0" round="1" stage="Viertelfinale" status="PLANNED"/>
+    <match a="fb22e7617f1f" b="87c2c80bcdd2" class="Herren K – Phase 2 (3)" group="-1" id="8b3b58191e2e" ko-index="1" ko-round="0" number="2" queue="0" round="1" stage="Viertelfinale" status="PLANNED"/>
+    <match a="b0a0ca6ccce7" b="6528a5911318" class="Herren K – Phase 2 (3)" group="-1" id="77e08ef77d76" ko-index="2" ko-round="0" number="3" queue="0" round="1" stage="Viertelfinale" status="PLANNED"/>
+    <match a="db32d47c77c4" b="71ce346c5b8f" class="Herren K – Phase 2 (3)" group="-1" id="129aa961c13b" ko-index="3" ko-round="0" number="4" queue="0" round="1" stage="Viertelfinale" status="PLANNED"/>
+    <match class="Herren K – Phase 2 (3)" group="-1" id="2ca34daabf52" ko-index="0" ko-round="1" number="5" queue="0" round="2" stage="Halbfinale" status="PLANNED"/>
+    <match class="Herren K – Phase 2 (3)" group="-1" id="c4805add8658" ko-index="1" ko-round="1" number="6" queue="0" round="2" stage="Halbfinale" status="PLANNED"/>
+    <match class="Herren K – Phase 2 (3)" group="-1" id="7622e74f98c3" ko-index="0" ko-round="2" number="7" queue="0" round="3" stage="Finale" status="PLANNED"/>
+    <match a="082b06f093e5" b="4f37d2a4d37b" class="Herren Trost" finished-at="2027-01-02T14:01:16" group="-1" id="33a8bc5253c6" ko-index="-1" ko-round="-1" number="2" points="5-11,11-9,5-11,5-11" queue="220" round="1" sets-a="1" sets-b="3" stage="Achtelfinale" status="DONE"/>
+    <match a="981875a963b0" b="4f4f0de561d6" class="Herren Trost" finished-at="2027-01-02T14:01:16" group="-1" id="522f67f728f2" ko-index="-1" ko-round="-1" number="10" points="6-11,11-9,6-11,6-11" queue="221" round="2" sets-a="1" sets-b="3" stage="Viertelfinale" status="DONE"/>
+    <match a="397ab7182866" b="536b3b337bf8" class="Herren Trost" finished-at="2027-01-02T14:01:16" group="-1" id="50e72f5bf35b" ko-index="-1" ko-round="-1" number="11" points="11-7,9-11,11-7,11-7" queue="222" round="2" sets-a="3" sets-b="1" stage="Viertelfinale" status="DONE"/>
+    <match a="32e9c0122e1f" b="eabd401938a7" class="Herren Trost" group="-1" id="f5c9d971e147" ko-index="-1" ko-round="-1" number="12" queue="223" round="2" stage="Viertelfinale" status="QUEUED"/>
+    <match a="62e989c8b232" b="4f37d2a4d37b" class="Herren Trost" finished-at="2027-01-02T14:01:16" group="-1" id="11907dbe305b" ko-index="-1" ko-round="-1" number="9" points="11-5,9-11,11-5,11-5" queue="224" round="2" sets-a="3" sets-b="1" stage="Viertelfinale" status="DONE"/>
+    <match a="62e989c8b232" b="4f4f0de561d6" class="Herren Trost" group="-1" id="b18cd700a45c" ko-index="-1" ko-round="-1" number="13" queue="225" round="3" stage="Halbfinale" status="QUEUED"/>
+    <match a="082b06f093e5" b="981875a963b0" class="Herren Trost" group="-1" id="8b2317e70927" ko-index="-1" ko-round="-1" number="21" queue="226" round="4" stage="Halbfinale" status="QUEUED"/>
+    <match a="181a89749b25" b="04d88ef19389" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="0" id="8f6fd1abdf3e" ko-index="-1" ko-round="-1" no-show="true" number="1" points="0-11,0-11,0-11" queue="227" retired="1" round="1" sets-a="0" sets-b="3" stage="Gruppe A" status="DONE"/>
+    <match a="fcb6e75e6dde" b="93f4bb33ff09" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="0" id="33c78003f0e4" ko-index="-1" ko-round="-1" number="2" points="11-5,9-11,11-5,11-5" queue="228" round="1" sets-a="3" sets-b="1" stage="Gruppe A" status="DONE"/>
+    <match a="97a633046812" b="2f36a15d5ba9" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="1" id="e4eafcc3b5a6" ko-index="-1" ko-round="-1" number="3" points="11-6,9-11,11-6,11-6" queue="229" round="1" sets-a="3" sets-b="1" stage="Gruppe B" status="DONE"/>
+    <match a="573dd841ec4a" b="ec77be38e7f4" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="1" id="09c711bd4443" ko-index="-1" ko-round="-1" number="4" points="11-7,9-11,11-7,11-7" queue="230" round="1" sets-a="3" sets-b="1" stage="Gruppe B" status="DONE"/>
+    <match a="93942f44d1b7" b="afd73159923f" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="2" id="a4df3e25c285" ko-index="-1" ko-round="-1" number="5" points="11-8,9-11,11-8,11-8" queue="231" round="1" sets-a="3" sets-b="1" stage="Gruppe C" status="DONE"/>
+    <match a="3d9c2034e59a" b="9e3fd10b2bcc" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="2" id="daff38bcfcc4" ko-index="-1" ko-round="-1" number="6" points="11-9,9-11,11-9,11-9" queue="232" round="1" sets-a="3" sets-b="1" stage="Gruppe C" status="DONE"/>
+    <match a="bde0ec489236" b="20136b9358b9" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="3" id="5ac7b834506f" ko-index="-1" ko-round="-1" number="7" points="11-3,9-11,11-3,11-3" queue="233" round="1" sets-a="3" sets-b="1" stage="Gruppe D" status="DONE"/>
+    <match a="76d4fea68dbf" b="ea995ed76737" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="3" id="5d551ef1fb8b" ko-index="-1" ko-round="-1" number="8" points="11-4,9-11,11-4,11-4" queue="234" round="1" sets-a="3" sets-b="1" stage="Gruppe D" status="DONE"/>
+    <match a="181a89749b25" b="93f4bb33ff09" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="0" id="bba213c1812c" ko-index="-1" ko-round="-1" number="9" points="0-11,0-11,0-11" queue="235" retired="1" retirement-of="181a89749b25" round="2" sets-a="0" sets-b="3" stage="Gruppe A" status="DONE" void="true"/>
+    <match a="fcb6e75e6dde" b="04d88ef19389" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="0" id="d345349c7f3f" ko-index="-1" ko-round="-1" number="10" points="11-6,9-11,11-6,11-6" queue="236" round="2" sets-a="3" sets-b="1" stage="Gruppe A" status="DONE"/>
+    <match a="97a633046812" b="ec77be38e7f4" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="1" id="02c91e06b7b4" ko-index="-1" ko-round="-1" number="11" points="11-7,9-11,11-7,11-7" queue="237" round="2" sets-a="3" sets-b="1" stage="Gruppe B" status="DONE"/>
+    <match a="573dd841ec4a" b="2f36a15d5ba9" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="1" id="a57206f8e80e" ko-index="-1" ko-round="-1" number="12" points="11-8,9-11,11-8,11-8" queue="238" round="2" sets-a="3" sets-b="1" stage="Gruppe B" status="DONE"/>
+    <match a="93942f44d1b7" b="9e3fd10b2bcc" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="2" id="6a9da35eaed2" ko-index="-1" ko-round="-1" number="13" points="11-9,9-11,11-9,11-9" queue="239" round="2" sets-a="3" sets-b="1" stage="Gruppe C" status="DONE"/>
+    <match a="3d9c2034e59a" b="afd73159923f" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="2" id="9f639439f4b8" ko-index="-1" ko-round="-1" number="14" points="11-3,9-11,11-3,11-3" queue="240" round="2" sets-a="3" sets-b="1" stage="Gruppe C" status="DONE"/>
+    <match a="bde0ec489236" b="ea995ed76737" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="3" id="792b591830cd" ko-index="-1" ko-round="-1" number="15" points="11-4,9-11,11-4,11-4" queue="241" round="2" sets-a="3" sets-b="1" stage="Gruppe D" status="DONE"/>
+    <match a="76d4fea68dbf" b="20136b9358b9" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="3" id="08111e0cab34" ko-index="-1" ko-round="-1" number="16" points="11-5,9-11,11-5,11-5" queue="242" round="2" sets-a="3" sets-b="1" stage="Gruppe D" status="DONE"/>
+    <match a="181a89749b25" b="fcb6e75e6dde" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="0" id="d63900c594ed" ko-index="-1" ko-round="-1" number="17" points="0-11,0-11,0-11" queue="243" retired="1" retirement-of="181a89749b25" round="3" sets-a="0" sets-b="3" stage="Gruppe A" status="DONE" void="true"/>
+    <match a="04d88ef19389" b="93f4bb33ff09" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="0" id="49533b27cd86" ko-index="-1" ko-round="-1" number="18" points="11-7,9-11,11-7,11-7" queue="244" round="3" sets-a="3" sets-b="1" stage="Gruppe A" status="DONE"/>
+    <match a="97a633046812" b="573dd841ec4a" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="1" id="d7ae25aca313" ko-index="-1" ko-round="-1" number="19" points="11-8,9-11,11-8,11-8" queue="245" round="3" sets-a="3" sets-b="1" stage="Gruppe B" status="DONE"/>
+    <match a="2f36a15d5ba9" b="ec77be38e7f4" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="1" id="e29ccc5feb82" ko-index="-1" ko-round="-1" number="20" points="11-9,9-11,11-9,11-9" queue="246" round="3" sets-a="3" sets-b="1" stage="Gruppe B" status="DONE"/>
+    <match a="93942f44d1b7" b="3d9c2034e59a" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="2" id="5a8b4cd086da" ko-index="-1" ko-round="-1" number="21" points="11-3,9-11,11-3,11-3" queue="247" round="3" sets-a="3" sets-b="1" stage="Gruppe C" status="DONE"/>
+    <match a="afd73159923f" b="9e3fd10b2bcc" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="2" id="1a7f4c2d29aa" ko-index="-1" ko-round="-1" number="22" points="11-4,9-11,11-4,11-4" queue="248" round="3" sets-a="3" sets-b="1" stage="Gruppe C" status="DONE"/>
+    <match a="bde0ec489236" b="76d4fea68dbf" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="3" id="262a029472b6" ko-index="-1" ko-round="-1" number="23" points="11-5,9-11,11-5,11-5" queue="249" round="3" sets-a="3" sets-b="1" stage="Gruppe D" status="DONE"/>
+    <match a="20136b9358b9" b="ea995ed76737" class="Meisterschaft" finished-at="2027-01-02T14:01:16" group="3" id="e45c2761df08" ko-index="-1" ko-round="-1" number="24" points="11-6,9-11,11-6,11-6" queue="250" round="3" sets-a="3" sets-b="1" stage="Gruppe D" status="DONE"/>
+    <match a="fcb6e75e6dde" b="573dd841ec4a" class="Meisterschaft – Phase 2" finished-at="2027-01-02T14:01:16" group="-1" id="401e548844ed" ko-index="0" ko-round="0" number="1" points="4-11,11-9,4-11,4-11" queue="251" round="1" sets-a="1" sets-b="3" stage="Viertelfinale" status="DONE"/>
+    <match a="3d9c2034e59a" b="bde0ec489236" class="Meisterschaft – Phase 2" finished-at="2027-01-02T14:01:16" group="-1" id="979866b8ad65" ko-index="1" ko-round="0" number="2" points="5-11,11-9,5-11,5-11" queue="252" round="1" sets-a="1" sets-b="3" stage="Viertelfinale" status="DONE"/>
+    <match a="93942f44d1b7" b="76d4fea68dbf" class="Meisterschaft – Phase 2" group="-1" id="cf741ef1cd8f" ko-index="2" ko-round="0" number="3" queue="253" round="1" stage="Viertelfinale" status="QUEUED"/>
+    <match a="04d88ef19389" b="97a633046812" class="Meisterschaft – Phase 2" group="-1" id="c364e41ac6fe" ko-index="3" ko-round="0" number="4" queue="254" round="1" stage="Viertelfinale" status="QUEUED"/>
+    <match a="573dd841ec4a" b="bde0ec489236" class="Meisterschaft – Phase 2" group="-1" id="9ee9d98e1381" ko-index="0" ko-round="1" number="5" queue="255" round="2" stage="Halbfinale" status="QUEUED"/>
+    <match class="Meisterschaft – Phase 2" group="-1" id="0d9ac56762a7" ko-index="1" ko-round="1" number="6" queue="0" round="2" stage="Halbfinale" status="PLANNED"/>
+    <match class="Meisterschaft – Phase 2" group="-1" id="fa4781163029" ko-index="0" ko-round="2" number="7" queue="0" round="3" stage="Finale" status="PLANNED"/>
+  </matches>
+  <pairs>
+    <pair class="Herren Doppel" first="17b98d4cf40a" id="12348510a475" second="ddec34154303"/>
+    <pair class="Herren Doppel" first="cbe0a669e1c4" id="4d2e6d2ca3e8" second="982f58a5b3c6"/>
+    <pair class="Herren Doppel" first="f4dc30dba6b3" id="c134047e94c5" second="e7dbac04a846"/>
+    <pair class="Herren Doppel" first="24f942694051" id="cba0d81b2c74" second="c54513b0f8e6"/>
+  </pairs>
+</hts-tournament>

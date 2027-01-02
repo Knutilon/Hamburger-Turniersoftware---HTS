@@ -92,7 +92,7 @@ class Version190Test {
 
     private static void upload(Srv s, Tournament t) throws Exception {
         HttpRequest r = HttpRequest.newBuilder(URI.create(s.base() + "/api/turniere/" + t.getId())).header("Authorization", "Bearer " + KEY)
-                .PUT(HttpRequest.BodyPublishers.ofByteArray(TournamentFile.abbreviateFirstNames(TournamentFile.publishBytes(t)))).build();
+                .PUT(HttpRequest.BodyPublishers.ofByteArray(TournamentFile.forLiveServer(TournamentFile.publishBytes(t)))).build();
         assertEquals(200, HttpClient.newHttpClient().send(r, HttpResponse.BodyHandlers.discarding()).statusCode());
     }
 

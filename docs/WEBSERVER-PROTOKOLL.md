@@ -32,11 +32,11 @@ URL-kodiert nach UTF-8, höchstens 120 Zeichen, ohne Steuerzeichen); fehlt die K
 - Seit 1.10.0 hält der Server fertige Live-Seiten bis zum nächsten Upload bereit (höchstens 60 Sekunden, 600 Seiten je
   Turnier).
 - Die hochgeladene Turnierdatei enthält nur die Anfangsbuchstaben der Vornamen („M.“) – seit 1.8.0 immer (vorher nur mit
-  „Vornamen abkürzen“); die Turnierdatei auf dem Rechner bleibt unverändert. Der Link zur Turnierwelt (seit 1.8.0) steht
+  „Vornamen abkürzen“), ab HTS 1.29.1 vollständig, wenn das Turnier es so einstellt (`live-full-names="true"`); die Turnierdatei auf dem Rechner bleibt unverändert. Der Link zur Turnierwelt (seit 1.8.0) steht
   in der Turnierdatei (`turnierwelt`, nur https-Adressen werden angezeigt).
 - Seit 1.9.0 (Online-Anmeldung): Schlüssel, Schalter und Uhrzeit stehen in der hochgeladenen Turnierdatei
   (`checkin-token`, `online-checkin`, `checkin-until`). Zuschauer erreichen die Anmeldeseite unter
-  `<Adresse>/anmeldung/<Schlüssel>` (26 Zeichen); `…/daten.json` liefert die Liste (abgekürzte Vornamen), `POST …/melden`
+  `<Adresse>/anmeldung/<Schlüssel>` (26 Zeichen); `…/daten.json` liefert die Liste (Vornamen wie in der hochgeladenen Datei), `POST …/melden`
   mit `ids=<Kennung,…>&anwesend=1|0` meldet. Offen nur, wenn der Schalter an ist, heute der Turniertag (Europa/Berlin) und
   die Uhrzeit noch nicht erreicht ist; höchstens 120 Meldungen je Minute und Turnier (sonst `429`). HTS holt die Meldungen
   alle 5 Sekunden ab, solange der Schalter an ist (bis 30 Minuten nach der Uhrzeit), übernimmt sie und quittiert.

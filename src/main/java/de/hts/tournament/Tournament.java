@@ -6514,6 +6514,21 @@ public final class Tournament {
         return resultToken;
     }
 
+    // --- 1.29.1 (#308): Vornamen auf den Live-Seiten ausschreiben ---
+    private boolean liveFullNames;
+
+    /** Vornamen auf den Live-Seiten ausschreiben? Vorgabe: nein („Mustermann, M.“). */
+    public boolean isLiveFullNames() { return liveFullNames; }
+
+    public void setLiveFullNames(boolean b) {
+        if (b == liveFullNames) return;
+        liveFullNames = b;
+        markModified();
+    }
+
+    /** Nur für das Laden. */
+    public void restoreLiveFullNames(boolean b) { liveFullNames = b; }
+
     /** Nur für das Laden. */
     public void restoreResultEntry(boolean on, String token) {
         resultEntry = on;

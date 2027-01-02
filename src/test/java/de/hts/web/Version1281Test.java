@@ -63,7 +63,7 @@ class Version1281Test {
             t.startSwissRound(c, false);
             play(t, c, 1);
             LiveServer s = LiveServer.forTest(TournamentFile.readForServer(new ByteArrayInputStream(
-                    TournamentFile.abbreviateFirstNames(TournamentFile.publishBytes(t)))));
+                    TournamentFile.forLiveServer(TournamentFile.publishBytes(t)))));
             var page = LiveServer.class.getDeclaredMethod("classPage", String.class, String.class);
             page.setAccessible(true);
             String h = (String) page.invoke(s, "Offenes Einzel", null);

@@ -6,7 +6,7 @@
 
 # HTS – Hamburger Turniersoftware: Handbuch
 
-Stand: Programmversion **1.29.0**
+Stand: Programmversion **1.29.1**
 
 ## 1. Überblick
 
@@ -992,7 +992,7 @@ HTS löscht hier nichts von selbst, weil sich mehrere Rechner eines Vereins eine
 
 **Datenschutz:**
 
-- Vornamen erscheinen im Internet **immer abgekürzt** („M. Mustermann“).
+- Vornamen erscheinen im Internet **gekürzt** („Mustermann, M.“). Der Schalter **Vornamen ausschreiben** auf der Karte „Dieses Turnier veröffentlichen“ zeigt sie je Turnier vollständig („Mustermann, Max“), auch in der Online-Anmeldung; Doppel bleiben gekürzt. Umschalten geht jederzeit und wirkt mit dem nächsten gesendeten Stand.
 - **Nur Endergebnis behalten** entfernt nach dem Turnier alles außer den Endergebnissen; **Live-Daten löschen** entfernt das Turnier ganz. Beides schaltet das Veröffentlichen aus und ist möglich, solange Daten des Turniers auf dem Server liegen.
 - Wird ein veröffentlichtes Turnier in der Turnierübersicht gelöscht, verschwindet es auch aus dem Internet (bei fehlender Verbindung holt HTS das nach).
 - Spätestens 90 Tage nach der letzten Änderung löscht der Server ein Turnier von selbst.

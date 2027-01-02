@@ -25,6 +25,12 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.29.1
+
+- **Live im Internet – Vornamen ausschreiben:** Neuer Schalter je Turnier auf der Karte „Dieses Turnier veröffentlichen“. Eingeschaltet
+  steht auf den Live-Seiten und in der Online-Anmeldung „Mustermann, Max“ statt „Mustermann, M.“. Vorgabe ist aus, Doppel bleiben gekürzt.
+- Der Live-Server ist unverändert und muss nicht aktualisiert werden.
+
 ## Neu in 1.29.0
 
 - **Klasse anlegen und bearbeiten:** Das Fenster ist neu aufgebaut: links „Wer passt in die Klasse?“, rechts der Ablauf, Erklärungen

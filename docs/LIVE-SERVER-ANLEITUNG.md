@@ -111,7 +111,8 @@ Außerdem:
    Admin-Passwort).
 3. **„Verbindung testen“** → „Verbindung in Ordnung.“
 4. Im Turnier → **„Live im Internet“** einschalten (seit 1.8.0 bei neuen Turnieren schon an, bei Testturnieren nicht).
-   Auf dem Server erscheinen die Vornamen immer abgekürzt („M. Mustermann“).
+   Auf dem Server erscheinen die Vornamen gekürzt („Mustermann, M.“), außer HTS schreibt sie aus (Schalter „Vornamen
+   ausschreiben“ je Turnier, ab HTS 1.29.1).
 5. Die Adresse für Zuschauer (z. B. `https://hts-livescoring.de/live/Hamburger_Ranglistenturnier_28_11_2026`) steht
    darunter, mit „Adresse kopieren“ und **„QR-Code-Aushang drucken“** (A4 zum Aushängen; beim Turnierstart fragt HTS
    danach). Alle Turniere stehen außerdem auf `https://hts-livescoring.de`.

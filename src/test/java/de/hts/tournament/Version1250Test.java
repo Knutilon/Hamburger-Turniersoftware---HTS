@@ -174,7 +174,7 @@ class Version1250Test {
         assertEquals(MatchStatus.QUEUED, t.shownStatus(v.next().get(0)));
         assertEquals(MatchStatus.PLANNED, t.shownStatus(v.later().get(0)));
         assertEquals(MatchStatus.ACTIVE, t.shownStatus(t.activeMatchAt(1).orElseThrow()));
-        byte[] f = TournamentFile.abbreviateFirstNames(TournamentFile.publishBytes(t));
+        byte[] f = TournamentFile.forLiveServer(TournamentFile.publishBytes(t));
         Tournament s = TournamentFile.readForServer(new ByteArrayInputStream(f));
         Tournament.QueueView w = ShownResults.queueView(s);
         assertEquals(ids(v.next()), ids(w.next()));

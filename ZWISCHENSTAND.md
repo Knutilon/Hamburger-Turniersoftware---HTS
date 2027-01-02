@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.29.0 (02.01.2027)
+# Zwischenstand HTS 1.29.1 (02.01.2027)
 
 NEUE SITZUNG: Werkzeuge liegen seit 24.12.2026 im Ordner `werkzeuge/` (Anleitung und Checkliste: `werkzeuge/LIESMICH.md`,
 Einrichten: `werkzeuge/einrichten.sh`). Ältere Pfade weiter unten ($S/…, /home/claude/work/shot…) sind nur noch Verlauf.
@@ -8,6 +8,8 @@ Einrichten: `werkzeuge/einrichten.sh`). Ältere Pfade weiter unten ($S/…, /hom
 PFLICHT BEI JEDEM „KOMPILIEREN“ (Nutzer 18.11.2026):
 - SERVER NUR WENN UNBEDINGT NOTWENDIG (Nutzer 02.01.2027, dauerhaft): Server-Code nur ändern und Server-Paket nur ausliefern, wenn es
   ohne nicht geht.
+- KURZE PRÜFUNG BEI KLEINEN ÄNDERUNGEN (Nutzer 02.01.2027, dauerhaft): Tests einmal, Bilder nur vom geänderten Fenster, kein Rundgang, keine
+  zufällige Bedienung.
 - BELASTUNGSTESTS NUR WENN AUSDRÜCKLICH GESAGT (Nutzer 02.01.2027, dauerhaft).
 - IMMER alle drei Pakete bauen: hts-x.y.z-windows.zip, hts-x.y.z-linux.tar.gz, hts-x.y.z-macos.tar.gz (Bau siehe
   „1.1.0-NACHTRAG: LINUX“ unter Umgesetzt: $S/fat-linux, $S/fat-mac, $S/dist, JREs in $S/jx bzw. Uploads), alle drei
@@ -68,17 +70,12 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 - click-TT-Upload der Ergebnisdatei: Praxistest erfolgreich (Nutzer 15.11.2026); Einschränkung unter „Bekannte
   Grenzen“ in der Doku gestrichen (mit 1.1.0 ausgeliefert).
 
-## Feature-Sammlung für 1.29.1 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
+## Feature-Sammlung für 1.30.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
 
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
 Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.29.x)
 
-1. **Live im Internet: Namen ausschreiben, einstellbar** (#308, Nutzer 02.01.2027: „1.29.1 version“): Schalter „Vornamen ausschreiben“ je Turnier
-   auf der Seite „Live im Internet“, Vorgabe aus (wie seit 1.8.0, #156). Ein: in WorkspaceView Zeile ~511 statt abbreviateFirstNames ohne
-   Kürzen senden, ABER weiter mit den fertigen Ergebnissen (ShownResults, write(out, Content, copy)). Nach dem Umschalten sofort neu senden.
-   Attribut in der Turnierdatei, Text auf der Karte (Zeile ~823), Handbuch (Zeile 995), docs/LIVE-SERVER-ANLEITUNG.md und
-   WEBSERVER-PROTOKOLL.md anpassen. Einzel ohne Server-Update. Doppel bleiben gekürzt (kürzt der Server selbst,
-   Entrant.shortName; Nutzer 02.01.2027: „einzel reicht erstmal“), KEIN Server-Update. Entwurf R1 bis R5 im Design-Canvas (R3/R4 Live-Seite Schweizer System) (Schalter auf der Karte „Dieses Turnier veröffentlichen“, Hinweis bei „ein“), noch zu bestätigen.
+(leer)
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
@@ -137,6 +134,9 @@ NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weite
 
 ## Umgesetzt
 
+- 1.29.1 umgesetzt (02.01.2027, Nutzer: „308 kompilieren für 1.29.1“): #308, KEIN Server-Paket. Tournament.liveFullNames (Attribut
+  `live-full-names`, Kopien erben es nicht), TournamentFile.forLiveServer (früher abbreviateFirstNames) kürzt nur noch ohne den Schalter;
+  WorkspaceView.fullNames. Doppel kürzt weiterhin der Server (Entrant.shortName). Shot1291.
 - 1.29.0 umgesetzt (02.01.2027, Nutzer: „alle features auf der liste als 1.29.0 kompilieren“): #303 bis #307, KEIN Server-Paket (de.hts.web
   unverändert). Technik: DialogSizing.repeated (dieselbe Größe ohne neue Eingabe nie zweimal); ClassDialog nach Entwurf Q1 (Choice, card,
   row, Ui.help); PlayingClass.ttrFrom/ttrTo (Attribute `ttr-from`, `ttr-to`), shortCriteria; ClickTtXmlImporter.Limits: `age-to` → Jahrgang
