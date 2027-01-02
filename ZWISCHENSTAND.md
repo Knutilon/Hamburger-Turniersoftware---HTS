@@ -88,6 +88,7 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 3. **Klassen, „Verfügbar“: standardmäßig nur die für die Klasse Gemeldeten** (#313, Nutzer 02.01.2027): ClassMembersPane, Menü „Anzeigen“ oben als
    Auswahl (genau eine): „Nur für die Klasse Gemeldete“ (Vorgabe, samt Nachrückern), „Alle, die in die Klasse passen“, „Auch wer nicht in die
    Klasse passt“. Klasse ganz ohne Meldungen: von selbst „Alle, die passen“. Suche weist auf Treffer außerhalb der Auswahl hin. Nur HTS.
+   Knopf „Anzeigen“ heißt dann „Filter“ (Nutzer 02.01.2027), auch „Filter (2 aktiv)“; Handbücher anpassen.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
