@@ -77,7 +77,8 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 
 1. **Live-Seiten am Handy: Klassenauswahl als Dropdown** (#309, Nutzer 02.01.2027: „eventuell ist ein Dropdown besser“): unter 700 px statt der
    wischbaren `nav.chips` ein Auswahlfeld mit der gewählten Klasse, „Tische“ daneben; Rechner/Tablet unverändert (Umbruch seit 1.28.2).
-   BRAUCHT SERVER-UPDATE. Entwurf noch offen.
+   Ist keine Klasse gewählt (z. B. Seite
+   „Tische“), steht im Feld „Klassen auswählen“ (Nutzer 02.01.2027). BRAUCHT SERVER-UPDATE.
 2. **Live-Seiten: Reiter „Ergebnis“ im Schweizer System und nach Badeni entfernen** (#310, Nutzer 02.01.2027): LiveServer.classBody, nur wenn
    die Klasse genau diese eine Phase hat; `p=e` zeigt dann die Tabelle; `finalOnly` unverändert.
 
