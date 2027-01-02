@@ -74,17 +74,19 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 
 ## Feature-Sammlung für 1.30.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
 
+VERSION 1.30.0 statt 1.29.3 (Nutzer 02.01.2027), Pakete: Windows, Linux, macOS und Server. Wartet auf „kompilieren“.
+
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
 Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.29.x)
 
 1. **Live-Seiten: Einzelansicht eines Spiels im Stil der Rundenkarten** (#311, Nutzer 02.01.2027: „1.29.3“, „nicht kompilieren“): LiveServer.matchPage
    nach Entwurf S1 bis S3 im Design-Canvas (noch zu bestätigen): Name/Verein, Sätze in Spalten, Satzstand groß, Gewinner grün; Tisch bzw. Stand
-   rechts oben. NUR SERVER-PAKET, Version 1.29.3. Wartet auf „kompilieren“.
+   rechts oben. Nur der Server ist betroffen.
 2. **Live im Internet: Adresse von Hand ändern** (#312, Nutzer 02.01.2027: „umzug nicht weitere URL“): Knopf „Ändern“ neben „Kopieren“, nur der letzte
    Teil der Adresse; die alte Adresse gilt danach nicht mehr, keine Weiterleitung, vorher Hinweis auf verteilte Links und gedruckte QR-Codes.
    Attribut in der Turnierdatei; Publisher (Adresse über LiveSlug) und LiveHost (slug ~573, bySlug ~902) müssen es auswerten; belegte Adressen
-   lehnt der Server ab (kein Übernehmen fremder Adressen mit Ausrichter-Schlüssel). BRAUCHT HTS UND SERVER-UPDATE, deshalb 1.29.3 mit allen
-   Paketen, falls beide Punkte zusammen kompiliert werden.
+   lehnt der Server ab (kein Übernehmen fremder Adressen mit Ausrichter-Schlüssel). BRAUCHT HTS UND SERVER-UPDATE, deshalb 1.30.0 mit allen
+   vier Paketen.
 3. **Klassen, „Verfügbar“: standardmäßig nur die für die Klasse Gemeldeten** (#313, Nutzer 02.01.2027): ClassMembersPane, Menü „Anzeigen“ oben als
    Auswahl (genau eine): „Nur für die Klasse Gemeldete“ (Vorgabe, samt Nachrückern), „Alle, die in die Klasse passen“, „Auch wer nicht in die
    Klasse passt“. Klasse ganz ohne Meldungen: von selbst „Alle, die passen“. Suche weist auf Treffer außerhalb der Auswahl hin. Nur HTS.
