@@ -68,12 +68,17 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 - click-TT-Upload der Ergebnisdatei: Praxistest erfolgreich (Nutzer 15.11.2026); Einschränkung unter „Bekannte
   Grenzen“ in der Doku gestrichen (mit 1.1.0 ausgeliefert).
 
-## Feature-Sammlung für 1.30.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
+## Feature-Sammlung für 1.29.1 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
 
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
 Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.29.x)
 
-(leer)
+1. **Live im Internet: Namen ausschreiben, einstellbar** (#308, Nutzer 02.01.2027: „1.29.1 version“): Schalter „Vornamen ausschreiben“ je Turnier
+   auf der Seite „Live im Internet“, Vorgabe aus (wie seit 1.8.0, #156). Ein: in WorkspaceView Zeile ~511 statt abbreviateFirstNames ohne
+   Kürzen senden, ABER weiter mit den fertigen Ergebnissen (ShownResults, write(out, Content, copy)). Nach dem Umschalten sofort neu senden.
+   Attribut in der Turnierdatei, Text auf der Karte (Zeile ~823), Handbuch (Zeile 995), docs/LIVE-SERVER-ANLEITUNG.md und
+   WEBSERVER-PROTOKOLL.md anpassen. Einzel ohne Server-Update. OFFEN: Doppel kürzt der Server selbst (Entrant.shortName) – ausschreiben
+   ginge nur mit Server-Update; Nutzer gefragt.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
