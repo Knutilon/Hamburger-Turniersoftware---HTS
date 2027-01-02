@@ -75,7 +75,9 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
 Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.29.x)
 
-(leer)
+1. **Live-Seiten: Einzelansicht eines Spiels im Stil der Rundenkarten** (#311, Nutzer 02.01.2027: „1.29.3“, „nicht kompilieren“): LiveServer.matchPage
+   nach Entwurf S1 bis S3 im Design-Canvas (noch zu bestätigen): Name/Verein, Sätze in Spalten, Satzstand groß, Gewinner grün; Tisch bzw. Stand
+   rechts oben. NUR SERVER-PAKET, Version 1.29.3. Wartet auf „kompilieren“.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
