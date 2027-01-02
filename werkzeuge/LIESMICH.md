@@ -51,7 +51,7 @@ zu und müssen bei Umbauten angepasst werden.
 8. SPDX-Kopf in allen Java- und CSS-Dateien, keine persönlichen Daten.
 9. `pack.sh`, Commit „HTS x.y.z“ mit „Closes #…“, Push auf `main` (`git -c push.negotiate=false push origin main`).
 10. Pakete schicken, Release-Link im Codeblock nennen. Das Server-Paket nur, wenn sich am Server etwas geändert hat.
-    Die Stücklisten `hts-<Version>-<System>.cdx.json` mitschicken (zum Hochladen beim Release).
+    Nur die Pakete schicken; Stücklisten (`.cdx.json`) und andere Dateien nur auf ausdrücklichen Wunsch (Nutzer 02.01.2027).
 
 ## Datenschutz
 
