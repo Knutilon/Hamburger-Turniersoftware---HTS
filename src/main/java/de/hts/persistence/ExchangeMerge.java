@@ -229,6 +229,8 @@ public final class ExchangeMerge {
                 if (fc.isPhase() || fc.isSideClass() || t.findClass(fc.getName()).isPresent()) continue;
                 PlayingClass n = new PlayingClass(fc.getName(), fc.getDiscipline(), fc.getType(), fc.getBirthyearFrom(), fc.getBirthyearTo());
                 n.setMaxParticipants(fc.getMaxParticipants());
+                n.setTtrFrom(fc.getTtrFrom());                                    // 1.29.0 (#304)
+                n.setTtrTo(fc.getTtrTo());
                 n.setFeeCents(fc.getFeeCents());
                 n.setMixed(fc.isMixed());                                         // 1.22.0 (#240)
                 n.setWomanRequired(fc.isWomanRequired());

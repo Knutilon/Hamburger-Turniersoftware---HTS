@@ -105,11 +105,11 @@ class TournamentClassesTest {
 
     @Test
     void kriterienText() {
-        assertEquals("Einzel · Mädchen (nur weiblich, unter 21 = Jg. 2006 und jünger) · Jg. 2012 und jünger",
+        assertEquals("Einzel · weiblich · unter 21 (Jg. 2006 und jünger) · Jg. 2012 und jünger",
                 new PlayingClass("a", ClassType.GIRLS, 2012, null).getCriteriaText(DAY));
-        assertEquals("Einzel · Erwachsene (weiblich und männlich) · Jg. 1986 und älter",
+        assertEquals("Einzel · gemischt · Jg. 1986 und älter",
                 new PlayingClass("a", ClassType.ADULTS, null, 1986).getCriteriaText(DAY));
-        assertEquals("Einzel · Damen (nur weiblich)", new PlayingClass("a", ClassType.WOMEN, null, null).getCriteriaText(DAY));
+        assertEquals("Einzel · weiblich", new PlayingClass("a", ClassType.WOMEN, null, null).getCriteriaText(DAY));
     }
 
     @Test

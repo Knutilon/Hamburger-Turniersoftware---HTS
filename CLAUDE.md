@@ -50,6 +50,9 @@ Bei jeder Änderung an der Oberfläche gilt ohne ausdrückliche Anweisung:
   Versionsnummer („Version 1.25.1“), eine Frage oder eine Fehlermeldung ist kein Auftrag dazu: antworten, eintragen, warten.
 - „kompilieren“ setzt genau die Feature-Sammlung um, nie das Backlog. Neue Wünsche kommen in die Feature-Sammlung und als
   GitHub-Issue (Label „Feature“ bzw. „bug“), danach committen und pushen.
+- Live-Server nur anfassen, wenn es unbedingt nötig ist (Nutzer 02.01.2027, gilt für jedes „kompilieren“): Server-Code nur ändern und das
+  Server-Paket nur ausliefern, wenn ein Punkt der Feature-Sammlung ohne Server-Änderung nicht geht; sonst sagen, dass kein Update nötig ist.
+- Belastungstests (`stress/run.sh`, `leistung/run.sh`) nur, wenn der Nutzer sie ausdrücklich verlangt (Nutzer 02.01.2027).
 - Designvorschläge als Design-Canvas (Artifact-Typ „Design“), hell und dunkel, nur mit erfundenen Namen und ohne fremde Logos.
 - Keine persönlichen oder echten Spielerdaten ins Repository, in Pakete oder Issues (es ist öffentlich).
 - Antworten an den Nutzer auf Deutsch.

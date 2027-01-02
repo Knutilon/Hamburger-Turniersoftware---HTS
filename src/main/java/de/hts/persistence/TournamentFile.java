@@ -480,6 +480,8 @@ public final class TournamentFile {
                 if (c.isMixed()) el.setAttribute("mixed", "true");                       // 1.22.0 (#240)
                 set(el, "birthyear-from", c.getBirthyearFrom());
                 set(el, "birthyear-to", c.getBirthyearTo());
+                set(el, "ttr-from", c.getTtrFrom());                      // 1.29.0 (#304)
+                set(el, "ttr-to", c.getTtrTo());
                 set(el, "max", c.getMaxParticipants());
                 set(el, "fee-cents", c.getFeeCents());                    // 1.0 (#82)
                 if (c.isReady()) el.setAttribute("ready", "true");
@@ -798,6 +800,8 @@ public final class TournamentFile {
                     : "team3".equals(dv) ? Discipline.TEAM3 : Discipline.SINGLES;
             PlayingClass pc = new PlayingClass(name, discipline, type, intAttr(el, "birthyear-from"), intAttr(el, "birthyear-to"));
             pc.setWomanRequired("true".equals(attr(el, "woman-required")));
+            pc.setTtrFrom(intAttr(el, "ttr-from"));
+            pc.setTtrTo(intAttr(el, "ttr-to"));
             pc.setMaxParticipants(intAttr(el, "max"));
             pc.setMixed("true".equals(attr(el, "mixed")));                               // 1.22.0 (#240)
             pc.setFeeCents(intAttr(el, "fee-cents"));

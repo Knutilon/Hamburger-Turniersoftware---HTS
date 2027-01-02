@@ -1402,6 +1402,67 @@ public final class PdfReports {
         }
     }
 
+    /** 1.29.0 (#307): Markierte Teilnehmende – je Klasse eine Zeile mit dem Stand der Anmeldung, Reihenfolge wie übergeben. */
+    public static PDDocument participantList(Tournament t, List<de.hts.player.Player> ps) {
+        PDDocument doc = newDoc("Teilnehmende " + (t.getName() == null ? "" : t.getName()));
+        PdfCanvas c = new PdfCanvas(doc, PDRectangle.A4, 40);
+        c.newPage();
+        de.hts.persistence.Organizer org = de.hts.persistence.Organizer.of(t);
+        c.image(org == null ? null : org.logoPng(), c.left() + c.width() - 90, c.y, 90, 34);
+        listHead(c, t, "Teilnehmende", ps.size() + (ps.size() == 1 ? " Person" : " Personen") + " · Stand " + java.time.LocalDateTime.now().format(STAND));
+        String[] heads = {"Name", "Verein", "Jahrgang", "TTR", "Klassen und Anmeldung"};
+        float[] w = {140, 130, 54, 32, 0};
+        w[4] = c.width() - 140 - 130 - 54 - 32;
+        Runnable head = () -> {
+            float x = c.left();
+            for (int k = 0; k < heads.length; k++) {
+                c.text(x, c.y, heads[k], BOLD, 8.5f, w[k] - 6, k == 3 ? PdfCanvas.Align.RIGHT : PdfCanvas.Align.LEFT, 0f);
+                x += w[k];
+            }
+            c.y += 12;
+            c.line(c.left(), c.y, c.left() + c.width(), c.y, 0.5f);
+            c.y += 4;
+        };
+        head.run();
+        for (de.hts.player.Player p : ps) {
+            List<String> lines = new ArrayList<>();
+            for (PlayingClass k : t.enteredClasses(p)) {
+                lines.add(k.getName() + (p.getWaitingLists().contains(k.getName()) && !p.isInClass(k.getName()) ? " (Nachrücker)" : "") + " – " + state(t.attendanceIn(p, k)));
+            }
+            if (lines.isEmpty()) lines.add("keine Klasse – " + state(p.getAttendance()));
+            float h = ROW * lines.size() + 4;
+            if (!c.fits(h)) {
+                c.newPage();
+                head.run();
+            }
+            String sex = p.getSex() == de.hts.player.Sex.FEMALE ? "w" : p.getSex() == de.hts.player.Sex.MALE ? "m" : "";
+            String year = p.getBirthyear() == null ? "" : String.valueOf(p.getBirthyear());
+            String[] v = {p.getDisplayName(), p.getClubName() == null ? "" : p.getClubName(), year + (year.isEmpty() || sex.isEmpty() ? "" : " · ") + sex,
+                    p.getTtr() == null ? "" : String.valueOf(p.getTtr())};
+            float x = c.left();
+            for (int k = 0; k < v.length; k++) {
+                c.text(x, c.y, v[k], k == 0 ? BOLD : REGULAR, 9.5f, w[k] - 6, k == 3 ? PdfCanvas.Align.RIGHT : PdfCanvas.Align.LEFT, 0f);
+                x += w[k];
+            }
+            for (int k = 0; k < lines.size(); k++) c.text(x, c.y + k * ROW, lines.get(k), REGULAR, 9.5f, w[4] - 4);
+            c.y += h;
+            c.line(c.left(), c.y - 2, c.left() + c.width(), c.y - 2, 0.25f);
+            c.y += 2;
+        }
+        c.finish();
+        return doc;
+    }
+
+    private static String state(de.hts.player.Attendance a) {
+        return switch (a == null ? de.hts.player.Attendance.UNKNOWN : a) {
+            case PRESENT -> "angemeldet";
+            case LATER -> "kommt später";
+            case WITHDRAWN -> "abgemeldet";
+            case WITHDRAW_REQUESTED -> "Abmeldung noch zu bestätigen";
+            default -> "offen";
+        };
+    }
+
     private static java.util.Comparator<de.hts.player.Player> byName() {
         java.text.Collator col = java.text.Collator.getInstance(java.util.Locale.GERMAN);
         return java.util.Comparator.comparing((de.hts.player.Player p) -> p.getLastname() == null ? "" : p.getLastname(), col)

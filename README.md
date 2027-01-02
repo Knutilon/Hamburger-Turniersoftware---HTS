@@ -25,6 +25,20 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.29.0
+
+- **Klasse anlegen und bearbeiten:** Das Fenster ist neu aufgebaut: links „Wer passt in die Klasse?“, rechts der Ablauf, Erklärungen
+  hinter „?“. Neu ist „TTR von/bis“. Statt Erwachsene/Jugend genügen „Geschlecht“ (gemischt oder weiblich) und „Jahrgang von/bis“.
+- **Grenzen aus click-TT:** Neue Klassen bekommen Jahrgang und TTR von/bis aus der Importdatei. Eigene Änderungen bleiben beim
+  erneuten Import erhalten.
+- **Klassen, „Verfügbar“:** Wer für die Klasse gemeldet ist, steht zartgrün und bleibt auch sichtbar, wenn er oder sie nicht in die
+  Grenzen passt. „Anwesende übernehmen“ heißt jetzt „Gemeldete übernehmen“.
+- **Präsentationsansicht, Schweizer System und Badeni:** Die laufende Runde erscheint mit dem ersten Ergebnis: gespielte Spiele oben,
+  offene mit Tisch darunter.
+- **Teilnehmende:** „Markierte als PDF / Drucken“ in der Leiste der Markierten.
+- **Behoben:** „Klasse bearbeiten“ und andere Fenster zitterten bei manchen Bildschirmgrößen weiterhin.
+- Der Live-Server ist unverändert und muss nicht aktualisiert werden.
+
 ## Neu in 1.28.2 (nur Live-Server)
 
 - **Behoben – Live-Seiten bei vielen Klassen:** Die Klassenknöpfe brechen am Rechner und Tablet in weitere Zeilen um, statt

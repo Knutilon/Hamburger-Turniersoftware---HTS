@@ -451,7 +451,7 @@ public final class PresentationShow {
     }
 
     /**
-     * 1.28.0 (#292): Schweizer System und Badeni – Tabelle und Ergebnisse der letzten beendeten Runde nebeneinander. Passt nicht alles in
+     * 1.28.0 (#292): Schweizer System und Badeni – Tabelle und Ergebnisse der laufenden (bis zum ersten Ergebnis: der vorigen) Runde nebeneinander. Passt nicht alles in
      * gut lesbarer Größe, blättern beide gemeinsam; hat eine Seite weniger Teile, fängt sie wieder vorn an.
      */
     private void swissParts(Station s, PlayingClass ph, String title, List<Part> out) {

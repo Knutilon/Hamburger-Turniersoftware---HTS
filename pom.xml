@@ -6,7 +6,7 @@
 
     <groupId>de.hts</groupId>
     <artifactId>hts</artifactId>
-    <version>1.28.2</version>
+    <version>1.29.0</version>
     <name>Hamburger Turniersoftware (HTS)</name>
     <licenses>
         <license>

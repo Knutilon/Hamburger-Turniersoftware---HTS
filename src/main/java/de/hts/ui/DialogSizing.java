@@ -107,6 +107,39 @@ final class DialogSizing {
         if (pane.prefWidth(-1) + side > screen.getWidth()) pane.setPrefWidth(screen.getWidth() - side);
     }
 
+    /** Schon eingestellte Größen seit der letzten Eingabe und Zeitpunkt der letzten Einstellung. */
+    private record Seen(java.util.Set<String> keys, long[] last) {
+    }
+
+    /**
+     * 1.29.0 (#303): Dieselbe Größe wird ohne neue Eingabe nie zweimal eingestellt. Damit kann sich kein Wechsel zwischen zwei Größen aufschaukeln,
+     * gleich wodurch er entsteht (Bildlaufleiste, Umbruch, gerundete Bildpunkte bei 125 oder 150 %).
+     */
+    private static boolean repeated(DialogPane pane, Rectangle2D screen) {
+        if (!(pane.getContent() instanceof javafx.scene.control.ScrollPane sp) || !(sp.getContent() instanceof Region c)
+                || !sp.getStyleClass().contains("dialog-scroll")) return false;
+        Seen seen = (Seen) pane.getProperties().get("hts.sizes");
+        if (seen == null) {
+            Seen fresh = new Seen(new java.util.HashSet<>(), new long[1]);
+            pane.getProperties().put("hts.sizes", fresh);
+            pane.getScene().addEventFilter(javafx.scene.input.InputEvent.ANY, e -> {
+                if (e.getEventType() != javafx.scene.input.MouseEvent.MOUSE_MOVED) fresh.keys().clear();
+            });
+            seen = fresh;
+        }
+        long now = System.nanoTime();
+        if (now - seen.last()[0] > 3_000_000_000L) seen.keys().clear();
+        seen.last()[0] = now;
+        String key = Math.round(sp.getPrefViewportWidth()) + "x" + Math.round(sp.getPrefViewportHeight()) + " " + sp.getVbarPolicy() + " "
+                + Math.round(c.prefHeight(sp.getPrefViewportWidth())) + " " + screen.getWidth() + "x" + screen.getHeight();
+        if (seen.keys().add(key)) return false;
+        // angehalten: lieber mit Leiste, damit alles erreichbar bleibt
+        if (c.prefHeight(sp.getViewportBounds().getWidth()) > sp.getViewportBounds().getHeight() + 1) {
+            sp.setVbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.ALWAYS);
+        }
+        return true;
+    }
+
     private static void resize(DialogPane pane, boolean[] state) {
         Platform.runLater(() -> {
             if (pane.getScene() == null) return;
@@ -145,6 +178,7 @@ final class DialogSizing {
                     return;
                 }
                 measure(pane, w, screen);
+                if (repeated(pane, screen)) return;
                 w.sizeToScene();
                 // 0.38: nie seitlich verschoben öffnen (Inhalt war links abgeschnitten)
                 if (pane.getContent() instanceof javafx.scene.control.ScrollPane sp) sp.setHvalue(sp.getHmin());

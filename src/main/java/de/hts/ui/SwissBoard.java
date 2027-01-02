@@ -27,8 +27,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 1.28.0 (#292): Schweizer System und Badeni auf dem zweiten Bildschirm – links die Tabelle, rechts die Ergebnisse der letzten beendeten
- * Runde. Große Felder verteilt {@link PresentationShow} auf mehrere Seiten, die Anordnung bleibt.
+ * 1.28.0 (#292): Schweizer System und Badeni auf dem zweiten Bildschirm – links die Tabelle, rechts die laufende Runde, sobald ihr
+ * erstes Ergebnis da ist, sonst die vorige. Große Felder verteilt {@link PresentationShow} auf mehrere Seiten, die Anordnung bleibt.
  */
 final class SwissBoard {
 
@@ -37,7 +37,7 @@ final class SwissBoard {
     private final Tournament t;
     private final PlayingClass c;
     private final List<GroupStanding.Row> rows;
-    /** letzte komplett gespielte Runde (0 = noch keine) */
+    /** gezeigte Runde: die laufende, sobald ein Ergebnis da ist (1.29.0, #306), sonst die vorige (0 = noch keine) */
     final int lastRound;
     private final List<Match> games;
     private final String bye;
@@ -48,9 +48,12 @@ final class SwissBoard {
         rows = t.standings(c, 0);
         List<Match> all = t.matchesOf(c);
         int now = t.swissRound(c);
-        boolean done = all.stream().filter(m -> m.getRound() == now).allMatch(m -> m.getStatus() == MatchStatus.DONE);
-        lastRound = all.isEmpty() ? 0 : done ? now : now - 1;
-        games = all.stream().filter(m -> m.getRound() == lastRound).sorted(java.util.Comparator.comparingInt(Match::getNumber)).toList();
+        boolean any = all.stream().anyMatch(m -> m.getRound() == now && m.getStatus() == MatchStatus.DONE);
+        lastRound = all.isEmpty() ? 0 : any ? now : now - 1;
+        // gespielte oben, dann die an den Tischen, dann die übrigen
+        games = all.stream().filter(m -> m.getRound() == lastRound && m.getStatus() != MatchStatus.CANCELLED)
+                .sorted(java.util.Comparator.comparingInt((Match m) -> m.getStatus() == MatchStatus.DONE ? 0 : m.getStatus().atTable() ? 1 : 2)
+                        .thenComparingInt(Match::getNumber)).toList();
         bye = lastRound > 0 && lastRound <= c.getSwissByes().size() ? c.getSwissByes().get(lastRound - 1) : null;
     }
 
@@ -82,10 +85,10 @@ final class SwissBoard {
 
     private String stand() {
         int now = t.swissRound(c);
-        List<Match> ms = t.matchesOf(c).stream().filter(m -> m.getRound() == now).toList();
+        List<Match> ms = t.matchesOf(c).stream().filter(m -> m.getRound() == now && m.getStatus() != MatchStatus.CANCELLED).toList();
         long done = ms.stream().filter(m -> m.getStatus() == MatchStatus.DONE).count();
+        if (now > 0 && done > 0 && done < ms.size()) return done + " von " + Ui.spieleDat(ms.size()) + " der Runde " + now + " beendet";
         if (lastRound == now && now > 0) return "nach Runde " + now;
-        if (done > 0) return done + " von " + Ui.spieleDat(ms.size()) + " der Runde " + now + " beendet";
         return lastRound == 0 ? "vor der ersten Runde" : "nach Runde " + lastRound;
     }
 
@@ -141,7 +144,7 @@ final class SwissBoard {
 
     private Node results(int from, int to) {
         int now = t.swissRound(c);
-        VBox card = new VBox(0, head("Ergebnisse Runde " + lastRound, now > lastRound ? "Runde " + now + " läuft" : ""));
+        VBox card = new VBox(0, head("Ergebnisse Runde " + lastRound, now > lastRound ? "Runde " + now + " läuft" : running()));
         for (int i = from; i < to; i++) {
             Region line = new Region();
             line.getStyleClass().add("swiss-board-line");
@@ -167,7 +170,26 @@ final class SwissBoard {
         return card;
     }
 
+    private String running() {
+        long open = games.stream().filter(m -> m.getStatus() != MatchStatus.DONE).count();
+        return open == 0 ? "" : games.size() - open + " von " + games.size() + " beendet";
+    }
+
+    /** Noch nicht gespielt: Name, in der ersten Zeile der Tisch. */
+    private Node openParty(Match m, boolean a) {
+        Label name = new Label(t.partyFullName(m, a ? m.getA() : m.getB()));
+        name.getStyleClass().add("swiss-board-cell");
+        List<Label> right = new ArrayList<>();
+        if (a) {
+            Label at = new Label(m.getStatus().atTable() && m.getTable() != null ? t.tableName(m.getTable()) : "wartet");
+            at.getStyleClass().add(m.getStatus().atTable() ? "swiss-board-table" : "swiss-board-club");
+            right.add(at);
+        }
+        return side(name, right);
+    }
+
     private Node party(Match m, boolean a) {
+        if (m.getStatus() != MatchStatus.DONE) return openParty(m, a);
         String id = a ? m.getA() : m.getB();
         boolean won = id.equals(m.winner());
         Label name = new Label(t.partyFullName(m, id));

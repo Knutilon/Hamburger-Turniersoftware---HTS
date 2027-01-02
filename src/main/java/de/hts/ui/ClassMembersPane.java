@@ -98,7 +98,7 @@ final class ClassMembersPane {
     private final Label availableCount = badge();
     private final TextField search = new TextField();
     private final MenuButton showMenu = new MenuButton("Anzeigen");
-    private final Button takeOverBtn = new Button("Anwesende übernehmen");                // 1.18.0 (#221): kürzer
+    private final Button takeOverBtn = new Button("Gemeldete übernehmen");                // 1.29.0 (#305)
     private final Label feeHint = new Label();
     private final Label laterHint = new Label();                 // 1.13.0 (#191)
     private Sex sex = Sex.UNKNOWN;
@@ -211,8 +211,8 @@ final class ClassMembersPane {
         // links
         takeOverBtn.getStyleClass().add("pill");
         takeOverBtn.setMinWidth(Region.USE_PREF_SIZE);
-        takeOverBtn.setTooltip(new Tooltip("Alle am Turniertag angemeldeten Personen, die laut Meldeliste für diese Klasse gemeldet sind, "
-                + "in die Klasse übernehmen (im Doppel mit dem gemeldeten Partner, wenn auch er da ist)"));
+        takeOverBtn.setTooltip(new Tooltip("Alle grün hinterlegten Personen in die Klasse übernehmen: für diese Klasse gemeldet und am Turniertag angemeldet "
+                + "(im Doppel mit dem gemeldeten Partner, wenn auch er da ist)"));
         takeOverBtn.setOnAction(e -> takeOver());
         search.setPromptText("Name, Verein suchen");
         search.textProperty().addListener((o, a, b) -> filterChanged());
@@ -602,7 +602,8 @@ final class ClassMembersPane {
             if (!(tournament.availableForClass(p, c) || (registered && tournament.attendanceIn(p, c) != Attendance.WITHDRAWN && p.getRegistrations().contains(cn)))) continue;
             if (sx != Sex.UNKNOWN && p.getSex() != sx) continue;
             if (sn != null && !p.isInClass(sn)) continue;
-            if (matchOnly && tournament.fit(c, p) == PlayingClass.Fit.NO) continue;
+            // 1.29.0 (#304): Gemeldete stehen immer da, auch wenn sie nicht passen (mit Hinweis)
+            if (matchOnly && !p.isEnteredFor(cn) && tournament.fit(c, p) == PlayingClass.Fit.NO) continue;
             if (!PlayerFilter.matchesPerson(p, q)) continue;
             left.add(p);
         }
@@ -623,8 +624,8 @@ final class ClassMembersPane {
         showMenu.setText(active == 0 ? "Anzeigen" : "Anzeigen (" + active + " aktiv)");
         feeHint.setVisible(unpaid > 0);
         feeHint.setText(!running
-                ? (unpaid == 1 ? "1 Angemeldete/r hat" : unpaid + " Angemeldete haben") + " noch nicht bezahlt und erscheint hier nach dem Bezahlen. "
-                        + "„Anwesende übernehmen“ nimmt nur Bezahlte."
+                ? (unpaid == 1 ? "1 Angemeldete/r hat noch nicht bezahlt und erscheint" : unpaid + " Angemeldete haben noch nicht bezahlt und erscheinen") + " hier nach dem Bezahlen. "
+                        + "„Gemeldete übernehmen“ nimmt nur Bezahlte."
                 : "Angemeldete ohne Zahlung sind hellblau markiert und lassen sich übernehmen – oder markieren und unten „Bezahlt – bar und in die Klasse“ wählen.");
         // 1.13.0 (#191): höchstens 4 „kommt später“ je Klasse – Zähler und Hinweis mit den Namen (passend zum Filter)
         laterCount.setVisible(!dbl && later > 0);
@@ -634,7 +635,7 @@ final class ClassMembersPane {
         laterHint.setText(blocked.isEmpty() ? "" : (blocked.size() == 1 ? "1 Person kann" : blocked.size() + " Personen können")
                 + " nicht hinzugefügt werden (in der aktuellen Auswahl): " + String.join("; ", blocked) + ". "
                 + (blocked.size() == 1 ? "Die Person kommt" : "Sie kommen") + " später, und in der Klasse kommen bereits " + Tournament.LATER_MAX
-                + " Personen später – höchstens " + Tournament.LATER_MAX + " Freistellungen je Klasse. Auch „Anwesende "
+                + " Personen später – höchstens " + Tournament.LATER_MAX + " Freistellungen je Klasse. Auch „Gemeldete "
                 + "übernehmen“ übernimmt " + (blocked.size() == 1 ? "die Person" : "sie") + " nicht.");
 
         assignedTable.setVisible(!dbl);
@@ -780,10 +781,12 @@ final class ClassMembersPane {
                 @Override
                 protected void updateItem(Player p, boolean empty) {
                     super.updateItem(p, empty);
-                    getStyleClass().removeAll("over-limit", "fee-pending-row", "later-blocked", "paired");
+                    getStyleClass().removeAll("over-limit", "fee-pending-row", "later-blocked", "paired", "entered-row");
                     if (empty || p == null || current == null) return;
                     if (inClass ? over.contains(p.getId()) : false) getStyleClass().add("over-limit");
                     if (tournament.isRunning() && tournament.paymentPending(p)) getStyleClass().add("fee-pending-row");   // 1.1 (#89)
+                    else if (!inClass && !pairOf.containsKey(p) && p.isEnteredFor(current.getName())
+                            && tournament.attendanceIn(p, current) == Attendance.PRESENT && !p.getWaitingLists().contains(current.getName())) getStyleClass().add("entered-row");      // 1.29.0 (#305)
                     if (!inClass && blocked(p)) getStyleClass().add("later-blocked");
                     if (!inClass && pairOf.containsKey(p)) getStyleClass().add("paired");
                 }
@@ -886,7 +889,7 @@ final class ClassMembersPane {
         if (state == Attendance.LATER) return new Note("◷ kommt später", true);
         if (state != Attendance.PRESENT) return new Note("noch nicht angemeldet", true);
         if (tournament.paymentPending(p)) return new Note("noch nicht bezahlt", true);
-        if (fit == PlayingClass.Fit.UNKNOWN) return new Note("Jahrgang oder Geschlecht fehlt", true);
+        if (fit == PlayingClass.Fit.UNKNOWN) return new Note(missing(c, p), true);
         if (inClass) return null;
         DoublesPair pair = pairOf.get(p);
         if (pair != null) {
@@ -899,6 +902,15 @@ final class ClassMembersPane {
             return new Note(partner == null ? "gemeldet" : "gemeldet mit " + partner.getDisplayName(), false);
         }
         return p.isEnteredFor(c.getName()) ? new Note("gemeldet", false) : null;
+    }
+
+    /** Welche Angabe für die Kriterien der Klasse fehlt. */
+    private static String missing(PlayingClass c, Player p) {
+        List<String> m = new ArrayList<>();
+        if (c.getType().isFemaleOnly() && p.getSex() == Sex.UNKNOWN) m.add("Geschlecht");
+        if ((c.getType().isYouthOnly() || c.getBirthyearFrom() != null || c.getBirthyearTo() != null) && p.getBirthyear() == null) m.add("Jahrgang");
+        if (c.ttrText() != null && p.getTtr() == null) m.add("TTR");
+        return String.join(" und ", m.isEmpty() ? List.of("Angabe") : m) + (m.size() > 1 ? " fehlen" : " fehlt");
     }
 
     // --- Doppel und Teams (rechts) -------------------------------------------------------------------

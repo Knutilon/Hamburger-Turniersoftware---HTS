@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.28.2 (01.01.2027)
+# Zwischenstand HTS 1.29.0 (02.01.2027)
 
 NEUE SITZUNG: Werkzeuge liegen seit 24.12.2026 im Ordner `werkzeuge/` (Anleitung und Checkliste: `werkzeuge/LIESMICH.md`,
 Einrichten: `werkzeuge/einrichten.sh`). Ältere Pfade weiter unten ($S/…, /home/claude/work/shot…) sind nur noch Verlauf.
@@ -6,6 +6,9 @@ Einrichten: `werkzeuge/einrichten.sh`). Ältere Pfade weiter unten ($S/…, /hom
 ## Ablauf GitHub (BESTÄTIGT 03.11.2026)
 
 PFLICHT BEI JEDEM „KOMPILIEREN“ (Nutzer 18.11.2026):
+- SERVER NUR WENN UNBEDINGT NOTWENDIG (Nutzer 02.01.2027, dauerhaft): Server-Code nur ändern und Server-Paket nur ausliefern, wenn es
+  ohne nicht geht.
+- BELASTUNGSTESTS NUR WENN AUSDRÜCKLICH GESAGT (Nutzer 02.01.2027, dauerhaft).
 - IMMER alle drei Pakete bauen: hts-x.y.z-windows.zip, hts-x.y.z-linux.tar.gz, hts-x.y.z-macos.tar.gz (Bau siehe
   „1.1.0-NACHTRAG: LINUX“ unter Umgesetzt: $S/fat-linux, $S/fat-mac, $S/dist, JREs in $S/jx bzw. Uploads), alle drei
   per SendUserFile schicken, Release-Link mit Download-Hinweis für alle drei.
@@ -65,29 +68,12 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 - click-TT-Upload der Ergebnisdatei: Praxistest erfolgreich (Nutzer 15.11.2026); Einschränkung unter „Bekannte
   Grenzen“ in der Doku gestrichen (mit 1.1.0 ausgeliefert).
 
-## Feature-Sammlung für 1.29.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
+## Feature-Sammlung für 1.30.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
 
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
-Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.28.x)
+Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.29.x)
 
-1. **FEHLER „Klasse bearbeiten“ zittert** (#303, Nutzer 01.01.2027, gemeldet mit 1.28.0; 1.28.1 noch bei 125 % und 1000 px Höhe): Korrektur geprüft
-   (49 Größen ruhig): DialogSizing.repeated – dieselbe Größe ohne neue Eingabe nie zweimal einstellen. Messprogramm erst nach 3 s zählen
-   lassen, sonst zählt das normale Öffnen mit.
-2. **Fenster „Klasse bearbeiten“ überarbeiten; Jahrgang und TTR von/bis, auch aus click-TT** (#304, Nutzer 01./02.01.2027): Entwurf **Q1** (bestätigt: „Q passt für mich so“) im
-   Design-Canvas (zweispaltig, Umschalter, Erklärungen hinter „?“), ohne Auswahl „Erwachsene/Jugend“ (Jahrgang genügt; alte Jugendklassen
-   ohne Jahrgang: von = Turnierjahr − 20). Import (ClickTtXmlImporter.CompetitionInfo): `age-to` → Jahrgang von, `age-from` → Jahrgang bis,
-   `ttr-from`/`ttr-to` → TTR von/bis; „keine Grenze“ (0, ab 3000, jüngster ≥ Turnierjahr, ältester ≤ 1906) bleibt leer; erneuter Import
-   überschreibt eigene Änderungen nicht. Umschalter heißt „Geschlecht“ statt „Wer darf mitspielen“ (Nutzer 02.01.2027), Werte „gemischt“
-   und „weiblich“ (bestätigt). TTR wirkt wie Jahrgang (PlayingClass.fit: NO bzw. UNKNOWN ohne Wert), nur Markierung.
-3. **Klassen, „Verfügbar“: Gemeldete hervorheben** (#305, Nutzer 02.01.2027): wer für diese Klasse gemeldet ist, zartgrüne Zeile mit
-   Zusatz „gemeldet“ (Hellblau bleibt für „nicht bezahlt“); Knopf „Anwesende übernehmen“ heißt „Gemeldete übernehmen“ (ClassMembersPane
-   Zeile 101 und Hinweis 627, Handbuch), Wirkung unverändert.
-4. **Präsentation, Schweizer System/Badeni: laufende Runde sofort zeigen** (#306, Nutzer 02.01.2027: „sobald ein Spiel eingetragen wurde, wird es
-   direkt auf der Tabellenansicht angezeigt“): SwissBoard.lastRound → laufende Runde, sobald ein Ergebnis da ist (gespielte oben, offene
-   mit Tisch darunter, Freilos am Ende); vorher die vorige Runde. Live-Server kann das seit 1.28.1, KEIN Server-Update.
-5. **Teilnehmende: Markierte als PDF drucken** (#307, Nutzer 02.01.2027: „exportieren war der falsche Begriff, als PDF druckbar machen“, KEINE
-   CSV): in der Aktionsleiste der Markierten „Markierte als PDF / Drucken“; ALLE Markierten, egal ob offen, angemeldet, später oder
-   abgemeldet, in Tabellenreihenfolge mit Verein, Jahrgang, Geschlecht, TTR, Klassen, Anmeldestand; Kopf wie die anderen PDFs.
+(leer)
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
@@ -146,6 +132,12 @@ NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weite
 
 ## Umgesetzt
 
+- 1.29.0 umgesetzt (02.01.2027, Nutzer: „alle features auf der liste als 1.29.0 kompilieren“): #303 bis #307, KEIN Server-Paket (de.hts.web
+  unverändert). Technik: DialogSizing.repeated (dieselbe Größe ohne neue Eingabe nie zweimal); ClassDialog nach Entwurf Q1 (Choice, card,
+  row, Ui.help); PlayingClass.ttrFrom/ttrTo (Attribute `ttr-from`, `ttr-to`), shortCriteria; ClickTtXmlImporter.Limits: `age-to` → Jahrgang
+  von, `age-from` → Jahrgang bis, 0/ab 3000/ab Turnierjahr/bis 1906 = keine Grenze; ClickTtEntries.applyLimits nur bei neuen oder noch ganz
+  unbegrenzten, nicht ausgelosten Klassen. ClassMembersPane `entered-row`; SwissBoard zeigt die laufende Runde ab dem ersten Ergebnis;
+  PdfReports.participantList. Lange Klassennamen und Grenzen brechen in der Klassenliste um. Shot1290.
 - 1.28.2 umgesetzt (01.01.2027, Nutzer: „nur den server korrigiert kompilieren“): #302, NUR SERVER-PAKET ausgeliefert; die Desktop-Pakete bleiben
   bei 1.28.1. `nav.chips` bricht ab 700 px um, auf dem Handy wird die gewählte Klasse in die Mitte gescrollt.
 - 1.28.1 umgesetzt (01.01.2027, Nutzer: „28.1. kompilieren“): #299 bis #301, NEUES SERVER-PAKET. Technik: DialogSizing entscheidet einmal,

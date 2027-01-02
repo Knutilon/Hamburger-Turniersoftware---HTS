@@ -6,7 +6,7 @@
 
 # HTS – Hamburger Turniersoftware: Handbuch
 
-Stand: Programmversion **1.28.2**
+Stand: Programmversion **1.29.0**
 
 ## 1. Überblick
 
@@ -193,7 +193,7 @@ Auf der Seite „Teilnehmende“ liest **Importieren / Exportieren ▾ → XML d
 
 1. XML-Datei wählen. HTS zeigt eine Vorschau mit Teilnehmenden und Konkurrenzen. Jede Konkurrenz hat ein Häkchen **„Importieren“**: Abgewählte Klassen werden nicht angelegt, und wer nur dort gemeldet ist, wird nicht übernommen.
 2. Nach dem Bestätigen werden fehlende Klassen angelegt; sie gelten als **„aus XML importiert“** (wichtig für die Startsperre, Abschnitt 4).
-3. Die Gemeldeten werden als **Meldung** übernommen – „In der Klasse“ ist zunächst leer. Wer am Turniertag anwesend ist (Knopf „Anmelden“), erscheint in der Klasse unter „Verfügbar“ und wird von dort übernommen.
+3. Die Gemeldeten werden als **Meldung** übernommen – „In der Klasse“ ist zunächst leer. Wer am Turniertag anwesend ist (Knopf „Anmelden“), erscheint in der Klasse unter „Verfügbar“ und wird von dort übernommen. Altersgrenzen und TTR-Grenzen der Konkurrenz trägt HTS als **Jahrgang von/bis** und **TTR von/bis** in die neue Klasse ein. Eigene Änderungen daran bleiben beim erneuten Import erhalten.
 4. **Doppel und Mixed:** Gemeldete Paarungen stehen schon nach dem Import unter „In der Klasse“. Solange eine Person der Paarung noch nicht angemeldet ist, ist sie markiert („noch nicht angemeldet: Name“); ist jemand endgültig abgemeldet, steht „abgemeldet: Name – Doppel auflösen“ dabei. Auslosen und Starten der Klasse sind so lange gesperrt. Wer **ohne Partner/in** gemeldet ist, steht unter „Verfügbar“. Klassen mit „Mixed“ im Namen bekommen automatisch die Einstellung „Mixed“ (Abschnitt 4).
 5. Wartelisten-Meldungen sind **Nachrücker**: Sie kommen nicht in die Klasse, sondern auf die Warteliste.
 
@@ -235,9 +235,10 @@ Rechts neben dem Seitentitel stehen **Importieren / Exportieren ▾** und **Hinz
 
 Sobald jemand markiert ist, erscheint unter der Liste die **Aktionsleiste** („n markiert“):
 
-- **Anmelden**, **Endgültig abmelden** und **Löschen** als Knöpfe; bei genau zwei Markierten zusätzlich **Als Doppel melden** (siehe unten).
+- **Anmelden**, **Markierte als PDF / Drucken**, **Endgültig abmelden** und **Löschen** als Knöpfe; bei genau zwei Markierten zusätzlich **Als Doppel melden** (siehe unten).
 - **Mehrere Turniertage:** Statt „Anmelden“ stehen dort **Für heute anmelden** und **Für alle Tage anmelden**; „Endgültig abmelden“ (für alle Tage) und „Löschen“ liegen unter **Weitere Aktionen ▾**.
 - **Klassen wählen** meldet die Markierten für einzelne Klassen an oder ab; vorausgewählt sind die Klassen des heutigen Tages.
+- **Markierte als PDF / Drucken** listet alle Markierten in der Reihenfolge der Tabelle, egal ob offen, angemeldet, später oder abgemeldet: Name, Verein, Jahrgang, Geschlecht, TTR und je Klasse den Stand der Anmeldung.
 - **Weitere Aktionen ▾:** Bearbeiten und „Kommt später“ (nur für eine Person), Anmeldung bzw. Abmeldung zurücknehmen, Online-Meldung zurücknehmen und die Zahlungsaktionen.
 - **⋮** am Ende der Zeile oder ein **Rechtsklick** bietet dieselben Aktionen.
 
@@ -277,16 +278,14 @@ Eine Klasse ist eine Konkurrenz, z. B. „Mädchen U15 Einzel“. Auf der Seite 
 
 ### Klasse anlegen und bearbeiten
 
-**Klasse anlegen** (oben rechts) fragt Name, Spielart (Einzel, Doppel, 2er- bzw. 3er-Turnier), Alter, wer mitspielen darf, Jahrgangsgrenzen, eine Höchstzahl, die Startgebühr, den Zeitplan und die Priorität ab. Aus Alter und Geschlecht ergibt sich der Klassentyp:
+**Klasse anlegen** (oben rechts) öffnet ein zweispaltiges Fenster: oben Name, Spielart (Einzel, Doppel, 2er- bzw. 3er-Turnier) und Geschlecht, links „Wer passt in die Klasse?“, rechts „Ablauf“ mit Zeitplan und Priorität. **?** erklärt das jeweilige Feld, „Kurz gesagt“ fasst die Einstellungen zusammen.
 
-| Typ | Wer darf melden |
-| --- | --- |
-| Erwachsene | alle |
-| Damen | nur weiblich |
-| Jugend | jünger als 21 Jahre am Turniertag, weiblich und männlich |
-| Mädchen | jünger als 21 Jahre, nur weiblich |
+- **Geschlecht:** „gemischt“ (alle) oder „weiblich“. Im Doppel gibt es zusätzlich den Schalter „Mixed“.
+- **TTR von/bis:** kleinster und größter erlaubter TTR-Wert, z. B. „bis 1400“.
+- **Jahrgang von/bis:** „von“ ist der älteste, „bis“ der jüngste erlaubte Jahrgang. Jugend 15 im Jahr 2027: von 2012; Senioren 40: bis 1987.
+- **Höchstzahl:** nur eine Kontrolle; wer darüber liegt, wird hervorgehoben.
 
-Jugendliche dürfen zusätzlich bei Erwachsenen bzw. Damen spielen. Jahrgangsgrenzen sind freiwillig (z. B. „Jahrgang 2012 und jünger“). Die Höchstzahl ist nur eine Kontrolle: Wer darüber liegt, wird hervorgehoben.
+Leere Felder heißen „keine Grenze“. Wer nicht passt oder keinen Wert hat, wird nur markiert und lässt sich trotzdem aufnehmen.
 
 **Startgebühr:** aus click-TT vorbelegt, im Dialog änderbar; zählt nur bei Einzelklassen (Abschnitt 3, „Startgebühren“).
 
@@ -300,7 +299,7 @@ Jugendliche dürfen zusätzlich bei Erwachsenen bzw. Damen spielen. Jahrgangsgre
 
 **Turniertage** (nur bei mehrtägigen Turnieren): **Klasse spielt am** legt den Tag der Klasse fest. **Phase 2 beginnt** und **Phase 3 beginnt** stehen auf „sobald die vorige fertig ist“ oder auf einem Tag mit Uhrzeit, z. B. Gruppen am Samstag und KO-Runde am Sonntag. Die Phase wartet dann bis dahin; vorher starten geht im Reiter der Phase mit **Runde jetzt starten**.
 
-**Klasse bearbeiten** ist möglich, bis in Phase 1 das erste Ergebnis eingetragen ist; danach zeigt der Dialog die Einstellungen nur noch zum Lesen – die Startzeit des Zeitplans und die Priorität lassen sich aber weiterhin ändern. Im Vorgabeturnier gibt es nur „Erwachsene“ und „Damen“.
+**Klasse bearbeiten** ist möglich, bis in Phase 1 das erste Ergebnis eingetragen ist; danach zeigt der Dialog die Einstellungen nur noch zum Lesen – die Startzeit des Zeitplans und die Priorität lassen sich aber weiterhin ändern. 
 
 **Klasse löschen** (Menü **⋮** der Klasse oder Taste **Entf** in der Klassenliste) fragt nach und nennt, was verloren geht: Zuordnungen, Meldungen, Auslosung, Phasen, eingetragene Ergebnisse. Vorausgewählt ist „Abbrechen“; gibt es Ergebnisse, folgt eine zweite Rückfrage.
 
@@ -333,10 +332,10 @@ Der gewählte Reiter ist grün gefüllt. Je Seite zeigt die Reiterleiste höchst
 
 ### Teilnehmende zuordnen
 
-- **Verfügbar** (links) = angemeldete Personen, die noch nicht in der Klasse sind; **In der Klasse** (rechts) = spielt mit. Unter dem Namen stehen Verein, Jahrgang und Geschlecht, dazu bei Bedarf ein Hinweis („gemeldet“, „Nachrücker“, „kommt später“, „passt nicht: zu alt“ …).
-- **Anwesende übernehmen** holt alle angemeldeten Gemeldeten dieser Klasse auf einmal herein (Doppel mit dem gemeldeten Partner).
+- **Verfügbar** (links) = angemeldete Personen, die noch nicht in der Klasse sind; **In der Klasse** (rechts) = spielt mit. Unter dem Namen stehen Verein, Jahrgang und Geschlecht, dazu bei Bedarf ein Hinweis („gemeldet“, „Nachrücker“, „kommt später“, „passt nicht: zu alt“ …). Wer für die Klasse gemeldet ist, hat eine zartgrüne Zeile und bleibt auch dann sichtbar, wenn er oder sie nicht in die Grenzen passt.
+- **Gemeldete übernehmen** holt alle angemeldeten Gemeldeten dieser Klasse auf einmal herein (Doppel mit dem gemeldeten Partner).
 - **+** in der Zeile nimmt die Person in die Klasse, **−** nimmt sie wieder heraus. Doppelklick und Ziehen mit der Maus gehen ebenso. Für mehrere auf einmal die Häkchen setzen: Unten erscheinen „n markiert“, **In die Klasse** (rechts: **Aus der Klasse nehmen**) und **Markierung aufheben**. Sonst stehen dort links ein Hinweis und rechts **Teilnehmende fertig – Modus festlegen**. Eine Person kann in mehreren Klassen spielen. Nachrücker nimmt die Turnierleitung von Hand in die Klasse. Wer wieder herausgenommen wird, bleibt angemeldet und ist wieder gemeldet bzw. Nachrücker.
-- **Suche und Anzeigen ▾:** Das Suchfeld findet Name und Verein. Standardmäßig stehen links nur Personen, die nach Alter und Geschlecht in die Klasse passen; im Menü **Anzeigen ▾** lassen sich auch die übrigen zeigen, dazu Geschlecht, Reihenfolge (Name, TTR, Verein), im Doppel eine Einzelklasse, und **Teilnehmende neu erfassen**. HTS merkt sich die Auswahl je Klasse, solange das Turnier offen ist.
+- **Suche und Anzeigen ▾:** Das Suchfeld findet Name und Verein. Standardmäßig stehen links nur Personen, die nach Jahrgang, TTR und Geschlecht in die Klasse passen oder für sie gemeldet sind; im Menü **Anzeigen ▾** lassen sich auch die übrigen zeigen, dazu Geschlecht, Reihenfolge (Name, TTR, Verein), im Doppel eine Einzelklasse, und **Teilnehmende neu erfassen**. HTS merkt sich die Auswahl je Klasse, solange das Turnier offen ist.
 - **Nummer unter „In der Klasse“** ist der Rang nach TTR: höchster TTR = 1, ohne TTR am Ende, bei Gleichstand nach Name. Über **Sortieren ▾** lässt sich auch nach Name oder Verein ordnen.
 - **Nach der Auslosung** zeigt der Reiter nur noch eine Liste über die ganze Breite: „Ausgelost – die n Teilnehmenden sind festgelegt.“ Zum Ändern im Menü **⋮** der Klasse **Auslosung verwerfen** wählen.
 
@@ -652,7 +651,7 @@ Die Seiten richten sich nach der Auflösung des zweiten Bildschirms; nie wird ei
 | Gruppen | höchstens 4 je Bildschirm in einem 2×2-Raster |
 | Tische | so groß wie möglich; reicht der Platz nicht, mehrere Seiten mit ganzen Tischen |
 | KO-System | höchstens 4 Runden nebeneinander ab der ersten Runde mit offenem Spiel |
-| Schweizer System, Badeni | links die Tabelle, rechts die Ergebnisse der letzten beendeten Runde mit allen Sätzen, auch während die nächste läuft; große Felder blättern |
+| Schweizer System, Badeni | links die Tabelle, rechts die laufende Runde, sobald ihr erstes Ergebnis eingetragen ist: oben die gespielten Spiele mit allen Sätzen, darunter die offenen mit Tisch; bis dahin steht dort die vorige Runde; große Felder blättern |
 | Qualifikation, Platzierungsspiele | Seitenwechsel nur zwischen ganzen Karten bzw. Tabellenzeilen |
 | Endergebnis | 20 Plätze je Seite |
 
@@ -872,6 +871,7 @@ Alle Ausdrucke entstehen als PDF und öffnen sich im eingebauten PDF-Viewer. Nur
 | --- | --- | --- | --- |
 | Spielzettel | automatisch beim Aufruf an einen Tisch; Tischkarte → Drucken; Seite „Spiele“ → Sammeldruck | A6, oder vier auf A4 | je nach Zettel-Design Spielzettel, Spielzettel mit QR-Code oder Schiedsrichterzettel (siehe unten) |
 | Spielzettel 2er-/3er-Turnier | wie Spielzettel | A4 | Schema der Partien, Felder für die Aufstellung, Teams mit TTR, ggf. Vorgabe |
+| Teilnehmende | Teilnehmende markieren → Aktionsleiste → Markierte als PDF / Drucken | A4 hoch | alle Markierten mit Verein, Jahrgang, TTR, Klassen und Stand der Anmeldung |
 | Urkunden | Seite „Urkunden drucken“ | A4 hoch | je Urkunde eine Seite (siehe unten) |
 | Phase (Gruppen) | Phasen-Reiter → PDF / Drucken ▾ (alle Gruppen oder eine); einzelne Gruppe auch über „Drucken“ auf der Gruppenkarte | A4 quer | je Gruppe eine Seite: Tabelle mit Zwischenstand und Spielplan je Runde mit Ergebnissen |
 | Phase (KO-System) | Phasen-Reiter → PDF / Drucken | A4 quer | Turnierbaum mit Namen, Verein und Sätzen, große Felder auf mehreren Seiten; danach der Spielplan je Runde |
@@ -1063,7 +1063,7 @@ Option beim Anlegen eines Turniers (später nicht umschaltbar). TTR-Unterschiede
 - Doppel: TTR-Höhere und TTR-Tiefere werden verglichen (Mixed: Herr–Herr, Dame–Dame), die Vorgaben verrechnet.
 - Anzeige „+X“ überall, wo die Partie steht; Spielzettel mit „+ X Punkte“.
 - Der Start einer Klasse ist gesperrt bei fehlendem TTR oder TTR bzw. Abstand über der höchsten Grenze (mit Hinweis).
-- Klassentypen nur „Erwachsene“ und „Damen“; Verein und Jahrgang keine Pflicht; kein click-TT-Export.
+- Klassen nur „gemischt“ oder „weiblich“; Verein und Jahrgang keine Pflicht; kein click-TT-Export.
 - **CSV-Import:** Vorname, Nachname, TTR-Wert, Klasse (Erwachsene/Damen), durch Komma getrennt, UTF-8, ab Zeile 2; ersetzt alle Teilnehmenden (nur vor der ersten Auslosung, mit Rückfrage). Eine Vorlage speichert „CSV-Vorlage speichern“.
 
 ### 2er- und 3er-Turnier (nur im Vorgabeturnier)

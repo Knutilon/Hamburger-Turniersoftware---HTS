@@ -33,6 +33,16 @@ public final class ClickTtEntries {
     }
 
     /** @param selected Namen der Konkurrenzen, die übernommen werden */
+    /** 1.29.0 (#304): Jahrgang und TTR von/bis aus click-TT. Mit Jahrgang entfällt die aus dem Namen geratene Angabe „Jugend“. */
+    private static void applyLimits(PlayingClass c, ClickTtXmlImporter.Limits l) {
+        if (l == null || l.isEmpty()) return;
+        c.setBirthyearFrom(l.yearFrom());
+        c.setBirthyearTo(l.yearTo());
+        c.setTtrFrom(l.ttrFrom());
+        c.setTtrTo(l.ttrTo());
+        if (l.yearFrom() != null) c.setType(ClassType.of(false, c.getType().isFemaleOnly()));
+    }
+
     public static Applied apply(Tournament tournament, ClickTtXmlImporter.ImportResult file, Set<String> selected) {
         ClickTtXmlImporter.ImportResult result = file.only(selected);
         // 0.36: abgewählte Klassen nicht übernehmen
@@ -47,6 +57,7 @@ public final class ClickTtEntries {
             var existing = tournament.findClass(ci.name());
             if (existing.isEmpty()) {
                 PlayingClass nc = tournament.addClass(new PlayingClass(ci.name(), d, ClassType.guess(ci.name(), ci.sex()), null, null));
+                applyLimits(nc, ci.limits());
                 nc.setImportedFromXml(true);
                 if (ci.doubles() && ci.name().toLowerCase(java.util.Locale.ROOT).contains("mixed")) nc.setMixed(true);     // 1.22.0 (#240)
                 if (tournament.isMultiDay() && ci.start() != null && tournament.isTournamentDay(ci.start().toLocalDate())) {
@@ -56,6 +67,9 @@ public final class ClickTtEntries {
                 newClasses++;
             } else {
                 if (ci.doubles() && !existing.get().isDoubles()) tournament.changeDiscipline(existing.get(), Discipline.DOUBLES);
+                // 1.29.0 (#304): eigene Grenzen bleiben; nur eine Klasse ganz ohne Grenzen bekommt die aus der Datei
+                PlayingClass ec = existing.get();
+                if (!ec.isDrawn() && ec.getBirthyearFrom() == null && ec.getBirthyearTo() == null && ec.ttrText() == null) applyLimits(ec, ci.limits());
                 if (existing.get().getFeeCents() == null) existing.get().setFeeCents(ci.feeCents());
             }
         }

@@ -106,6 +106,32 @@ public final class Ui {
         return cb;
     }
 
+    /** 1.29.0 (#304): rundes „?“ – die Erklärung erscheint beim Darüberfahren und (Touch) beim Antippen. */
+    public static javafx.scene.control.Button help(String what, String text) {
+        javafx.scene.control.Button b = new javafx.scene.control.Button("?");
+        b.getStyleClass().add("help-dot");
+        b.setMinSize(24, 24);
+        b.setMaxSize(24, 24);
+        b.setAccessibleText("Erklärung: " + what);
+        b.setAccessibleHelp(text);
+        javafx.scene.control.Tooltip t = new javafx.scene.control.Tooltip(text);
+        t.setWrapText(true);
+        t.setMaxWidth(380);
+        t.setShowDuration(javafx.util.Duration.seconds(60));
+        b.setTooltip(t);
+        javafx.scene.control.Tooltip click = new javafx.scene.control.Tooltip(text);
+        click.setWrapText(true);
+        click.setMaxWidth(380);
+        click.setAutoHide(true);
+        b.setOnAction(e -> {
+            t.hide();
+            javafx.geometry.Bounds at = b.localToScreen(b.getBoundsInLocal());
+            if (click.isShowing()) click.hide();
+            else if (at != null) click.show(b, at.getMinX() - 340, at.getMaxY() + 6);
+        });
+        return b;
+    }
+
     /** 1.28.0 (#296): Schalter ohne eigenen Text vor einem (umbrechenden) Text: mittig zu dessen erster Zeile. */
     public static void firstLine(javafx.scene.control.CheckBox cb, javafx.scene.control.Label text) {
         Runnable align = () -> {

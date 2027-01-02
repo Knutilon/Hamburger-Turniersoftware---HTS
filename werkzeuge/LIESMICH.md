@@ -8,7 +8,7 @@ Diese Skripte benutzt Claude beim „kompilieren“. Sie gehören nicht zum Prog
 2. `werkzeuge/einrichten.sh` starten. Es holt die Pakete der neuesten Veröffentlichung von GitHub (`gh`), entnimmt daraus
    Java-Laufzeiten und Bibliotheken (Maven Central ist meist gesperrt) und legt alles nach `/home/claude/work`.
    Voraussetzungen: JDK 21, `gh`, `unzip`, `zip`, für Bilder und Bedientests `xvfb-run`.
-3. Probe: `/home/claude/work/build.sh` – alle Tests müssen bestehen (Stand 1.28.1: 448).
+3. Probe: `/home/claude/work/build.sh` – alle Tests müssen bestehen (Stand 1.29.0: 453).
 
 Andere Orte: Umgebungsvariablen `WERK`, `HTS`, `HSP` und `ZIEL` (Ordner der fertigen Pakete, Vorgabe `/home/claude`).
 Skripte immer hier im Repository ändern und danach nach `/home/claude/work` kopieren.
@@ -28,7 +28,7 @@ Skripte immer hier im Repository ändern und danach nach `/home/claude/work` kop
 | `rundgang/walk.sh` | fester Rundgang durch Teilnehmende, Klassen und Urkunden; muss „FEHLER 0“ melden |
 | `rundgang/monkey.sh 1 1500` | zufällige Bedienung (Startzahl, Schritte; gerade Startzahl = zwei Turniertage); muss „FEHLERARTEN 0“ melden |
 | `leistung/run.sh 2000` | Zeiten der Oberfläche; alte Fassung zum Vergleich über `MAIN=<Klassenordner>` |
-| `bilder/run.sh 1093 614 false` | Bildschirmfotos nach `/home/claude/work/bilder/out`; dritte Angabe = dunkel. Vierte Angabe `Shot1230`: „Neues Turnier“ und Knopfanordnung, prüft auch das Verhalten und muss „FEHLER 0“ melden; `Shot1240`: Gruppenranking, Warteschlange, Ausrichterprofile (ebenso); `Shot1250`: Klassen, Endergebnis, Live im Internet, Urkunden, Präsentation, Ausrichtung (ebenso); `Shot1260`: Knopfzeilen, KO-Baum, Schweizer System (ebenso); `Shot1270`: Teilnehmende je Turniertag, Fenster, Modi (ebenso); `Shot1280`: Runden starten, Präsentation mit letzter Runde und QR-Codes, Gebührenschalter, Schalterhöhe, zitternde Fenster (ebenso) |
+| `bilder/run.sh 1093 614 false` | Bildschirmfotos nach `/home/claude/work/bilder/out`; dritte Angabe = dunkel. Vierte Angabe `Shot1230`: „Neues Turnier“ und Knopfanordnung, prüft auch das Verhalten und muss „FEHLER 0“ melden; `Shot1240`: Gruppenranking, Warteschlange, Ausrichterprofile (ebenso); `Shot1250`: Klassen, Endergebnis, Live im Internet, Urkunden, Präsentation, Ausrichtung (ebenso); `Shot1260`: Knopfzeilen, KO-Baum, Schweizer System (ebenso); `Shot1270`: Teilnehmende je Turniertag, Fenster, Modi (ebenso); `Shot1280`: Runden starten, Präsentation mit letzter Runde und QR-Codes, Gebührenschalter, Schalterhöhe, zitternde Fenster (ebenso); `Shot1290`: Klasse bearbeiten, Gemeldete, laufende Runde, Markierte als PDF |
 | `bilder/live.sh` | Bildschirmfotos der Live-Seiten (Rechner, Tablet, Handy; hell und dunkel) nach `/home/claude/work/bilder/live-out`; braucht einen Browser (Chrome) |
 
 `rundgang`, `leistung` und `bilder` brauchen vorher `build.sh` oder `t1.sh`. Sie greifen auf private Felder der Oberfläche
@@ -44,7 +44,7 @@ zu und müssen bei Umbauten angepasst werden.
 5. Kompatibilitätsdatei anlegen, danach `build.sh`:
    `java -cp build/main:build/test:build/stub:fat-linux de.hts.persistence.CompatFixtureGenerator <Repo>/src/test/resources/turnierdatei-x.y.z.hts`
    (in `/home/claude/work`), Dateirechte 644.
-6. Belastungstest, Rundgang und zufällige Bedienung laufen lassen.
+6. Rundgang und zufällige Bedienung laufen lassen. Belastungstest nur, wenn der Nutzer ihn ausdrücklich verlangt.
 7. README „Neu in x.y.z“, `ZWISCHENSTAND.md` (Kopfzeile, „Umgesetzt“, erledigte Punkte, leere nächste Feature-Sammlung),
    `docs/HTS-Dokumentation.md` und das Claude-Dokument „HTS-Dokumentation“ nachführen (beide gleich, für Endanwender).
 8. SPDX-Kopf in allen Java- und CSS-Dateien, keine persönlichen Daten.

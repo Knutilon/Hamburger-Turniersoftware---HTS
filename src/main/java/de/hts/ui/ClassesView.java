@@ -457,7 +457,7 @@ public final class ClassesView {
             classTitle.setText(c.getName());
             long n = c.isDoubles() ? tournament.pairsIn(c).stream().filter(DoublesPair::isComplete).count() : tournament.countIn(c);
             classCriteria.setText(c.getDiscipline().getLabel() + " · " + n + (c.isTeam() ? " Teams" : c.isDoubles() ? " Doppel" : " Teilnehmende")
-                    + " in der Klasse · " + c.getType().getLabel()
+                    + " in der Klasse · " + c.shortCriteria()
                     + (c.getMode() != de.hts.tournament.TournamentMode.NONE ? " · " + DrawView.modeText(c) : "")
                     + (tournament.isMultiDay() ? " · " + Tournament.dayLabel(tournament.dayOf(c)) : "")            // 1.27.0 (#275)
                     + (tournament.rootOf(c).isOutsourced() ? " · AUSGELAGERT seit " + tournament.rootOf(c).getOutsourcedAt()
@@ -701,18 +701,36 @@ public final class ClassesView {
                     : tournament.countIn(c) + " Teilnehmende";
             Label count = new Label(countText);
             count.getStyleClass().add("hint");
-            Label crit = new Label(c.getType().getLabel() + criteriaSuffix(c));
-            crit.getStyleClass().add("hint");
             Region spacer = new Region();
             HBox.setHgrow(spacer, Priority.ALWAYS);
             // Zustand rechts neben dem Namen; reicht der Platz nicht, in der Zeile darunter (statt den Namen umzubrechen)
             boolean beside = Ui.textWidth(c.getName(), true, 13) + Ui.textWidth(badge.getText(), true, 12) + 80 < classList.getWidth();
-            HBox top = beside ? new HBox(8, name, spacer, badge) : new HBox(name);
-            top.setAlignment(Pos.CENTER_LEFT);
+            javafx.scene.layout.Pane top;
+            if (beside) {
+                HBox line = new HBox(8, name, spacer, badge);
+                line.setAlignment(Pos.CENTER_LEFT);
+                top = line;
+            } else if (Ui.textWidth(c.getName(), true, 13) + 40 < classList.getWidth()) {
+                top = new HBox(name);
+            } else {                                                                // langer Name: Wort für Wort umbrechen
+                javafx.scene.layout.FlowPane words = new javafx.scene.layout.FlowPane(4, 0);
+                for (String s : c.getName().trim().split("\\s+")) {
+                    Label w = new Label(s);
+                    w.getStyleClass().add("class-name");
+                    words.getChildren().add(w);
+                }
+                words.prefWrapLengthProperty().bind(widthProperty().subtract(30));
+                top = words;
+            }
             badge.setMinWidth(Region.USE_PREF_SIZE);
             HBox.setHgrow(name, Priority.SOMETIMES);
-            crit.setWrapText(true);
-            javafx.scene.layout.FlowPane info = new javafx.scene.layout.FlowPane(8, 2, count, crit);
+            javafx.scene.layout.FlowPane info = new javafx.scene.layout.FlowPane(10, 2, count);
+            // 1.29.0 (#304): jede Angabe für sich, damit sie umbrechen statt abgeschnitten zu werden
+            for (String s : c.shortCriteria().split(" · ")) {
+                Label crit = new Label(s);
+                crit.getStyleClass().add("hint");
+                info.getChildren().add(crit);
+            }
             if (!beside) info.getChildren().add(0, badge);
             info.prefWrapLengthProperty().bind(widthProperty().subtract(30));
             Integer prio = tournament.effectivePriority(c);                         // 1.17.0 (#214)
@@ -728,13 +746,6 @@ public final class ClassesView {
             }
             setText(null);
             setGraphic(new VBox(2, top, info));
-        }
-
-        private String criteriaSuffix(PlayingClass c) {
-            if (c.getBirthyearFrom() != null && c.getBirthyearTo() != null) return " · Jg. " + c.getBirthyearFrom() + "–" + c.getBirthyearTo();
-            if (c.getBirthyearFrom() != null) return " · ab Jg. " + c.getBirthyearFrom();
-            if (c.getBirthyearTo() != null) return " · bis Jg. " + c.getBirthyearTo();
-            return "";
         }
     }
 

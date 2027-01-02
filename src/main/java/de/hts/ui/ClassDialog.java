@@ -33,22 +33,19 @@ import javafx.stage.Window;
 public final class ClassDialog extends Dialog<Boolean> {
 
     private final TextField name = new TextField();
-    /** Auswahllisten statt Radio-Buttons, so breit wie das Feld „Name“ */
-    private final javafx.scene.control.ComboBox<Discipline> discipline = new javafx.scene.control.ComboBox<>();
-    private final javafx.scene.control.ComboBox<String> age = new javafx.scene.control.ComboBox<>();
-    private final javafx.scene.control.ComboBox<String> sex = new javafx.scene.control.ComboBox<>();
-    private static final String AGE_ADULTS = "Erwachsene (jedes Alter – auch unter 21)", AGE_YOUTH = "Jugend (unter 21)";
-    private static final String SEX_ALL = "weiblich und männlich", SEX_FEMALE = "nur weiblich";
+    /** 1.29.0 (#304): Umschalter statt Auswahllisten */
+    private final Choice<Discipline> discipline;
+    private final Choice<Boolean> sex = new Choice<>("Geschlecht", java.util.List.of(false, true), f -> f ? "weiblich" : "gemischt");
     private final javafx.scene.control.CheckBox womanRequired = Ui.schalter(new javafx.scene.control.CheckBox("mindestens 1 Dame je Team (optional)"));
     /** 1.22.0 (#240): je Paarung eine weibliche und eine männliche Person */
     private final javafx.scene.control.CheckBox mixed = Ui.schalter(new javafx.scene.control.CheckBox("Mixed (weiblich und männlich)"));
-    private final Label typeLabel = new Label();
     private final TextField yearFrom = yearField();
     private final TextField yearTo = yearField();
+    private final TextField ttrFrom = yearField(), ttrTo = yearField();      // 1.29.0 (#304)
     private final TextField maxField = yearField();
-    private final Label maxLabel = new Label("Max. Teilnehmende:");
+    private final Label maxLabel = new Label("Max. Teilnehmende");
     private final TextField feeField = euroField();                 // 1.0 (#82)
-    private final javafx.scene.control.CheckBox scheduleBox = Ui.schalter(new javafx.scene.control.CheckBox("mit Zeitplan"));   // 1.0 (#77)
+    private final javafx.scene.control.CheckBox scheduleBox = Ui.schalter(new javafx.scene.control.CheckBox());   // 1.0 (#77)
     private final TextField scheduleField = yearField();
     private final TextField scheduleStartField = new TextField();                                                    // 1.1 (#88)
     private final Label preview = new Label();
@@ -70,185 +67,160 @@ public final class ClassDialog extends Dialog<Boolean> {
     public ClassDialog(Window owner, Tournament tournament, PlayingClass existing) {
         initOwner(owner);
         setTitle(existing == null ? "Neue Klasse" : "Klasse bearbeiten");
-        setHeaderText(existing == null ? "Neue Spielklasse anlegen" : "Spielklasse „" + existing.getName() + "“ bearbeiten");
-
+        setHeaderText(null);
         name.setPromptText("z. B. Herren A, Damen, Jugend, Mädchen U15");
-        name.setPrefColumnCount(24);
+        name.setMaxWidth(Double.MAX_VALUE);
         // 2er/3er Turnier gibt es nur im Vorgabeturnier
-        discipline.getItems().setAll(tournament.isHandicap()
+        discipline = new Choice<>("Spielart", tournament.isHandicap()
                 ? java.util.List.of(Discipline.SINGLES, Discipline.DOUBLES, Discipline.TEAM2, Discipline.TEAM3)
-                : java.util.List.of(Discipline.SINGLES, Discipline.DOUBLES));
-        discipline.setConverter(new javafx.util.StringConverter<>() {
-            @Override
-            public String toString(Discipline d) {
-                if (d == null) return "";
-                return switch (d) {
-                    case SINGLES -> "Einzel";
-                    case DOUBLES -> "Doppel (Paarungen aus je 2 Teilnehmenden)";
-                    case TEAM2 -> "2er Turnier (Teams aus 2 – Mannschaftskampf)";
-                    case TEAM3 -> "3er Turnier (Teams aus 3 – Mannschaftskampf)";
-                };
-            }
-
-            @Override
-            public Discipline fromString(String v) {
-                return null;
-            }
+                : java.util.List.of(Discipline.SINGLES, Discipline.DOUBLES), d -> switch (d) {
+            case SINGLES -> "Einzel";
+            case DOUBLES -> "Doppel";
+            case TEAM2 -> "2er Turnier";
+            case TEAM3 -> "3er Turnier";
         });
-        discipline.setValue(existing != null && discipline.getItems().contains(existing.getDiscipline()) ? existing.getDiscipline() : Discipline.SINGLES);
-        age.getItems().setAll(AGE_ADULTS, AGE_YOUTH);
-        sex.getItems().setAll(SEX_ALL, SEX_FEMALE);
-        for (javafx.scene.control.ComboBox<?> cb : java.util.List.of(discipline, age, sex)) {
-            cb.prefWidthProperty().bind(name.widthProperty());
-            cb.setMaxWidth(Double.MAX_VALUE);
-        }
+        discipline.setValue(existing != null && discipline.options().contains(existing.getDiscipline()) ? existing.getDiscipline() : Discipline.SINGLES);
         womanRequired.setSelected(existing != null && existing.isWomanRequired());
         womanRequired.setTooltip(new javafx.scene.control.Tooltip("2er Turnier: die Dame ist automatisch Teilnehmende/r 2; "
                 + "3er Turnier: Aufstellung H1, H2, D mit festen Partien (Mixed, Herren-/Damen-Einzel, Herren-Doppel)"));
-        yearFrom.setPromptText("z. B. 2012");
-        yearTo.setPromptText("leer = keine Grenze");
-
+        for (TextField f : java.util.List.of(ttrFrom, yearFrom)) f.setPromptText("von");
+        for (TextField f : java.util.List.of(ttrTo, yearTo)) f.setPromptText("bis");
         ClassType type = existing != null ? existing.getType() : ClassType.ADULTS;
-        age.setValue(type.isYouthOnly() && !tournament.isHandicap() ? AGE_YOUTH : AGE_ADULTS);
-        sex.setValue(type.isFemaleOnly() ? SEX_FEMALE : SEX_ALL);
+        sex.setValue(type.isFemaleOnly());
         if (existing != null) {
             name.setText(existing.getName());
             yearFrom.setText(existing.getBirthyearFrom() == null ? "" : existing.getBirthyearFrom().toString());
             yearTo.setText(existing.getBirthyearTo() == null ? "" : existing.getBirthyearTo().toString());
+            // 1.29.0 (#304): Die Auswahl „Jugend“ gibt es nicht mehr, der Jahrgang sagt dasselbe
+            if (type.isYouthOnly() && existing.getBirthyearFrom() == null) {
+                yearFrom.setText(String.valueOf(PlayingClass.firstYouthBirthyear(tournament.referenceDate())));
+            }
+            ttrFrom.setText(existing.getTtrFrom() == null ? "" : existing.getTtrFrom().toString());
+            ttrTo.setText(existing.getTtrTo() == null ? "" : existing.getTtrTo().toString());
             maxField.setText(existing.getMaxParticipants() == null ? "" : existing.getMaxParticipants().toString());
             feeField.setText(existing.getFeeCents() == null ? "" : euroText(existing.getFeeCents()));
             scheduleBox.setSelected(existing.getScheduleMinutes() != null);
             if (existing.getScheduleMinutes() != null) scheduleField.setText(existing.getScheduleMinutes().toString());
             if (existing.getScheduleStart() != null) scheduleStartField.setText(existing.getScheduleStart().format(HHMM));
         }
-        typeLabel.getStyleClass().add("class-name");
-
-        GridPane grid = new GridPane();
-        grid.setHgap(10);
-        grid.setVgap(8);
-        grid.setPadding(new Insets(10));
-        int r = 0;
-        grid.addRow(r++, new Label("Name:"), name);
         mixed.setSelected(existing != null && existing.isMixed());                       // 1.22.0 (#240)
         mixed.setTooltip(new javafx.scene.control.Tooltip("Jede Paarung besteht aus einer weiblichen und einer männlichen Person – auch beim Zulosen"));
-        VBox disciplineBox = new VBox(6, discipline, womanRequired, mixed);
-        grid.addRow(r++, new Label("Spielart:"), disciplineBox);
-        if (!tournament.isHandicap()) grid.addRow(r++, new Label("Alter:"), age);   // Vorgabeturnier: immer Erwachsene, Zeile entfällt
-        grid.addRow(r++, new Label("Wer darf mitspielen:"), sex);
         Runnable teamRow = () -> {
-            boolean team = discipline.getValue() != null && discipline.getValue().isTeam();
+            boolean team = selectedDiscipline().isTeam(), dbl = selectedDiscipline() == Discipline.DOUBLES;
             womanRequired.setVisible(team);
             womanRequired.setManaged(team);
-            mixed.setVisible(discipline.getValue() == Discipline.DOUBLES);
-            mixed.setManaged(discipline.getValue() == Discipline.DOUBLES);
-            sex.setDisable(mixed.isVisible() && mixed.isSelected());
-            if (sex.isDisabled()) sex.setValue(SEX_ALL);                       // „nur weiblich“ und Mixed schließen sich aus
+            mixed.setVisible(dbl);
+            mixed.setManaged(dbl);
+            sex.setDisable(dbl && mixed.isSelected());
+            if (sex.isDisabled()) sex.setValue(false);                         // „weiblich“ und Mixed schließen sich aus
         };
-        discipline.valueProperty().addListener((o, a, b) -> teamRow.run());
+        discipline.setOnChange(teamRow);
         mixed.selectedProperty().addListener((o, a, b) -> teamRow.run());
         teamRow.run();
-        grid.addRow(r++, new Label("Klassentyp:"), typeLabel);
-        grid.addRow(r++, new Label("Jahrgang von:"), hint(yearFrom, "optional, ältester zulässiger Jahrgang"));
-        grid.addRow(r++, new Label("Jahrgang bis:"), hint(yearTo, "optional, jüngster zulässiger Jahrgang"));
-        maxField.setPromptText("leer = offen");
-        grid.addRow(r++, maxLabel, hint(maxField, "optional, nur zur Kontrolle: wer darüber liegt, wird markiert"));
+
+        // --- 1.29.0 (#304): zweispaltig – links, wer in die Klasse passt, rechts der Ablauf; lange Erklärungen hinter „?“
+        Label nameLabel = new Label("Name");
+        nameLabel.getStyleClass().add("field-label");
+        nameLabel.setLabelFor(name);
+        VBox nameBox = new VBox(4, nameLabel, name);
+        VBox disciplineBox = new VBox(6, discipline.node(), womanRequired, mixed);
+        HBox choices = new HBox(16, disciplineBox, sex.node());
+        for (Node n : choices.getChildren()) half(n);
+
+        maxField.setPromptText("offen");
         feeField.setPromptText("z. B. 8,00");
-        grid.addRow(r++, new Label("Startgebühr (€):"), hint(feeField, "je Person, optional – aus click-TT vorbelegt"));
+        Label fitHint = new Label("Leer heißt: keine Grenze. Wer nicht passt oder keinen Wert hat, wird markiert, lässt sich aber trotzdem aufnehmen.");
+        fitHint.getStyleClass().add("hint");
+        fitHint.setWrapText(true);
+        fitHint.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        javafx.scene.layout.Region line = new javafx.scene.layout.Region();
+        line.getStyleClass().add("class-line");
+        line.setMinHeight(1);
+        Node ttrRow = row("TTR", "Kleinster und größter erlaubter TTR-Wert. Beim Import aus click-TT trägt HTS die Grenzen der Konkurrenz ein.",
+                ttrFrom, small("bis"), ttrTo);
+        Node yearRow = row("Jahrgang", "„von“ ist der älteste, „bis“ der jüngste erlaubte Jahrgang. Beispiele: Jugend 15 im Jahr 2027 – von 2012; "
+                + "Senioren 40 – bis 1987. Beim Import aus click-TT trägt HTS die Jahrgänge der Konkurrenz ein.", yearFrom, small("bis"), yearTo);
+        VBox left = card("Wer passt in die Klasse?", ttrRow, yearRow, fitHint, line, labelled(maxLabel, "Nur zur Kontrolle: Wer darüber liegt, wird markiert.", maxField),
+                row("Startgebühr", null, feeField, small("€ je Person")));
+
         // 1.0 (#77): Zeitplan – Runde n beginnt frühestens Start + (n − 1) × Rundendauer
-        scheduleField.setPromptText("z. B. 20");
+        scheduleField.setPromptText("20");
+        scheduleField.setPrefColumnCount(3);
         scheduleField.disableProperty().bind(scheduleBox.selectedProperty().not());
-        Label perRound = new Label("Minuten je Runde – ist eine Runde vor dem Zeitplan fertig, fragt HTS, ob die nächste starten soll");
-        perRound.getStyleClass().add("hint");
-        perRound.setWrapText(true);
-        perRound.setMaxWidth(420);
-        HBox scheduleRow = new HBox(8, scheduleBox, scheduleField, perRound);
-        scheduleRow.setAlignment(Pos.CENTER_LEFT);
-        grid.addRow(r++, new Label("Zeitplan:"), scheduleRow);
+        scheduleBox.setAccessibleText("mit Zeitplan");
         // 1.1 (#88): Startzeit, von der aus die Runden gerechnet werden (bis 12 Stunden vor oder nach jetzt)
-        scheduleStartField.setPromptText("z. B. 14:30");
-        scheduleStartField.setPrefColumnCount(6);
-        scheduleStartField.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        scheduleStartField.setPromptText("Start");
+        scheduleStartField.setPrefColumnCount(5);
         scheduleStartField.disableProperty().bind(scheduleBox.selectedProperty().not());
         boolean multiDay = tournament.isMultiDay() && (existing == null || !existing.isPhase());          // 1.27.0 (#275)
-        Label startHint = new Label((multiDay ? "Uhrzeit am Tag der Klasse" : "Uhrzeit (bis 12 Stunden vor oder nach jetzt)") + " – leer = ab dem Start der Klasse; "
-                + "später ändern verschiebt alle noch nicht gestarteten Runden");
-        startHint.getStyleClass().add("hint");
-        startHint.setWrapText(true);
-        startHint.setMaxWidth(470);
-        Label startLabel = new Label("Startzeit:");
-        HBox startRow = new HBox(8, scheduleStartField, startHint);
-        startRow.setAlignment(Pos.CENTER_LEFT);
-        grid.addRow(r++, startLabel, startRow);
-        Label examples = new Label("Beispiele: Mädchen U15 → Jugend + nur weiblich, Jahrgang von 2012 · "
-                + "Senioren 40 → Erwachsene, Jahrgang bis 1986");
-        examples.getStyleClass().add("hint");
-        examples.setWrapText(true);
-        grid.add(examples, 0, r++, 2, 1);
-        VBox daySection = null;
-        if (multiDay) {
-            daySection = daySection(tournament, existing);
-            grid.add(daySection, 0, r++, 2, 1);
-        }
+        Node scheduleRow = row("Zeitplan", "Minuten je Runde. Ist eine Runde vor dem Zeitplan fertig, fragt HTS, ob die nächste starten soll.\n\n"
+                + (multiDay ? "Startzeit: Uhrzeit am Tag der Klasse" : "Startzeit: Uhrzeit bis 12 Stunden vor oder nach jetzt") + "; leer = ab dem Start der Klasse. "
+                + "Später ändern verschiebt alle noch nicht gestarteten Runden.", scheduleBox, scheduleField, small("Min./Runde ab"), scheduleStartField);
+        java.util.List<Node> flow = new java.util.ArrayList<>();
+        if (multiDay) flow.addAll(dayRows(tournament, existing));
+        flow.add(scheduleRow);
         // 1.17.0 (#214): Priorität beim Einreihen (nur Hauptklassen)
-        VBox prioSection = null;
-        if (existing == null || !existing.isPhase()) {
-            prioSection = prioritySection(tournament, existing);
-            grid.add(prioSection, 0, r++, 2, 1);
-        }
-        grid.add(preview, 0, r++, 2, 1);
-        grid.add(error, 0, r, 2, 1);
+        boolean withPriority = existing == null || !existing.isPhase();
+        if (withPriority) flow.add(priorityRow(tournament, existing));
+        for (Node n : flow) ((Label) ((HBox) n).getChildren().get(0)).setMinWidth(multiDay ? 106 : 62);
+        VBox right = card("Ablauf", flow.toArray(Node[]::new));
+        HBox cards = new HBox(16, left, right);
+        for (Node n : cards.getChildren()) half(n);
+
         preview.getStyleClass().add("criteria");
         preview.setWrapText(true);
+        preview.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
         error.getStyleClass().add("error");
-
-        Runnable update = () -> {
-            typeLabel.setText(selectedType().getLabel());
-            preview.setText("Kriterien (Hinweis beim Zuordnen): " + buildPreview().getCriteriaText(tournament.referenceDate()));
-        };
-        name.textProperty().addListener((o, a, b) -> update.run());
-        age.valueProperty().addListener((o, a, b) -> update.run());
-        discipline.valueProperty().addListener((o, a, b) -> update.run());
+        error.setWrapText(true);
+        error.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        error.managedProperty().bind(error.textProperty().isNotEmpty());
+        Runnable update = () -> preview.setText("Kurz gesagt: " + buildPreview().getCriteriaText(tournament.referenceDate()));
+        Runnable maxText = () -> maxLabel.setText(selectedDiscipline().isTeam() ? "Max. Teams"
+                : selectedDiscipline() == Discipline.DOUBLES ? "Max. Doppel" : "Max. Teilnehmende");
+        discipline.setOnChange(() -> {
+            teamRow.run();
+            maxText.run();
+            update.run();
+        });
+        sex.setOnChange(update);
         mixed.selectedProperty().addListener((o, a, b) -> update.run());
-        sex.valueProperty().addListener((o, a, b) -> update.run());
-        yearFrom.textProperty().addListener((o, a, b) -> update.run());
-        yearTo.textProperty().addListener((o, a, b) -> update.run());
-        Runnable maxText = () -> maxLabel.setText(selectedDiscipline().isTeam() ? "Max. Teams:"
-                : selectedDiscipline() == Discipline.DOUBLES ? "Max. Doppel:" : "Max. Teilnehmende:");
-        discipline.valueProperty().addListener((o, a, b) -> maxText.run());
+        for (TextField f : java.util.List.of(yearFrom, yearTo, ttrFrom, ttrTo)) f.textProperty().addListener((o, a, b) -> update.run());
         maxText.run();
         update.run();
 
-        getDialogPane().setContent(grid);
-        grid.setPrefWidth(740);                                      // 1.27.0: kommt eine Bildlaufleiste dazu, wächst das Fenster mit
-        for (javafx.scene.Node n : grid.getChildren()) {
-            if (n instanceof Label l && javafx.scene.layout.GridPane.getColumnIndex(n) != null && javafx.scene.layout.GridPane.getColumnIndex(n) == 0) {
-                l.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
-            }
-        }
+        VBox content = new VBox(12, nameBox, choices, cards, preview, error);
+        content.setPadding(new Insets(4, 10, 4, 10));
+        content.getStyleClass().add("class-dialog");
+        // breit und niedrig, nie breiter als der Bildschirm
+        content.setPrefWidth(Math.min(960, javafx.stage.Screen.getPrimary().getVisualBounds().getWidth() - 60));
+        getDialogPane().setContent(content);
         boolean locked = existing != null && tournament.hasResults(existing);
         if (locked) {
             // Nach dem ersten Ergebnis in Phase 1: Einstellungen nur noch lesbar
             setHeaderText("Spielklasse „" + existing.getName() + "“ – nur Ansicht");
             boolean sched = existing.getScheduleMinutes() != null;
-            grid.getStyleClass().add("read-only-view");                // 1.10.0 (#169): gesperrte Felder gut lesbar
-            final VBox ps = prioSection, ds = daySection;
-            for (javafx.scene.Node n : grid.getChildren()) {
-                if (n != preview && n != error && n != ps && n != ds && !(n instanceof Label) && !(sched && n == startRow)) n.setDisable(true);
+            content.getStyleClass().add("read-only-view");             // 1.10.0 (#169): gesperrte Felder gut lesbar
+            for (Node n : java.util.List.of(nameBox, choices, ttrRow, yearRow, maxField, feeField)) n.setDisable(true);
+            if (sched) scheduleBox.setDisable(true);
+            else scheduleRow.setDisable(true);
+            if (sched) {
+                scheduleField.disableProperty().unbind();
+                scheduleField.setDisable(true);
             }
+            final boolean ps = withPriority, ds = multiDay;
             error.setText("In Phase 1 sind bereits Ergebnisse eingetragen – die Einstellungen der Klasse lassen sich "
                     + "nicht mehr ändern." + (sched ? " Die Startzeit des Zeitplans lässt sich noch verschieben." : "")
-                    + (ds != null ? " Tag und Beginn der Phasen lassen sich noch ändern." : "")
-                    + (ps != null ? " Die Priorität lässt sich jederzeit ändern." : ""));
+                    + (ds ? " Tag und Beginn der Phasen lassen sich noch ändern." : "")
+                    + (ps ? " Die Priorität lässt sich jederzeit ändern." : ""));
             error.getStyleClass().remove("error");
             error.getStyleClass().add("hint");
-            error.setWrapText(true);
             ButtonType saveStart = new ButtonType("Speichern", ButtonBar.ButtonData.OK_DONE);
-            if (sched || ps != null) getDialogPane().getButtonTypes().add(saveStart);
+            if (sched || ps) getDialogPane().getButtonTypes().add(saveStart);
             getDialogPane().getButtonTypes().add(new ButtonType("Schließen", ButtonBar.ButtonData.CANCEL_CLOSE));
-            if (sched || ps != null) {
+            if (sched || ps) {
                 getDialogPane().lookupButton(saveStart).addEventFilter(javafx.event.ActionEvent.ACTION, e -> {
-                    String msg = ds == null ? null : dayProblem();
-                    if (msg == null && ds != null) applyDays(tournament, existing);
+                    String msg = ds ? dayProblem() : null;
+                    if (msg == null && ds) applyDays(tournament, existing);
                     if (msg == null && sched) msg = applyStart(tournament, existing);
                     if (msg != null) {
                         error.setText(msg);
@@ -256,7 +228,7 @@ public final class ClassDialog extends Dialog<Boolean> {
                         e.consume();
                         return;
                     }
-                    if (ps != null) applyPriority(tournament, existing);
+                    if (ps) applyPriority(tournament, existing);
                 });
             }
             DialogSizing.fit(this);
@@ -269,7 +241,7 @@ public final class ClassDialog extends Dialog<Boolean> {
         // Prüfen und übernehmen, bevor der Dialog schließt
         getDialogPane().lookupButton(ok).addEventFilter(javafx.event.ActionEvent.ACTION, e -> {
             if (scheduleBox.isSelected() && (parseSchedule() == null || parseSchedule() < 1)) {
-                error.setText("Bitte angeben, wie viele Minuten eine Runde dauert (oder „mit Zeitplan“ abwählen).");
+                error.setText("Bitte angeben, wie viele Minuten eine Runde dauert (oder den Zeitplan ausschalten).");
                 e.consume();
                 return;
             }
@@ -301,13 +273,15 @@ public final class ClassDialog extends Dialog<Boolean> {
     }
 
     private ClassType selectedType() {
-        return ClassType.of(AGE_YOUTH.equals(age.getValue()), SEX_FEMALE.equals(sex.getValue()));
+        return ClassType.of(false, Boolean.TRUE.equals(sex.getValue()));
     }
 
     private PlayingClass buildPreview() {
         PlayingClass p = new PlayingClass(name.getText().isBlank() ? "?" : name.getText().trim(), selectedDiscipline(),
                 selectedType(), parseYear(yearFrom.getText()), parseYear(yearTo.getText()));
         p.setMixed(mixed.isSelected());
+        p.setTtrFrom(parseNumber(ttrFrom));
+        p.setTtrTo(parseNumber(ttrTo));
         return p;
     }
 
@@ -322,11 +296,15 @@ public final class ClassDialog extends Dialog<Boolean> {
         if (from != null && to != null && from > to) {
             return "„Jahrgang von“ (ältester) muss vor „Jahrgang bis“ (jüngster) liegen.";
         }
+        Integer lo = parseNumber(ttrFrom), hi = parseNumber(ttrTo);
+        if (lo != null && hi != null && lo > hi) return "„TTR von“ muss kleiner sein als „TTR bis“.";
         var clash = t.findClass(n).filter(c -> c != existing);
         if (clash.isPresent()) return "Es gibt bereits eine Klasse „" + clash.get().getName() + "“.";
 
         if (existing == null) {
             created = t.addClass(new PlayingClass(n, selectedDiscipline(), selectedType(), from, to));
+            created.setTtrFrom(lo);
+            created.setTtrTo(hi);
             created.setMaxParticipants(parseMax());
             created.setFeeCents(parseFee());
             created.setScheduleMinutes(parseSchedule());
@@ -349,6 +327,8 @@ public final class ClassDialog extends Dialog<Boolean> {
         existing.setMixed(selectedDiscipline() == Discipline.DOUBLES && mixed.isSelected());
         existing.setBirthyearFrom(from);
         existing.setBirthyearTo(to);
+        existing.setTtrFrom(lo);
+        existing.setTtrTo(hi);
         existing.setMaxParticipants(parseMax());
         existing.setFeeCents(parseFee());
         existing.setScheduleMinutes(parseSchedule());
@@ -359,8 +339,8 @@ public final class ClassDialog extends Dialog<Boolean> {
         return null;
     }
 
-    /** 1.27.0 (#275): Abschnitt „Turniertage“: Tag der Klasse, Beginn der Phasen 2 und 3. */
-    private VBox daySection(Tournament t, PlayingClass existing) {
+    /** 1.27.0 (#275): Tag der Klasse, Beginn der Phasen 2 und 3. */
+    private java.util.List<Node> dayRows(Tournament t, PlayingClass existing) {
         javafx.util.StringConverter<java.time.LocalDate> names = new javafx.util.StringConverter<>() {
             @Override
             public String toString(java.time.LocalDate d) {
@@ -375,12 +355,9 @@ public final class ClassDialog extends Dialog<Boolean> {
         dayBox.getItems().setAll(t.days());
         dayBox.setConverter(names);
         dayBox.setValue(existing == null ? t.getDate() : t.dayOf(existing));
-        Label title = new Label("Turniertage");
-        title.getStyleClass().add("class-name");
-        GridPane g = new GridPane();
-        g.setHgap(10);
-        g.setVgap(8);
-        g.addRow(0, wide(new Label("Klasse spielt am")), dayBox);
+        java.util.List<Node> rows = new java.util.ArrayList<>();
+        rows.add(row("Spieltag", "„Turnier starten“ startet nur die Klassen des Tages.\n\nHat eine Phase einen eigenen Beginn, wartet sie bis zu dieser Zeit, "
+                + "z. B. Gruppen am Samstag und KO am Sonntag. Vorher starten geht im Reiter der Phase mit „Runde jetzt starten“.", dayBox));
         for (int n = 2; n <= Tournament.MAX_PHASES; n++) {
             javafx.scene.control.ComboBox<java.time.LocalDate> day = new javafx.scene.control.ComboBox<>();
             day.getItems().add(null);
@@ -396,30 +373,16 @@ public final class ClassDialog extends Dialog<Boolean> {
                 day.setValue(at.toLocalDate());
                 time.setText(at.format(HHMM));
             }
-            Label um = wide(new Label("um"));
-            um.visibleProperty().bind(day.valueProperty().isNotNull());
-            time.visibleProperty().bind(day.valueProperty().isNotNull());
-            HBox row = new HBox(8, day, um, time);
-            row.setAlignment(Pos.CENTER_LEFT);
-            g.addRow(n - 1, wide(new Label("Phase " + n + " beginnt")), row);
+            Label um = small("um");
+            for (Node x : java.util.List.of(um, time)) {
+                x.visibleProperty().bind(day.valueProperty().isNotNull());
+                x.managedProperty().bind(x.visibleProperty());
+            }
+            rows.add(row("Phase " + n + " beginnt", null, day, um, time));
             phaseDays.put(n, day);
             phaseTimes.put(n, time);
         }
-        Label hint = new Label("„Turnier starten“ startet nur die Klassen des Tages. Mit eigenem Beginn wartet eine Phase bis zu dieser Zeit, "
-                + "z. B. Gruppen am Samstag und KO am Sonntag. Vorher starten geht im Reiter der Phase mit „Runde jetzt starten“.");
-        hint.getStyleClass().add("hint");
-        hint.setWrapText(true);
-        hint.setMaxWidth(620);
-        hint.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
-        VBox box = new VBox(8, title, g, hint);
-        box.getStyleClass().add("inner-card");
-        box.setPadding(new Insets(10, 12, 10, 12));
-        return box;
-    }
-
-    private static Label wide(Label l) {
-        l.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
-        return l;
+        return rows;
     }
 
     /** Was an den Angaben zu den Turniertagen nicht stimmt – sonst {@code null}. */
@@ -446,8 +409,8 @@ public final class ClassDialog extends Dialog<Boolean> {
         t.markModified();
     }
 
-    /** 1.17.0 (#214): Abschnitt „Priorität beim Einreihen“. */
-    private VBox prioritySection(Tournament t, PlayingClass existing) {
+    /** 1.17.0 (#214): Priorität beim Einreihen. */
+    private Node priorityRow(Tournament t, PlayingClass existing) {
         int max = Math.max(5, (int) t.getClasses().stream().filter(c -> !c.isPhase()).count() + 1);
         prioBox.getItems().setAll("keine");
         for (int i = 1; i <= max; i++) prioBox.getItems().add(String.valueOf(i));
@@ -455,26 +418,9 @@ public final class ClassDialog extends Dialog<Boolean> {
         untilBox.getItems().setAll(UNTIL_CODES.stream().map(Tournament::priorityUntilLabel).toList());
         untilBox.setValue(Tournament.priorityUntilLabel(existing == null ? "end" : existing.getPriorityUntil()));
         untilBox.disableProperty().bind(prioBox.valueProperty().isEqualTo("keine"));
-        Label title = new Label("Priorität beim Einreihen");
-        title.getStyleClass().add("class-name");
-        Label pl = new Label("Priorität");
-        Label ul = new Label("gilt bis");
-        HBox p1 = new HBox(8, pl, prioBox);
-        p1.setAlignment(Pos.CENTER_LEFT);
-        HBox p2 = new HBox(8, ul, untilBox);
-        p2.setAlignment(Pos.CENTER_LEFT);
-        javafx.scene.layout.FlowPane row = new javafx.scene.layout.FlowPane(16, 8, p1, p2);
-        Label hint = new Label("Spiele dieser Klasse haben Vorrang vor Klassen mit niedrigerer oder ohne Priorität – bis die Runde "
-                + "unter „gilt bis“ fertig ist. Dann verfällt die Priorität; sie verfällt auch, wenn die Klasse diese Runde gar nicht hat. "
-                + "Die Reihenfolge aller Klassen steht unter „Klassen“ → „Prioritäten der Klassen“.");
-        hint.getStyleClass().add("hint");
-        hint.setWrapText(true);
-        hint.setMaxWidth(620);
-        hint.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
-        VBox box = new VBox(8, title, row, hint);
-        box.getStyleClass().add("inner-card");
-        box.setPadding(new Insets(10, 12, 10, 12));
-        return box;
+        return row("Priorität", "Spiele dieser Klasse haben Vorrang vor Klassen mit niedrigerer oder ohne Priorität – bis die Runde unter „gilt bis“ "
+                + "fertig ist. Dann verfällt die Priorität; sie verfällt auch, wenn die Klasse diese Runde gar nicht hat. Die Reihenfolge aller Klassen "
+                + "steht unter „Klassen“ → „Prioritäten der Klassen“.", prioBox, small("gilt bis"), untilBox);
     }
 
     private void applyPriority(Tournament t, PlayingClass c) {
@@ -564,16 +510,112 @@ public final class ClassDialog extends Dialog<Boolean> {
 
     private static TextField yearField() {
         TextField tf = new TextField();
-        tf.setPrefColumnCount(6);
+        tf.setPrefColumnCount(4);
         tf.setTextFormatter(new TextFormatter<String>(c -> c.getControlNewText().matches("\\d{0,4}") ? c : null));
         return tf;
     }
 
-    private static Node hint(TextField field, String text) {
+    private static Integer parseNumber(TextField f) {
+        String v = f.getText();
+        return v == null || v.isBlank() ? null : Integer.valueOf(v.trim());
+    }
+
+    // --- 1.29.0 (#304): Bausteine des Fensters ---
+
+    /** Zwei gleich breite Hälften. */
+    private static void half(Node n) {
+        HBox.setHgrow(n, javafx.scene.layout.Priority.ALWAYS);
+        if (n instanceof javafx.scene.layout.Region r) {
+            r.setPrefWidth(100);
+            r.setMaxWidth(Double.MAX_VALUE);
+        }
+    }
+
+    private static VBox card(String title, Node... rows) {
+        Label t = new Label(title);
+        t.getStyleClass().add("class-name");
+        VBox box = new VBox(8, t);
+        box.getChildren().addAll(rows);
+        box.getStyleClass().add("inner-card");
+        box.setPadding(new Insets(10, 14, 12, 14));
+        return box;
+    }
+
+    private static Label small(String text) {
         Label l = new Label(text);
         l.getStyleClass().add("hint");
-        HBox box = new HBox(8, field, l);
+        l.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        return l;
+    }
+
+    private static Node row(String label, String help, Node... fields) {
+        return labelled(new Label(label), help, fields);
+    }
+
+    /** Beschriftung, Felder (brechen um, wenn es eng wird) und rechts die Erklärung hinter „?“. */
+    private static Node labelled(Label label, String help, Node... fields) {
+        label.setMinWidth(124);
+        for (Node f : fields) if (f instanceof javafx.scene.layout.Region r && !(f instanceof Label)) r.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+        javafx.scene.layout.FlowPane box = new javafx.scene.layout.FlowPane(8, 6, fields);
+        box.setRowValignment(javafx.geometry.VPos.CENTER);
         box.setAlignment(Pos.CENTER_LEFT);
-        return box;
+        box.setPrefWrapLength(120);
+        box.setMinWidth(0);
+        HBox.setHgrow(box, javafx.scene.layout.Priority.ALWAYS);
+        HBox h = new HBox(6, label, box);
+        if (help != null) h.getChildren().add(Ui.help(label.getText(), help));
+        h.setAlignment(Pos.CENTER_LEFT);
+        h.setMinHeight(34);
+        return h;
+    }
+
+    /** Umschalter mit Überschrift: genau eine Möglichkeit ist gewählt. */
+    private static final class Choice<T> {
+        private final java.util.List<T> options;
+        private final javafx.scene.control.ToggleGroup group = new javafx.scene.control.ToggleGroup();
+        private final HBox bar = new HBox(2);
+        private final VBox node;
+        private Runnable onChange = () -> { };
+
+        Choice(String title, java.util.List<T> options, java.util.function.Function<T, String> text) {
+            this.options = options;
+            bar.getStyleClass().add("segmented");
+            for (T o : options) {
+                javafx.scene.control.ToggleButton b = new javafx.scene.control.ToggleButton(text.apply(o));
+                b.getStyleClass().addAll("segment", "wide-segment");
+                b.setUserData(o);
+                b.setToggleGroup(group);
+                b.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
+                b.setMaxWidth(Double.MAX_VALUE);
+                b.setAccessibleText(title + ": " + text.apply(o));
+                HBox.setHgrow(b, javafx.scene.layout.Priority.ALWAYS);
+                bar.getChildren().add(b);
+            }
+            group.selectToggle(group.getToggles().get(0));
+            group.selectedToggleProperty().addListener((o, a, b) -> {
+                if (b == null) a.setSelected(true);                    // noch einmal geklickt: bleibt gewählt
+                else if (a != null) onChange.run();
+            });
+            Label l = new Label(title);
+            l.getStyleClass().add("field-label");
+            node = new VBox(4, l, bar);
+        }
+
+        Node node() { return node; }
+
+        java.util.List<T> options() { return options; }
+
+        void setOnChange(Runnable r) { onChange = r; }
+
+        void setDisable(boolean b) { bar.setDisable(b); }
+
+        boolean isDisabled() { return bar.isDisable(); }
+
+        @SuppressWarnings("unchecked")
+        T getValue() { return group.getSelectedToggle() == null ? null : (T) group.getSelectedToggle().getUserData(); }
+
+        void setValue(T v) {
+            for (javafx.scene.control.Toggle t : group.getToggles()) if (t.getUserData().equals(v)) group.selectToggle(t);
+        }
     }
 }

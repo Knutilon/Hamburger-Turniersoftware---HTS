@@ -1987,6 +1987,10 @@ public final class WorkspaceView {
         Button withdraw = new Button("Endgültig abmelden");
         withdraw.getStyleClass().add("pill");
         withdraw.setOnAction(e -> withdrawSelected());
+        Button pdf = new Button("Markierte als PDF / Drucken", Icons.of(Icons.FILE_PDF, 15));          // 1.29.0 (#307)
+        pdf.getStyleClass().add("pill");
+        pdf.setTooltip(new Tooltip("Liste aller Markierten mit Verein, Jahrgang, TTR, Klassen und Stand der Anmeldung"));
+        pdf.setOnAction(e -> Reports.showMarked(stage, tournament, participants.getMarkedInOrder(), this::setStatus));
         Button delete = new Button("Löschen", Icons.of(Icons.TRASH, 15));
         delete.getStyleClass().add("pill");
         delete.setOnAction(e -> deleteParticipants());
@@ -2056,7 +2060,7 @@ public final class WorkspaceView {
             choose.setVisible(canChooseClasses());
         });
         for (Button b : List.of(doubles, allDays, choose)) b.setVisible(false);
-        return List.of(present, allDays, choose, doubles, withdraw, delete, more);
+        return List.of(present, allDays, choose, doubles, pdf, withdraw, delete, more);
     }
 
     // --- 1.27.0 (#276): an einem Tag, für alle Tage oder für einzelne Klassen anmelden ----------------

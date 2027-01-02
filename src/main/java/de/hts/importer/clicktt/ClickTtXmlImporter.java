@@ -67,13 +67,41 @@ public class ClickTtXmlImporter {
     /** @param feeCents Startgebühr laut click-TT ({@code entry-fee}, z. B. „8.0“ → 800) oder {@code null} (1.0, #82) */
     /** @param start Beginn laut Datei ({@code start-date}, Datum mit Uhrzeit) oder {@code null} (1.23.0, #243) */
     public record CompetitionInfo(String name, int entries, int waitingList, Sex sex, boolean doubles, Integer feeCents,
-                                  java.time.LocalDateTime start) {
+                                  java.time.LocalDateTime start, Limits limits) {
+        public CompetitionInfo(String name, int entries, int waitingList, Sex sex, boolean doubles, Integer feeCents, java.time.LocalDateTime start) {
+            this(name, entries, waitingList, sex, doubles, feeCents, start, Limits.NONE);
+        }
+
         public CompetitionInfo(String name, int entries, int waitingList, Sex sex, boolean doubles, Integer feeCents) {
             this(name, entries, waitingList, sex, doubles, feeCents, null);
         }
 
         public CompetitionInfo(String name, int entries, int waitingList, Sex sex, boolean doubles) {
             this(name, entries, waitingList, sex, doubles, null);
+        }
+    }
+
+    /**
+     * 1.29.0 (#304): Grenzen einer Konkurrenz. In der Datei ist {@code age-to} der älteste und {@code age-from} der jüngste zulässige
+     * Jahrgang; „keine Grenze“ (TTR 0 bzw. ab 3000, jüngster Jahrgang ab dem Turnierjahr, ältester bis 1906) wird {@code null}.
+     */
+    public record Limits(Integer yearFrom, Integer yearTo, Integer ttrFrom, Integer ttrTo) {
+        public static final Limits NONE = new Limits(null, null, null, null);
+
+        static Limits of(Element c, int tournamentYear) {
+            Integer oldest = intAttr(c, "age-to"), youngest = intAttr(c, "age-from"), lo = intAttr(c, "ttr-from"), hi = intAttr(c, "ttr-to");
+            if (oldest != null && youngest != null && oldest > youngest) {          // andersherum geschrieben: trotzdem richtig lesen
+                Integer x = oldest;
+                oldest = youngest;
+                youngest = x;
+            }
+            return new Limits(oldest == null || oldest <= 1906 || oldest > tournamentYear ? null : oldest,
+                    youngest == null || youngest <= 1906 || youngest >= tournamentYear ? null : youngest,
+                    lo == null || lo <= 0 || lo >= 3000 ? null : lo, hi == null || hi <= 0 || hi >= 3000 ? null : hi);
+        }
+
+        public boolean isEmpty() {
+            return yearFrom == null && yearTo == null && ttrFrom == null && ttrTo == null;
         }
     }
 
@@ -229,7 +257,7 @@ public class ClickTtXmlImporter {
             if (teams.contains(c)) continue;
             competitions.add(new CompetitionInfo(names.get(c), entriesPerCompetition.getOrDefault(c, 0),
                     waitingPerCompetition.getOrDefault(c, 0), competitionSex(attr(c, "sex")), isDoubles(c),
-                    feeCents(attr(c, "entry-fee")), dateTime(attr(c, "start-date"))));
+                    feeCents(attr(c, "entry-fee")), dateTime(attr(c, "start-date")), Limits.of(c, year(c, root))));
         }
 
         if (playersByKey.isEmpty()) {
@@ -250,6 +278,13 @@ public class ClickTtXmlImporter {
     }
 
     // ---------------------------------------------------------------------
+
+    /** Jahr der Konkurrenz bzw. des Turniers. */
+    private static int year(Element c, Element root) {
+        java.time.LocalDateTime d = dateTime(attr(c, "start-date"));
+        if (d == null) d = dateTime(attr(root, "start-date"));
+        return d == null ? java.time.LocalDate.now().getYear() : d.getYear();
+    }
 
     static Document parse(InputStream raw) throws ClickTtImportException {
         try {

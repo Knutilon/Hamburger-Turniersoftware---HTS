@@ -69,7 +69,7 @@ public final class PlayingClass {
      * Solche Klassen werden bei der automatischen Zuordnung nur auf ausdrücklichen Wunsch befüllt.
      */
     public boolean acceptsEveryone() {
-        return type == ClassType.ADULTS && birthyearFrom == null && birthyearTo == null;
+        return type == ClassType.ADULTS && birthyearFrom == null && birthyearTo == null && ttrFrom == null && ttrTo == null;
     }
 
     /**
@@ -95,7 +95,43 @@ public final class PlayingClass {
                 return Fit.NO;
             }
         }
+        if (ttrFrom != null || ttrTo != null) {                         // 1.29.0 (#304)
+            Integer ttr = p.getTtr();
+            if (ttr == null) unknown = true;
+            else if (ttrFrom != null && ttr < ttrFrom || ttrTo != null && ttr > ttrTo) return Fit.NO;
+        }
         return unknown ? Fit.UNKNOWN : Fit.YES;
+    }
+
+    /** 1.29.0 (#304): TTR-Grenzen der Klasse ({@code null} = keine Grenze). */
+    private Integer ttrFrom, ttrTo;
+
+    public Integer getTtrFrom() { return ttrFrom; }
+    public void setTtrFrom(Integer v) { ttrFrom = v == null || v <= 0 ? null : v; }
+    public Integer getTtrTo() { return ttrTo; }
+    public void setTtrTo(Integer v) { ttrTo = v == null || v <= 0 ? null : v; }
+
+    /** „TTR 900–1400“, „TTR ab 900“, „TTR bis 1400“ oder {@code null}. */
+    public String ttrText() {
+        if (ttrFrom != null && ttrTo != null) return "TTR " + ttrFrom + "–" + ttrTo;
+        return ttrFrom != null ? "TTR ab " + ttrFrom : ttrTo != null ? "TTR bis " + ttrTo : null;
+    }
+
+    /** „Jg. 2010–2012“, „Jg. 2012 und jünger“, „Jg. 1986 und älter“ oder {@code null}. */
+    private String yearsText() {
+        if (birthyearFrom != null && birthyearTo != null) {
+            return birthyearFrom.equals(birthyearTo) ? "Jg. " + birthyearFrom : "Jg. " + birthyearFrom + "–" + birthyearTo;
+        }
+        return birthyearFrom != null ? "Jg. " + birthyearFrom + " und jünger" : birthyearTo != null ? "Jg. " + birthyearTo + " und älter" : null;
+    }
+
+    /** 1.29.0 (#304): Kriterien für Listen und Kopfzeilen, z. B. „gemischt · Jg. 2012 und jünger · TTR bis 1200“. */
+    public String shortCriteria() {
+        StringBuilder sb = new StringBuilder(type.isFemaleOnly() ? "weiblich" : "gemischt");
+        if (yearsText() != null) sb.append(" · ").append(yearsText());
+        else if (type.isYouthOnly()) sb.append(" · unter ").append(ClassType.YOUTH_AGE_LIMIT);
+        if (ttrText() != null) sb.append(" · ").append(ttrText());
+        return sb.toString();
     }
 
     /** Jünger als 21 am Stichtag? {@code null}, wenn weder Geburtsdatum noch Jahrgang bekannt sind. */
@@ -114,26 +150,15 @@ public final class PlayingClass {
         return referenceDate.getYear() - (ClassType.YOUTH_AGE_LIMIT - 1);
     }
 
-    /** Kurzbeschreibung, z. B. „Mädchen (unter 21, Jg. 2006 und jünger) · Jg. 2012 und jünger“. */
+    /** Kurzbeschreibung, z. B. „Einzel · weiblich · Jg. 2012 und jünger · TTR bis 1200“. */
     public String getCriteriaText(LocalDate referenceDate) {
-        StringBuilder sb = new StringBuilder(isMixed() ? "Mixed" : discipline.getLabel()).append(" · ").append(type.getLabel());
-        sb.append(" (").append(type.isFemaleOnly() ? "nur weiblich" : "weiblich und männlich");
+        StringBuilder sb = new StringBuilder(isMixed() ? "Mixed" : discipline.getLabel());
+        if (!isMixed()) sb.append(" · ").append(type.isFemaleOnly() ? "weiblich" : "gemischt");
         if (type.isYouthOnly()) {
-            sb.append(", unter ").append(ClassType.YOUTH_AGE_LIMIT)
-                    .append(" = Jg. ").append(firstYouthBirthyear(referenceDate)).append(" und jünger");
+            sb.append(" · unter ").append(ClassType.YOUTH_AGE_LIMIT).append(" (Jg. ").append(firstYouthBirthyear(referenceDate)).append(" und jünger)");
         }
-        sb.append(')');
-        String years = null;
-        if (birthyearFrom != null && birthyearTo != null) {
-            years = birthyearFrom.equals(birthyearTo) ? "Jg. " + birthyearFrom : "Jg. " + birthyearFrom + "–" + birthyearTo;
-        } else if (birthyearFrom != null) {
-            years = "Jg. " + birthyearFrom + " und jünger";
-        } else if (birthyearTo != null) {
-            years = "Jg. " + birthyearTo + " und älter";
-        }
-        if (years != null) {
-            sb.append(" · ").append(years);
-        }
+        if (yearsText() != null) sb.append(" · ").append(yearsText());
+        if (ttrText() != null) sb.append(" · ").append(ttrText());
         return sb.toString();
     }
 

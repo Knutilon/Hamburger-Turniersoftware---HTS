@@ -405,3 +405,10 @@
 .swiss-board-winner .swiss-board-total { -fx-text-fill: #7ddcb2; }
 .pres-qr-live { -fx-background-color: #1f3d33; -fx-text-fill: #7ddcb2; }
 .pres-qr-checkin { -fx-background-color: #4a3a12; -fx-text-fill: #ffd98a; }
+
+/* 1.29.0 (#304, #305) */
+.button.help-dot { -fx-background-color: #2a3139; -fx-border-color: #46505b; }
+.table-row-cell.entered-row { -fx-background-color: #1c322b; }
+.table-row-cell.entered-row:hover { -fx-background-color: #234038; }
+.table-row-cell.entered-row:selected { -fx-background-color: -fx-selection-bar; }
+.swiss-board-table { -fx-text-fill: #7ddcb2; }

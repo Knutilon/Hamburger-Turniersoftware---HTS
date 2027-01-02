@@ -375,6 +375,12 @@ public final class Tournament {
         if (c.getType().isFemaleOnly() && p.getSex() == de.hts.player.Sex.MALE) return "nur für Mädchen und Damen";
         Integer y = p.getBirthyear() != null ? p.getBirthyear() : p.getBirthdate() != null ? Integer.valueOf(p.getBirthdate().getYear()) : null;
         if (y != null && c.getBirthyearTo() != null && y > c.getBirthyearTo()) return "zu jung";
+        Integer ttr = p.getTtr();
+        if (y == null || c.getBirthyearFrom() == null || y >= c.getBirthyearFrom()) {                       // 1.29.0 (#304)
+            boolean old = c.getType().isYouthOnly() && Boolean.FALSE.equals(PlayingClass.isYouth(p, referenceDate()));
+            if (!old && ttr != null && c.getTtrFrom() != null && ttr < c.getTtrFrom()) return "TTR unter " + c.getTtrFrom();
+            if (!old && ttr != null && c.getTtrTo() != null && ttr > c.getTtrTo()) return "TTR über " + c.getTtrTo();
+        }
         return "zu alt";
     }
 
@@ -7022,7 +7028,7 @@ public final class Tournament {
     }
 
     /**
-     * „Anwesende übernehmen“: anwesende Personen mit Meldung für die Klasse kommen in die Klasse; im
+     * „Gemeldete übernehmen“: anwesende Personen mit Meldung für die Klasse kommen in die Klasse; im
      * Doppel mit dem gemeldeten Partner, wenn auch er anwesend und noch nicht gepaart ist.
      *
      * @return Anzahl der übernommenen Personen

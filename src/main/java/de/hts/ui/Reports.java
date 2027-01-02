@@ -78,6 +78,13 @@ final class Reports {
         Ui.busy(owner, "PDF wird erstellt", () -> PdfViewer.show(owner, t, name, PdfReports.withdrawnList(t), fileName(name), status));
     }
 
+    /** 1.29.0 (#307): Liste der markierten Teilnehmenden. */
+    static void showMarked(Window owner, Tournament t, java.util.List<de.hts.player.Player> marked, Consumer<String> status) {
+        if (marked.isEmpty()) return;
+        String name = "Teilnehmende " + (t.getName() == null ? "Turnier" : t.getName());
+        Ui.busy(owner, "PDF wird erstellt", () -> PdfViewer.show(owner, t, name, PdfReports.participantList(t, marked), fileName(name), status));
+    }
+
     /** 1.0 (#82): Quittung über bezahlte Startgebühren ({@code club} = Sammelquittung eines Vereins). */
     static void showReceipt(Window owner, Tournament t, java.util.List<de.hts.player.Player> paid, String who, String club, Consumer<String> status) {
         String name = "Quittung " + who;

@@ -859,6 +859,14 @@ public final class PlayerTableView {
         return marks.get();
     }
 
+    /** Markierte in der Reihenfolge der Tabelle, danach die vom Filter verdeckten. */
+    public List<Player> getMarkedInOrder() {
+        List<Player> marked = getMarked(), out = new ArrayList<>(table.getItems());
+        out.retainAll(marked);
+        for (Player p : marked) if (!out.contains(p)) out.add(p);
+        return out;
+    }
+
     public void clearMarked() {
         marks.clear();
     }

@@ -1043,7 +1043,7 @@
 /* 1.0 (#82): Startgebühr offen / bezahlt */
 .table-cell.fee-open { -fx-text-fill: #8a5a00; -fx-font-weight: bold; }
 .table-cell.fee-paid { -fx-text-fill: #1d6b24; }
-.table-row-cell:selected .table-cell.fee-open, .table-row-cell:selected .table-cell.fee-paid { -fx-text-fill: white; }
+.table-row-cell:selected .table-cell.fee-open, .table-row-cell:selected .table-cell.fee-paid { -fx-text-fill: -hts-navy; }
 .fee-open-label { -fx-text-fill: #8a5a00; -fx-font-weight: bold; }
 .fee-paid-label { -fx-text-fill: #1d6b24; }
 /* 1.0 (#79): Zuordnungsfenster (Spielerabgleich vor dem click-TT-Export) */
@@ -1058,7 +1058,7 @@
 .table-row-cell.fee-pending-row:selected { -fx-background-color: -fx-selection-bar; }
 .table-cell.fee-pending { -fx-text-fill: #1d6b7a; -fx-font-weight: bold; }
 .table-cell.fee-waived { -fx-text-fill: #4b3d7a; -fx-font-weight: bold; }
-.table-row-cell:selected .table-cell.fee-pending, .table-row-cell:selected .table-cell.fee-waived { -fx-text-fill: white; }
+.table-row-cell:selected .table-cell.fee-pending, .table-row-cell:selected .table-cell.fee-waived { -fx-text-fill: -hts-navy; }
 .fee-pending-banner { -fx-background-color: #e8f7f9; -fx-border-color: #a8dde4; -fx-border-radius: 10; -fx-background-radius: 10;
     -fx-padding: 8 14 8 14; -fx-text-fill: #0f4552; }
 .fee-pending-text { -fx-text-fill: #0f4552; }
@@ -1552,3 +1552,12 @@
 .pres-qr-chip { -fx-font-size: 18px; -fx-font-weight: bold; -fx-background-radius: 999; -fx-padding: 6 16 6 14; -fx-graphic-text-gap: 8; }
 .pres-qr-live { -fx-background-color: #e1f6ec; -fx-text-fill: #1a7250; }
 .pres-qr-checkin { -fx-background-color: #fff0cc; -fx-text-fill: #6b4700; }
+
+/* --- 1.29.0: Klasse bearbeiten (#304), Gemeldete unter „Verfügbar“ (#305) --- */
+.button.help-dot { -fx-background-color: white; -fx-border-color: #c9d0d8; -fx-background-radius: 999; -fx-border-radius: 999; -fx-padding: 0; -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -hts-muted; -fx-cursor: hand; }
+.button.help-dot:hover { -fx-text-fill: -hts-navy; -fx-border-color: -hts-primary; }
+.class-line { -fx-background-color: -hts-line; -fx-pref-height: 1; }
+.table-row-cell.entered-row { -fx-background-color: #e9f8f0; }
+.table-row-cell.entered-row:hover { -fx-background-color: #dcf3e7; }
+.table-row-cell.entered-row:selected { -fx-background-color: -fx-selection-bar; }
+.swiss-board-table { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #1a7250; }
