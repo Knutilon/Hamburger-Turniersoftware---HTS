@@ -52,6 +52,8 @@ Bei jeder Änderung an der Oberfläche gilt ohne ausdrückliche Anweisung:
   GitHub-Issue (Label „Feature“ bzw. „bug“), danach committen und pushen.
 - Live-Server nur anfassen, wenn es unbedingt nötig ist (Nutzer 02.01.2027, gilt für jedes „kompilieren“): Server-Code nur ändern und das
   Server-Paket nur ausliefern, wenn ein Punkt der Feature-Sammlung ohne Server-Änderung nicht geht; sonst sagen, dass kein Update nötig ist.
+- Auslieferung beim „kompilieren“ (Nutzer 02.01.2027): nur die Pakete schicken – Windows, Linux, macOS und, wenn sich am Server etwas
+  geändert hat, das Server-Paket. Weitere Dateien (Stücklisten `.cdx.json`, PDFs, Bilder …) nur, wenn der Nutzer sie ausdrücklich verlangt.
 - Belastungstests (`stress/run.sh`, `leistung/run.sh`) nur, wenn der Nutzer sie ausdrücklich verlangt (Nutzer 02.01.2027).
 - Kurze Prüfung bei kleinen Änderungen (Nutzer 02.01.2027, feste Regel): alle Tests nur einmal, Bilder nur vom geänderten Fenster (hell und
   dunkel), KEIN Rundgang und KEINE zufällige Bedienung. Nur bei großen Umbauten beides laufen lassen.

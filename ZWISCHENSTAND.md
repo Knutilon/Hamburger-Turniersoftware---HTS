@@ -10,6 +10,8 @@ PFLICHT BEI JEDEM „KOMPILIEREN“ (Nutzer 18.11.2026):
   ohne nicht geht.
 - KURZE PRÜFUNG BEI KLEINEN ÄNDERUNGEN (Nutzer 02.01.2027, dauerhaft): Tests einmal, Bilder nur vom geänderten Fenster, kein Rundgang, keine
   zufällige Bedienung.
+- NUR PAKETE SCHICKEN (Nutzer 02.01.2027, dauerhaft): Windows, Linux, macOS und bei Server-Änderung das Server-Paket; keine Stücklisten
+  oder andere Dateien ohne ausdrücklichen Wunsch.
 - BELASTUNGSTESTS NUR WENN AUSDRÜCKLICH GESAGT (Nutzer 02.01.2027, dauerhaft).
 - IMMER alle drei Pakete bauen: hts-x.y.z-windows.zip, hts-x.y.z-linux.tar.gz, hts-x.y.z-macos.tar.gz (Bau siehe
   „1.1.0-NACHTRAG: LINUX“ unter Umgesetzt: $S/fat-linux, $S/fat-mac, $S/dist, JREs in $S/jx bzw. Uploads), alle drei
