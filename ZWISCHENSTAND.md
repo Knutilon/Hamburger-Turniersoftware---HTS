@@ -78,6 +78,11 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 1. **Live-Seiten am Handy: Klassenauswahl als Dropdown** (#309, Nutzer 02.01.2027: „eventuell ist ein Dropdown besser“): unter 700 px statt der
    wischbaren `nav.chips` ein Auswahlfeld mit der gewählten Klasse, „Tische“ daneben; Rechner/Tablet unverändert (Umbruch seit 1.28.2).
    BRAUCHT SERVER-UPDATE. Entwurf noch offen.
+2. **Live-Seiten: Reiter „Ergebnis“ im Schweizer System und nach Badeni entfernen** (#310, Nutzer 02.01.2027): LiveServer.classBody, nur wenn
+   die Klasse genau diese eine Phase hat; `p=e` zeigt dann die Tabelle; `finalOnly` unverändert.
+
+   #309 und #310 betreffen nur de.hts.web: NUR SERVER-PAKET ausliefern (wie 1.28.2; Nutzer: „wenn ein reines Server-Script für beides reicht,
+   nehme ich das“), Version 1.29.2. Wartet auf „kompilieren“.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
