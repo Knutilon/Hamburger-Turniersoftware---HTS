@@ -1717,17 +1717,9 @@ public final class Tournament {
         markModified();
     }
 
-    /**
-     * Ergebnis von {@link #startTournament()}; {@code attendanceOpen}: bereite Klassen „aus XML importiert“, die wegen
-     * noch nicht an- oder abgemeldeter Gemeldeter nicht starten (0.35).
-     */
+    /** Ergebnis von {@link #startTournament()}. */
     public record StartReport(List<PlayingClass> started, List<PlayingClass> notReady, List<PlayingClass> alreadyRunning,
-                              List<PlayingClass> attendanceOpen, List<PlayingClass> otherDay) {
-        public StartReport(List<PlayingClass> started, List<PlayingClass> notReady, List<PlayingClass> alreadyRunning,
-                           List<PlayingClass> attendanceOpen) {
-            this(started, notReady, alreadyRunning, attendanceOpen, List.of());
-        }
-
+                              List<PlayingClass> otherDay) {
         public StartReport(List<PlayingClass> started, List<PlayingClass> notReady, List<PlayingClass> alreadyRunning) {
             this(started, notReady, alreadyRunning, List.of());
         }
@@ -1748,16 +1740,14 @@ public final class Tournament {
         List<PlayingClass> otherDay = new java.util.ArrayList<>();
         List<PlayingClass> ready = new java.util.ArrayList<>(), notReady = new java.util.ArrayList<>(),
                 running = new java.util.ArrayList<>();
-        List<PlayingClass> open = new java.util.ArrayList<>();
         for (PlayingClass c : classes) {
             if (c.isPhase()) continue;
             if (c.isStarted()) running.add(c);
             else if (c.isReady() && c.isDrawn() && isOtherDay(c, today)) otherDay.add(c);
-            else if (c.isReady() && c.isDrawn() && !openAttendance(c).isEmpty()) open.add(c);
             else if (c.isReady() && c.isDrawn()) ready.add(c);
             else notReady.add(c);
         }
-        return new StartReport(ready, notReady, running, open, otherDay);
+        return new StartReport(ready, notReady, running, otherDay);
     }
 
     /** Startet das Turnier: alle bereiten Klassen werden gestartet und ihre Spiele eingereiht. */
@@ -6514,6 +6504,21 @@ public final class Tournament {
         return resultToken;
     }
 
+    // --- 1.30.0 (#312): von Hand gewählte Adresse auf dem Live-Server ---
+    private String liveSlug;
+
+    /** Letzter Teil der Live-Adresse, von Hand gewählt; {@code null} = aus Name und Datum. */
+    public String getLiveSlug() { return liveSlug; }
+
+    public void setLiveSlug(String s) {
+        if (java.util.Objects.equals(s, liveSlug)) return;
+        liveSlug = s;
+        markModified();
+    }
+
+    /** Nur für das Laden. */
+    public void restoreLiveSlug(String s) { liveSlug = s; }
+
     // --- 1.29.1 (#308): Vornamen auf den Live-Seiten ausschreiben ---
     private boolean liveFullNames;
 
@@ -7021,7 +7026,7 @@ public final class Tournament {
         markModified();
     }
 
-    /** Grund, warum die Klasse wegen offener An-/Abmeldungen nicht starten kann – sonst {@code null}. */
+    /** Grund, warum die Klasse wegen unvollständiger Doppel oder Spätkommender nicht starten kann – sonst {@code null}. */
     public String attendanceProblem(PlayingClass c) {
         String pp = pairProblem(c);                                   // 1.9.0 (#167)
         if (pp != null) return pp;
@@ -7034,12 +7039,23 @@ public final class Tournament {
                         + "Freistellung“ neu auslosen – oder die Person anmelden.";
             }
         }
-        List<Player> open = openAttendance(c);
-        if (open.isEmpty()) return null;
-        List<String> names = open.stream().limit(8).map(Player::getDisplayName).toList();
-        return "„" + rootOf(c).getName() + "“ kann noch nicht starten: " + open.size()
-                + (open.size() == 1 ? " gemeldete Person ist" : " gemeldete Personen sind") + " noch nicht angemeldet oder "
-                + "endgültig abgemeldet (" + String.join(", ", names) + (open.size() > names.size() ? ", …" : "") + ").";
+        return null;                                                  // 1.30.0 (#314): Gemeldete prüft HTS schon vor dem Auslosen (missingEntries)
+    }
+
+    /**
+     * 1.30.0 (#314): Gemeldete, die beim Auslosen fehlen würden. {@code present}: angemeldet (oder „kommt später“), aber nicht in
+     * der Klasse bzw. in keinem vollständigen Doppel; {@code open}: noch nicht an- oder abgemeldet.
+     */
+    public record MissingEntries(List<Player> present, List<Player> open) {
+        public boolean isEmpty() { return present.isEmpty() && open.isEmpty(); }
+    }
+
+    public MissingEntries missingEntries(PlayingClass c) {
+        String cn = c.getName();
+        List<Player> present = players.stream().filter(p -> p.getRegistrations().contains(cn) && p.isEnteredFor(cn))
+                .filter(p -> isPresentIn(p, c) || !c.isDoubles() && attendanceIn(p, c) == Attendance.LATER)
+                .filter(p -> c.isDoubles() ? !pairOf(p, c).map(DoublesPair::isComplete).orElse(false) : !p.isInClass(cn)).toList();
+        return new MissingEntries(present, openAttendance(c));
     }
 
     /**

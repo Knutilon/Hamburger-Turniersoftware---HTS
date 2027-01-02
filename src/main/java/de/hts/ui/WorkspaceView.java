@@ -509,6 +509,7 @@ public final class WorkspaceView {
                     Platform::runLater, () -> de.hts.persistence.TournamentFile.publishBytes(tournament),
                     () -> organizerLogo());
             publisher.setTransform(de.hts.persistence.TournamentFile::forLiveServer);            // 1.8.0 (#156), 1.29.1 (#308): Vornamen gekürzt, außer das Turnier schreibt sie aus
+            publisher.setAddressSink(this::serverAddress);           // 1.30.0 (#312)
             publisher.setOrganizer(() -> organizerName());          // 1.8.0 (#150)
             publisher.setCheckinPoll(this::checkinPollActive, this::applyOnlineReports);         // 1.9.0 (#164)
             publisher.setResultPoll(tournament::isResultEntry, this::applyResultReports);        // 1.20.0 (#228)
@@ -728,7 +729,7 @@ public final class WorkspaceView {
     }
 
     /** Adresse in einem Feld, rechts „Kopieren“. */
-    private Region addressBox(String url, String what) {
+    private Region addressBox(String url, String what, Button... more) {
         Label l = new Label(url);
         l.setWrapText(true);
         l.setMinWidth(0);
@@ -742,11 +743,44 @@ public final class WorkspaceView {
             setStatus(what + " kopiert.");
         });
         copy.setAccessibleText(what + " kopieren");
-        HBox box = new HBox(8, l, copy);
+        HBox box = new HBox(8, l);
+        box.getChildren().addAll(more);
+        box.getChildren().add(copy);
         box.setAlignment(Pos.CENTER_LEFT);
         box.getStyleClass().add("address-box");
         box.setMinWidth(0);
         return box;
+    }
+
+    /** 1.30.0 (#312): Adresse von Hand ändern – Umzug, die alte Adresse gilt danach nicht mehr. */
+    private void changeAddress() {
+        if (publisher == null) {
+            error("Adresse ändern", "Das Turnier wird gerade nicht veröffentlicht. Bitte die Verbindung zum Webserver prüfen.");
+            return;
+        }
+        String wish = new LiveAddressDialog(stage, web().server(), tournament).showAndWait().orElse(null);
+        if (wish == null) return;
+        String slug = wish.isEmpty() ? null : wish;
+        setStatus("Adresse wird geändert");
+        publisher.moveAddress(slug, problem -> {
+            if (problem != null) {
+                setStatus("Die Adresse ist unverändert.");
+                error("Adresse nicht geändert", problem);
+                return;
+            }
+            tournament.setLiveSlug(slug);
+            save();
+            setStatus("Neue Adresse: " + de.hts.web.Publisher.publicUrl(web().server(), tournament));
+            refreshLivePage(null);
+        });
+    }
+
+    /** Der Server zeigt das Turnier unter einer anderen Adresse (älterer Server oder Adresse vergeben): Vorgabe gilt wieder. */
+    private void serverAddress(String path) {
+        if (tournament.getLiveSlug() == null || path.equals("/live/" + tournament.getLiveSlug())) return;
+        tournament.setLiveSlug(null);
+        setStatus("Der Live-Server hat die eigene Adresse nicht übernommen – es gilt: " + de.hts.web.Publisher.publicUrl(web().server(), tournament));
+        refreshLivePage(null);
     }
 
     private void updateLiveChip() {
@@ -792,8 +826,8 @@ public final class WorkspaceView {
             need.setMinHeight(Region.USE_PREF_SIZE);
             card.getChildren().add(need);
         } else if (tournament.isPublish()) {
-            String url = de.hts.web.Publisher.publicUrl(web().server(), tournament.getName(), tournament.getDate());
-            Region address = addressBox(url, "Adresse für Zuschauer");
+            String url = de.hts.web.Publisher.publicUrl(web().server(), tournament);
+            Region address = addressBox(url, "Adresse für Zuschauer", livePill("Ändern", Icons.EDIT, this::changeAddress));
             Button open = livePill("Seite öffnen", Icons.GLOBE, () -> de.hts.HtsApp.openLink(url));
             Button poster = livePill("QR-Code-Aushang drucken", Icons.QR, this::showLivePoster);     // 1.7.0 (#148)
             HBox.setHgrow(address, Priority.ALWAYS);
@@ -992,7 +1026,7 @@ public final class WorkspaceView {
     private PresentationQr presentationQr() {
         return new PresentationQr(
                 () -> web().configured() && tournament.isPublish()
-                        ? de.hts.web.Publisher.publicUrl(web().server(), tournament.getName(), tournament.getDate()) : null,
+                        ? de.hts.web.Publisher.publicUrl(web().server(), tournament) : null,
                 () -> web().configured() && tournament.isPublish() && tournament.isOnlineCheckinOpen(java.time.LocalDateTime.now())
                         ? de.hts.web.Publisher.normalize(web().server()) + "/anmeldung/" + tournament.getCheckinToken() : null,
                 this::organizerLogo);
@@ -1511,13 +1545,6 @@ public final class WorkspaceView {
         if (!r.alreadyRunning().isEmpty()) {
             sb.append("Laufen bereits:\n").append(names(r.alreadyRunning())).append("\n\n");
         }
-        if (!r.attendanceOpen().isEmpty()) {
-            sb.append("Noch gesperrt – Gemeldete noch nicht an- oder abgemeldet (werden nicht gestartet):\n");
-            for (PlayingClass c : r.attendanceOpen()) {
-                sb.append("  • ").append(c.getName()).append(": ").append(tournament.openAttendance(c).size()).append(" offen\n");
-            }
-            sb.append("\n");
-        }
         if (!r.otherDay().isEmpty()) {                                    // 1.27.0 (#275)
             sb.append("Bereit, aber an einem anderen Tag (werden nicht gestartet):\n");
             for (PlayingClass c : r.otherDay()) {
@@ -1538,7 +1565,7 @@ public final class WorkspaceView {
         } else {
             sb.append("Freie Tische (").append(tournament.getTableCount()).append(") werden automatisch belegt.");
         }
-        boolean allReady = r.notReady().isEmpty() && r.alreadyRunning().isEmpty() && r.attendanceOpen().isEmpty();
+        boolean allReady = r.notReady().isEmpty() && r.alreadyRunning().isEmpty();
         Alert a = new Alert(allReady ? Alert.AlertType.CONFIRMATION : Alert.AlertType.WARNING, sb.toString(), ButtonType.YES, ButtonType.NO);
         a.initOwner(stage);
         a.setTitle("Turnier starten");
@@ -1579,7 +1606,7 @@ public final class WorkspaceView {
             error("QR-Code-Aushang", "Der Webserver ist noch nicht eingerichtet (Turnierübersicht → Webserver).");
             return;
         }
-        String url = de.hts.web.Publisher.publicUrl(web().server(), tournament.getName(), tournament.getDate());
+        String url = de.hts.web.Publisher.publicUrl(web().server(), tournament);
         String name = "Live-Aushang " + (tournament.getName() == null ? "Turnier" : tournament.getName());
         PdfViewer.show(stage, tournament, name, de.hts.report.PdfReports.liveQrPoster(tournament, url,
                 organizerLogo()), name.replaceAll("[\\\\/:*?\"<>|]", "_") + ".pdf", this::setStatus);

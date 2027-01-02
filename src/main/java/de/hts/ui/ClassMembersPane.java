@@ -97,14 +97,17 @@ final class ClassMembersPane {
     private final Marks availableMarks;
     private final Label availableCount = badge();
     private final TextField search = new TextField();
-    private final MenuButton showMenu = new MenuButton("Anzeigen");
+    private final MenuButton showMenu = new MenuButton("Filter");
     private final Button takeOverBtn = new Button("Gemeldete übernehmen");                // 1.29.0 (#305)
     private final Label feeHint = new Label();
     private final Label laterHint = new Label();                 // 1.13.0 (#191)
     private Sex sex = Sex.UNKNOWN;
     private PlayingClass singles;
-    /** 1.16.0 (#211): „Alle anzeigen“ – auch wer nicht passt; Vorgabe aus. */
-    private boolean showAll;
+    /** 1.30.0 (#313): wer unter „Verfügbar“ steht – Vorgabe: nur die für die Klasse Gemeldeten (samt Nachrückern). */
+    private enum Scope { ENTERED, FITTING, ALL }
+
+    private Scope scope = Scope.ENTERED;
+    private final Hyperlink moreHits = new Hyperlink();
     /** 1.16.0 (#211): bei Doppelklassen alle Gemeldeten, auch wenn heute nicht angemeldet. */
     private boolean showRegistered;
     /** 1.22.0: bei Doppelklassen auch, wer dort schon in einem Doppel ist (vorher immer, grau). */
@@ -229,8 +232,16 @@ final class ClassMembersPane {
             l.managedProperty().bind(l.visibleProperty());
             l.setVisible(false);
         }
+        moreHits.setWrapText(true);
+        moreHits.setMinHeight(Region.USE_PREF_SIZE);
+        moreHits.managedProperty().bind(moreHits.visibleProperty());
+        moreHits.setVisible(false);
+        moreHits.setOnAction(e -> {
+            scope = Scope.ALL;
+            filterChanged();
+        });
         VBox left = new VBox(8, new WorkspaceView.HeaderRow(titleBox("Verfügbar", availableCount), new HBox(takeOverBtn)),
-                searchRow(search, showMenu), feeHint, availableTable, laterHint);
+                searchRow(search, showMenu), moreHits, feeHint, availableTable, laterHint);
         VBox.setVgrow(availableTable, Priority.ALWAYS);
         left.getStyleClass().add("members-left");
         installDropTarget(left, this::dropOnAvailable);
@@ -431,7 +442,14 @@ final class ClassMembersPane {
         List<MenuItem> items = new ArrayList<>();
         PlayingClass c = current;
         if (c == null) return items;
-        items.add(check("Auch wer nicht in die Klasse passt", showAll, !c.acceptsEveryone(), b -> showAll = b));
+        ToggleGroup who = new ToggleGroup();
+        Scope now = scopeOf(c);
+        MenuItem entered = radio(who, "Nur für die Klasse Gemeldete", now == Scope.ENTERED, () -> scope = Scope.ENTERED);
+        entered.setDisable(!hasEntries(c));
+        items.add(entered);
+        items.add(radio(who, c.acceptsEveryone() ? "Alle Angemeldeten" : "Alle, die in die Klasse passen", now == Scope.FITTING, () -> scope = Scope.FITTING));
+        if (!c.acceptsEveryone()) items.add(radio(who, "Auch wer nicht in die Klasse passt", now == Scope.ALL, () -> scope = Scope.ALL));
+        items.add(new SeparatorMenuItem());
         if (c.isDoubles()) {
             items.add(check("Alle Gemeldeten, auch noch nicht angemeldet", showRegistered, true, b -> showRegistered = b));
             items.add(check(c.isTeam() ? "Auch wer schon in einem Team ist" : "Auch wer schon in einem Doppel ist", showPaired, true,
@@ -511,9 +529,9 @@ final class ClassMembersPane {
     // --- Anzeige ---------------------------------------------------------------------------------
 
     /** 1.9.0 (#160): Filter der Liste „Verfügbar“ je Klasse (nur solange das Turnier offen ist). */
-    private record Filters(String search, String in, PlayingClass singles, Sex sex, Sex inSex, boolean all, boolean registered, boolean paired,
+    private record Filters(String search, String in, PlayingClass singles, Sex sex, Sex inSex, Scope scope, boolean registered, boolean paired,
                            Sort left, Sort right) {
-        static final Filters NONE = new Filters("", "", null, Sex.UNKNOWN, Sex.UNKNOWN, false, false, false, Sort.NAME, Sort.TTR);
+        static final Filters NONE = new Filters("", "", null, Sex.UNKNOWN, Sex.UNKNOWN, Scope.ENTERED, false, false, Sort.NAME, Sort.TTR);
     }
 
     private final Map<PlayingClass, Filters> filtersByClass = new IdentityHashMap<>();
@@ -524,7 +542,7 @@ final class ClassMembersPane {
         if (c != current) {
             batch = true;
             try {
-                if (current != null) filtersByClass.put(current, new Filters(search.getText(), inSearch.getText(), singles, sex, inSex, showAll,
+                if (current != null) filtersByClass.put(current, new Filters(search.getText(), inSearch.getText(), singles, sex, inSex, scope,
                         showRegistered, showPaired, availableSort, assignedSort));
                 current = c;
                 Filters f = filtersByClass.getOrDefault(c, Filters.NONE);
@@ -534,7 +552,7 @@ final class ClassMembersPane {
                 singles = f.singles();
                 sex = f.sex();
                 inSex = f.inSex();
-                showAll = f.all();
+                scope = f.scope();
                 showRegistered = f.registered();
                 showPaired = f.paired();
                 availableSort = f.left();
@@ -547,6 +565,17 @@ final class ClassMembersPane {
             }
         }
         update(false);
+    }
+
+    private boolean hasEntries(PlayingClass c) {
+        if (tournament.rootOf(c).isImportedFromXml()) return true;
+        String cn = c.getName();
+        return tournament.getPlayers().stream().anyMatch(p -> p.getRegistrations().contains(cn) || p.getWaitingLists().contains(cn));
+    }
+
+    /** Klasse ganz ohne Meldungen: alle, die passen – sonst wäre die Liste leer. */
+    private Scope scopeOf(PlayingClass c) {
+        return scope == Scope.ENTERED && !hasEntries(c) ? Scope.FITTING : scope;
     }
 
     private void filterChanged() {
@@ -584,11 +613,12 @@ final class ClassMembersPane {
 
         // 0.35: unter „Verfügbar“ nur am Turniertag Angemeldete; 1.1 (#89): bei Gebühren vor dem Start nur Bezahlte bzw. Erlassene
         // 1.16.0 (#211): „Alle Gemeldeten anzeigen“ – für diese Klasse Gemeldete auch ohne Anmeldung am Turniertag
-        boolean matchOnly = !showAll && !c.acceptsEveryone(), registered = dbl && showRegistered, paired = showPaired;
+        Scope who = scopeOf(c);
+        boolean matchOnly = who != Scope.ALL && !c.acceptsEveryone(), registered = dbl && showRegistered, paired = showPaired;
         String cn = c.getName(), q = search.getText(), inQ = inSearch.getText(), sn = dbl && singles != null ? singles.getName() : null;
         Sex sx = sex, inSx = inSex;
         Set<Player> left = java.util.Collections.newSetFromMap(new IdentityHashMap<>()), right = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
-        int inTotal = 0, unpaid = 0, later = 0;
+        int inTotal = 0, unpaid = 0, later = 0, others = 0;
         boolean running = tournament.isRunning();
         for (Player p : tournament.getPlayers()) {
             boolean in = p.isInClass(cn);
@@ -603,8 +633,13 @@ final class ClassMembersPane {
             if (sx != Sex.UNKNOWN && p.getSex() != sx) continue;
             if (sn != null && !p.isInClass(sn)) continue;
             // 1.29.0 (#304): Gemeldete stehen immer da, auch wenn sie nicht passen (mit Hinweis)
-            if (matchOnly && !p.isEnteredFor(cn) && tournament.fit(c, p) == PlayingClass.Fit.NO) continue;
+            boolean entered = p.isEnteredFor(cn) || p.getWaitingLists().contains(cn);
             if (!PlayerFilter.matchesPerson(p, q)) continue;
+            // 1.30.0 (#313): Vorgabe nur Gemeldete; wer über eine Einzelklasse sucht, sieht alle aus ihr
+            if (!entered && (who == Scope.ENTERED && sn == null || matchOnly && tournament.fit(c, p) == PlayingClass.Fit.NO)) {
+                others++;
+                continue;
+            }
             left.add(p);
         }
         Set<Player> exists = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
@@ -620,8 +655,11 @@ final class ClassMembersPane {
         moveColumn(availableTable, dbl);
 
         availableCount.setText(String.valueOf(available.size()));
-        int active = (showAll ? 1 : 0) + (dbl && showRegistered ? 1 : 0) + (dbl && showPaired ? 1 : 0) + (sex != Sex.UNKNOWN ? 1 : 0) + (sn != null ? 1 : 0);
-        showMenu.setText(active == 0 ? "Anzeigen" : "Anzeigen (" + active + " aktiv)");
+        int active = (scope != Scope.ENTERED ? 1 : 0) + (dbl && showRegistered ? 1 : 0) + (dbl && showPaired ? 1 : 0) + (sex != Sex.UNKNOWN ? 1 : 0) + (sn != null ? 1 : 0);
+        showMenu.setText(active == 0 ? "Filter" : "Filter (" + active + " aktiv)");
+        boolean searching = q != null && !q.isBlank();
+        moreHits.setVisible(searching && others > 0);
+        moreHits.setText(others == 1 ? "1 weiterer Treffer, nicht für die Klasse gemeldet – anzeigen" : others + " weitere Treffer, nicht für die Klasse gemeldet – anzeigen");
         feeHint.setVisible(unpaid > 0);
         feeHint.setText(!running
                 ? (unpaid == 1 ? "1 Angemeldete/r hat noch nicht bezahlt und erscheint" : unpaid + " Angemeldete haben noch nicht bezahlt und erscheinen") + " hier nach dem Bezahlen. "
@@ -656,7 +694,9 @@ final class ClassMembersPane {
         useHint.setText(!dbl ? "Mit „+“ in die Klasse, mit „−“ wieder heraus – oder ziehen, oder mehrere markieren."
                 : c.isTeam() ? "Bis zu " + c.teamSize() + " Personen markieren und unten „Team bilden“ wählen – oder ziehen."
                 : "Zwei Personen markieren und unten „Doppel bilden“ wählen – oder ziehen.");
-        List<String> locks = locks(tournament, c);
+        List<String> locks = new ArrayList<>(locks(tournament, c));
+        int openCount = c.isStarted() ? 0 : tournament.openAttendance(c).size();
+        if (openCount > 0) locks.add(0, openCount + (openCount == 1 ? " Gemeldete/r" : " Gemeldete") + " noch nicht an- oder abgemeldet.");
         lockHintText.setText(String.join(" ", locks));
         lockHint.setVisible(!locks.isEmpty());
         showOpenLink.setVisible(!tournament.openAttendance(c).isEmpty());
@@ -669,8 +709,6 @@ final class ClassMembersPane {
     /** 0.37: Gründe, warum die Klasse noch nicht starten kann (offene Gemeldete, Vorgaben). */
     static List<String> locks(Tournament t, PlayingClass c) {
         List<String> locks = new ArrayList<>();
-        int open = c.isStarted() ? 0 : t.openAttendance(c).size();
-        if (open > 0) locks.add(open + (open == 1 ? " Gemeldete/r" : " Gemeldete") + " noch nicht an- oder abgemeldet.");
         if (t.isHandicap() && !c.isStarted() && (c.isDoubles() ? !t.pairsIn(c).isEmpty() : t.countIn(c) > 0)) {
             List<String> hc = t.handicapProblems(c);
             if (!hc.isEmpty()) locks.add("Start gesperrt: " + String.join(" · ", hc));

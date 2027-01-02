@@ -123,12 +123,13 @@ class Version035Test {
         t.drawKnockout(he, true, new Random(1));
         t.setClassReady(he, true);
         assertEquals(List.of(byName(t, "S6")), t.openAttendance(he), "Nachrücker zählen nicht");
-        assertThrows(IllegalStateException.class, () -> t.startClass(he));
-        assertEquals(List.of(he), t.previewStart().attendanceOpen());
+        // 1.30.0 (#314): geprüft wird vor dem Auslosen, nicht mehr beim Start
+        assertEquals(List.of(byName(t, "S6")), t.missingEntries(he).open());
+        assertEquals(List.of(he), t.previewStart().started());
         t.setAttendance(byName(t, "S6"), Attendance.WITHDRAW_REQUESTED);
-        assertNotNull(t.attendanceProblem(he), "unbestätigte Abmeldung per Handy ist noch offen");
+        assertFalse(t.missingEntries(he).isEmpty(), "unbestätigte Abmeldung per Handy ist noch offen");
         t.setAttendance(byName(t, "S6"), Attendance.WITHDRAWN);
-        assertNull(t.attendanceProblem(he));
+        assertTrue(t.missingEntries(he).isEmpty());
         t.startClass(he);
         assertTrue(he.isStarted());
 

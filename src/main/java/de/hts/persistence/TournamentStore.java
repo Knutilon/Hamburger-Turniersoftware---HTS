@@ -408,6 +408,7 @@ public final class TournamentStore {
             t.setPublishedOnce(false);
             t.setPublish(false);
             t.setLiveFullNames(false);
+            t.setLiveSlug(null);
         }
         t.setFolder(null);
         if (!placeFlat(t, null)) t.setFolder(uniqueFolder(t.getName()).toString());
@@ -490,6 +491,7 @@ public final class TournamentStore {
         t.setFlatLayout(false);
         t.setPublishedOnce(false);
         t.setPublish(false);                                // 1.18.0 (#219): Kopien erben die Veröffentlichung nicht
+        t.setLiveSlug(null);                                // 1.30.0 (#312): eigene Adresse bleibt beim Original
         t.setLiveFullNames(false);                          // 1.29.1 (#308): auch das Ausschreiben je Turnier neu entscheiden
         boolean flat = placeFlat(t, fileDir);
         if (!flat) t.setFolder(uniqueFolder(name).toString());

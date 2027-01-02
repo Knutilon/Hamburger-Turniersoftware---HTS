@@ -20,11 +20,30 @@ public final class LiveSlug {
     private LiveSlug() {
     }
 
-    public static String of(String name, LocalDate date) {
-        String n = name == null || name.isBlank() ? "Turnier" : name.strip();
+    /** 1.30.0 (#312): von Hand gewählte Adresse, sonst die aus Name und Datum. */
+    public static String of(de.hts.tournament.Tournament t) {
+        return t.getLiveSlug() != null ? t.getLiveSlug() : of(t.getName(), t.getDate());
+    }
+
+    /**
+     * 1.30.0 (#312): von Hand eingegebener letzter Teil der Adresse – Umlaute umgeschrieben, sonst nur Buchstaben, Ziffern,
+     * „-“ und „_“, höchstens 64 Zeichen; {@code null}, wenn weniger als 3 Zeichen übrig bleiben.
+     */
+    public static String custom(String text) {
+        if (text == null) return null;
+        String n = plain(text.strip()).replaceAll("[^A-Za-z0-9_-]+", "_").replaceAll("^[_-]+|[_-]+$", "");
+        if (n.length() > 64) n = n.substring(0, 64).replaceAll("[_-]+$", "");
+        return n.length() < 3 ? null : n;
+    }
+
+    private static String plain(String n) {
         n = n.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("Ä", "Ae").replace("Ö", "Oe").replace("Ü", "Ue")
                 .replace("ß", "ss");
-        n = Normalizer.normalize(n, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+        return Normalizer.normalize(n, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+    }
+
+    public static String of(String name, LocalDate date) {
+        String n = plain(name == null || name.isBlank() ? "Turnier" : name.strip());
         n = n.replaceAll("[^A-Za-z0-9]+", "_").replaceAll("^_+|_+$", "");
         if (n.isEmpty()) n = "Turnier";
         if (n.length() > 48) n = n.substring(0, 48).replaceAll("_+$", "");

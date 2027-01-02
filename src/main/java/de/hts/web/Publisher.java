@@ -114,6 +114,56 @@ public final class Publisher implements AutoCloseable {
         return normalize(base) + "/live/" + LiveSlug.of(name, date);
     }
 
+    /** 1.30.0 (#312): dasselbe mit der von Hand gewählten Adresse, falls es eine gibt. */
+    public static String publicUrl(String base, de.hts.tournament.Tournament t) {
+        return normalize(base) + "/live/" + LiveSlug.of(t);
+    }
+
+    /** 1.30.0 (#312): zählt Umzüge – ein vor dem Umzug aufgenommener Stand trägt noch die alte Adresse und wird verworfen. */
+    private volatile int moves;
+    private volatile Consumer<String> addressSink;
+
+    /** Bekommt nach jedem Hochladen die Adresse, unter der der Server das Turnier zeigt („/live/…“, ältere Server: leer). */
+    public void setAddressSink(Consumer<String> sink) {
+        addressSink = sink;
+    }
+
+    /**
+     * 1.30.0 (#312): Umzug auf eine andere Adresse; {@code slug} leer = Vorgabe aus Name und Datum. {@code done} läuft im
+     * Programm-Thread: {@code null} = umgezogen, sonst die Fehlermeldung.
+     */
+    public void moveAddress(String slug, Consumer<String> done) {
+        timer.execute(() -> {
+            String problem;
+            try {
+                HttpRequest r = HttpRequest.newBuilder(URI.create(base + "/api/turniere/" + id + "/adresse")).timeout(Duration.ofSeconds(15))
+                        .header("Authorization", "Bearer " + key).header("X-HTS-Version", de.hts.HtsApp.VERSION)
+                        .header("Content-Type", "application/x-www-form-urlencoded")
+                        .POST(HttpRequest.BodyPublishers.ofString("neu=" + (slug == null ? "" : slug))).build();
+                HttpResponse<String> resp = http.send(r, HttpResponse.BodyHandlers.ofString());
+                int code = resp.statusCode();
+                problem = code / 100 == 2 ? null
+                        : code == 401 || code == 403 ? keyMessage(code, resp.body())
+                        : code == 404 ? "Das Turnier ist noch nicht auf dem Live-Server. Bitte warten, bis es veröffentlicht ist, und dann noch einmal versuchen."
+                        : code == 405 ? "Der Live-Server ist zu alt dafür – er braucht Version 1.30.0 oder neuer."
+                        : code == 409 ? "Diese Adresse gehört schon zu einem anderen Turnier. Bitte eine andere wählen."
+                        : "Der Live-Server antwortet mit HTTP " + code + ".";
+            } catch (IOException | InterruptedException e) {
+                if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+                problem = "Der Live-Server ist gerade nicht erreichbar.";
+            }
+            if (problem == null) {
+                moves++;
+                pending = null;
+            }
+            String p = problem;
+            uiThread.accept(() -> done.accept(p));
+            if (p == null) dirty = true;
+        });
+    }
+
+    private static final java.util.regex.Pattern ADDRESS = java.util.regex.Pattern.compile("\"adresse\":\"([^\"]*)\"");
+
     /** Umwandlung vor dem Hochladen setzen (Datenschutz); löst einen neuen Upload aus. */
     public void setTransform(java.util.function.UnaryOperator<byte[]> tf) {
         transform = tf;
@@ -324,11 +374,16 @@ public final class Publisher implements AutoCloseable {
         if (dirty && !capturing && now - lastAttempt >= minInterval) {
             dirty = false;
             capturing = true;
+            int before = moves;
             uiThread.accept(() -> {
                 try {
                     byte[] b = snapshot.get();
                     timer.execute(() -> {
                         java.util.function.UnaryOperator<byte[]> tf = transform;
+                        if (before != moves) {                // dazwischen umgezogen: neu aufnehmen
+                            dirty = true;
+                            return;
+                        }
                         try {
                             send(tf == null ? b : tf.apply(b));
                         } catch (RuntimeException e) {
@@ -353,10 +408,17 @@ public final class Publisher implements AutoCloseable {
             } catch (RuntimeException e) {
                 org = null;
             }
+            String answer;
             if (serverGzip) {                                 // 1.10.0 (#170)
-                request("PUT", "", gzip(data), "application/octet-stream", org, true);
+                answer = request("PUT", "", gzip(data), "application/octet-stream", org, true);
             } else {
-                request("PUT", "", data, "application/octet-stream", org, false);
+                answer = request("PUT", "", data, "application/octet-stream", org, false);
+            }
+            Consumer<String> sink = addressSink;
+            if (sink != null) {                               // 1.30.0 (#312)
+                java.util.regex.Matcher m = ADDRESS.matcher(answer == null ? "" : answer);
+                String path = m.find() ? m.group(1) : "";
+                uiThread.accept(() -> sink.accept(path));
             }
             if (!logoSent) {                                  // 1.12.0 (#189): Logo nach der Turnierdatei (Turnier muss schon da sein)
                 byte[] png = logo == null ? null : logo.get();
@@ -406,7 +468,7 @@ public final class Publisher implements AutoCloseable {
         return out.toByteArray();
     }
 
-    private void request(String method, String suffix, byte[] body, String type, String organizerHeader, boolean gzipped)
+    private String request(String method, String suffix, byte[] body, String type, String organizerHeader, boolean gzipped)
             throws IOException, InterruptedException {
         HttpRequest.Builder rb = HttpRequest.newBuilder(URI.create(base + "/api/turniere/" + id + suffix))
                 .timeout(Duration.ofSeconds(30))
@@ -420,6 +482,7 @@ public final class Publisher implements AutoCloseable {
         if (r.headers().firstValue("X-HTS-Gzip").map("1"::equals).orElse(false)) serverGzip = true;
         if (r.statusCode() == 401 || r.statusCode() == 403) throw new IOException(keyMessage(r.statusCode(), r.body()));
         if (r.statusCode() / 100 != 2) throw new IOException("HTTP " + r.statusCode());
+        return r.body();
     }
 
     /** „Live-Daten löschen“: entfernt das Turnier vom Server (sofort, ohne Drosselung). */

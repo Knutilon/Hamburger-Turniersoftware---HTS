@@ -25,6 +25,17 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.30.0
+
+- **Live-Seiten, einzelnes Spiel:** Das Ergebnis steht groß da wie in den Rundenkarten: je Seite eine Zeile mit allen Sätzen, der Sieger
+  grün, bei laufenden Spielen der Tisch.
+- **Live im Internet, Adresse ändern:** Der letzte Teil der Adresse lässt sich von Hand wählen. Das Turnier zieht um; die alte Adresse
+  gilt danach nicht mehr. Dafür braucht der Live-Server ebenfalls Version 1.30.0.
+- **Klassen, „Verfügbar“:** Standardmäßig stehen dort nur die für die Klasse Gemeldeten. „Anzeigen“ heißt jetzt „Filter“; dort lassen sich
+  auch alle Passenden oder alle Angemeldeten zeigen.
+- **Gemeldete vor dem Auslosen prüfen:** „Teilnehmende fertig – Modus festlegen“ nennt Gemeldete, die in der Klasse fehlen oder noch nicht
+  an- oder abgemeldet sind, und übernimmt sie auf Wunsch. Beim Start einer ausgelosten Klasse entfällt diese Sperre.
+
 ## Neu in 1.29.2 (nur Live-Server)
 
 - **Live-Seiten am Handy:** Die Klasse wählt man in einem Auswahlfeld („Klassen auswählen“) neben „Tische“ statt in einer Knopfreihe zum

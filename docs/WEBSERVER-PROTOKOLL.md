@@ -58,6 +58,9 @@ URL-kodiert nach UTF-8, höchstens 120 Zeichen, ohne Steuerzeichen); fehlt die K
   (gegen XXE gehärtet), ungültige Dateien → `400`. Gespeichert wird atomar als `turnier.hts`; ein neuer Stand hebt
   „Nur Endergebnis“ wieder auf.
 - `PUT …/logo`: nur PNG (Signatur geprüft), höchstens 2 MB.
+- Seit 1.30.0 `POST /api/turniere/<ID>/adresse` mit `neu=<Adresse>` (Buchstaben, Ziffern, `-`, `_`, 3 bis 64 Zeichen; leer = Vorgabe aus Name
+  und Datum): Umzug, die alte Adresse antwortet danach mit `404`. Belegt → `409`, ungültig → `400`. Die Adresse steht auch in der
+  Turnierdatei (`live-slug`). `PUT` antwortet mit `"adresse":"/live/…"`, der Adresse, unter der das Turnier jetzt steht.
 - `POST …/nur-endergebnis`: Startseite des Turniers zeigt nur noch die Endergebnisse; Tische, Klassen, Suche und
   „Meine Spiele“ leiten dorthin um.
 - Aufbewahrung: Turniere werden `retention-days` (Vorgabe 90) Tage nach der letzten Änderung automatisch gelöscht.

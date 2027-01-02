@@ -420,9 +420,25 @@ public final class ClassesView {
     }
 
     /** „Modus festlegen“: Optionen für Phase 1 wählen, auslosen und zu „Phase 1“ wechseln. */
+    /** 1.30.0 (#314): vor dem Auslosen fragen, wenn Gemeldete fehlen; {@code false} = zurück. */
+    private boolean checkEntries(PlayingClass c) {
+        boolean tried = false;
+        while (true) {
+            Tournament.MissingEntries m = tournament.missingEntries(c);
+            if (m.isEmpty()) return true;
+            MissingEntriesDialog.Choice choice = new MissingEntriesDialog(window(), tournament, c, m, tried).showAndWait().orElse(MissingEntriesDialog.Choice.BACK);
+            if (choice == MissingEntriesDialog.Choice.BACK) return false;
+            if (choice == MissingEntriesDialog.Choice.WITHOUT) return true;
+            tournament.takeOverPresentEntries(c);
+            changed();
+            tried = true;                                             // wer jetzt noch fehlt (nicht bezahlt, ohne Partner/in), lässt sich nicht übernehmen
+            if (tournament.missingEntries(c).present().isEmpty()) return true;
+        }
+    }
+
     private void openModeDialog() {
         PlayingClass c = selectedClass();
-        if (c == null) return;
+        if (c == null || !checkEntries(c)) return;
         if (Boolean.TRUE.equals(new ModeDialog(window(), tournament, c, random).showAndWait().orElse(false))) {
             status.accept("„" + c.getName() + "“ ausgelost – Phase 1 steht.");
             changed();

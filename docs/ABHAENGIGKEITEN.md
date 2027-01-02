@@ -15,7 +15,7 @@ als 6 Monate ist (Regel und Ablauf: `CLAUDE.md` im Projektwurzelverzeichnis).
 
 ## Stückliste (SBOM)
 
-Seit HTS 1.23.0 erzeugt `werkzeuge/sbom.py` beim Packen für jedes Paket (Windows, Linux, macOS, Live-Server) eine Stückliste
+Seit HTS 1.23.0 erzeugt `werkzeuge/sbom.py` beim Packen (ab 1.30.0 nur bei Hauptversionen wie 2.0.0 oder auf Wunsch) für jedes Paket (Windows, Linux, macOS, Live-Server) eine Stückliste
 im Format CycloneDX 1.5: `SBOM.cdx.json` im Paket und gleichlautend `hts-<Version>-<System>.cdx.json` zum Hochladen beim
 Release. Versionen stammen aus den gepackten Dateien (`jre/release`, `javafx.properties`, `version.properties` von PDFBox,
 Namenstabelle der Schrift, Versionsangabe der Windows-DLLs). Commons Logging und JSVG enthalten keine Versionsangabe; ihre

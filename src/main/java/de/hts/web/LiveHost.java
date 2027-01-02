@@ -112,6 +112,7 @@ public final class LiveHost {
         volatile long updated;
         volatile boolean finalOnly;
         volatile String slug = "";                           // 1.7.0 (#147): lesbare Adresse, z. B. Herbstturnier_28_11_2026
+        volatile boolean customSlug;                         // 1.30.0 (#312): Adresse von Hand gewählt – geht gleichen Vorgabe-Adressen vor
         volatile String organizer = "";                      // 1.8.0 (#150): Ausrichter (Kopfzeile X-HTS-Ausrichter)
         volatile String world = "";                          // 1.8.0 (#151): Link zur Turnierwelt
         volatile String owner = "";                          // 1.12.0 (#189): Kennung des Ausrichter-Schlüssels, leer = Betreiber
@@ -420,6 +421,7 @@ public final class LiveHost {
                 acknowledge(id, bis);
                 json(ex, 200, "{\"ok\":true}");
             }
+            case "POST adresse" -> moveAddress(ex, id);                        // 1.30.0 (#312): Umzug auf eine andere Adresse
             case "POST nur-endergebnis" -> {
                 Entry e = entries.get(id);
                 if (e == null) {
@@ -435,6 +437,43 @@ public final class LiveHost {
             }
             default -> text(ex, 405, "Nicht erlaubt");
         }
+    }
+
+    private final Object slugLock = new Object();
+
+    /** 1.30.0 (#312): Gehört die Adresse schon zu einem anderen Turnier (als Adresse oder Kennung)? */
+    private boolean taken(String slug, Entry self) {
+        for (Entry o : entries.values()) if (o != self && (slug.equalsIgnoreCase(o.slug) || slug.equalsIgnoreCase(o.id))) return true;
+        return false;
+    }
+
+    /** „neu=<Adresse>“: nur noch diese Adresse gilt; leer = Vorgabe aus Name und Datum. Belegt → 409. */
+    private void moveAddress(HttpExchange ex, String id) throws IOException {
+        byte[] b = readBody(ex, 1024);
+        String wish = LiveServer.parseQuery(b == null ? "" : new String(b, StandardCharsets.UTF_8)).getOrDefault("neu", "").strip();
+        Entry e = entries.get(id);
+        if (e == null) {
+            text(ex, 404, "Turnier nicht vorhanden");
+            return;
+        }
+        String slug = wish.isEmpty() ? null : LiveSlug.custom(wish);
+        if (!wish.isEmpty() && !wish.equals(slug)) {
+            text(ex, 400, "Ungültige Adresse");
+            return;
+        }
+        synchronized (slugLock) {
+            if (slug != null && taken(slug, e)) {
+                text(ex, 409, "Adresse schon vergeben");
+                return;
+            }
+            synchronized (e.lock) {
+                e.customSlug = slug != null;
+                e.slug = slug != null ? slug : LiveSlug.of(e.name, e.date);
+                writeMeta(e);
+            }
+            for (Entry o : entries.values()) o.view = null;       // Verweise neu berechnen
+        }
+        json(ex, 200, "{\"ok\":true,\"adresse\":" + LiveServer.json("/live/" + e.slug) + "}");
     }
 
     /** 1.19.0 (#223): Spieltag hochladen bzw. löschen. Nur der Ausrichter, der ihn angelegt hat (oder der Betreiber). */
@@ -558,6 +597,7 @@ public final class LiveHost {
             return;
         }
         Entry e = entries.computeIfAbsent(id, Entry::new);
+        synchronized (slugLock) {
         synchronized (e.lock) {
             if (e.updated != 0 && !who.operator() && !who.owner().equals(e.owner)) {   // gleichzeitig angelegt
                 text(ex, 403, "Schlüssel abgelehnt: Dieses Turnier gehört einem anderen Ausrichter.");
@@ -570,7 +610,8 @@ public final class LiveHost {
             e.name = t.getName() == null || t.getName().isBlank() ? "Turnier" : t.getName();
             e.date = t.getDate();
             e.endDate = t.getEndDate();
-            e.slug = LiveSlug.of(t.getName(), t.getDate());
+            e.customSlug = t.getLiveSlug() != null && !taken(t.getLiveSlug(), e);              // 1.30.0 (#312)
+            e.slug = e.customSlug ? t.getLiveSlug() : LiveSlug.of(t.getName(), t.getDate());
             e.checkinToken = t.getCheckinToken();
             e.onlineCheckin = t.isOnlineCheckin();
             e.checkinUntil = t.getCheckinUntil();
@@ -586,8 +627,9 @@ public final class LiveHost {
             writeMeta(e);
             dropSettledProposals(e, t);                                         // 1.20.0 (#228)
         }
+        }
         for (Entry o : entries.values()) if (o != e && o.slug.equals(e.slug)) o.view = null;   // gleiche Adresse: Verweise neu berechnen
-        json(ex, 200, "{\"ok\":true}");
+        json(ex, 200, "{\"ok\":true,\"adresse\":" + LiveServer.json("/live/" + e.slug) + "}");
     }
 
     /** 1.8.0 (#150): Ausrichter aus der Kopfzeile X-HTS-Ausrichter (URL-kodiert); höchstens 120 Zeichen, ohne Steuerzeichen. */
@@ -901,7 +943,7 @@ public final class LiveHost {
     /** Turnier zur lesbaren Adresse (bei gleicher Adresse das zuletzt aktualisierte). */
     private Entry bySlug(String slug) {
         Entry best = null;
-        for (Entry e : entries.values()) if (slug.equals(e.slug) && (best == null || e.updated > best.updated)) best = e;
+        for (Entry e : entries.values()) if (slug.equals(e.slug) && (best == null || (e.customSlug != best.customSlug ? e.customSlug : e.updated > best.updated))) best = e;
         return best;
     }
 
@@ -969,6 +1011,7 @@ public final class LiveHost {
             e.updated = Long.parseLong(p.getProperty("updated", String.valueOf(Files.getLastModifiedTime(dir.resolve("turnier.hts")).toMillis())));
             e.finalOnly = Boolean.parseBoolean(p.getProperty("final-only", "false"));
             e.slug = p.getProperty("slug", LiveSlug.of(e.name, e.date));
+            e.customSlug = Boolean.parseBoolean(p.getProperty("custom-slug", "false"));
             e.organizer = p.getProperty("organizer", "");
             e.world = p.getProperty("world", "");
             e.owner = p.getProperty("owner", "");
@@ -991,6 +1034,7 @@ public final class LiveHost {
         p.setProperty("updated", String.valueOf(e.updated));
         p.setProperty("final-only", String.valueOf(e.finalOnly));
         p.setProperty("slug", e.slug);
+        if (e.customSlug) p.setProperty("custom-slug", "true");
         if (!e.organizer.isEmpty()) p.setProperty("organizer", e.organizer);
         if (!e.world.isEmpty()) p.setProperty("world", e.world);
         if (!e.owner.isEmpty()) p.setProperty("owner", e.owner);

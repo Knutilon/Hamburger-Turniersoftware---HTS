@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.29.2 (02.01.2027)
+# Zwischenstand HTS 1.30.0 (02.01.2027)
 
 NEUE SITZUNG: Werkzeuge liegen seit 24.12.2026 im Ordner `werkzeuge/` (Anleitung und Checkliste: `werkzeuge/LIESMICH.md`,
 Einrichten: `werkzeuge/einrichten.sh`). Ältere Pfade weiter unten ($S/…, /home/claude/work/shot…) sind nur noch Verlauf.
@@ -8,6 +8,9 @@ Einrichten: `werkzeuge/einrichten.sh`). Ältere Pfade weiter unten ($S/…, /hom
 PFLICHT BEI JEDEM „KOMPILIEREN“ (Nutzer 18.11.2026):
 - SERVER NUR WENN UNBEDINGT NOTWENDIG (Nutzer 02.01.2027, dauerhaft): Server-Code nur ändern und Server-Paket nur ausliefern, wenn es
   ohne nicht geht.
+- HANDBUCH UND CDX NUR BEI HAUPTVERSIONEN (Nutzer 02.01.2027, dauerhaft, ersetzt alle älteren Handbuch-Regeln unten): beide Handbücher
+  und die Stücklisten nur bei 2.0.0, 3.0.0 … erstellen bzw. nachführen. Bis dahin jede Änderung, die ins Handbuch gehört, unter
+  „Handbuch-Nachträge“ notieren.
 - KURZE PRÜFUNG BEI KLEINEN ÄNDERUNGEN (Nutzer 02.01.2027, dauerhaft): Tests einmal, Bilder nur vom geänderten Fenster, kein Rundgang, keine
   zufällige Bedienung.
 - NUR PAKETE SCHICKEN (Nutzer 02.01.2027, dauerhaft): Windows, Linux, macOS und bei Server-Änderung das Server-Paket; keine Stücklisten
@@ -72,29 +75,12 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 - click-TT-Upload der Ergebnisdatei: Praxistest erfolgreich (Nutzer 15.11.2026); Einschränkung unter „Bekannte
   Grenzen“ in der Doku gestrichen (mit 1.1.0 ausgeliefert).
 
-## Feature-Sammlung für 1.30.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
-
-VERSION 1.30.0 statt 1.29.3 (Nutzer 02.01.2027), Pakete: Windows, Linux, macOS und Server. Wartet auf „kompilieren“.
+## Feature-Sammlung für 1.31.0 (für „kompilieren“ verfügbar – wird beim nächsten „kompilieren“ komplett umgesetzt)
 
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
-Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.29.x)
+Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.30.x)
 
-1. **Live-Seiten: Einzelansicht eines Spiels im Stil der Rundenkarten** (#311, Nutzer 02.01.2027: „1.29.3“, „nicht kompilieren“): LiveServer.matchPage
-   nach Entwurf S1 bis S3 im Design-Canvas (bestätigt, Nutzer 02.01.2027: „passt so“): Name/Verein, Sätze in Spalten, Satzstand groß, Gewinner grün; Tisch bzw. Stand
-   rechts oben. Nur der Server ist betroffen.
-2. **Live im Internet: Adresse von Hand ändern** (#312, Nutzer 02.01.2027: „umzug nicht weitere URL“): Knopf „Ändern“ neben „Kopieren“, nur der letzte
-   Teil der Adresse; die alte Adresse gilt danach nicht mehr, keine Weiterleitung, vorher Hinweis auf verteilte Links und gedruckte QR-Codes.
-   Attribut in der Turnierdatei; Publisher (Adresse über LiveSlug) und LiveHost (slug ~573, bySlug ~902) müssen es auswerten; belegte Adressen
-   lehnt der Server ab (kein Übernehmen fremder Adressen mit Ausrichter-Schlüssel). BRAUCHT HTS UND SERVER-UPDATE, deshalb 1.30.0 mit allen
-   vier Paketen.
-3. **Klassen, „Verfügbar“: standardmäßig nur die für die Klasse Gemeldeten** (#313, Nutzer 02.01.2027): ClassMembersPane, Menü „Anzeigen“ oben als
-   Auswahl (genau eine): „Nur für die Klasse Gemeldete“ (Vorgabe, samt Nachrückern), „Alle, die in die Klasse passen“, „Auch wer nicht in die
-   Klasse passt“. Klasse ganz ohne Meldungen: von selbst „Alle, die passen“. Suche weist auf Treffer außerhalb der Auswahl hin. Nur HTS.
-   Knopf „Anzeigen“ heißt dann „Filter“ (Nutzer 02.01.2027), auch „Filter (2 aktiv)“; Handbücher anpassen.
-4. **Fehlende Gemeldete bei „Teilnehmende fertig – Modus festlegen“ prüfen** (#314, Nutzer 02.01.2027: „NICHT bei Start der Klasse, wenn bereits
-   ausgelost wurde“): ClassMembersPane.modeBtn → Fenster mit zwei Namenslisten (angemeldet, aber nicht in der Klasse; noch nicht an- oder
-   abgemeldet), Knöpfe „Zurück“ / „Ohne sie fortfahren“ / „Angemeldete übernehmen und fortfahren“. In Tournament.attendanceProblem entfällt
-   openAttendance beim Start; pairProblem, laterIn und Vorgabe bleiben. Hinweis „noch nicht an- oder abgemeldet“ neben dem Knopf bleibt. Nur HTS.
+(leer)
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
@@ -151,8 +137,20 @@ NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weite
    Tablet/Handy, Dateien (.hts/XML/PDF) auf dem Gerät, Drucken. NICHT kompilieren bis „… kompilieren“.
 
 
+## Handbuch-Nachträge für 2.0.0 (Stand beider Handbücher: 1.29.2)
+
+- 1.30.0, Live im Internet: „Ändern“ neben „Kopieren“ – letzter Teil der Adresse, Umzug ohne Weiterleitung, „Auf Vorgabe zurücksetzen“; Server ab 1.30.0.
+- 1.30.0, Live-Seiten: Einzelansicht eines Spiels mit großem Ergebnis.
+- 1.30.0, Klassen: Menü „Filter“ statt „Anzeigen“ (Kapitel „Suche und Anzeigen“, Doppel), Vorgabe „Nur für die Klasse Gemeldete“, Hinweis auf weitere Treffer.
+- 1.30.0, Klassen: Abschnitt „Startsperre für importierte Klassen“ ersetzen – geprüft wird bei „Teilnehmende fertig – Modus festlegen“, nicht beim Start.
+
 ## Umgesetzt
 
+- 1.30.0 umgesetzt (02.01.2027, Nutzer: „kompilieren.“): #311 bis #314, alle vier Pakete. LiveServer.matchPage/matchSide (`.ms`); Live-Adresse:
+  Tournament.liveSlug (`live-slug`, Kopien erben sie nicht), LiveSlug.custom, Publisher.moveAddress, `POST /api/turniere/<ID>/adresse`
+  (409 belegt, 405 älterer Server), LiveHost.customSlug geht gleichen Vorgabe-Adressen vor, Publisher.setAddressSink setzt HTS zurück, wenn
+  der Server die Adresse nicht übernimmt; ClassMembersPane.Scope; Tournament.missingEntries und MissingEntriesDialog, attendanceProblem prüft
+  keine offenen Gemeldeten mehr, StartReport ohne attendanceOpen. Shot1300.
 - 1.29.2 umgesetzt (02.01.2027, Nutzer: „kompilieren“): #309 und #310, NUR SERVER-PAKET ausgeliefert; die Desktop-Pakete bleiben bei 1.29.1.
   LiveServer.classPicker (`nav.cs`, details/summary, unter 700 px statt `nav.chips.wide`, ab zwei Klassen); classBody: `table` blendet
   „Ergebnis“ aus, wenn Schweizer System/Badeni die einzige Phase ist, `p=e` zeigt dann die Tabelle. Nebenbei behoben: entrantDetail ohne Verein (NullPointerException im KO-Baum).

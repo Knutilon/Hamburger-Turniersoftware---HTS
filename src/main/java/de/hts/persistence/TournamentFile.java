@@ -107,7 +107,7 @@ public final class TournamentFile {
             if (root.hasAttribute(k)) m.put(k, root.getAttribute(k));
         }
         for (String k : List.of("cert-top", "cert-tab", "cert-asked", "cert-printed", "publish", "publish-abbrev",
-                "published-once", "turnierwelt", "flat", "cert-space", "cert-space-cm", "result-entry", "result-token", "live-full-names", "cert-name", "imported-at", "queue-mode", "organizer", "organizer-name", "end-date")) {
+                "published-once", "turnierwelt", "flat", "cert-space", "cert-space-cm", "result-entry", "result-token", "live-full-names", "live-slug", "cert-name", "imported-at", "queue-mode", "organizer", "organizer-name", "end-date")) {
             if (root.hasAttribute(k)) m.put(k, root.getAttribute(k));
         }
         if (!m.containsKey("model")) m.put("legacy", "true");         // Datei vor 0.35 → beim Laden umstellen
@@ -208,6 +208,7 @@ public final class TournamentFile {
             m.put("model", "35");                       // 0.35: Anwesenheit / „In der Klasse“ erst nach Übernahme
             m.put("checkin-token", t.getCheckinToken());
             if (t.isOnlineCheckin()) m.put("online-checkin", "true");                     // 1.9.0 (#164)
+            if (t.getLiveSlug() != null) m.put("live-slug", t.getLiveSlug());               // 1.30.0 (#312)
             if (t.isLiveFullNames()) m.put("live-full-names", "true");                   // 1.29.1 (#308)
             if (t.isResultEntry()) m.put("result-entry", "true");                         // 1.20.0 (#228)
             if (t.hasResultToken()) m.put("result-token", t.getResultToken());
@@ -303,6 +304,7 @@ public final class TournamentFile {
                     // ungültige Uhrzeit: keine Online-Anmeldung
                 }
                 t.restoreCheckin("true".equals(folders.get("online-checkin")), until, folders.get("checkin-token"));
+                t.restoreLiveSlug(de.hts.web.LiveSlug.custom(folders.get("live-slug")));                // 1.30.0 (#312)
                 t.restoreLiveFullNames("true".equals(folders.get("live-full-names")));                  // 1.29.1 (#308)
                 t.restoreResultEntry("true".equals(folders.get("result-entry")), folders.get("result-token"));   // 1.20.0 (#228)
                 if (folders.get("online-marks") != null) {

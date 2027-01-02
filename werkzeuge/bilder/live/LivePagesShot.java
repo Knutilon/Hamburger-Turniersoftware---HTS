@@ -108,6 +108,14 @@ public class LivePagesShot {
         cp.setAccessible(true);
         tp.setAccessible(true);
         for (Object[] p : pages) Files.writeString(out.resolve(p[0] + ".html"), (String) cp.invoke(v, p[2], p[3]));
+        // 1.30.0 (#311): Einzelansicht – beendet mit vier bzw. fünf Sätzen, läuft am Tisch, KO-Spiel
+        var mp = LiveServer.class.getDeclaredMethod("matchPage", String.class, int.class, int.class);
+        mp.setAccessible(true);
+        PlayingClass hc = s.findClass("Herren C Einzel").orElseThrow(), mk = s.findClass("Mädchen 15 Einzel").orElseThrow();
+        int fertig = s.matchesOf(hc).stream().filter(m -> m.getPoints().size() == 4).findFirst().orElseThrow().getNumber();
+        int laeuft = s.matchesOf(mk).stream().filter(m -> m.getStatus().atTable()).findFirst().orElse(s.matchesOf(mk).get(0)).getNumber();
+        Files.writeString(out.resolve("spiel-fertig.html"), (String) mp.invoke(v, "Herren_C_Einzel", 1, fertig));
+        Files.writeString(out.resolve("spiel-offen.html"), (String) mp.invoke(v, "Mädchen_15_Einzel", 1, laeuft));
         Files.writeString(out.resolve("tische.html"), (String) tp.invoke(v, false));
         Files.writeString(out.resolve("klassen.html"), (String) tp.invoke(v, true));
         anmeldung(out, true);

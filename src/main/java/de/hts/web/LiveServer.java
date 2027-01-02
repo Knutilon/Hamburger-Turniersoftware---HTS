@@ -384,6 +384,16 @@ public final class LiveServer {
             @media(min-width:700px){nav.chips{flex-wrap:wrap;overflow:visible}}
             .th1 nav.chips{max-width:1200px;gap:8px;padding:12px 0 0}.th1 nav.chips a{padding:8px 15px;font-size:14px;font-weight:600}.th1 nav.chips a.on.dot::before{background:#fff}
             @media(max-width:699px){.th1 .ti{flex-basis:calc(100% - 60px)}.th1 .sbox{order:3;flex:1 1 100%;max-width:none}.th1 .stp{padding:0;background:none;color:#5f6874;font-weight:400;margin-left:58px;margin-top:-10px}.th1 .stp::before{display:none}.th1 .bk{align-self:flex-start}.th1.nh .stp{margin-left:0}}
+            .ms{--l:#e4e6ea;--m:#5f6874;--w:#d5f2e4;--wm:#3f5f51;--g:#125c40;--t:#eceef1;--tc:#3d4752;max-width:820px;margin:10px 0 14px}.ms .tag.r{background:#d5f2e4;color:#125c40}
+            .ms .mh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px 12px;border-bottom:1px solid var(--l)}.ms .mh b{font-size:20px;display:block}.ms .mh small{font-size:14px;color:var(--m)}
+            .ms .tag{flex:none;padding:5px 14px;border-radius:999px;font-size:14px;font-weight:700;background:var(--t);color:var(--tc)}.ms .mg{display:grid;gap:6px;padding:10px 12px 14px}
+            .ms .rw{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n),44px) 62px;align-items:center;padding:10px 8px;border-radius:10px}.ms[style="--n:0"] .rw{grid-template-columns:minmax(0,1fr) auto}
+            .ms .rw.hd1{padding-top:2px;padding-bottom:0;font-size:12px;color:var(--m)}.ms .rw span,.ms .rw i,.ms .rw em,.ms .rw strong{text-align:right;font-style:normal;font-variant-numeric:tabular-nums}
+            .ms .rw .n{min-width:0;overflow-wrap:anywhere}.ms .rw .n b{display:block;font-size:20px;line-height:26px;font-weight:600}.ms .rw .n small{display:block;font-size:14px;color:var(--m)}
+            .ms .rw i,.ms .rw em{font-size:20px}.ms .rw i{color:var(--m)}.ms .rw em{font-weight:700}.ms .rw strong{font-size:32px;line-height:36px}
+            .ms .rw.w{background:var(--w)}.ms .rw.w .n b{font-weight:700}.ms .rw.w strong{color:var(--g)}.ms .rw.w .n small,.ms .rw.w i{color:var(--wm)}
+            @media(max-width:559px){.ms .mh{padding:14px 16px 10px}.ms .mg{padding:8px 8px 12px}.ms .rw{grid-template-columns:minmax(0,1fr) repeat(var(--n),26px) 46px;padding:9px 8px}.ms.lg .rw{grid-template-columns:minmax(0,1fr) repeat(var(--n),22px) 40px}
+            .ms .rw .n b{font-size:17px;line-height:22px}.ms .rw .n small{font-size:13px}.ms .rw i,.ms .rw em{font-size:16px}.ms.lg .rw i,.ms.lg .rw em{font-size:14px}.ms .rw strong{font-size:26px}}
             .cs{display:none}@media(max-width:699px){nav.chips.wide{display:none}.cs{display:flex;align-items:flex-start;gap:8px;padding:12px 0 0;position:relative}}
             .cs a,.cs summary{box-sizing:border-box;min-height:42px;display:flex;align-items:center;font-size:15px;font-weight:600;color:#1f2933;text-decoration:none}
             .cs>a,.cs summary{border:1px solid #d0d5db;border-radius:21px;padding:8px 16px;background:#fff}.cs>a{flex:none}.cs>a.on,.cs .on>summary{background:#187250;border-color:#187250;color:#fff}.cs>a.on.dot::before{background:#fff}
@@ -438,6 +448,7 @@ public final class LiveServer {
             header{background:#1f252c;border-bottom-color:#2f9a72}header .brand{color:#e3e8ec}header .brand small,header .sub{color:#a3adb8}header .org span{color:#a3adb8}
             .sbox input,input[type=search],select{background:#262d35;border-color:#46505b;color:#e3e8ec}
             nav.chips a{background:#1f252c;border-color:#46505b;color:#e3e8ec}nav.chips a.on{background:#187250;border-color:#187250;color:#fff}
+            .ms{--l:#3a424c;--m:#a3adb8;--w:#1f4a38;--wm:#b9d3c7;--g:#8fe3c9;--t:#2f3740;--tc:#d5dce3}.ms .tag.r{background:#173d30;color:#9fe5c7}
             .cs>a,.cs summary,.cs details>div{background:#1f252c;border-color:#46505b}.cs a,.cs summary{color:#e3e8ec}.cs>a.on,.cs .on>summary{background:#187250;border-color:#187250;color:#fff}.cs details>div a.on{background:#173d30;color:#9fe5c7}
             h3{color:#a3adb8}.tabs{background:#1f252c;border-bottom-color:#3a424c}.tabs a{color:#a3adb8}.tabs a small{color:#8a95a1}.tabs a.on{color:#f3f5f7}
             .card,.tile,.km,.pp{background:#1f252c;border-color:#3a424c}.bar{background:#2a3139}
@@ -1571,45 +1582,50 @@ public final class LiveServer {
             return page("Spiel nicht gefunden", root.getName(), "<a class=\"back\" href=\"" + back + "\">" + backText + "</a><h2>Spiel nicht gefunden</h2>"
                     + "<p>Spiel " + nr + " gibt es in dieser Klasse (nicht mehr) – vielleicht wurde neu ausgelost.</p>", true, true);
         }
-        String a = t.entrantName(m, m.getA()), bb = t.entrantName(m, m.getB());
-        String w = m.winner();
-        String chip = switch (m.getStatus()) {
-            case ACTIVE, PAUSED -> "<span class=\"chip run\">laufend</span>";
-            case QUEUED -> m.isDeferred() ? "<span class=\"chip queue\">zurückgestellt</span>" 
-                    : isLater(m) ? "<span class=\"chip\">geplant</span>" : "<span class=\"chip queue\">eingereiht</span>";
-            case DONE -> "<span class=\"chip done\">beendet</span>";
-            case CANCELLED -> "<span class=\"chip\">nicht gespielt</span>";
-            default -> "<span class=\"chip\">geplant</span>";
+        boolean atTable = m.getTable() != null && m.getStatus() != MatchStatus.DONE;
+        String tag = atTable ? "<span class=\"tag r\">" + esc(t.tableName(m.getTable())) + "</span>" : switch (m.getStatus()) {
+            case ACTIVE, PAUSED -> "<span class=\"tag r\">laufend</span>";
+            case QUEUED -> m.isDeferred() ? "<span class=\"tag\">zurückgestellt</span>"
+                    : isLater(m) ? "<span class=\"tag\">geplant</span>" : "<span class=\"tag\">eingereiht</span>";
+            case DONE -> "<span class=\"tag\">beendet</span>";
+            case CANCELLED -> "<span class=\"tag\">nicht gespielt</span>";
+            default -> "<span class=\"tag\">geplant</span>";
         };
+        // 1.30.0 (#311): wie die Rundenkarten, nur größer – je Seite eine Zeile mit Sätzen und Satzstand
+        boolean done = m.getStatus() == MatchStatus.DONE;
+        int n = done && (m.getRetired() == 0 || m.hasPlayedSets()) ? m.getPoints().size() : 0;
         StringBuilder b = new StringBuilder("<a class=\"back\" href=\"").append(back).append("\">").append(backText).append("</a>");
-        b.append("<div class=\"card\"><div class=\"row\"><b class=\"big\">Spiel ").append(m.getNumber()).append("</b>").append(chip).append("</div>")
-                .append("<div class=\"muted\">").append(esc(className(m))).append(" · ").append(esc(m.getStage()));
-        if (m.getTable() != null && m.getStatus() != MatchStatus.DONE) b.append(" · ").append(esc(t.tableName(m.getTable())));
-        b.append("</div><table class=\"vs\">");
-        b.append(sideRow(m, m.getA(), a, w));
-        b.append(sideRow(m, m.getB(), bb, w));
-        b.append("</table>");
-        if (m.getStatus() == MatchStatus.DONE) {
-            b.append("<div class=\"row\" style=\"margin-top:6px\"><span class=\"muted\">Ergebnis</span><span class=\"chip res\">")
-                    .append(esc(m.getResultText())).append("</span></div>");
-            if (!m.getSetsText().isEmpty()) b.append("<div class=\"muted\" style=\"text-align:right\">Sätze ").append(esc(m.getSetsText())).append("</div>");
+        b.append("<section class=\"gc ms").append(n > 5 ? " lg" : "").append("\" style=\"--n:").append(n).append("\"><div class=\"mh\"><div><b>Spiel ").append(m.getNumber())
+                .append("</b><small>").append(esc(className(m))).append(" · ").append(esc(m.getStage())).append("</small></div>").append(tag).append("</div><div class=\"mg\">");
+        if (done) {
+            b.append("<div class=\"rw hd1\"><span></span>");
+            for (int i = 1; i <= n; i++) b.append("<span>").append(i).append("</span>");
+            b.append("<span>Sätze</span></div>");
         }
-        b.append("</div><a class=\"btn light\" href=\"#\" data-share=\"1\">Link kopieren</a>");
+        b.append(matchSide(m, 1, n)).append(matchSide(m, 2, n)).append("</div></section><a class=\"btn light\" href=\"#\" data-share=\"1\">Link kopieren</a>");
         return page("Spiel " + m.getNumber() + " – " + root.getName(), root.getName(), b.toString(), true, true);
     }
 
-    private String sideRow(Match m, String id, String name, String winner) {
-        if (id == null || name == null) return "<tr><td class=\"nm muted\">noch offen</td></tr>";
-        String origin = origin(m, id);
-        String detail = null;
-        PlayingClass c = t.findClass(m.getClassName()).orElse(null);
-        if (c != null) {
-            detail = t.entrantsOf(c).stream().filter(e -> e.id().equals(id)).map(Entrant::detail).filter(java.util.Objects::nonNull).findFirst().orElse(null);
+    private String matchSide(Match m, int side, int n) {
+        String id = side == 1 ? m.getA() : m.getB(), name = t.entrantName(m, id);
+        if (id == null || name == null) return "<div class=\"rw\"><div class=\"n\"><small>noch offen</small></div></div>";
+        boolean done = m.getStatus() == MatchStatus.DONE, won = done && id.equals(m.winner());
+        String origin = origin(m, id), detail = entrantDetail(m, id);
+        StringBuilder b = new StringBuilder("<div class=\"rw").append(won ? " w" : "").append("\"><div class=\"n\">");
+        if (origin != null) b.append("<small>").append(esc(origin)).append("</small>");
+        b.append("<b>").append(esc(name)).append("</b>");
+        if (detail != null && !detail.isBlank()) b.append("<small>").append(esc(detail)).append("</small>");
+        if (done && m.getRetired() == side) b.append("<small class=\"rt1\">").append(m.isNoShow() ? "nicht angetreten" : m.hasPlayedSets() ? "Aufgabe" : "kampflos").append("</small>");
+        b.append("</div>");
+        if (done) {
+            if (n > 0) for (int[] p : m.getPoints()) {
+                int mine = p[side - 1], other = p[2 - side];
+                b.append(mine > other ? "<em>" + mine + "</em>" : "<i>" + mine + "</i>");
+            }
+            Integer sets = side == 1 ? m.getSetsA() : m.getSetsB();
+            b.append("<strong>").append(m.isVoided() || sets == null ? "–" : sets).append("</strong>");
         }
-        if (detail == null) detail = t.getPlayers().stream().filter(p -> p.getId().equals(id)).map(Player::getClubName).filter(java.util.Objects::nonNull).findFirst().orElse(null);
-        boolean win = id.equals(winner);
-        return "<tr><td class=\"nm" + (win ? " win" : "") + "\">" + (origin == null ? "" : "<span class=\"muted\">" + esc(origin) + "</span> ")
-                + esc(name) + (detail == null || detail.isBlank() ? "" : "<div class=\"muted\">" + esc(detail) + "</div>") + "</td></tr>";
+        return b.append("</div>").toString();
     }
 
     // --- 1.9.0 (#164): Online-Anmeldung am Turniertag ----------------------------------------------
