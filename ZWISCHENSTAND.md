@@ -81,9 +81,9 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 4. **Präsentation, Schweizer System/Badeni: laufende Runde sofort zeigen** (#306, Nutzer 02.01.2027: „sobald ein Spiel eingetragen wurde, wird es
    direkt auf der Tabellenansicht angezeigt“): SwissBoard.lastRound → laufende Runde, sobald ein Ergebnis da ist (gespielte oben, offene
    mit Tisch darunter, Freilos am Ende); vorher die vorige Runde. Live-Server kann das seit 1.28.1, KEIN Server-Update.
-5. **Teilnehmende: Markierte exportieren** (#307, Nutzer 02.01.2027): in der Aktionsleiste der Markierten „Markierte exportieren“ als CSV (Spalten
-   wie die CSV-Vorlage) oder PDF-Liste, ALLE Markierten, egal ob offen, angemeldet, später oder abgemeldet (Nutzer: „nicht nur die angemeldeten“), in Tabellenreihenfolge, mit Klassen und Anmeldestand. Formate sind
-   mein VORSCHLAG.
+5. **Teilnehmende: Markierte als PDF drucken** (#307, Nutzer 02.01.2027: „exportieren war der falsche Begriff, als PDF druckbar machen“, KEINE
+   CSV): in der Aktionsleiste der Markierten „Markierte als PDF / Drucken“; ALLE Markierten, egal ob offen, angemeldet, später oder
+   abgemeldet, in Tabellenreihenfolge mit Verein, Jahrgang, Geschlecht, TTR, Klassen, Anmeldestand; Kopf wie die anderen PDFs.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
