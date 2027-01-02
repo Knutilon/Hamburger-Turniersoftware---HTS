@@ -78,7 +78,7 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    Kürzen senden, ABER weiter mit den fertigen Ergebnissen (ShownResults, write(out, Content, copy)). Nach dem Umschalten sofort neu senden.
    Attribut in der Turnierdatei, Text auf der Karte (Zeile ~823), Handbuch (Zeile 995), docs/LIVE-SERVER-ANLEITUNG.md und
    WEBSERVER-PROTOKOLL.md anpassen. Einzel ohne Server-Update. Doppel bleiben gekürzt (kürzt der Server selbst,
-   Entrant.shortName; Nutzer 02.01.2027: „einzel reicht erstmal“), KEIN Server-Update. Entwurf R1/R2 im Design-Canvas (Schalter auf der Karte „Dieses Turnier veröffentlichen“, Hinweis bei „ein“), noch zu bestätigen.
+   Entrant.shortName; Nutzer 02.01.2027: „einzel reicht erstmal“), KEIN Server-Update. Entwurf R1 bis R5 im Design-Canvas (R3/R4 Live-Seite Schweizer System) (Schalter auf der Karte „Dieses Turnier veröffentlichen“, Hinweis bei „ein“), noch zu bestätigen.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
