@@ -384,6 +384,13 @@ public final class LiveServer {
             @media(min-width:700px){nav.chips{flex-wrap:wrap;overflow:visible}}
             .th1 nav.chips{max-width:1200px;gap:8px;padding:12px 0 0}.th1 nav.chips a{padding:8px 15px;font-size:14px;font-weight:600}.th1 nav.chips a.on.dot::before{background:#fff}
             @media(max-width:699px){.th1 .ti{flex-basis:calc(100% - 60px)}.th1 .sbox{order:3;flex:1 1 100%;max-width:none}.th1 .stp{padding:0;background:none;color:#5f6874;font-weight:400;margin-left:58px;margin-top:-10px}.th1 .stp::before{display:none}.th1 .bk{align-self:flex-start}.th1.nh .stp{margin-left:0}}
+            .cs{display:none}@media(max-width:699px){nav.chips.wide{display:none}.cs{display:flex;align-items:flex-start;gap:8px;padding:12px 0 0;position:relative}}
+            .cs a,.cs summary{box-sizing:border-box;min-height:42px;display:flex;align-items:center;font-size:15px;font-weight:600;color:#1f2933;text-decoration:none}
+            .cs>a,.cs summary{border:1px solid #d0d5db;border-radius:21px;padding:8px 16px;background:#fff}.cs>a{flex:none}.cs>a.on,.cs .on>summary{background:#187250;border-color:#187250;color:#fff}.cs>a.on.dot::before{background:#fff}
+            .cs details{flex:1;min-width:0}.cs summary{cursor:pointer;list-style:none;justify-content:space-between;gap:10px;overflow-wrap:anywhere}.cs summary::-webkit-details-marker{display:none}
+            .cs summary::after{content:"";flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.cs details[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+            .cs details>div{position:absolute;left:0;right:0;top:100%;margin-top:6px;z-index:30;max-height:60vh;overflow-y:auto;background:#fff;border:1px solid #d0d5db;border-radius:14px;box-shadow:0 10px 28px rgba(20,30,40,.22);padding:6px}
+            .cs details>div a{padding:9px 12px;border-radius:9px;overflow-wrap:anywhere}.cs details>div a.on{background:#e2f6ed;color:#125c40}
             .hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:6px 0 12px}.hd .rt{color:#5f6874;font-size:14px}
             .hd .rt.adv::before{content:"";display:inline-block;width:3px;height:13px;background:#1fb574;margin-right:7px;vertical-align:-2px}
             .seg{display:inline-flex;max-width:100%;overflow-x:auto;scrollbar-width:none;background:#ececee;border-radius:999px;padding:3px}
@@ -431,6 +438,7 @@ public final class LiveServer {
             header{background:#1f252c;border-bottom-color:#2f9a72}header .brand{color:#e3e8ec}header .brand small,header .sub{color:#a3adb8}header .org span{color:#a3adb8}
             .sbox input,input[type=search],select{background:#262d35;border-color:#46505b;color:#e3e8ec}
             nav.chips a{background:#1f252c;border-color:#46505b;color:#e3e8ec}nav.chips a.on{background:#187250;border-color:#187250;color:#fff}
+            .cs>a,.cs summary,.cs details>div{background:#1f252c;border-color:#46505b}.cs a,.cs summary{color:#e3e8ec}.cs>a.on,.cs .on>summary{background:#187250;border-color:#187250;color:#fff}.cs details>div a.on{background:#173d30;color:#9fe5c7}
             h3{color:#a3adb8}.tabs{background:#1f252c;border-bottom-color:#3a424c}.tabs a{color:#a3adb8}.tabs a small{color:#8a95a1}.tabs a.on{color:#f3f5f7}
             .card,.tile,.km,.pp{background:#1f252c;border-color:#3a424c}.bar{background:#2a3139}
             .muted,th,.km .meta,.km .fl,.km .s small,.km .sc i,.pre td small,.pp small,.pp .pn,footer.src,footer.src a{color:#a3adb8}
@@ -458,6 +466,8 @@ public final class LiveServer {
             <script>(function(){var s={},view='tree';
             (function(){var c=document.querySelector('nav.chips'),o=c&&c.querySelector('.on');
             if(o)c.scrollLeft+=o.getBoundingClientRect().left-c.getBoundingClientRect().left-(c.clientWidth-o.offsetWidth)/2;})();
+            (function(){var d=document.querySelector('.cs details');if(!d)return;document.addEventListener('click',function(e){if(!d.contains(e.target))d.open=false;});
+            document.addEventListener('keydown',function(e){if(e.key==='Escape'&&d.open){d.open=false;d.querySelector('summary').focus();}});})();
             function ap(){document.querySelectorAll('.tile[data-key]').forEach(function(t){var v=s[t.dataset.key]||0;
             t.classList.toggle('open',v>=1);t.classList.toggle('games',v>=2);var b=t.querySelector('.gm');if(b)b.textContent=v>=2?'Spiele ausblenden':b.dataset.l;});
             document.querySelectorAll('.gc[data-key]').forEach(function(t){t.classList.toggle('games',!!s[t.dataset.key]);var b=t.querySelector('.gf button');if(b)b.setAttribute('aria-expanded',s[t.dataset.key]?'true':'false');});
@@ -560,19 +570,34 @@ public final class LiveServer {
         h.append("<span class=\"stp dot\" id=\"stamp\">").append(standText(stampSource.getAsLong(),
                 t.isTournamentDay(java.time.LocalDate.now(HM.getZone())) ? java.time.LocalDate.now(HM.getZone()) : null)).append("</span></div>");
         if (nav) {
-            h.append("<nav class=\"chips\">");
+            boolean pick = t.rootClasses().size() > 1;
+            h.append(pick ? "<nav class=\"chips wide\">" : "<nav class=\"chips\">");
             if (!finalOnly) h.append("<a href=\"/live/tische\"").append("tische".equals(active) ? " class=\"dot on\"" : " class=\"dot\"").append(">Tische</a>");
             for (PlayingClass c : t.rootClasses()) {
                 h.append("<a href=\"/live/").append(finalOnly ? "ergebnis" : "klasse").append("?k=").append(enc(c.getName())).append("\"")
                         .append(c.getName().equals(active) ? " class=\"on\"" : "").append(">").append(esc(c.getName())).append("</a>");
             }
             h.append("</nav>");
+            if (pick) h.append(classPicker(active));
         }
         h.append("</header><div id=\"sr\"></div><main id=\"live\">").append(body).append("</main>").append(extraFooter).append(SOURCE_FOOTER)
                 .append(TILE_JS).append(SHARE_JS);
         if (nav && !finalOnly) h.append(SEARCH_JS);
         if (refresh) h.append(REFRESH_JS);
         return rebase(h.append("</body></html>").toString());
+    }
+
+    /** 1.29.2 (#309): am Handy „Tische“ und ein Auswahlfeld statt der Knopfreihe; geht auch ohne JavaScript. */
+    private String classPicker(String active) {
+        StringBuilder b = new StringBuilder("<nav class=\"cs\" aria-label=\"Tische und Klassen\">");
+        if (!finalOnly) b.append("<a class=\"").append("tische".equals(active) ? "dot on" : "dot").append("\" href=\"/live/tische\">Tische</a>");
+        boolean chosen = active != null && t.rootClasses().stream().anyMatch(c -> c.getName().equals(active));
+        b.append("<details").append(chosen ? " class=\"on\"" : "").append("><summary>").append(chosen ? esc(active) : "Klassen auswählen").append("</summary><div>");
+        for (PlayingClass c : t.rootClasses()) {
+            b.append("<a href=\"/live/").append(finalOnly ? "ergebnis" : "klasse").append("?k=").append(enc(c.getName())).append("\"")
+                    .append(c.getName().equals(active) ? " class=\"on\" aria-current=\"page\"" : "").append(">").append(esc(c.getName())).append("</a>");
+        }
+        return b.append("</div></details></nav>").toString();
     }
 
     // --- Live-Anzeige ----------------------------------------------------------------------------
@@ -823,7 +848,9 @@ public final class LiveServer {
     private String classBody(PlayingClass root, String tab) {
         List<PlayingClass> phases = t.phasesOf(root).stream().filter(PlayingClass::isDrawn).toList();
         int sel = -1;
-        boolean result = "e".equals(tab) || finalOnly;
+        // 1.29.2 (#310): Schweizer System und Badeni als einzige Phase – die Tabelle ist schon das Ergebnis
+        boolean table = !finalOnly && phases.size() == 1 && t.phasesOf(root).size() == 1 && phases.get(0).getMode() == TournamentMode.SWISS;
+        boolean result = "e".equals(tab) && !table || finalOnly;
         if (!result) {
             try {
                 sel = tab == null ? -1 : Integer.parseInt(tab) - 1;
@@ -851,8 +878,8 @@ public final class LiveServer {
                         .append(">").append(esc(phaseName(phases, i))).append("</a>");
             }
         }
-        b.append("<a href=\"").append(base).append("&amp;p=e\"").append(result ? " class=\"on\"" : "").append(">")
-                .append("Ergebnis</a></div>").append(result ? "<span class=\"rt\">" + (root.isFinished() ? "Endergebnis" : "Zwischenstand") + "</span>"
+        if (!table) b.append("<a href=\"").append(base).append("&amp;p=e\"").append(result ? " class=\"on\"" : "").append(">Ergebnis</a>");
+        b.append("</div>").append(result ? "<span class=\"rt\">" + (root.isFinished() ? "Endergebnis" : "Zwischenstand") + "</span>"
                 : sel < 0 ? "" : phaseRight(phases.get(sel))).append("</div>");
         if (result) {
             b.append(resultBody(root));
@@ -1231,7 +1258,7 @@ public final class LiveServer {
             String d = t.entrantsOf(c).stream().filter(e -> e.id().equals(id)).map(Entrant::detail).filter(java.util.Objects::nonNull).findFirst().orElse(null);
             if (d != null) return d;
         }
-        return t.getPlayers().stream().filter(p -> p.getId().equals(id)).map(Player::getClubName).findFirst().orElse(null);
+        return t.getPlayers().stream().filter(p -> p.getId().equals(id)).map(Player::getClubName).filter(java.util.Objects::nonNull).findFirst().orElse(null);
     }
 
     /** 1.9.0 (#161): Karte „Freigestellt“ über den Gruppen (S1 … S4, direkt in der KO-Runde). */
@@ -1579,7 +1606,7 @@ public final class LiveServer {
         if (c != null) {
             detail = t.entrantsOf(c).stream().filter(e -> e.id().equals(id)).map(Entrant::detail).filter(java.util.Objects::nonNull).findFirst().orElse(null);
         }
-        if (detail == null) detail = t.getPlayers().stream().filter(p -> p.getId().equals(id)).map(Player::getClubName).findFirst().orElse(null);
+        if (detail == null) detail = t.getPlayers().stream().filter(p -> p.getId().equals(id)).map(Player::getClubName).filter(java.util.Objects::nonNull).findFirst().orElse(null);
         boolean win = id.equals(winner);
         return "<tr><td class=\"nm" + (win ? " win" : "") + "\">" + (origin == null ? "" : "<span class=\"muted\">" + esc(origin) + "</span> ")
                 + esc(name) + (detail == null || detail.isBlank() ? "" : "<div class=\"muted\">" + esc(detail) + "</div>") + "</td></tr>";

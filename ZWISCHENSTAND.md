@@ -1,4 +1,4 @@
-# Zwischenstand HTS 1.29.1 (02.01.2027)
+# Zwischenstand HTS 1.29.2 (02.01.2027)
 
 NEUE SITZUNG: Werkzeuge liegen seit 24.12.2026 im Ordner `werkzeuge/` (Anleitung und Checkliste: `werkzeuge/LIESMICH.md`,
 Einrichten: `werkzeuge/einrichten.sh`). Ältere Pfade weiter unten ($S/…, /home/claude/work/shot…) sind nur noch Verlauf.
@@ -75,15 +75,7 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
 Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.29.x)
 
-1. **Live-Seiten am Handy: Klassenauswahl als Dropdown** (#309, Nutzer 02.01.2027: „eventuell ist ein Dropdown besser“): unter 700 px statt der
-   wischbaren `nav.chips` ein Auswahlfeld mit der gewählten Klasse, „Tische“ daneben; Rechner/Tablet unverändert (Umbruch seit 1.28.2).
-   Ist keine Klasse gewählt (z. B. Seite
-   „Tische“), steht im Feld „Klassen auswählen“ (Nutzer 02.01.2027). BRAUCHT SERVER-UPDATE.
-2. **Live-Seiten: Reiter „Ergebnis“ im Schweizer System und nach Badeni entfernen** (#310, Nutzer 02.01.2027): LiveServer.classBody, nur wenn
-   die Klasse genau diese eine Phase hat; `p=e` zeigt dann die Tabelle; `finalOnly` unverändert.
-
-   #309 und #310 betreffen nur de.hts.web: NUR SERVER-PAKET ausliefern (wie 1.28.2; Nutzer: „wenn ein reines Server-Script für beides reicht,
-   nehme ich das“), Version 1.29.2. Wartet auf „kompilieren“.
+(leer)
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
@@ -142,6 +134,9 @@ NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weite
 
 ## Umgesetzt
 
+- 1.29.2 umgesetzt (02.01.2027, Nutzer: „kompilieren“): #309 und #310, NUR SERVER-PAKET ausgeliefert; die Desktop-Pakete bleiben bei 1.29.1.
+  LiveServer.classPicker (`nav.cs`, details/summary, unter 700 px statt `nav.chips.wide`, ab zwei Klassen); classBody: `table` blendet
+  „Ergebnis“ aus, wenn Schweizer System/Badeni die einzige Phase ist, `p=e` zeigt dann die Tabelle. Nebenbei behoben: entrantDetail ohne Verein (NullPointerException im KO-Baum).
 - 1.29.1 umgesetzt (02.01.2027, Nutzer: „308 kompilieren für 1.29.1“): #308, KEIN Server-Paket. Tournament.liveFullNames (Attribut
   `live-full-names`, Kopien erben es nicht), TournamentFile.forLiveServer (früher abbreviateFirstNames) kürzt nur noch ohne den Schalter;
   WorkspaceView.fullNames. Doppel kürzt weiterhin der Server (Entrant.shortName). Shot1291.

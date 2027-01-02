@@ -6,7 +6,7 @@
 
 # HTS – Hamburger Turniersoftware: Handbuch
 
-Stand: Programmversion **1.29.1**
+Stand: Programmversion **1.29.2**
 
 ## 1. Überblick
 
@@ -1020,7 +1020,7 @@ Ist das Ergebnis eingetragen, zeigt der Link nur noch das Ergebnis. Wird die Erg
 - Oben der Pfeil zurück zu allen Turnieren, Turniername mit Turniertag, Ausrichter (mit Logo) und ggf. **zur Turnierwelt**, ein **Suchfeld** (Vor-/Nachname oder Verein über alle Klassen) und der Stand („Stand 04.12., 18:22 Uhr“, am Turniertag „Stand heute, 18:22 Uhr“).
 - Darunter der Knopf **Tische** und je Klasse ein Knopf.
 - **Tische** zeigt mit dem Umschalter **Nach Tischen** je Tisch eine Zeile (Nummer, beide Seiten mit Verein, Klasse und Runde; freie Tische grau), darunter **Als Nächstes** in der Reihenfolge der Warteschlange. **Nach Klassen** zeigt je Klasse den Fortschritt, die laufenden Spiele mit Tisch, das nächste Spiel und das letzte Ergebnis.
-- **Je Klasse** ein Umschalter mit den Phasen („Gruppen“, „KO-Runde“ usw.; die laufende ist vorgewählt) und **Ergebnis** (Zwischenstand bzw. Endergebnis).
+- **Je Klasse** ein Umschalter mit den Phasen („Gruppen“, „KO-Runde“ usw.; die laufende ist vorgewählt) und **Ergebnis** (Zwischenstand bzw. Endergebnis). Im Schweizer System und nach Badeni entfällt „Ergebnis“, weil die Tabelle schon das Endergebnis ist; es bleibt nur, wenn danach noch eine Phase folgt. Die Klasse wählt man oben: am Rechner und Tablet über die Knöpfe, auf dem Handy im Auswahlfeld „Klassen auswählen“ neben „Tische“.
 - **Vor der Auslosung** zeigt eine Einzelklasse die gemeldeten Teilnehmenden nach QTTR mit Verein, eine Doppelklasse die feststehenden Paarungen mit TTR beider und Durchschnitt. Ohne Klassen steht dort „Klassen werden angelegt“, in einer leeren Klasse „Teilnehmende werden angelegt“.
 - **Gruppen** erscheinen als Karten mit der ganzen Tabelle (Platz, Name, Verein, Spiele, Sätze). Wer weiterkommt, hat eine grüne Kante, sobald die nächste Phase feststeht. Unten steht das laufende Spiel mit Tisch; **Spiele** klappt alle Spiele der Gruppe auf. Freigestellte stehen darüber in der Zeile **Direkt in der KO-Runde**. Im **Schweizer System** und nach **Badeni** steht links die ganze Tabelle, rechts stehen die Ergebnisse aller Runden mit allen Sätzen: die neueste Runde oben, der Gewinner grün, das Freilos am Ende der Runde. Laufende Spiele zeigen ihren Tisch. Auf dem Handy stehen die Runden unter der Tabelle.
 - **KO-Phasen** erscheinen als **KO-Baum** (waagerecht wischbar) oder als Liste (Umschalter **Baum | Liste**). Die Gewinnerseite ist grün hinterlegt, jeder Satz steht einzeln; der Rundentitel zeigt den Stand („2 laufen“, „offen“). Offene Plätze heißen „Gewinner Spiel n“, Freilose sind eine schmale graue Zeile, ein fehlendes Spiel in einer späteren Runde steht als „ohne Spiel“ da.

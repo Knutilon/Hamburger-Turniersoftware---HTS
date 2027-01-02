@@ -25,6 +25,14 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ```
 
+## Neu in 1.29.2 (nur Live-Server)
+
+- **Live-Seiten am Handy:** Die Klasse wählt man in einem Auswahlfeld („Klassen auswählen“) neben „Tische“ statt in einer Knopfreihe zum
+  Wischen. Lange Klassennamen stehen vollständig da. Am Rechner und Tablet bleiben die Knöpfe.
+- **Schweizer System und Badeni:** Der Reiter „Ergebnis“ entfällt auf den Live-Seiten, weil die Tabelle schon das Endergebnis ist.
+- **Behoben:** Die Live-Seite einer KO-Runde ließ sich nicht öffnen, wenn jemand ohne Verein mitspielte.
+- Das Programm HTS ist gegenüber 1.29.1 unverändert; es genügt, den Live-Server zu aktualisieren.
+
 ## Neu in 1.29.1
 
 - **Live im Internet – Vornamen ausschreiben:** Neuer Schalter je Turnier auf der Karte „Dieses Turnier veröffentlichen“. Eingeschaltet
