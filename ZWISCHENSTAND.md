@@ -89,6 +89,10 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
    Auswahl (genau eine): „Nur für die Klasse Gemeldete“ (Vorgabe, samt Nachrückern), „Alle, die in die Klasse passen“, „Auch wer nicht in die
    Klasse passt“. Klasse ganz ohne Meldungen: von selbst „Alle, die passen“. Suche weist auf Treffer außerhalb der Auswahl hin. Nur HTS.
    Knopf „Anzeigen“ heißt dann „Filter“ (Nutzer 02.01.2027), auch „Filter (2 aktiv)“; Handbücher anpassen.
+4. **Fehlende Gemeldete bei „Teilnehmende fertig – Modus festlegen“ prüfen** (#314, Nutzer 02.01.2027: „NICHT bei Start der Klasse, wenn bereits
+   ausgelost wurde“): ClassMembersPane.modeBtn → Fenster mit zwei Namenslisten (angemeldet, aber nicht in der Klasse; noch nicht an- oder
+   abgemeldet), Knöpfe „Zurück“ / „Ohne sie fortfahren“ / „Angemeldete übernehmen und fortfahren“. In Tournament.attendanceProblem entfällt
+   openAttendance beim Start; pairProblem, laterIn und Vorgabe bleiben. Hinweis „noch nicht an- oder abgemeldet“ neben dem Knopf bleibt. Nur HTS.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
