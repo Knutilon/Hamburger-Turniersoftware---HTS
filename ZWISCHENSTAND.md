@@ -73,7 +73,7 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 1. **FEHLER „Klasse bearbeiten“ zittert** (#303, Nutzer 01.01.2027, gemeldet mit 1.28.0; 1.28.1 noch bei 125 % und 1000 px Höhe): Korrektur geprüft
    (49 Größen ruhig): DialogSizing.repeated – dieselbe Größe ohne neue Eingabe nie zweimal einstellen. Messprogramm erst nach 3 s zählen
    lassen, sonst zählt das normale Öffnen mit.
-2. **Fenster „Klasse bearbeiten“ überarbeiten; Jahrgang und TTR von/bis, auch aus click-TT** (#304, Nutzer 01./02.01.2027): Entwurf **Q1** im
+2. **Fenster „Klasse bearbeiten“ überarbeiten; Jahrgang und TTR von/bis, auch aus click-TT** (#304, Nutzer 01./02.01.2027): Entwurf **Q1** (bestätigt: „Q passt für mich so“) im
    Design-Canvas (zweispaltig, Umschalter, Erklärungen hinter „?“), ohne Auswahl „Erwachsene/Jugend“ (Jahrgang genügt; alte Jugendklassen
    ohne Jahrgang: von = Turnierjahr − 20). Import (ClickTtXmlImporter.CompetitionInfo): `age-to` → Jahrgang von, `age-from` → Jahrgang bis,
    `ttr-from`/`ttr-to` → TTR von/bis; „keine Grenze“ (0, ab 3000, jüngster ≥ Turnierjahr, ältester ≤ 1906) bleibt leer; erneuter Import
