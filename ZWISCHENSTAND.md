@@ -75,7 +75,9 @@ Link zum Release: https://github.com/Knutilon/Hamburger-Turniersoftware---HTS/re
 (Nutzer 19.12.2026: Feature-Sammlung = alles, was beim „kompilieren“ umgesetzt wird; zurückgestellte Punkte stehen im
 Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature“ bzw. „bug“ anlegen; Fehlerbehebungen ggf. als 1.29.x)
 
-(leer)
+1. **Live-Seiten am Handy: Klassenauswahl als Dropdown** (#309, Nutzer 02.01.2027: „eventuell ist ein Dropdown besser“): unter 700 px statt der
+   wischbaren `nav.chips` ein Auswahlfeld mit der gewählten Klasse, „Tische“ daneben; Rechner/Tablet unverändert (Umbruch seit 1.28.2).
+   BRAUCHT SERVER-UPDATE. Entwurf noch offen.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
