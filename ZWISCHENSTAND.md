@@ -78,6 +78,9 @@ Backlog darunter. Neue Punkte zusätzlich als GitHub-Issue mit Label „Feature�
 3. **Klassen, „Verfügbar“: Gemeldete hervorheben** (#305, Nutzer 02.01.2027): wer für diese Klasse gemeldet ist, zartgrüne Zeile mit
    Zusatz „gemeldet“ (Hellblau bleibt für „nicht bezahlt“); Knopf „Anwesende übernehmen“ heißt „Gemeldete übernehmen“ (ClassMembersPane
    Zeile 101 und Hinweis 627, Handbuch), Wirkung unverändert.
+4. **Präsentation, Schweizer System/Badeni: laufende Runde sofort zeigen** (#306, Nutzer 02.01.2027: „sobald ein Spiel eingetragen wurde, wird es
+   direkt auf der Tabellenansicht angezeigt“): SwissBoard.lastRound → laufende Runde, sobald ein Ergebnis da ist (gespielte oben, offene
+   mit Tisch darunter, Freilos am Ende); vorher die vorige Runde. Live-Server kann das seit 1.28.1, KEIN Server-Update.
 
 NICHT gewünscht (Nutzer 26.12.2026): Schweizer System für Doppel; eigene weitere Phase nach einem KO (durch die KO-Arten abgedeckt).
 
